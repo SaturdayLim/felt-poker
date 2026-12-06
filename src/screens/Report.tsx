@@ -477,7 +477,7 @@ function ReportBody({ g }: { g: NonNullable<ReturnType<typeof useGame>> }) {
                     <Tip k="expActionLogTick" />
                   </div>
                   <div className="felt-exp-sub">
-                    <label className="felt-exp-tick"><input type="checkbox" checked={joint} aria-label="Unlock joint dashboard" onChange={toggleJoint} /><span>Unlock joint dashboard</span></label>
+                    <label className="felt-exp-tick"><input type="checkbox" checked={joint} data-pending={joint && !jointReady} aria-label="Unlock joint dashboard" onChange={toggleJoint} /><span>Unlock joint dashboard</span></label>
                     <Tip k="expJointTick" />
                   </div>
                   <Fold open={joint}>

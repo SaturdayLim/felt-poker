@@ -832,9 +832,9 @@ const JointGlyph = () => (
 /** A rate, or NA below 5 decisions (owner rule). */
 const rate5 = (a: number, b: number) => (b < 5 ? 'NA' : `${Math.round((a / b) * 100)}%`);
 /** The words of a call or fold grade: green = good (the right choice) or reasonable (less than 1 BB given up),
-    blue = think again, red = do not do this. */
+    blue = give it more thought, red = do not do this. */
 const gradeWord = (a: JointAct) => {
-  if (a.g !== 'green') return a.g === 'blue' ? 'Think again' : 'Do not do this';
+  if (a.g !== 'green') return a.g === 'blue' ? 'Give it more thought' : 'Do not do this';
   const right = a.k === 'call' ? (a.ev ?? 0) >= 0 : (a.ev ?? 0) < 0;
   return right ? 'Good' : 'Reasonable';
 };
@@ -854,15 +854,15 @@ function JointView({ m }: { m: TrialModel }) {
       <Headline label="Joint" items={[
         { label: 'Cards known', value: j.seats.dealt ? `${Math.round((j.seats.known / j.seats.dealt) * 100)}%` : 'NA', note: `${j.seats.known} of ${j.seats.dealt} seats`, tip: 'jointKnown' },
         { label: 'Best hand folded', value: j.bestFolded[0], note: `Of ${j.bestFolded[1]} folds to a bet`, tip: 'jointBestFolded' },
-        { label: 'Bluffs that worked', value: j.bluffsWon[0], note: `Of ${j.bluffsWon[1]} hands`, tip: 'jointBluffs' },
+        { label: 'Bets behind that won', value: j.bluffsWon[0], note: `Of ${j.bluffsWon[1]} hands`, tip: 'jointBluffs' },
       ]} />
       <StatRows title="Calls and Folds Against the Cards" tip="jointCalls" rows={[
-        ...rows.map(({ p, x }) => ({ label: p.name, value: x.calls.n ? `${x.calls.right} of ${x.calls.n}` : '-', share: x.calls.n ? x.calls.right / x.calls.n : undefined, note: x.calls.n ? `Gave up ${x.calls.gaveUp}` : undefined })),
-        { label: 'Table', value: n ? `${right} of ${n}` : '-', share: n ? right / n : undefined, note: n ? `Gave up ${gave}` : undefined },
+        ...rows.map(({ p, x }) => ({ label: p.name, value: x.calls.n ? `${x.calls.right} of ${x.calls.n}` : '-', share: x.calls.n >= 5 ? x.calls.right / x.calls.n : undefined, note: x.calls.n ? `Gave up ${units(x.calls.gaveUp)} chips` : undefined })),
+        { label: 'Table', value: n ? `${right} of ${n}` : '-', share: n >= 5 ? right / n : undefined, note: n ? `Gave up ${units(gave)} chips` : undefined },
       ]} />
       <StatRows title="Bets and Raises Against the Cards" tip="jointBets" rows={[
-        ...rows.map(({ p, x }) => { const t = x.bets.ahead + x.bets.behind; return { label: p.name, value: t ? `Ahead ${x.bets.ahead}, behind ${x.bets.behind}` : '-', share: t ? x.bets.ahead / t : undefined, note: x.bets.behind ? `Behind and won: ${x.bets.behindWon}` : undefined }; }),
-        { label: 'Table', value: ah + be ? `Ahead ${ah}, behind ${be}` : '-', share: ah + be ? ah / (ah + be) : undefined, note: be ? `Behind and won: ${bw}` : undefined },
+        ...rows.map(({ p, x }) => { const t = x.bets.ahead + x.bets.behind; return { label: p.name, value: t ? `Ahead ${x.bets.ahead}, behind ${x.bets.behind}` : '-', share: t >= 5 ? x.bets.ahead / t : undefined, note: x.bets.behind ? `Hands won after a bet behind: ${x.bets.behindWon}` : undefined }; }),
+        { label: 'Table', value: ah + be ? `Ahead ${ah}, behind ${be}` : '-', share: ah + be >= 5 ? ah / (ah + be) : undefined, note: be ? `Hands won after a bet behind: ${bw}` : undefined },
       ]} />
       {j.b72 && <Bounty72 m={m} b={j.b72} />}
       <JointHands title="Every Hand, Every Seat" tip="jointHands" hands={j.hands} />
@@ -883,7 +883,7 @@ function Bounty72({ m, b }: { m: TrialModel; b: Joint72 }) {
         <Tip title="7-2 Bounty" lines={['How the 7-2 bounty changed the play: 7-2 hands dealt, played and bet with, and what chasing the bounty won or lost.', 'Only seats with known cards count.']} />
       </div>
       <Headline label="7-2 Bounty" items={[
-        { label: '7-2 dealt', value: t.dealt, note: `Odds give ${b.expected}`, tip: 'b72Dealt' },
+        { label: '7-2 dealt', value: t.dealt, note: `Expected ${b.expected}`, tip: 'b72Dealt' },
         { label: 'Bounties paid', value: m.bounties.length, note: `${units(moved)} chips moved`, tip: 'b72Paid' },
         { label: 'Chase result', value: t.dealt ? <span className={tone(t.chase)}>{signed(t.chase)}</span> : <span className="sat-muted">NA</span>, note: `${t.played} of ${t.dealt} played`, tip: 'b72Chase' },
       ]} />
@@ -950,7 +950,7 @@ function JointHands({ title, tip, hands, sub = coverText }: { title: string; tip
 function JointBody({ h, open, epoch }: { h: JointHand; open: boolean; epoch: number }) {
   const [shut, setShut] = useState<Set<number>>(() => new Set());
   const [pick, setPick] = useState<string | null>(null);
-  useEffect(() => { if (open) setShut(new Set()); }, [open, epoch]);
+  useEffect(() => { if (open) setShut(new Set()); setPick(null); }, [open, epoch]);
   const flip = (i: number) => setShut((s) => { const n = new Set(s); if (n.has(i)) n.delete(i); else n.add(i); return n; });
   if (h.count) return <div className="trial-hbody"><span className="sat-small sat-muted">Pot count only: no action order to read.</span><span className="sat-small"><b>{h.result}</b></span></div>;
   return (
@@ -960,7 +960,8 @@ function JointBody({ h, open, epoch }: { h: JointHand; open: boolean; epoch: num
         const si = h.states.findIndex((x) => x.st === st.st);
         const start = h.states[si];
         const odds = start ? start.live.filter((i) => start.tru[i] !== null) : [];
-        const best = Math.max(0, ...odds.map((i) => start.tru[i] ?? 0));
+        // the leader is marked only when every seat still in is known (the Ahead rule)
+        const best = start && odds.length === start.live.length ? Math.max(0, ...odds.map((i) => start.tru[i] ?? 0)) : -1;
         return (
           <div key={st.label} className={`trial-st ${stOpen ? 'is-open' : ''}`}>
             <button type="button" className="trial-st-head" aria-expanded={stOpen} onClick={() => flip(k)}>

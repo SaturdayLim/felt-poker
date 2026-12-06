@@ -41,6 +41,13 @@ describe('joint report analysis', () => {
     expect(b.cover).toBe('part');
   });
 
+  it('cards shown at the table beat a half pair entered by the same player', () => {
+    const g = fixture();
+    const h2 = recorded(g)[1];
+    h2.private = { ...h2.private, Bo: ['Qc'] } as Hand['private'];
+    expect(jointHand(g, h2, name, true).seats.find((s) => s.id === 'Bo')!.cards).toEqual(['Ks', 'Kd']);
+  });
+
   it('true odds add up to about 100 with every seat known, and repeat on a second run', () => {
     const g = fixture();
     const h2 = recorded(g)[1];

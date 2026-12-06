@@ -116,7 +116,8 @@ function seatsOf(g: Game, h: Hand, L: HandLog, name: (id: ID) => string, checkCa
   const pos = positionMap(order, L.button);
   const counted = countedPairs(h, checkCards), priv = privateOf(h);
   const seats: JointSeat[] = order.filter((p) => L.dealt.includes(p)).map((p) => {
-    const cards = counted[p] ?? (priv[p] ? undefined : shownPair(h, p));
+    // shown cards beat a half pair or a red entry: only a full entry that counts stands in front of them
+    const cards = counted[p] ?? shownPair(h, p);
     const seat: JointSeat = { id: p, name: name(p), pos: pos[p] ?? '' };
     if (cards?.length === 2) { seat.cards = cards; if (clashLevel(h, p) === 'blue' && !shownPair(h, p)) seat.clash = true; }
     else seat.why = !priv[p] ? 'none' : priv[p].length !== 2 ? 'half' : 'red';
@@ -287,7 +288,8 @@ export function bounty72(g: Game, hands: Hand[], jh: JointHand[], rule: { win: '
       const played = vpip(g, L, s.id, L.button);
       const won = h.bounty?.playerId === s.id;
       const result = x.nets[i] + (won ? bountyTotal(h.bounty!) : 0);
-      const chase = result + (blinds(g, L.dealt, L.button)[s.id] ?? 0);
+      // a hand with no choice (a walk) has no chase: the 7-2 never had to decide
+      const chase = dec[i] ? result + (blinds(g, L.dealt, L.button)[s.id] ?? 0) : 0;
       const folded = STREETS.some((st) => L.streets[st]?.folded.includes(s.id));
       out.hands.push({ n: x.n, p: s.id, cards: s.cards, played, aggr: aggr[i], dec: dec[i], result, chase, bounty: won ? 'won' : folded ? 'folded' : 'missed' });
       row.dealt++; table.dealt++;

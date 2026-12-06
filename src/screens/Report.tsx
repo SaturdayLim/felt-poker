@@ -92,6 +92,9 @@ function Fold({ open, children }: { open: boolean; children: React.ReactNode }) 
 function JointCodes({ people, ok, onOk, live }: { people: Player[]; ok: Record<ID, true>; onOk: (id: ID) => void; live: boolean }) {
   const [pick, setPick] = useState<ID | null>(null);
   const [seen, setSeen] = useState<Record<ID, true>>({});
+  // a right code counts after the lift; an untick before then drops it (the timer dies with this entry)
+  const timers = useRef<number[]>([]);
+  useEffect(() => () => timers.current.forEach((t) => window.clearTimeout(t)), []);
   const next = people.find((p) => !ok[p.id] && p.code)?.id ?? null;
   const active = !live ? null : pick && !ok[pick] ? pick : next;
   useEffect(() => { if (active && !seen[active]) setSeen((s) => ({ ...s, [active]: true })); }, [active, seen]);
@@ -111,7 +114,7 @@ function JointCodes({ people, ok, onOk, live }: { people: Player[]; ok: Record<I
               {(seen[p.id] || open) && p.code && (
                 <div className="felt-joint-boxes">
                   <CodeBoxes key={p.id} onSubmit={async (c) => {
-                    if (codeMatches(p.code, c)) { haptic(12); window.setTimeout(() => onOk(p.id), 480); return true; }
+                    if (codeMatches(p.code, c)) { haptic(12); timers.current.push(window.setTimeout(() => onOk(p.id), 480)); return true; }
                     haptic([24, 60, 24]);
                     return false;
                   }} />
@@ -298,7 +301,8 @@ function ReportBody({ g }: { g: NonNullable<ReturnType<typeof useGame>> }) {
   const toggleLog = () => setGameLog(!gameLog);
   const people = g.playerIds.map((id) => allPlayers.find((p) => p.id === id)).filter((p): p is Player => !!p);
   /** A joint report needs every player's code, typed on this screen. */
-  const jointReady = joint && people.length > 0 && people.every((p) => jointOk[p.id]);
+  // every player of the game must be on this phone and agree: a player missing from the store blocks it
+  const jointReady = joint && people.length > 0 && people.length === g.playerIds.length && people.every((p) => jointOk[p.id]);
   const toggleJoint = () => { if (!joint) setJointRun((r) => r + 1); setJoint(!joint); setJointOk({}); };
   const jointWait = () => { if (joint && !jointReady) { toast('Enter every player code, or untick Unlock joint dashboard.'); return true; } return false; };
   const opts = { gameLog, joint: jointReady };
@@ -372,7 +376,7 @@ function ReportBody({ g }: { g: NonNullable<ReturnType<typeof useGame>> }) {
     let published = false;
     const made = publishReport(g, allPlayers, st.settings, opts).then((link) => { published = true; setLinkMade(link); return link; });
     return copyLater('text/plain', made.then((l) => new Blob([l], { type: 'text/plain' }))).then(
-      () => { toast(opts.joint ? 'Joint report link copied. It works for 30 days.' : 'Report link copied. It works for 30 days.'); return true; },
+      () => { toast(opts.joint ? 'Joint report link copied. The same link now opens every player page. It works for 30 days.' : 'Report link copied. It works for 30 days.'); return true; },
       (e: Error) => {
         toast(published ? 'Report link is ready. Copy was blocked, so select the link and copy it.' : `Report link did not save: ${e.message}`);
         return false;
@@ -482,9 +486,6 @@ function ReportBody({ g }: { g: NonNullable<ReturnType<typeof useGame>> }) {
                   </div>
                   <Fold open={joint}>
                     <JointCodes key={jointRun} live={joint} people={people} ok={jointOk} onOk={(id) => setJointOk((o) => ({ ...o, [id]: true }))} />
-                    <Fold open={jointReady}>
-                      <div className="felt-exp-note sat-small felt-joint-ready">Joint report ready. Every player page is open to everyone with the link.</div>
-                    </Fold>
                   </Fold>
                   {linkMade && (
                     <div className="felt-exp-note">

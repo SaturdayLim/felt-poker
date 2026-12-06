@@ -378,15 +378,16 @@
 .trial-jbar { height: 6px; border-radius: 3px; background: var(--sat-well); overflow: hidden; }
 .trial-jbar > i { display: block; height: 100%; border-radius: 3px; background: var(--sat-accent); transition: width 300ms var(--sat-ease); }
 .trial-jodds-row.is-best .trial-jbar > i { background: var(--sat-pos); }
-.trial-jact { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 0; border: 0; background: none; font: inherit; font-size: var(--sat-fs-small); color: var(--sat-text); text-align: left; cursor: pointer; }
+.trial-jact { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 48px; padding: 0; border: 0; background: none; font: inherit; font-size: var(--sat-fs-small); color: var(--sat-text); text-align: left; cursor: pointer; }
 .trial-jact-t { flex: 1; min-width: 0; }
 .trial-jact-odds { width: 40px; flex: none; text-align: right; color: var(--sat-muted); }
-.trial-jact.is-open .trial-jact-t { font-weight: 600; }
+.trial-jact-t { transition: color 200ms var(--sat-ease); }
+.trial-jact.is-open .trial-jact-t { color: var(--sat-accent); }
 .trial-jdot { width: 10px; height: 10px; flex: none; border-radius: 50%; background: var(--g, var(--sat-muted)); }
 .trial-jdot.is-green, .trial-jgrade.is-green { --g: var(--sat-pos); }
 .trial-jdot.is-blue, .trial-jgrade.is-blue { --g: var(--trial-s1); }
 .trial-jdot.is-red, .trial-jgrade.is-red { --g: var(--sat-neg); }
 .trial-jgrade { color: var(--g); font-weight: 600; }
 .trial-jgrow.is-on { grid-template-rows: 1fr; opacity: 1; }
-.trial-jviews { display: grid; gap: 6px; margin: 0 0 8px; padding: 8px 0 8px 12px; border-left: 2px solid var(--sat-line-strong); font-size: var(--sat-fs-small); }
+.trial-jviews { display: grid; gap: 8px; margin: 0 0 8px; padding: 8px 12px; border-radius: 8px; background: var(--sat-well); font-size: var(--sat-fs-small); }
 .trial-jview { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }

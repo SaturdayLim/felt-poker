@@ -139,7 +139,7 @@ export const HELP = {
   ] },
   jointKnown: { title: 'Cards known', text: ['Seats with full cards: entered by the player, or shown at the table.', 'A red entry, half a pair or no entry does not count.'] },
   jointBestFolded: { title: 'Best hand folded', text: ['A fold to a bet by the player with the best true odds at that moment.', 'Only folds with every card still in known count.'] },
-  jointBluffs: { title: 'Bluffs that worked', text: ['A bet or raise made while behind on the true odds, in a hand that the bettor won.', 'Only bets with every card still in known count.'] },
+  jointBluffs: { title: 'Bets behind that won', text: ['Hands won after a bet or raise made while behind on the true odds.', 'Draws count too. Only bets with every card still in known count.'] },
   jointCalls: { title: 'Calls and folds against the cards', text: [
     'Each call or fold facing a bet, read with every card known.',
     'A call is right when the true odds beat the price. Price = the call / (pot + the call).',
@@ -149,17 +149,18 @@ export const HELP = {
   jointBets: { title: 'Bets and raises against the cards', text: [
     'Ahead = the best true odds of the players still in when the bet goes in.',
     'Behind = worse odds: a bluff or a semi-bluff on the true cards.',
+    'Ahead and behind count bets. Won after a bet behind counts hands.',
     'Only bets with every card still in known count.',
   ] },
   jointHands: { title: 'Every hand, every seat', text: [
     'Tap a hand to open each street. Tap an action to see each seat at that moment.',
     'True = the real odds with every known card. Seen = the odds from that seat alone, every opponent random.',
     'Needs = the share of the pot that a call must win. Call value = chips won or lost by the call at the true odds.',
-    'Green = right, or less than 1 BB given up. Blue = less than a quarter of the pot. Red = more.',
+    'Green = good, or reasonable: less than 1 BB given up. Blue = give it more thought: less than a quarter of the pot. Red = do not do this.',
   ] },
-  b72Dealt: { title: '7-2 dealt', text: ['7-2 hands among the seats with known cards.', 'Odds give = how many 7-2 hands the deal gives on average to those seats.'] },
+  b72Dealt: { title: '7-2 dealt', text: ['7-2 hands among the seats with known cards.', 'Expected = how many 7-2 hands the deal gives on average to those seats.'] },
   b72Paid: { title: 'Bounties paid', text: 'Bounties paid in the game, and the chips they moved between stacks.' },
-  b72Chase: { title: 'Chase result', text: ['Chips that playing 7-2 won or lost, against a fold at the first chance.', 'It includes the pot and the bounty. A fold at the first chance loses only the blind posted.'] },
+  b72Chase: { title: 'Chase result', text: ['Chips that playing 7-2 won or lost, against a fold at the first chance.', 'It includes the pot and the bounty. A fold at the first chance loses only the blind posted.', 'A hand with no choice (everyone else folded) counts 0.'] },
   b72Players: { title: '7-2 by player', text: ['Played = put chips in before the flop by choice.', 'Bet or raised = hands with at least 1 bet or raise.', 'Bounty net = bounties won minus bounties paid, for the whole game.'] },
   b72Aggr: { title: '7-2 aggression', text: [
     'Aggression = bets and raises / all decisions.',

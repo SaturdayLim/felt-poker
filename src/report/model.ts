@@ -14,6 +14,7 @@ import { wonAt } from '../lib/style';
 import { playerResult, suggestTransfers } from '../lib/calc';
 import { gameLedger, type LedgerRow } from './ledger';
 import { lineText, positionMap, positionsFor, streetLines, type LogAct, type LogLine } from './logText';
+import { handSpot, nightLuck, spotLuck, type Luck, type Spot, type SpotLuck } from './luck';
 
 /** A table position: BTN, SB, BB, then UTG, UTG+1 and so on round to HJ and CO (see `positionNames`). */
 export type Pos = string;
@@ -59,6 +60,9 @@ export interface TrialPlayer {
   /** Highest and lowest point against par, and the hand after which each came. */
   high: number; highAt: number; low: number; lowAt: number;
   notes: Note[];
+  /** Luck from the cards (src/report/luck.ts). `luck` uses the player's own entries too, so it is part of the locked
+      page; `luckPub` uses only cards shown at the table, for Compare. Reports before 1.15 have neither. */
+  luck?: Luck; luckPub?: Luck;
   /** Only the public part is in the shared report until the player's code unlocks the rest. */
   locked?: boolean;
 }
@@ -75,6 +79,8 @@ export interface HandView {
   /** Chips each player dealt in had at the start of the hand, by name. Exact stacks only (a range is left out).
       The critique uses them so a recommended size never passes a stack. Reports before 1.14 have none. */
   stacks?: Record<string, number>;
+  /** Chips each player dealt in won (above 0) or lost (below 0) in the hand, by name. Reports before 1.15 have none. */
+  nets?: Record<string, number>;
 }
 export interface TrialModel {
   game: string; date: string;
@@ -204,12 +210,14 @@ export function handView(g: Game, h: Game['hands'][number], name: (id: ID) => st
     streets.push({ street: STREET_LABEL[st], cards: h.board.slice(0, STREET_CARDS[st]), lines: segs.map(lineText), segs });
   }
   const dec = STREET_LABEL[wonAt(L)];
+  const put = contributions(g, L, L.button);
+  const nets = Object.fromEntries(L.dealt.map((p) => [name(p), Math.round((h.winners.find((w) => w.playerId === p)?.amount ?? 0) + (h.returned?.[p] ?? 0) - (put[p] ?? 0))]));
   const result = h.winners.length
     ? `${h.winners.map((w) => `${name(w.playerId)} wins ${w.amount}`).join(', ')} (${dec})`
     : 'No winner recorded';
   return {
     n: h.n, pot: h.pot, button: L.button ? name(L.button) : '', streets, result, note: h.note,
-    stacks: Object.fromEntries(L.dealt.filter((p) => stacks[p] !== undefined).map((p) => [name(p), Math.round(stacks[p])])),
+    nets, stacks: Object.fromEntries(L.dealt.filter((p) => stacks[p] !== undefined).map((p) => [name(p), Math.round(stacks[p])])),
     shown: h.shown.filter((x) => x.cards.length).map((x) => ({ p: name(x.playerId), cards: x.cards, rank: h.board.length === 5 && x.cards.length === 2 ? bestHand([...x.cards, ...h.board])?.name ?? '' : '' })),
   };
 }
@@ -226,6 +234,18 @@ export function buildModel(backup: { players: Player[]; games: Game[]; settings?
   const pos = (h: (typeof hands)[number], p: ID): Pos => positionMap(rowOrder(g, h.log!), h.log!.button)[p] ?? 'BB';
   const views = new Map<number, HandView>(hands.map((h) => [h.n, handView(g, h, name)]));
   const zero = (): Record<Pos, number> => Object.fromEntries(positions.map((k) => [k, 0]));
+  const checkCards = backup.settings?.checkCards !== false;
+  // luck from the cards shown at the table: one run per hand serves every player (src/report/luck.ts)
+  const shownKnown = (h: (typeof hands)[number]): Record<ID, Card[]> =>
+    Object.fromEntries(h.log!.dealt.flatMap((q) => { const c = shownPair(h, q); return c ? [[q, c]] : []; }));
+  const pubSpot = new Map<number, Spot>(), pubLuck = new Map<number, Record<ID, SpotLuck>>();
+  for (const h of hands) {
+    if (h.excluded) continue;
+    const known = shownKnown(h);
+    if (!Object.keys(known).length) continue;
+    const sp = handSpot(g, h, known);
+    pubSpot.set(h.n, sp); pubLuck.set(h.n, spotLuck(sp));
+  }
 
   const players: TrialPlayer[] = g.playerIds.map((p) => {
     const s = playerSummary([g], p);
@@ -238,7 +258,7 @@ export function buildModel(backup: { players: Player[]; games: Game[]; settings?
     const advice: TrialPlayer['advice'] = [];
     const logs: HandView[] = [];
     let known = 0, unknown = 0, takedowns = 0;
-    const checkCards = backup.settings?.checkCards !== false;
+    const luckRows: { n: number; r: SpotLuck; counts: boolean }[] = [], luckPubRows: typeof luckRows = [];
     for (const h of hands) {
       const L = h.log!;
       const put = contributions(g, L, L.button)[p] ?? 0;
@@ -283,6 +303,17 @@ export function buildModel(backup: { players: Player[]; games: Game[]; settings?
           if (free) { advice.push({ n: h.n, text: `You folded on the ${STREET_LABEL[st].toLowerCase()} when a check was free. A check keeps your hand alive at no cost.` }); break; }
         }
       }
+      // luck: the shown cards for everyone; on the player's own page their own entry joins them
+      if (!h.excluded) {
+        const pr = pubLuck.get(h.n)?.[p];
+        if (pr) luckPubRows.push({ n: h.n, r: pr, counts: pubSpot.get(h.n)!.qualify.includes(p) });
+        const entry = countedPairs(h, checkCards)[p];
+        if (entry && !shownPair(h, p)) {
+          const sp = handSpot(g, h, { ...shownKnown(h), [p]: entry });
+          const r = spotLuck(sp)[p];
+          if (r) luckRows.push({ n: h.n, r, counts: sp.qualify.includes(p) });
+        } else if (pr) luckRows.push(luckPubRows[luckPubRows.length - 1]);
+      }
       const sh = h.shown.find((x) => x.playerId === p);
       if (sh) shown.push({ n: h.n, cards: sh.cards, rank: h.board.length === 5 ? bestHand([...sh.cards, ...h.board])?.name ?? '' : '', won: h.winners.some((w) => w.playerId === p), pot: h.pot, got: h.winners.find((w) => w.playerId === p)?.amount ?? 0, split: h.winners.length > 1 });
     }
@@ -307,6 +338,7 @@ export function buildModel(backup: { players: Player[]; games: Game[]; settings?
       vpip: ratio(s.vpip, s.logged) * 100, pfr: ratio(s.pfr, s.logged) * 100, af: st.calls ? st.betsRaises / st.calls : st.betsRaises,
       sdNet: f.winShowdown - f.lossShowdown, foldNet: f.winFold - f.lossFold,
       byPos, byPosN, shown, mine, takedowns, range, known, unknown, advice: advice.slice(0, 8), logs, dev, rebuys, high, highAt: dev.indexOf(high), low, lowAt: dev.indexOf(low), notes: [],
+      luck: nightLuck(luckRows), luckPub: nightLuck(luckPubRows),
     };
   });
   const dealtN = Math.round(hands.reduce((a, h) => a + h.log!.dealt.length, 0) / (hands.length || 1));
@@ -483,7 +515,7 @@ export function awardsFor(ps: TrialPlayer[], big: TrialModel['biggest'][number] 
     Strengths, weaknesses, seats, cards shown and chip sources stay in the player's locked box. */
 export function publicPlayer(p: TrialPlayer): TrialPlayer {
   return {
-    ...p, notes: [], shown: [], mine: [], range: {}, known: 0, unknown: 0, advice: [], logs: [], byPos: {}, byPosN: {}, sdNet: 0, foldNet: 0, locked: true,
+    ...p, luck: p.luckPub, notes: [], shown: [], mine: [], range: {}, known: 0, unknown: 0, advice: [], logs: [], byPos: {}, byPosN: {}, sdNet: 0, foldNet: 0, locked: true,
     s: {
       ...p.s, history: [],
       flow: { winFold: 0, winShowdown: 0, winOther: 0, lossFold: 0, lossShowdown: 0, lossOther: 0 },

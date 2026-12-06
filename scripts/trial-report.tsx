@@ -16,11 +16,14 @@ import '../src/saturday/css/skin-felt.css';
 document.documentElement.setAttribute('data-skin', 'felt');
 import '../src/saturday/css/saturday.css';
 import '../src/styles.css';
+import '../src/css/stats.css';
 import './trial-report.css';
 import { Cards, Icon, Info, Toggle } from '../src/components/ui';
 import { bountyFromRules, critiqueFor, streetPots, type CritClose, type CritNote, type HandCrit, type PlayerCrit } from '../src/report/critique';
 import { plainWords } from '../src/report/plain';
 import { BackToBack, CountBars } from '../src/components/charts';
+import { Headline, StatRows } from '../src/components/statRows';
+import type { Luck } from '../src/report/luck';
 import { units } from '../src/lib/format';
 import { RANKS } from '../src/lib/cards';
 import { AWARD_LIST, buildModel, type Award, type HandView, type TrialModel, type TrialPlayer } from '../src/report/model';
@@ -450,7 +453,46 @@ function useHandList(ns: number[]) {
   return { isOpen: (n: number) => open.has(n), toggle, epoch, bar };
 }
 
-/** The full game log: every hand in order, each opening to its action log. */
+type HandSortKey = 'n' | 'result';
+/** Sorts a hand list by hand number (default, oldest first) or by result (biggest win first). A tap on a column head
+    sorts by it; a second tap turns the order over. The order is for this view only, never saved. The cards glide to
+    their new place (FLIP): each `[data-flip]` card's top before the change, then a slide from there. */
+function useHandSort<T>(items: T[], num: (x: T) => number, val: (x: T) => number, label: string) {
+  const [sort, setSort] = useState<{ key: HandSortKey; dir: 1 | -1 }>({ key: 'n', dir: 1 });
+  const ref = useRef<HTMLDivElement>(null);
+  const tops = useRef<Record<string, number>>({});
+  const sorted = useMemo(() => [...items].sort((a, b) => (sort.key === 'n' ? num(a) - num(b) : val(b) - val(a) || num(a) - num(b)) * sort.dir),
+    [items, sort]); // eslint-disable-line react-hooks/exhaustive-deps
+  const by = (key: HandSortKey) => {
+    const out: Record<string, number> = {};
+    ref.current?.querySelectorAll<HTMLElement>(':scope > [data-flip]').forEach((el) => { out[el.dataset.flip!] = el.getBoundingClientRect().top; });
+    tops.current = out;
+    haptic();
+    setSort((s) => (s.key === key ? { key, dir: s.dir === 1 ? -1 : 1 } : { key, dir: 1 }));
+  };
+  useLayoutEffect(() => {
+    const was = tops.current;
+    tops.current = {};
+    if (REDUCED() || !ref.current) return;
+    ref.current.querySelectorAll<HTMLElement>(':scope > [data-flip]').forEach((el) => {
+      const before = was[el.dataset.flip!];
+      const dy = before === undefined ? 0 : before - el.getBoundingClientRect().top;
+      if (Math.abs(dy) >= 1) el.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 300, easing: 'cubic-bezier(0.2, 0, 0, 1)' });
+    });
+  }, [sort]);
+  const col = (key: HandSortKey, text: string) => {
+    const on = sort.key === key;
+    return (
+      <button type="button" className={`trial-sort ${on ? 'is-on' : ''} ${on && sort.dir === -1 ? 'is-rev' : ''}`} onClick={() => by(key)}
+        aria-label={`Sort by ${text}`} aria-pressed={on}>
+        {text}<span className="trial-sort-mark" aria-hidden="true"><Icon name="chevron" size={12} /></span>
+      </button>
+    );
+  };
+  const head = <div className="trial-hands-head" role="group" aria-label="Sort hands">{col('n', 'Hand')}{col('result', label)}</div>;
+  return { sorted, ref, head };
+}
+
 /** One event of the ledger. Its id (ledger-E3) lets a link point to it. */
 function LedgerLine({ r }: { r: TrialModel['ledger'][number] }) {
   return (
@@ -469,20 +511,22 @@ function GameLog({ m }: { m: TrialModel }) {
   const log = m.log ?? [];
   const list = useHandList(log.map((v) => v.n));
   const blinds = useMemo(() => blindsOf(m), [m]);
+  const order = useHandSort(log, (v) => v.n, (v) => v.pot, 'Pot');
   return (
-    <Section title="Game Log" tip={['Every recorded hand in order.', 'Tap a hand to open its actions, the cards shown and the result.', 'Tap a street to close or open it. A street shows its cards and the pot at its close.', 'Amounts are chips.']}>
+    <Section title="Game Log" tip={['Every recorded hand in order.', 'Tap Hand or Pot above the list to sort by it. Tap again to turn the order over. Events off the felt stay under their hand.', 'Tap a hand to open its actions, the cards shown and the result.', 'Tap a street to close or open it. A street shows its cards and the pot at its close.', 'Amounts are chips.']}>
       {list.bar}
-      <div className="trial-hands">
+      {order.head}
+      <div className="trial-hands" ref={order.ref}>
         {events(0).map((r) => <div key={r.ref} className="trial-log-event"><LedgerLine r={r} /></div>)}
-        {log.map((v) => (
-          <Fragment key={v.n}>
+        {order.sorted.map((v) => (
+          <div key={v.n} data-flip={v.n} className="trial-hgroup">
             <HandCard v={v} open={list.isOpen(v.n)} onToggle={() => list.toggle(v.n)} epoch={list.epoch} blinds={blinds} say={v.result} row={<>
               <span className="trial-hrow-n">#{v.n}</span>
               <span className="trial-hrow-main"><span className="trial-hrow-title">{v.result}</span>{v.button && <span className="trial-hrow-sub">Button: {v.button}</span>}</span>
               <span className="trial-hrow-end"><b className="sat-num">{v.pot}</b></span>
             </>} />
             {events(v.n).map((r) => <div key={r.ref} className="trial-log-event"><LedgerLine r={r} /></div>)}
-          </Fragment>
+          </div>
         ))}
       </div>
     </Section>
@@ -561,6 +605,12 @@ function PlayerView({ m, p }: { m: TrialModel; p: TrialPlayer }) {
   }, [m.sub, m.rules, p]);
   const blinds = useMemo(() => blindsOf(m), [m]);
   const list = useHandList((p.logs ?? []).map((v) => v.n));
+  // the player's result in a hand: chips won or lost (reports before 1.15 carry it only for entries and shown cards)
+  const netOf = (v: HandView) => {
+    const h = p.mine.find((x) => x.n === v.n), sh = p.shown.find((x) => x.n === v.n);
+    return v.nets?.[p.name] ?? h?.net ?? (sh ? (sh.won ? sh.got : -sh.pot) : 0);
+  };
+  const order = useHandSort(p.logs ?? [], (v) => v.n, netOf, 'Result');
   const critBy = (n: number) => crit?.hands.find((x) => x.n === n);
   const rate = (a: number, b: number) => (b < 5 ? 'NA' : `${Math.round((a / b) * 100)}%`);
   const lines: [string, string, string, string[]][] = [
@@ -632,6 +682,8 @@ function PlayerView({ m, p }: { m: TrialModel; p: TrialPlayer }) {
         ]} />
       </Section>
 
+      {p.luck && <LuckBlock l={p.luck} />}
+
       <Section title="Result by Seat" tip={['Net result in each position.', 'Every seat of the table shows, not only those played.', 'Button at the top, then clockwise.', 'Small number = hands played in that seat.']}>
         <FeltTable m={m} seats={(m.positions ?? Object.keys(p.byPos)).map((k) => ({ id: k, label: k, value: p.byPos[k] ?? 0, sub: `${p.byPosN[k] ?? 0}` }))} />
       </Section>
@@ -645,7 +697,7 @@ function PlayerView({ m, p }: { m: TrialModel; p: TrialPlayer }) {
       </Section>
 
       {p.logs.length > 0 && (
-        <Section title={`Action Log (${p.logs.length})`} tip={['Every hand you were dealt, in order. Tap a hand to open its actions, the cards shown and the result.', 'Tap a street to close or open it. A street shows its cards and the pot at its close.', 'With the critique on, a coloured tag grades the hand: green = good or reasonable, blue = give it more thought, red = do not do this. Tap or point at a tag for the reason.', 'Your cards: your own entry, else the cards you showed at the table. Only you see your entries, with your player code.', 'Shown = also shown at the table.', 'Red ! = a card is on the board or in a card shown at the table. The hand stays out of the hand record and the critique.', "Blue ! = a card is also in another player's entry."]}>
+        <Section title={`Action Log (${p.logs.length})`} tip={['Every hand you were dealt, in order. Tap a hand to open its actions, the cards shown and the result.', 'Tap a street to close or open it. A street shows its cards and the pot at its close.', 'Tap Hand or Result above the list to sort by it. Result = chips won or lost in the hand. Tap again to turn the order over.', 'With the critique on, a coloured tag grades the hand: green = good or reasonable, blue = give it more thought, red = do not do this. Tap or point at a tag for the reason.', 'Your cards: your own entry, else the cards you showed at the table. Only you see your entries, with your player code.', 'Shown = also shown at the table.', 'Red ! = a card is on the board or in a card shown at the table. The hand stays out of the hand record and the critique.', "Blue ! = a card is also in another player's entry."]}>
           {crit && (
             <div className="trial-crit-head">
               <span className="trial-crit-switch">
@@ -693,14 +745,17 @@ function PlayerView({ m, p }: { m: TrialModel; p: TrialPlayer }) {
             </div></div>
           )}
           {list.bar}
-          <div className="trial-hands">
-            {p.logs.map((v) => {
+          {order.head}
+          <div className="trial-hands" ref={order.ref}>
+            {order.sorted.map((v) => {
               const h = p.mine.find((x) => x.n === v.n), sh = p.shown.find((x) => x.n === v.n);
               const cards = h?.cards ?? sh?.cards;
               const won = h ? h.net > 0 : !!sh?.won;
               const rank = (h ? [h.rank, h.shownAtTable ? 'Shown' : ''] : sh ? [sh.rank, 'Shown'] : ['No cards']).filter(Boolean).join(', ') || '-';
+              const net = netOf(v);
               return (
-                <HandCard key={v.n} v={v} me={p.name} open={list.isOpen(v.n)} onToggle={() => list.toggle(v.n)} epoch={list.epoch} blinds={blinds} say={rank} row={<>
+                <div key={v.n} data-flip={v.n} className="trial-hgroup">
+                <HandCard v={v} me={p.name} open={list.isOpen(v.n)} onToggle={() => list.toggle(v.n)} epoch={list.epoch} blinds={blinds} say={rank} row={<>
                   <span className="trial-hrow-n">#{v.n}</span>
                   <CritTag hc={critBy(v.n)} on={critOn} />
                   <span className={`trial-hrow-main ${won ? 'is-won' : ''}`}>
@@ -710,8 +765,10 @@ function PlayerView({ m, p }: { m: TrialModel; p: TrialPlayer }) {
                   </span>
                   {h?.lvl && <span className={`trial-bang is-${h.lvl}`} role="img" aria-label={h.lvl === 'red' ? 'A card is on the board or in a card shown at the table' : "A card is also in another player's entry"}>!</span>}
                   {h ? <span className="trial-hrow-end"><b className={`sat-small ${h.net > 0 ? 'felt-up' : h.net < 0 ? 'felt-down' : 'sat-muted'}`}>{h.net > 0 ? 'Won' : h.net < 0 ? 'Lost' : 'Even'} {Math.abs(h.net)}</b><span className="trial-hrow-sub">{h.street}</span></span>
+                    : v.nets ? <span className="trial-hrow-end"><b className={`sat-small ${net > 0 ? 'felt-up' : net < 0 ? 'felt-down' : 'sat-muted'}`}>{net > 0 ? 'Won' : net < 0 ? 'Lost' : 'Even'} {Math.abs(net)}</b>{sh?.split && sh.won && <span className="trial-hrow-sub">Split</span>}</span>
                     : sh ? <span className="trial-hrow-end"><b className={`sat-small ${sh.won ? 'felt-up' : 'sat-muted'}`}>{sh.won ? `${sh.split ? 'Split' : 'Won'}: ${sh.got}` : `Lost: ${sh.pot}`}</b></span> : null}
                 </>} />
+                </div>
               );
             })}
           </div>
@@ -719,6 +776,24 @@ function PlayerView({ m, p }: { m: TrialModel; p: TrialPlayer }) {
       )}
     </div>
     </CritCtx.Provider>
+  );
+}
+
+/** Luck from the cards (src/report/luck.ts): the rating and luck in chips as the headline, then the detail rows. */
+function LuckBlock({ l }: { l: Luck }) {
+  const na = l.rating === null;
+  return (
+    <>
+      <Headline label="Luck" items={[
+        { label: 'Luck rating', value: na ? <span className="sat-muted">NA</span> : l.rating, note: '50 = average', tip: 'luckRating' },
+        { label: 'Luck in chips', value: na ? <span className="sat-muted">NA</span> : <span className={tone(l.chips)}>{signed(l.chips)}</span>, note: `${l.hands} ${l.hands === 1 ? 'hand' : 'hands'} counted`, tip: 'luckChips' },
+      ]} />
+      <StatRows title="Luck" tip="luck" rows={[
+        { label: 'Draws hit', value: `${l.draws.hit} of ${l.draws.n}`, note: `Expected ${l.draws.expected}`, share: l.draws.n ? l.draws.hit / l.draws.n : 0 },
+        ...(!na && l.best ? [{ label: 'Luckiest hand', value: <>#{l.best.n}: <span className={tone(l.best.chips)}>{signed(l.best.chips)}</span></> }] : []),
+        ...(!na && l.worst ? [{ label: 'Unluckiest hand', value: <>#{l.worst.n}: <span className={tone(l.worst.chips)}>{signed(l.worst.chips)}</span></> }] : []),
+      ]} />
+    </>
   );
 }
 
@@ -777,6 +852,8 @@ function Compare({ m, onPlayer }: { m: TrialModel; onPlayer: (id: string) => voi
     { label: 'Showdowns', tip: ['Hands that went to a showdown, divided by flops you saw.', 'Target about 28%.'], v: (p) => pct(p.s.wtsd, p.s.sawFlop), fmt: (p) => rate(p.s.wtsd, p.s.sawFlop), target: 28 },
     { label: 'Won at SD', tip: ['Showdowns you won, divided by your showdowns.', 'Best = highest.'], v: (p) => pct(p.s.wsd, p.s.wtsd), fmt: (p) => rate(p.s.wsd, p.s.wtsd), target: 'high' },
     { label: 'Pots won', tip: ['Pots you won or split.', 'Best = highest.'], v: (p) => p.s.handsWon, fmt: (p) => String(p.s.handsWon), target: 'high' },
+    { label: 'Luck rating', tip: ['How lucky the cards ran, from 0 to 100. 50 = average luck.', 'Compare uses only cards shown at the table. A player page can also use that player\'s own entries.', 'NA: fewer than 5 hands with known cards at a showdown.', 'Best = highest.'],
+      v: (p) => p.luckPub?.rating ?? null, fmt: (p) => (!p.luckPub ? '-' : p.luckPub.rating === null ? 'NA' : String(p.luckPub.rating)), target: 'high' },
   ];
   // the value closest to the target is bold (ties share it)
   const gapOf = (r: (typeof rows)[number], p: TrialPlayer) => { const x = r.v(p); return x === null ? null : r.target === 'high' ? -x : Math.abs(x - r.target); };

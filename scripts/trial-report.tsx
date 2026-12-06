@@ -33,7 +33,7 @@ import { haptic } from '../src/lib/haptics';
 import { HELP, type HelpKey } from '../src/lib/help';
 
 type View = 'summary' | 'players' | 'compare' | 'settings' | 'log';
-interface ReportFile { model: TrialModel; locks: Record<string, LockBox> }
+interface ReportFile { model: TrialModel; locks: Record<string, LockBox>; joint?: boolean }
 const TAB_LABEL: Record<View, string> = { summary: 'Summary', players: 'Players', compare: 'Compare', settings: 'Settings', log: 'Game Log' };
 const gap = (n: number) => ({ ['--sat-gap' as string]: `var(--sat-space-${n})` });
 const signed = (v: number) => `${v > 0 ? '+' : ''}${units(Math.round(v))}`;
@@ -52,6 +52,8 @@ function App() {
   if (inline.current === undefined) { const t = document.getElementById('felt-report')?.textContent; inline.current = t ? (JSON.parse(t) as ReportFile) : null; }
   const [m, setM] = useState<TrialModel | null>(inline.current?.model ?? null);
   const [locks, setLocks] = useState<Record<string, LockBox> | null>(inline.current?.locks ?? null);
+  /** Joint report: every player agreed on the host phone, so no player page is locked. */
+  const [joint, setJoint] = useState<boolean>(!!inline.current?.joint);
   const [err, setErr] = useState('');
   const [view, setView] = useState<View>('summary');
   const [pid, setPid] = useState<string | null>(null);
@@ -71,7 +73,7 @@ function App() {
   useEffect(() => {
     if (inline.current) return;
     const src = new URLSearchParams(location.search).get('src') ?? '/trial/potato-backup.json';
-    fetch(src).then((r) => r.json()).then((b) => (b.model ? (setM(b.model), setLocks(b.locks)) : setM(buildModel(b)))).catch((e) => setErr(String(e)));
+    fetch(src).then((r) => r.json()).then((b) => (b.model ? (setM(b.model), setLocks(b.locks), setJoint(!!b.joint)) : setM(buildModel(b)))).catch((e) => setErr(String(e)));
   }, []);
   if (err) return <p className="sat-small">Report unable to load: {err}</p>;
   if (!m) return <p className="sat-small sat-muted" style={{ padding: 16 }}>Loading the report.</p>;
@@ -87,6 +89,7 @@ function App() {
           <div>
             <div className="felt-header-title">{m.game}</div>
             <small className="sat-muted">{m.date}, {m.hands} {m.hands === 1 ? 'hand' : 'hands'}, {m.minutes} min</small>
+            {joint && <JointMark />}
           </div>
           <div className="sat-seg" role="radiogroup" aria-label="Theme">
             <button type="button" role="radio" aria-checked={theme === 'dark'} aria-label="Dark" onClick={() => setTheme('dark')}><Icon name="moon" size={16} /></button>
@@ -564,6 +567,17 @@ const LockMark = () => (
   <svg className="trial-lock-mark" viewBox="0 0 16 16" width="12" height="12" aria-label="Locked" role="img">
     <rect x="3" y="7" width="10" height="7" rx="1.5" fill="currentColor" /><path d="M5 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" strokeWidth="1.6" />
   </svg>
+);
+
+/** The joint report mark under the title: an open lock and the words. Every player typed their code to agree. */
+const JointMark = () => (
+  <span className="trial-joint">
+    <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+      <rect x="3" y="7" width="10" height="7" rx="1.5" fill="currentColor" /><path d="M5 7V5a3 3 0 0 1 5.6-1.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+    </svg>
+    Joint report
+    <Tip title="Joint report" lines={['Every player entered their code on the host phone to agree.', 'No player page is locked. Player pages show the hidden cards that each player entered.']} />
+  </span>
 );
 
 /** A locked player page: the player types the code the host sent them. A wrong code opens nothing. */

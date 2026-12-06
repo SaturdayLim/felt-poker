@@ -3,7 +3,10 @@ import { createPortal } from 'react-dom';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useGame, useStore, usePlayerName } from '../store';
 import { back, go } from '../router';
-import { Caption, Empty, Header, Help, Icon, toast } from '../components/ui';
+import { Caption, Empty, Header, Help, Icon, NumericText, toast } from '../components/ui';
+import { CodeBoxes } from '../components/codeBoxes';
+import { codeMatches } from '../lib/codes';
+import { haptic } from '../lib/haptics';
 import { loadReportFonts } from '../report/canvas';
 import { actionsCsv, handsCsv, ledgerCsv, outputName, playersCsv, type PotCoding } from '../report/csv';
 import { PNG_SETS, renderPngParts, type PngSet } from '../report/pngSets';
@@ -12,7 +15,7 @@ import { gameDataMd } from '../report/dataMd';
 import { MIN_LOG_HANDS, MIN_REPORT_HANDS, logReady, makeHtmlReport, recordedHands, reportReady } from '../report/htmlReport';
 import { useResolvedTheme } from '../theme';
 import { calm, DRAWER, motionOff } from '../lib/motion';
-import type { ID } from '../types';
+import type { ID, Player } from '../types';
 
 type Choice = 'html' | 'png' | 'log' | 'csv' | 'md';
 type Snap = 'summary' | 'detailed' | 'playstyle';
@@ -22,7 +25,7 @@ const KEEP = { pot: 'felt-report-potcoding' };
 function readKept<T>(key: string, fallback: T): T { try { const v = localStorage.getItem(key); return v ? (JSON.parse(v) as T) : fallback; } catch { return fallback; } }
 function keep(key: string, v: unknown) { try { localStorage.setItem(key, JSON.stringify(v)); } catch { /* private mode: the choice lasts for this visit only */ } }
 
-type ExpKey = 'expDashboard' | 'expActionLogTick' | 'expSnapshot' | 'expSummary' | 'expDetails' | 'expPlaystyle' | 'expLog' | 'expData' | 'expMd' | 'expPlayers' | 'expHand' | 'expActions' | 'expLedger';
+type ExpKey = 'expDashboard' | 'expActionLogTick' | 'expJointTick' | 'expSnapshot' | 'expSummary' | 'expDetails' | 'expPlaystyle' | 'expLog' | 'expData' | 'expMd' | 'expPlayers' | 'expHand' | 'expActions' | 'expLedger';
 const Tip = ({ k }: { k: ExpKey }) => <Help k={k} />;
 
 /** Copies inside the press: the clipboard call starts now and the data arrives later, which iOS Safari allows.
@@ -81,6 +84,45 @@ function Fold({ open, children }: { open: boolean; children: React.ReactNode }) 
       : [{ height: `${from}px`, opacity: open ? 0 : 1 }, { height: `${to}px`, opacity: open ? 1 : 0 }], { duration: ms, easing: DRAWER });
   }, [open]);
   return <div ref={el} className="felt-xfold" data-open={open} {...(open ? {} : { inert: '' })}><div className="felt-xfold-inner">{children}</div></div>;
+}
+
+/** Unlock joint dashboard: one code entry per player, in seat order. The first player still to agree is open.
+    A right code lifts the boxes, gives a short haptic and a check, then the next player opens. A wrong code shakes and resets.
+    The boxes stay mounted once a row has opened, so a row shrinks shut with its content in place. */
+function JointCodes({ people, ok, onOk, live }: { people: Player[]; ok: Record<ID, true>; onOk: (id: ID) => void; live: boolean }) {
+  const [pick, setPick] = useState<ID | null>(null);
+  const [seen, setSeen] = useState<Record<ID, true>>({});
+  const next = people.find((p) => !ok[p.id] && p.code)?.id ?? null;
+  const active = !live ? null : pick && !ok[pick] ? pick : next;
+  useEffect(() => { if (active && !seen[active]) setSeen((s) => ({ ...s, [active]: true })); }, [active, seen]);
+  const n = people.filter((p) => ok[p.id]).length;
+  return (
+    <div className="felt-joint" role="group" aria-label="Player codes">
+      <div className="felt-exp-sub"><span className="sat-small sat-muted"><NumericText value={n} /> of {people.length} codes</span></div>
+      {people.map((p) => {
+        const done = !!ok[p.id], open = active === p.id && !done;
+        return (
+          <div key={p.id} className="felt-joint-row" data-open={open} data-done={done}>
+            <button type="button" className="felt-joint-head" aria-expanded={open} disabled={done || !p.code} onClick={() => setPick(p.id)}>
+              <span className="felt-ellipsis">{p.name}</span>
+              <span className="felt-joint-state" aria-label={done ? 'Code accepted' : undefined}>{done ? <Icon name="check" size={20} /> : !p.code ? <span className="sat-small sat-muted">No code</span> : null}</span>
+            </button>
+            <Fold open={open}>
+              {(seen[p.id] || open) && p.code && (
+                <div className="felt-joint-boxes">
+                  <CodeBoxes key={p.id} onSubmit={async (c) => {
+                    if (codeMatches(p.code, c)) { haptic(12); window.setTimeout(() => onOk(p.id), 480); return true; }
+                    haptic([24, 60, 24]);
+                    return false;
+                  }} />
+                </div>
+              )}
+            </Fold>
+          </div>
+        );
+      })}
+    </div>
+  );
 }
 
 type Loaded = { imgs?: string[]; files?: File[]; html?: string };
@@ -222,6 +264,11 @@ function ReportBody({ g }: { g: NonNullable<ReturnType<typeof useGame>> }) {
   const allPlayers = useStore((s) => s.players);
   const [tier, setTier] = useState<Choice>('html');
   const [gameLog, setGameLog] = useState<boolean>(false);
+  /** Unlock joint dashboard: ticked, and the players whose code was typed on this screen. Nothing is kept: leaving the screen ends the consent. */
+  const [joint, setJoint] = useState(false);
+  const [jointOk, setJointOk] = useState<Record<ID, true>>({});
+  /** A new tick starts a fresh code entry (the old one stays in place while its row shrinks shut). */
+  const [jointRun, setJointRun] = useState(0);
   const [potCoding, setPotCoding] = useState<PotCoding>(() => (readKept<PotCoding>(KEEP.pot, 'street') === 'player' ? 'player' : 'street'));
   const [snap, setSnap] = useState<Record<Snap, boolean>>({ summary: false, detailed: false, playstyle: false });
   const [csv, setCsv] = useState({ players: false, hand: false, actions: false, data: false });
@@ -249,6 +296,12 @@ function ReportBody({ g }: { g: NonNullable<ReturnType<typeof useGame>> }) {
   const ticked = handIds.filter((id) => on[id]);
   const tickHand = (id: string) => setOn((o) => { const n = { ...o }; if (n[id]) delete n[id]; else n[id] = true; return n; });
   const toggleLog = () => setGameLog(!gameLog);
+  const people = g.playerIds.map((id) => allPlayers.find((p) => p.id === id)).filter((p): p is Player => !!p);
+  /** A joint report needs every player's code, typed on this screen. */
+  const jointReady = joint && people.length > 0 && people.every((p) => jointOk[p.id]);
+  const toggleJoint = () => { if (!joint) setJointRun((r) => r + 1); setJoint(!joint); setJointOk({}); };
+  const jointWait = () => { if (joint && !jointReady) { toast('Enter every player code, or untick Unlock joint dashboard.'); return true; } return false; };
+  const opts = { gameLog, joint: jointReady };
   const pickPot = (k: PotCoding) => { setPotCoding(k); keep(KEEP.pot, k); };
   const handLabel = (h: (typeof g.hands)[number]) => {
     const w = [...new Set(h.winners.map((x) => name(x.playerId)))];
@@ -308,15 +361,18 @@ function ReportBody({ g }: { g: NonNullable<ReturnType<typeof useGame>> }) {
   const preview = (from: Element, title: string, load: () => Promise<Loaded>) => setPv({ from, title, load });
   const previewImgs = (e: React.MouseEvent, title: string, k: PngSet, hands?: ID[]) =>
     preview(e.currentTarget, title, async () => { const files = await render(k, hands); return { files, imgs: files.map((f) => URL.createObjectURL(f)) }; });
-  const previewHtml = (e: React.MouseEvent) =>
-    preview(e.currentTarget, 'Interactive Game Dashboard', async () => ({ html: await (await makeHtmlReport(g, allPlayers, settings, { gameLog })).file.text() }));
+  const previewHtml = (e: React.MouseEvent) => {
+    if (jointWait()) return;
+    preview(e.currentTarget, jointReady ? 'Joint Game Dashboard' : 'Interactive Game Dashboard', async () => ({ html: await (await makeHtmlReport(g, allPlayers, settings, opts)).file.text() }));
+  };
 
   /** Makes the report link (30 days) and copies it. The clipboard call starts inside the press; the link arrives when the publish is done. */
-  const copyLink = (): Promise<boolean> => {
+  const copyLink = (): Promise<boolean> | boolean => {
+    if (jointWait()) return false;
     let published = false;
-    const made = publishReport(g, allPlayers, st.settings, { gameLog }).then((link) => { published = true; setLinkMade(link); return link; });
+    const made = publishReport(g, allPlayers, st.settings, opts).then((link) => { published = true; setLinkMade(link); return link; });
     return copyLater('text/plain', made.then((l) => new Blob([l], { type: 'text/plain' }))).then(
-      () => { toast('Report link copied. It works for 30 days.'); return true; },
+      () => { toast(opts.joint ? 'Joint report link copied. It works for 30 days.' : 'Report link copied. It works for 30 days.'); return true; },
       (e: Error) => {
         toast(published ? 'Report link is ready. Copy was blocked, so select the link and copy it.' : `Report link did not save: ${e.message}`);
         return false;
@@ -420,6 +476,16 @@ function ReportBody({ g }: { g: NonNullable<ReturnType<typeof useGame>> }) {
                     <label className="felt-exp-tick"><input type="checkbox" checked={gameLog} aria-label="Include full action log" onChange={toggleLog} /><span>Include full action log</span></label>
                     <Tip k="expActionLogTick" />
                   </div>
+                  <div className="felt-exp-sub">
+                    <label className="felt-exp-tick"><input type="checkbox" checked={joint} aria-label="Unlock joint dashboard" onChange={toggleJoint} /><span>Unlock joint dashboard</span></label>
+                    <Tip k="expJointTick" />
+                  </div>
+                  <Fold open={joint}>
+                    <JointCodes key={jointRun} live={joint} people={people} ok={jointOk} onOk={(id) => setJointOk((o) => ({ ...o, [id]: true }))} />
+                    <Fold open={jointReady}>
+                      <div className="felt-exp-note sat-small felt-joint-ready">Joint report ready. Every player page is open to everyone with the link.</div>
+                    </Fold>
+                  </Fold>
                   {linkMade && (
                     <div className="felt-exp-note">
                       <span className="sat-cluster" style={{ ['--sat-gap' as string]: 'var(--sat-space-1)' }}><b>Report link</b><Help k="reportLink" /></span>

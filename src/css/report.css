@@ -39,6 +39,22 @@
 html[data-calm] .felt-exp-act, html[data-calm] .felt-exp-chev { transition-duration: 150ms; }
 html[data-motion-off] .felt-exp-act, html[data-motion-off] .felt-exp-chev, html[data-motion-off] .felt-exp-head { transition: none; }
 
+/* Unlock joint dashboard: one row per player under the tick. The open row grows its code boxes (Fold); a right code
+   lifts the boxes, turns them green and pops a check onto the row, then the row shrinks shut and the next one opens. */
+.felt-joint-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sat-space-2); width: 100%; min-height: 44px; padding: 0 var(--sat-space-3) 0 var(--exp-text); background: none; border: 0; font: inherit; color: var(--sat-text); text-align: left; cursor: pointer; }
+.felt-joint-head:disabled { cursor: default; opacity: 1; }
+.felt-joint-row[data-open="true"] .felt-joint-head { font-weight: 600; }
+.felt-joint-state { display: grid; place-items: center; min-width: 24px; color: var(--sat-pos); }
+.felt-joint-row[data-done="true"] .felt-joint-state > svg { animation: felt-joint-check 320ms cubic-bezier(0.23, 1, 0.32, 1) backwards; }
+@keyframes felt-joint-fade { from { opacity: 0; } }
+@keyframes felt-joint-check { from { opacity: 0; transform: scale(.5); } }
+.felt-joint-boxes { padding: var(--sat-space-1) var(--sat-space-3) 0 var(--exp-text); }
+.felt-joint .felt-boxes-cell { height: 48px; }
+.felt-joint .felt-boxes.is-ok .felt-boxes-cell { border-color: var(--sat-pos); color: var(--sat-pos); transition: border-color 200ms var(--sat-ease), color 200ms var(--sat-ease); }
+.felt-joint-ready { color: var(--sat-pos); }
+html[data-calm] .felt-joint-row[data-done="true"] .felt-joint-state > svg { animation: felt-joint-fade 150ms linear backwards; }
+html[data-motion-off] .felt-joint-row .felt-joint-state > svg, html[data-motion-off] .felt-joint .felt-boxes-cell { animation: none; transition: none; }
+
 /* Preview: grows out of the tapped element (WAAPI clip in Report.tsx), leaves by the back arrow, a swipe down or Escape. */
 .felt-pv { position: fixed; inset: 0; z-index: 95; display: flex; flex-direction: column; background: var(--sat-bg); outline: none; }
 .felt-pv-bar { display: flex; align-items: center; gap: var(--sat-space-2); padding: calc(env(safe-area-inset-top) + 8px) var(--sat-space-3) 8px var(--sat-space-2); touch-action: none; }

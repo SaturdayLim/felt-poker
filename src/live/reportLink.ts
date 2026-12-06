@@ -1,7 +1,7 @@
 /* Report links: chat apps on iPhone cannot run an HTML file, so a report can also live online, encrypted, for 30 days.
    The key stays in the link fragment and never reaches the server. Player pages keep their own code locks inside. */
 import type { Game, ID, Player, Settings } from '../types';
-import { buildReport, type ReportFile } from '../report/htmlReport';
+import { buildReport, type ReportFile, type ReportOpts } from '../report/htmlReport';
 import { newRoomId, newRoomKey, open, seal } from './crypto';
 import { pickDriver } from './host';
 
@@ -20,7 +20,7 @@ export const reportLinkOf = (gameId: ID): { link: string; expiresAt: number } | 
 };
 
 /** Puts the report online, or refreshes it under the same link and restarts the 30 days. */
-export async function publishReport(g: Game, players: Player[], settings: Settings, opts: { gameLog?: boolean } = {}): Promise<string> {
+export async function publishReport(g: Game, players: Player[], settings: Settings, opts: ReportOpts = {}): Promise<string> {
   const driver = pickDriver();
   if (!driver) throw new Error('The live link is not set up yet.');
   const uid = await driver.signIn();

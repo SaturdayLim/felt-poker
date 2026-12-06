@@ -13,7 +13,10 @@ export const MIN_REPORT_HANDS = 3;
 export const MIN_LOG_HANDS = 1;
 export const DATA_MARKER = '<!--FELT_REPORT_DATA-->';
 
-export interface ReportFile { model: TrialModel; locks: Record<string, LockBox> }
+/** `joint`: every player typed their code on the host phone to agree, so no player page is locked. */
+export interface ReportFile { model: TrialModel; locks: Record<string, LockBox>; joint?: boolean }
+/** `gameLog`: add the Game Log tab. `joint`: a joint report (every player page open, see ReportFile). */
+export interface ReportOpts { gameLog?: boolean; joint?: boolean }
 export interface PlayerCode { id: string; name: string; code: string }
 
 export const recordedHands = (g: Game) => g.hands.filter((h) => !h.missed && h.log).length;
@@ -32,9 +35,14 @@ export function fillTemplate(template: string, report: ReportFile, title: string
     .replace(/<title>[^<]*<\/title>/, () => `<title>${esc(title)} Report</title>`);
 }
 
-/** The model for one game, with every player page locked by that player's code. A player without a code gets a new one. */
-export async function buildReport(g: Game, players: Player[], settings?: Settings, opts: { gameLog?: boolean } = {}): Promise<{ report: ReportFile; codes: PlayerCode[] }> {
-  const model = buildModel({ players, games: [g], settings }, 0, opts);
+/** The model for one game, with every player page locked by that player's code. A player without a code gets a new one.
+    A joint report locks nothing: every player page, with the hidden cards each player entered, is open to the link. */
+export async function buildReport(g: Game, players: Player[], settings?: Settings, opts: ReportOpts = {}): Promise<{ report: ReportFile; codes: PlayerCode[] }> {
+  const model = buildModel({ players, games: [g], settings }, 0, { gameLog: opts.gameLog });
+  if (opts.joint) {
+    const codes = model.players.map((p) => ({ id: p.id, name: p.name, code: players.find((x) => x.id === p.id)?.code ?? '' }));
+    return { report: { model: { ...model, players: model.players.map((p) => ({ ...p, locked: false })) }, locks: {}, joint: true }, codes };
+  }
   const codes: PlayerCode[] = [];
   const locks: ReportFile['locks'] = {};
   for (const p of model.players) {
@@ -55,8 +63,8 @@ export async function loadTemplate(): Promise<string> {
   return res.text();
 }
 
-/** `gameLog`: add the Game Log tab (every hand with its action log). The host ticks it in Report.tsx. */
-export async function makeHtmlReport(g: Game, players: Player[], settings: Settings, opts: { gameLog?: boolean } = {}): Promise<{ file: File; codes: PlayerCode[] }> {
+/** `gameLog`: add the Game Log tab (every hand with its action log). `joint`: a joint report. The host ticks both in Report.tsx. */
+export async function makeHtmlReport(g: Game, players: Player[], settings: Settings, opts: ReportOpts = {}): Promise<{ file: File; codes: PlayerCode[] }> {
   const [template, built] = await Promise.all([loadTemplate(), buildReport(g, players, settings, opts)]);
   const html = fillTemplate(template, built.report, g.name);
   return { file: new File([html], reportFileName(g), { type: 'text/html' }), codes: built.codes };

@@ -92,6 +92,7 @@ export const HELP = {
   reducedMotion: { title: 'Reduced Motion', text: 'Activate to stop slides, bounces and flips.' },
   expDashboard: { title: 'Interactive Game Dashboard', text: ['1 interactive report file with awards, charts, stats and house rules.', 'Copy makes a link that works for 30 days. Each player opens their own page with a player code.', 'The eye shows the dashboard here.'] },
   expActionLogTick: { title: 'Include full action log', text: ['Adds a Game Log tab with every hand and its actions.', 'Anyone with the link can read it. It does not show hidden cards.'] },
+  expJointTick: { title: 'Unlock joint dashboard', text: ['A joint report opens every player page to everyone with the link. It also shows the hidden cards that each player entered.', 'Each player types their own code to agree. Copy and the eye work when every code is in.', 'Untick to lock the player pages again. The next Copy updates the same link.'] },
   expSnapshot: { title: 'Game summary snapshot', text: ['Images of the game. Tick the sets you want, then tap Share.', 'Each set is 3 images. The share sheet of the phone opens with all of them.', 'A tap on a preview image copies that image.'] },
   expSummary: { title: 'Summary', text: 'Ranked results with swing and awards, biggest pots and settle up.' },
   expDetails: { title: 'Details', text: 'Awards, stack size and pot sizes by street.' },

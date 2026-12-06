@@ -1,5 +1,10 @@
 /** Version history shown in Settings. Newest first. Add an entry and bump package.json "version" for each release. */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
+  { version: '1.16.0', date: '6 Dec 2026', notes: [
+    'Export, Interactive Game Dashboard: new tick, Unlock joint dashboard. Enter each player code. The tick turns from orange to blue when every code is in.',
+    'A joint report opens every player page and adds a Joint page in Players. It replays every hand with every entered card, from each seat.',
+    'Joint page: a 7-2 Bounty review. It shows the 7-2 hands dealt, played and bet, and what chasing the bounty won or lost.',
+  ] },
   { version: '1.15.0', date: '6 Dec 2026', notes: [
     'Fixed: a stack count typed while a hand is open no longer takes the chips in the pot twice. The count sheet says how many chips the player has in the pot. Count only the chips in front.',
     'Players can straddle after folds. A call or a raise before a player stops the straddle.',

@@ -8,7 +8,7 @@ Owner's 10-item list, split across 5 sessions (Felt sidebar section) plus this o
 - Items 3, 7: private card entries tied to a hand id (src/lib/privateCards.ts); sleeper straddle: only a call or raise ends the straddles (src/lib/hand.ts).
 - Item 5: Export Game Data, one Markdown file (src/report/dataMd.ts, Report.tsx row).
 - Items 8, 10: luck rating (src/report/luck.ts, `luck` / `luckPub`), sortable hand lists (`useHandSort`, `HandView.nets`).
-- Item 9: joint dashboard trial on branch claude/joint-dashboard-c0895e only, waiting for owner approval in its session. Not on main.
+- Item 9 (1.16.0): joint report approved by the owner and shipped (`src/report/joint.ts`, Export tick, Joint page). Open: a player with no code blocks the joint report (no Generate button on that row); Cards known counts seats with clashing entries.
 
 ## Earlier (20 Nov 2026): 1.14.0
 

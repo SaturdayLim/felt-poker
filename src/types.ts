@@ -206,8 +206,11 @@ export interface ChipMove {
 export interface StackCount {
   id: ID;
   playerId: ID;
+  /** Chips in front of the player when counted. */
   chips: number;
   at: number;
+  /** Counted while a hand was open: chips the player already had in that hand's pot (not in front of them). */
+  inPot?: number;
 }
 
 export interface Expense {

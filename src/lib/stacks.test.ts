@@ -124,3 +124,32 @@ describe('stackBounds and all-in room', () => {
     expect(shoveAt(roomFrom(undefined, { lo: 20, hi: 40 }, 0), 40)).toBe(true); // minimum raise 40 with nothing typed
   });
 });
+
+describe('count typed during an open hand', () => {
+  // A puts 12 in preflop (street closed at 12) and folds; B wins 24. The hand runs from 10 to 20.
+  const fold12: Hand = {
+    id: 'h1', n: 1, at: 10, endedAt: 20, pot: 24, winners: [{ playerId: 'B', amount: 24 }], board: [], shown: [],
+    log: { v: 1, mode: 'bets', dealt: ['A', 'B', 'C'], streets: { preflop: { bets: { A: 12, B: 12, C: 0 }, prev: {}, typed: {}, folded: ['A', 'C'], raisers: [], at: 12 } }, allInAt: {}, runs: 1, runCards: [], shown: {}, mucked: [], startedAt: 10 },
+  } as unknown as Hand;
+  const withCount = (c: { chips: number; at: number; inPot?: number }) => game({ hands: [fold12], counts: [{ id: 'k', playerId: 'A', ...c }] });
+  it('adds the chips already in the pot back, so the hand does not charge them twice', () => {
+    expect(estimateStacks(withCount({ chips: 188, at: 15, inPot: 12 })).stack.A).toBe(188);
+    expect(estimateStacks(withCount({ chips: 188, at: 25 })).stack.A).toBe(188);
+  });
+  it('older counts take the wagers on streets already closed', () => {
+    expect(estimateStacks(withCount({ chips: 188, at: 15 })).stack.A).toBe(188);
+    // the street was still open: Felt cannot tell, so the count stands as typed
+    expect(estimateStacks(withCount({ chips: 188, at: 11 })).stack.A).toBe(176);
+  });
+  it('a player not dealt in keeps the count as typed', () => {
+    const g = game({ hands: [fold12], playerIds: ['A', 'B', 'C', 'D'], counts: [{ id: 'k', playerId: 'D', chips: 150, at: 15 }] });
+    expect(estimateStacks(g).stack.D).toBe(150);
+  });
+  it('while the hand is still open, the count already allows for the chips in the pot', () => {
+    const open = game({ hands: [], counts: [{ id: 'k', playerId: 'A', chips: 188, at: 15, inPot: 12 }] });
+    expect(estimateStacks(open).stack.A).toBe(200);
+  });
+  it('stacks before the hand ignore a count typed during it', () => {
+    expect(estimateStacks(withCount({ chips: 188, at: 15, inPot: 12 }), 1).stack.A).toBe(200);
+  });
+});

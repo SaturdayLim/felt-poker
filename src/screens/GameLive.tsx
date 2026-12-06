@@ -12,6 +12,7 @@ import {
 } from '../lib/calc';
 import { buyInsEquivalent, duration, gameCaptionNarrow, inBB, runningLabel, money, timeLabel, units } from '../lib/format';
 import { estimateStacks, needsCount, stackLabel } from '../lib/stacks';
+import { openHandPot } from '../lib/openHand';
 import { gameRules } from '../lib/rules';
 import { RulesFields } from '../components/rules';
 import { LiveRow } from '../components/live';
@@ -173,10 +174,13 @@ export default function GameLive({ gameId, initialTab = 'players' }: { gameId: s
       {sheet?.k === 'count' && (() => {
         const v = est.stack[sheet.pid];
         const exact = !(est.spread[sheet.pid] > 0);
-        return <AmountSheet g={g} title={`Count ${name(sheet.pid)}`} label="Chips counted" tip="stackCount" initial={exact && v !== undefined ? Math.max(0, Math.round(v)) : null}
-          hint={exact ? 'The estimate is exact. A count still overrides it.' : `Estimate ${stackLabel(g, est, sheet.pid)}. The count makes it exact again.`}
+        // a hand is open: chips already in its pot are not in front of the player, so the count leaves them out
+        const open = openHandPot(g, sheet.pid);
+        const inPot = open?.chips ?? 0;
+        return <AmountSheet g={g} title={`Count ${name(sheet.pid)}`} label="Chips counted" tip="stackCount" initial={exact && v !== undefined ? Math.max(0, Math.round(v - inPot)) : null}
+          hint={inPot > 0 ? `Hand ${open!.n} is open. ${name(sheet.pid)} has ${units(inPot)} chips in the pot. Count only the chips in front.` : exact ? 'The estimate is exact. A count still overrides it.' : `Estimate ${stackLabel(g, est, sheet.pid)}. The count makes it exact again.`}
           cta="Save count" onClose={() => setSheet(null)}
-          onSave={(n) => { st.updateGame(g.id, (x) => { (x.counts ??= []).push({ id: uid(), playerId: sheet.pid, chips: n, at: Date.now() }); }); setSheet(null); toast(`${name(sheet.pid)} counted at ${units(n)} chips.`); }}>
+          onSave={(n) => { st.updateGame(g.id, (x) => { (x.counts ??= []).push({ id: uid(), playerId: sheet.pid, chips: n, at: Date.now(), ...(open ? { inPot } : {}) }); }); setSheet(null); toast(`${name(sheet.pid)} counted at ${units(n)} chips.`); }}>
           {isCash && <AddChips g={g} onAdd={(amt) => { st.addBuyIn(g.id, sheet.pid, amt); setSheet(null); toast(`${name(sheet.pid)} rebuys ${units(amt)} chips.`); }} />}
         </AmountSheet>;
       })()}

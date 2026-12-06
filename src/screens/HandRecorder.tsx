@@ -1,4 +1,5 @@
 import { PlayerName, openPlayer } from '../components/players';
+import { draftKey } from '../lib/openHand';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { useGame, useStore, usePlayerName } from '../store';
 import { back, backPlain, backTo, go } from '../router';
@@ -116,7 +117,6 @@ function resumeTarget(g: Game, st: RState): Target {
   const first = showdownOrder(g, st.log, lv).find((p) => !(st.shown[p]?.filter(Boolean).length === 2) && !st.log.mucked.includes(p));
   return lv.length > 1 && st.board.filter(Boolean).length === 5 && !st.skipReveal && first ? { kind: 'shown', p: first, ci: st.shown[first]?.[0] ? 1 : 0 } : null;
 }
-const draftKey = (gameId: string) => `felt-draft-${gameId}`;
 function readDraft(gameId: string, n: number): Draft | null {
   try {
     const d = JSON.parse(localStorage.getItem(draftKey(gameId)) ?? 'null') as Draft | null;

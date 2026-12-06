@@ -64,7 +64,7 @@ export const HELP = {
   archivePlayer: { title: 'Remove from the list', text: ['Past games and stats stay.', 'The player no longer shows when you start a game.'] },
   sendCount: { title: 'My final chip count', text: ['Count your chips when you leave or when the game ends.', 'The host sees your count and can change it.'] },
   palette: { title: 'Colours', text: ['Default: the Nightcap colours.', 'Custom: Nightcap makes every colour from these five.', 'Light theme and dark theme each keep their own five colours.', 'Accent: the one main action, the next box and the chip.', 'Up and Down: wins and losses.', 'The colours stay on this phone. A restore does not change them.'] },
-  stackCount: { title: 'Count', text: ['Chips in front of the player now.', 'The stack estimate starts again from this count.'] },
+  stackCount: { title: 'Count', text: ['Chips in front of the player now.', 'The stack estimate starts again from this count.', 'During a hand: count only the chips in front. Felt adds the chips the player already has in the pot.'] },
   missed: { title: 'Missed hand', text: ['Use it for a hand the table played and you did not log.', 'The button moves on. Each stack becomes a range of about 1 average pot.', 'Stats do not include missed hands.'] },
   blinds: { title: 'Blinds', text: ['SB and BB for this hand, in chips.', 'A change stays for the next hands of this game.'] },
   raiseBox: { title: 'Amount', text: ['The grey figure is the minimum.', 'Tap Bet or Raise with no amount to log the minimum.', 'The first digit replaces the grey figure.', 'The key says All-in when the amount is at or above the chips the player has left. It then logs all the chips left.'] },

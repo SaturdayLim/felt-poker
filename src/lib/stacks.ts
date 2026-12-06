@@ -13,9 +13,9 @@
    - a count typed in mid-game
    - an all-in with the amount typed in: that amount was the whole stack
    - clocking out: the stack resets to 0 (the count is real) */
-import type { Game, Hand, ID } from '../types';
+import type { Game, Hand, ID, StackCount, StreetName } from '../types';
 import { playerStatus, round2 } from './calc';
-import { bountyPay, bountyTotal, contributions, estAllIn, finalists, typedAllIn } from './hand';
+import { STREETS, bountyPay, bountyTotal, contributions, estAllIn, finalists, typedAllIn } from './hand';
 
 export interface StackEstimate {
   /** Chips in front of each player (best guess). */
@@ -60,7 +60,7 @@ export function estimateStacks(g: Game, beforeN?: number): StackEstimate {
     } else if (e.kind === 'count') {
       const c = g.counts![e.i];
       if (beforeN !== undefined && g.hands.some((h) => h.n >= beforeN && (h.endedAt ?? h.at) <= c.at)) continue;
-      stack[c.playerId] = c.chips;
+      stack[c.playerId] = countBase(g, c);
       spread[c.playerId] = 0;
     } else if (e.kind === 'out') {
       const c = g.cashOuts[e.i];
@@ -112,6 +112,23 @@ export function estimateStacks(g: Game, beforeN?: number): StackEstimate {
     }
   }
   return { stack, spread, complete: Object.values(spread).every((s) => !(s > 0)) };
+}
+
+/** The stack a count stands for, before the hand it falls in. A count typed while a hand was open (between the hand's
+    start and its save) saw only the chips in front of the player: what they had already put in that hand's pot was not
+    there. The hand is charged in full when it closes, after the count, so those chips go back on top of the count here.
+    A count saved since 1.15 carries `inPot` (read from the open hand). An older count takes the player's wagers on the
+    streets already closed when it was typed; a street still open adds nothing (Felt cannot tell). Without this, a count
+    during a hand charged the player twice for the chips already in the pot (Saturday cash, 5 Dec 2026). */
+export function countBase(g: Game, c: StackCount): number {
+  // read from the open hand: right while that hand is still open, and once it is saved
+  if (c.inPot !== undefined) return round2(c.chips + c.inPot);
+  const h = g.hands.find((x) => !x.missed && x.log && x.endedAt !== undefined && x.at <= c.at && c.at < x.endedAt && x.log.dealt.includes(c.playerId));
+  if (!h?.log) return c.chips;
+  let upTo: StreetName | undefined;
+  for (const st of STREETS) { const s = h.log.streets[st]; if (s?.at && s.at <= c.at) upTo = st; else break; }
+  if (!upTo) return c.chips;
+  return round2(c.chips + (contributions(g, h.log, h.log.button ?? h.dealerId, upTo)[c.playerId] ?? 0));
 }
 
 /** "~180-220" when there is a spread, "200" when exact. Rounded to the big blind; never below 0. */

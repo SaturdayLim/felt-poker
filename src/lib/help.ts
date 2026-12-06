@@ -118,6 +118,24 @@ export const HELP = {
   pfr: { title: 'PFR', text: 'PFR = hands where the player raised before the flop / hands dealt.' },
   wtsd: { title: 'WTSD', text: 'WTSD (went to showdown) = hands that ended with the player and 1 or more others still in / flops seen.' },
   wsd: { title: 'W$SD', text: 'W$SD (won money at showdown) = showdowns won in full or in part / showdowns reached.' },
+  luckRating: { title: 'Luck rating', text: [
+    'How lucky the cards ran, from 0 to 100. 50 = average luck.',
+    'It places luck in chips against the spread that the odds alone give. 84 or more: lucky by 1 standard deviation. 16 or less: unlucky by 1.',
+    'NA: fewer than 5 hands counted.',
+  ] },
+  luckChips: { title: 'Luck in chips', text: [
+    'Chips the cards won or lost against the odds.',
+    'At each new card (flop, turn, river), Felt calculates your share of the pot from all known cards. Unknown cards are random.',
+    'Luck = (share after the card - share before it) x the pot you can win at that time. The night total is the sum.',
+    'An all-in counts at its odds. AA against KK is about 82%: lose it, and the luck is -82% of the pot.',
+    'Bets after a card are decisions, not luck. They do not count.',
+  ] },
+  luck: { title: 'Luck', text: [
+    'A hand counts when your cards are known and you reach a showdown. A called all-in always reaches one.',
+    'Known cards: cards shown at the table. On your own page, your own entries count too. Compare uses only cards shown at the table.',
+    'Draws hit: turn and river cards that gave you a straight or a flush. Expected = the hits that your outs give. A draw counts in each hand with your cards known.',
+    'The odds use a fixed set of random boards, so the figures stay the same each time.',
+  ] },
 } as const satisfies Record<string, { title: string; text: string | readonly TipLine[] }>;
 
 export type HelpKey = keyof typeof HELP;

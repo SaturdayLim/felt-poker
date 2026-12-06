@@ -38,7 +38,7 @@ export function fillTemplate(template: string, report: ReportFile, title: string
 /** The model for one game, with every player page locked by that player's code. A player without a code gets a new one.
     A joint report locks nothing: every player page, with the hidden cards each player entered, is open to the link. */
 export async function buildReport(g: Game, players: Player[], settings?: Settings, opts: ReportOpts = {}): Promise<{ report: ReportFile; codes: PlayerCode[] }> {
-  const model = buildModel({ players, games: [g], settings }, 0, { gameLog: opts.gameLog });
+  const model = buildModel({ players, games: [g], settings }, 0, { gameLog: opts.gameLog, joint: opts.joint });
   if (opts.joint) {
     const codes = model.players.map((p) => ({ id: p.id, name: p.name, code: players.find((x) => x.id === p.id)?.code ?? '' }));
     return { report: { model: { ...model, players: model.players.map((p) => ({ ...p, locked: false })) }, locks: {}, joint: true }, codes };

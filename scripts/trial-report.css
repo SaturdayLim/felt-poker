@@ -367,3 +367,26 @@
 /* Settings: one section per rule group; the name and its tip left, the value right */
 .felt-row .trial-rule-name { flex: 0 0 auto; display: inline-flex; justify-content: flex-start; font-weight: 500; align-items: center; gap: var(--sat-space-2); white-space: nowrap; }
 .trial-rule-value { flex: 1 1 auto; min-width: 0; text-align: right; font-size: var(--sat-fs-small); font-variant-numeric: tabular-nums; }
+
+/* Joint page (joint report only): odds rows at each street start, one row per action, each seat's view under it */
+.trial-chip-joint { gap: 6px; }
+.trial-joint-glyph { flex: none; }
+.trial-jodds { display: grid; gap: 4px; padding: 4px 0 8px; }
+.trial-jodds-row { display: grid; grid-template-columns: minmax(0, 96px) auto minmax(40px, 1fr) 40px; align-items: center; gap: 8px; font-size: var(--sat-fs-small); }
+.trial-jodds-row.is-best { font-weight: 700; }
+.trial-jodds-row > b { text-align: right; }
+.trial-jbar { height: 6px; border-radius: 3px; background: var(--sat-well); overflow: hidden; }
+.trial-jbar > i { display: block; height: 100%; border-radius: 3px; background: var(--sat-accent); transition: width 300ms var(--sat-ease); }
+.trial-jodds-row.is-best .trial-jbar > i { background: var(--sat-pos); }
+.trial-jact { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 0; border: 0; background: none; font: inherit; font-size: var(--sat-fs-small); color: var(--sat-text); text-align: left; cursor: pointer; }
+.trial-jact-t { flex: 1; min-width: 0; }
+.trial-jact-odds { width: 40px; flex: none; text-align: right; color: var(--sat-muted); }
+.trial-jact.is-open .trial-jact-t { font-weight: 600; }
+.trial-jdot { width: 10px; height: 10px; flex: none; border-radius: 50%; background: var(--g, var(--sat-muted)); }
+.trial-jdot.is-green, .trial-jgrade.is-green { --g: var(--sat-pos); }
+.trial-jdot.is-blue, .trial-jgrade.is-blue { --g: var(--trial-s1); }
+.trial-jdot.is-red, .trial-jgrade.is-red { --g: var(--sat-neg); }
+.trial-jgrade { color: var(--g); font-weight: 600; }
+.trial-jgrow.is-on { grid-template-rows: 1fr; opacity: 1; }
+.trial-jviews { display: grid; gap: 6px; margin: 0 0 8px; padding: 8px 0 8px 12px; border-left: 2px solid var(--sat-line-strong); font-size: var(--sat-fs-small); }
+.trial-jview { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }

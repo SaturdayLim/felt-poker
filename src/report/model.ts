@@ -4,7 +4,7 @@
 import type { Card, Game, HandLog, ID, Player, StreetName } from '../types';
 import { playerSummary, type PlayerSummary } from '../lib/stats';
 import { estimateStacks, exactStacks } from '../lib/stacks';
-import { STREETS, STREET_CARDS, rowOrder, bountyPay, bountyTotal, contributions, defaultAct, inAtEnd, replayStreet, pfr, takedown, vpip, wentToShowdown } from '../lib/hand';
+import { STREETS, STREET_CARDS, rowOrder, bountyPay, bountyTotal, contributions, inAtEnd, replayStreet, pfr, takedown, vpip, wentToShowdown } from '../lib/hand';
 import { RANKS, bestHand } from '../lib/cards';
 import { dateLabel, gameTitle, money, runningMs } from '../lib/format';
 import { gameRules } from '../lib/rules';
@@ -15,6 +15,7 @@ import { playerResult, suggestTransfers } from '../lib/calc';
 import { gameLedger, type LedgerRow } from './ledger';
 import { lineText, positionMap, positionsFor, streetLines, type LogAct, type LogLine } from './logText';
 import { handSpot, nightLuck, spotLuck, type Luck, type Spot, type SpotLuck } from './luck';
+import { buildJoint, streetActs, type JointModel } from './joint';
 
 /** A table position: BTN, SB, BB, then UTG, UTG+1 and so on round to HJ and CO (see `positionNames`). */
 export type Pos = string;
@@ -92,6 +93,8 @@ export interface TrialModel {
   seatsN: number;
   /** The full game log, only when the host ticked it for the report. */
   log?: HandView[];
+  /** Joint report only (every player agreed): every hand with every known card (src/report/joint.ts). Absent otherwise. */
+  joint?: JointModel;
   hands: number; minutes: number; medianSec: number; players4: number;
   pots: { n: number; pot: number; winners: string[]; street: string }[];
   reach: { preflop: number; flop: number; turn: number; river: number; showdown: number };
@@ -179,25 +182,7 @@ export function handView(g: Game, h: Game['hands'][number], name: (id: ID) => st
     if (!s) continue;
     let segs: LogLine[] = [];
     if (L.mode === 'bets' && s.acts) {
-      const rp = replayStreet(g, L, st, stacks);
-      const acts: LogAct[] = [];
-      for (let r = 0; r < rp.cols; r++) {
-        for (const p of rp.order) {
-          const c = rp.cells[p]?.[r];
-          if (!c || c.post || !c.needed) continue;
-          const a = c.act ?? (c.implied ? (s.partial ? { k: 'call' as const } : defaultAct(c.toCall)) : null);
-          if (!a) continue;
-          const dark = !!(a as { dark?: boolean }).dark;
-          const who = { pid: p, pos: pos[p] ?? '', name: name(p), c: g.playerIds.indexOf(p) < 0 ? undefined : g.playerIds.indexOf(p) };
-          if (a.k === 'fold') acts.push({ ...who, k: 'fold', amount: 0 });
-          else if (st === 'preflop' && rp.straddles.includes(p) && c.canStraddle && c.act) acts.push({ ...who, k: 'straddle', amount: c.amount });
-          else if (a.k === 'allin' && c.amount <= c.high && c.high > 0) acts.push({ ...who, k: 'call', amount: c.amount, dark, allin: true, est: !!(a as { est?: boolean }).est });
-          else if (a.k === 'allin') acts.push({ ...who, k: 'allin', amount: c.amount, dark, est: !!(a as { est?: boolean }).est });
-          else if (c.amount > c.high) acts.push({ ...who, k: c.high > 0 ? 'raise' : 'bet', amount: c.amount, dark });
-          else if (c.toCall > 0) acts.push({ ...who, k: 'call', amount: c.amount, dark, allin: c.amount < c.high });
-          else acts.push({ ...who, k: 'check', amount: 0, dark });
-        }
-      }
+      const acts: LogAct[] = streetActs(g, L, st, stacks, pos, name).map((x) => x.act);
       segs = streetLines(acts, inAtEnd(L, st).length, named);
     } else {
       // an older log or a pot count: the wagers and the folds, without the order
@@ -222,7 +207,8 @@ export function handView(g: Game, h: Game['hands'][number], name: (id: ID) => st
   };
 }
 
-export function buildModel(backup: { players: Player[]; games: Game[]; settings?: Settings }, gameIndex = 0, opts: { gameLog?: boolean } = {}): TrialModel {
+/** `gameLog`: add the Game Log. `joint`: add the joint analysis (a joint report only, src/report/joint.ts). */
+export function buildModel(backup: { players: Player[]; games: Game[]; settings?: Settings }, gameIndex = 0, opts: { gameLog?: boolean; joint?: boolean } = {}): TrialModel {
   const name = (id: ID) => backup.players.find((p) => p.id === id)?.name ?? id;
   const g = backup.games[gameIndex];
   const hands = g.hands.filter((h) => !h.missed && h.log);
@@ -376,6 +362,7 @@ export function buildModel(backup: { players: Player[]; games: Game[]; settings?
     title: gameTitle(g),
     sub: `(${g.sb}/${g.bb} * ${money(g.unitValue, g.currency)} ${g.type === 'tournament' ? 'Tournament' : 'Cash'})`,
     positions, seatsN, log: opts.gameLog ? [...views.values()] : undefined,
+    ...(opts.joint ? { joint: buildJoint(g, hands, name, checkCards, backup.settings) } : {}),
     hands: hands.length, minutes: Math.round((runningMs(g) ?? 0) / 60000),
     medianSec: secs[Math.floor(secs.length / 2)] ?? 0, players4: dealtN,
     pots: hands.map((h) => ({ n: h.n, pot: h.pot, winners: h.winners.map((w) => name(w.playerId)), street: STREET_LABEL[wonAt(h.log!)] })),

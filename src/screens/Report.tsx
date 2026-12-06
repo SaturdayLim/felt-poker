@@ -7,13 +7,14 @@ import { Caption, Empty, Header, Help, Icon, toast } from '../components/ui';
 import { loadReportFonts } from '../report/canvas';
 import { actionsCsv, handsCsv, ledgerCsv, outputName, playersCsv, type PotCoding } from '../report/csv';
 import { PNG_SETS, renderPngParts, type PngSet } from '../report/pngSets';
-import { canvasToFile, shareFiles, textFile } from '../report/share';
+import { canvasToFile, downloadFiles, shareFiles, textFile } from '../report/share';
+import { gameDataMd } from '../report/dataMd';
 import { MIN_LOG_HANDS, MIN_REPORT_HANDS, logReady, makeHtmlReport, recordedHands, reportReady } from '../report/htmlReport';
 import { useResolvedTheme } from '../theme';
 import { calm, DRAWER, motionOff } from '../lib/motion';
 import type { ID } from '../types';
 
-type Choice = 'html' | 'png' | 'log' | 'csv';
+type Choice = 'html' | 'png' | 'log' | 'csv' | 'md';
 type Snap = 'summary' | 'detailed' | 'playstyle';
 
 /** Choices kept on this phone (not in the game, not in a backup). */
@@ -21,7 +22,7 @@ const KEEP = { pot: 'felt-report-potcoding' };
 function readKept<T>(key: string, fallback: T): T { try { const v = localStorage.getItem(key); return v ? (JSON.parse(v) as T) : fallback; } catch { return fallback; } }
 function keep(key: string, v: unknown) { try { localStorage.setItem(key, JSON.stringify(v)); } catch { /* private mode: the choice lasts for this visit only */ } }
 
-type ExpKey = 'expDashboard' | 'expActionLogTick' | 'expSnapshot' | 'expSummary' | 'expDetails' | 'expPlaystyle' | 'expLog' | 'expData' | 'expPlayers' | 'expHand' | 'expActions' | 'expLedger';
+type ExpKey = 'expDashboard' | 'expActionLogTick' | 'expSnapshot' | 'expSummary' | 'expDetails' | 'expPlaystyle' | 'expLog' | 'expData' | 'expMd' | 'expPlayers' | 'expHand' | 'expActions' | 'expLedger';
 const Tip = ({ k }: { k: ExpKey }) => <Help k={k} />;
 
 /** Copies inside the press: the clipboard call starts now and the data arrives later, which iOS Safari allows.
@@ -386,6 +387,15 @@ function ReportBody({ g }: { g: NonNullable<ReturnType<typeof useGame>> }) {
     return r !== 'cancelled';
   };
 
+  /** Export Game Data: one Markdown file with every recorded fact of the game. */
+  const mdFile = () => textFile(gameDataMd(g, name, settings), outputName(g, 'data', 'md'), 'text/markdown');
+  const shareMd = async () => {
+    const r = await shareFiles([mdFile()], `${g.name} data`);
+    if (r === 'downloaded') toast('File saved to Downloads');
+    return r !== 'cancelled';
+  };
+  const downloadMd = () => { downloadFiles([mdFile()]); toast('File saved to Downloads'); return true; };
+
   const note = (what: string, min = MIN_REPORT_HANDS) => <div className="felt-exp-note sat-small">{what} needs a closed game with at least {min} recorded {min === 1 ? 'hand' : 'hands'}. This game has {recordedHands(g)}.</div>;
 
 
@@ -497,6 +507,15 @@ function ReportBody({ g }: { g: NonNullable<ReturnType<typeof useGame>> }) {
                 </div>
               ))}
             </Fold>
+          </div>
+
+          <div className="felt-exp-opt">
+            <Head tier={tier} setTier={setTier} k="md" label="Export Game Data" tip="expMd">
+              <div className="felt-exp-act" data-on={tier === 'md'} {...(tier === 'md' ? {} : { inert: '' })}>
+                <ActBtn icon="share" label="Share" onAct={shareMd} />
+                <ActBtn icon="download" label="Download" onAct={downloadMd} />
+              </div>
+            </Head>
           </div>
         </div>
       </div>

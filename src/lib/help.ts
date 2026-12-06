@@ -98,6 +98,7 @@ export const HELP = {
   expPlaystyle: { title: 'Playstyle', text: 'Style map, hand progression and pot sizes by winner.' },
   expLog: { title: 'Full Action Log', text: ['Every action of the hands you tick, 1 image for each hand.', 'The eye shows one hand. Share opens the share sheet of the phone with all ticked hands.', 'Nightcap asks first when the share holds more than 10 images.'] },
   expData: { title: 'Full Data', text: ['CSV files for a spreadsheet. Tick the files you want, then tap Share.', 'No file includes private cards.'] },
+  expMd: { title: 'Export Game Data', text: ['1 Markdown file with every recorded fact of the game: header, players, event ledger, every hand and a stack check for each hand.', 'Use it as 1 source to find a fault. It shows only cards shown at the table, never private cards.', 'Share opens the share sheet of the phone. Download saves the file.'] },
   expPlayers: { title: 'Players', text: 'One row per player: buy-ins, cash-out, result, time played, hands won and chips put in.' },
   expHand: { title: 'Hands', text: ['One row per hand: start time, end time, duration, button, final pot, winners, board and street results.', 'Pot coding: Street won gives each pot to the street where it was won. Player won gives it to the winner.'] },
   expActions: { title: 'Action log', text: ['One row per action: hand, street, player, position, action and amount.', 'Amount is the street total after the action. Chips added is what the action put in.'] },

@@ -9,6 +9,12 @@ export async function shareFiles(files: File[], title: string): Promise<'shared'
       if ((e as DOMException).name === 'AbortError') return 'cancelled';
     }
   }
+  downloadFiles(files);
+  return 'downloaded';
+}
+
+/** Save files to the phone or computer, with no share sheet. */
+export function downloadFiles(files: File[]): void {
   for (const f of files) {
     const url = URL.createObjectURL(f);
     const a = document.createElement('a');
@@ -19,7 +25,6 @@ export async function shareFiles(files: File[], title: string): Promise<'shared'
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 4000);
   }
-  return 'downloaded';
 }
 
 export function canvasToFile(canvas: HTMLCanvasElement, name: string): Promise<File> {

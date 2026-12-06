@@ -21,6 +21,7 @@ import {
 } from '../lib/hand';
 import { bustedAfterSave, estimateStacks, exactStacks, needsCount, roomFrom, type Room, shoveAt, stackBounds } from '../lib/stacks';
 import { gameRules } from '../lib/rules';
+import { draftFor, draftWith, ownCards, privateWith, type PrivDraft } from '../lib/privateCards';
 import type { Act, Card, Game, Hand, HandLog, ID, StreetName } from '../types';
 
 /* Hand recorder, one tab per stage in the order things happen at the table:
@@ -228,8 +229,9 @@ export default function HandRecorder({ gameId, handId }: { gameId: string; handI
     if (!el || !ready) return;
     return installSwipeBack(el, () => backPlain(leaveTo.current), readOnly ? 'slide' : 'morph');
   }, [ready, readOnly]);
-  /** Cards entered through Player cards before the hand is saved. They join the hand when it saves. */
-  const [extraPriv, setExtraPriv] = useState<Record<ID, Card[]>>({});
+  /** Cards entered through Player cards before the hand is saved. They join the hand when it saves. The new-hand
+      recorder stays on screen for the next hand, so the entry is tied to its hand id and never carries over. */
+  const [privDraft, setPrivDraft] = useState<PrivDraft | null>(null);
   // load the private cards already saved for that player in this hand
   useEffect(() => {
     if (!existing || !cardsFor) return;
@@ -328,6 +330,7 @@ export default function HandRecorder({ gameId, handId }: { gameId: string; handI
   const log = st.log;
   const set = (patch: Partial<RState>) => setSt({ ...st, ...patch });
   const mineCards = (st.mine ?? []).filter(Boolean) as Card[];
+  const extraPriv = draftFor(privDraft, st.id);
   const street = isStreet(st.tab) ? st.tab : null;
   const replay: Replay | null = street && log.streets[street]?.acts ? replayStreet(g, log, street, stacks) : null;
   const live = finalists(log);
@@ -544,6 +547,7 @@ export default function HandRecorder({ gameId, handId }: { gameId: string; handI
     setDealt(d); setButton(b); setSb(String(fg.sb)); setBb(String(fg.bb));
     const fresh = freshState(fg, n, d, b, stacksRef.current);
     setSt(fresh);
+    setPrivDraft(null);
     setSel(replayStreet(fg, fresh.log, 'preflop', stacksRef.current).next);
     setTarget(null); setTyped('');
     window.scrollTo(0, 0);
@@ -568,7 +572,7 @@ export default function HandRecorder({ gameId, handId }: { gameId: string; handI
         if (h) h.private = privateWith(h.private, p, cards);
       });
     } else {
-      setExtraPriv((x) => ({ ...x, [p]: cards }));
+      setPrivDraft((x) => draftWith(x, st.id, p, cards));
       // the host overrides what the player sent for this hand
       dropInbox(g.id, p, st.n).catch(() => undefined);
     }
@@ -709,7 +713,7 @@ export default function HandRecorder({ gameId, handId }: { gameId: string; handI
     if (ri?.range && ri.high > 0 && selCell.toCall > 0 && selCell.amount + selCell.toCall >= ri.high) { act(sel.p, sel.r, mark(allInAct(sel.p, ri))); return; }
     act(sel.p, sel.r, mark({ k: 'call' }));
   };
-  // Preflop the toggle is Straddle: first to act only (or next after straddles), at the minimum raise.
+  // Preflop the toggle is Straddle: only while every action before is a fold or a straddle, at the minimum raise.
   // After the flop it is Dark: a mark only.
   const isPre = street === 'preflop';
   const toggleDark = () => {
@@ -846,7 +850,7 @@ export default function HandRecorder({ gameId, handId }: { gameId: string; handI
         <CardEntrySheet players={log.dealt} name={name} edge onClose={() => setAskCards(false)} onSave={savePlayerCards}
           entered={[...new Set([...Object.keys({ ...(existing?.private ?? {}), ...extraPriv }), ...inboxFor(g.id, st.n), ...(me && mineCards.length === 2 ? [me] : [])])]}
           revealed={shownCards()}
-          own={me ? { id: me, code: allPlayers.find((x) => x.id === me)?.code, cards: extraPriv[me] ?? (mineCards.length === 2 ? mineCards : existing?.private?.[me]) } : undefined}
+          own={me ? { id: me, code: allPlayers.find((x) => x.id === me)?.code, cards: ownCards(extraPriv, mineCards, existing?.private, me) } : undefined}
           blocked={[...used]} />
       )}
       <div ref={dock} className="sat-bottombar sat-glass-2 felt-rec-dock">
@@ -945,13 +949,6 @@ function tabDone(log: HandLog, t: Tab, ended: boolean) {
   if (t === 'setup') return true;
   if (t === 'showdown') return ended;
   return !!log.streets[t]?.at;
-}
-
-/** The hand's private cards with one player's cards set (or removed when empty). */
-function privateWith(cur: Record<ID, Card[]> | undefined, p: ID | null, cards: Card[]): Record<ID, Card[]> | undefined {
-  const out = { ...(cur ?? {}) };
-  if (p) { if (cards.length) out[p] = cards; else delete out[p]; }
-  return Object.keys(out).length ? out : undefined;
 }
 
 function targetLabel(t: Exclude<Target, null>, name: (id: ID) => string) {
@@ -1175,7 +1172,7 @@ function ActionTable({ g, log, street, replay, sel, stacks, counting, name, onPi
 /** Choices for the selected box: Call (Check when nothing is owed), Fold, or an amount (the street total they bet
     or raised to). The Bet or Raise key says All-in when the typed amount is at or above the chips the player has
     left; a press then logs an all-in for the chips left. The boxes show these as C, F, the number and All-in. The
-    amount has its own field with a backspace key inside it. Straddle (preflop, first to act only) or Dark (after
+    amount has its own field with a backspace key inside it. Straddle (preflop, only behind folds and straddles) or Dark (after
     the flop) marks a blind action. Raising is greyed out when nobody else is left to answer it. A raise under the
     house minimum shows the minimum, with the call and the minimum raise as one-tap fixes. */
 /** A key word that changes in place: the faces share one cell (the widest sets the size) and cross-fade. */

@@ -34,6 +34,9 @@ const a = (who: string, k: LogAct['k'], amount = 0): LogAct => { const [pos, nam
 const text = (acts: LogAct[], left: number, named = new Set<string>()) => streetLines(acts, left, named).map(lineText);
 
 describe('streetLines', () => {
+  it('reads a sleeper straddle after folds', () => {
+    expect(text([a('Al', 'straddle', 4), a('Eve', 'fold'), a('Mike', 'straddle', 8)], 5)).toEqual(['UTG (Al) straddles to 4.', 'HJ (Eve) folds.', 'CO (Mike) straddles to 8.']);
+  });
   it('writes the position first, one, two and three players', () => {
     expect(text([a('Nic', 'raise', 4)], 2)).toEqual(['BB (Nic) raises to 4.']);
     expect(text([a('Ben', 'check'), a('Mike', 'check')], 2)).toEqual(['SB (Ben) and CO (Mike) check.']);

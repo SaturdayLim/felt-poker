@@ -445,7 +445,9 @@ export function newLog(g: Game, dealt: ID[], mode: 'bets' | 'count', button?: ID
    - Each action remembers the bet it answered. When an earlier change moves that bet, the action is
      dropped and its box shows empty again.
    - A dark (blind) action carries a shut-eye mark. Preflop, a dark raise is a straddle: the player
-     gets another turn later, like the big blind. */
+     gets another turn later, like the big blind. A player may straddle while every action before
+     them preflop is a fold or a straddle (a sleeper straddle wakes up after folds). A call or a
+     raise ends the straddles. */
 
 export interface Cell {
   /** The player has a decision in this box. */
@@ -467,7 +469,7 @@ export interface Cell {
   inc: number;
   /** Someone else could still answer a bet or raise from this box (not everyone else folded or all-in). */
   canRaise: boolean;
-  /** Preflop first-to-act box (or the next one after straddles): a dark raise here is a straddle. */
+  /** Preflop column-1 box with only folds and straddles before it: a dark raise here is a straddle. */
   canStraddle: boolean;
 }
 
@@ -542,7 +544,8 @@ export function replayStreet(g: Game, log: HandLog, street: StreetName, stacks?:
   const waitingSet = new Set<ID>();
   const maxStored = Math.max(0, ...Object.values(acts).map((a) => a.length));
   let lastCol = 0;
-  // straddles come first: once someone in column 1 acts normally (or has not acted yet), no more straddles
+  // straddles come first: a fold keeps them open (a sleeper straddle can wake up behind folds); once someone
+  // in column 1 calls or raises (or has not acted yet), no more straddles
   let straddleOpen = street === 'preflop';
   for (let r = 0; r < 16; r++) {
     let any = false;
@@ -569,15 +572,14 @@ export function replayStreet(g: Game, log: HandLog, street: StreetName, stacks?:
       cell.act = a;
       if (a) (kept[p] ??= [])[r] = a;
       if (!a) {
-        if (r === 0) straddleOpen = false;
-        if (!closed) { waitingSet.add(p); waiting.push({ p, r }); continue; }
+        if (!closed) { if (r === 0) straddleOpen = false; waitingSet.add(p); waiting.push({ p, r }); continue; }
         a = src.partial ? { k: 'call' } : defaultAct(owe);
         cell.implied = true;
       }
-      // a dark raise by the first to act before the flop is a straddle: like a blind, the player gets a
-      // turn later. A raise needs someone left to answer it; with nobody, it counts as a call.
+      // a dark raise before the flop with only folds and straddles before it is a straddle: like a blind,
+      // the player gets a turn later. A raise needs someone left to answer it; with nobody, it counts as a call.
       const straddle = canStraddle && !!a.dark && (a.k === 'bet' || a.k === 'allin') && othersCanBet;
-      if (r === 0 && !straddle) straddleOpen = false;
+      if (r === 0 && !straddle && a.k !== 'fold') straddleOpen = false;
       if (!othersCanBet && a.k === 'bet') { a = { ...a, k: 'call' }; if (cell.act) cell.act = a; }
       if (straddle) straddles.push(p); else acted.add(p);
       const rm = roomOf(p);

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Act, Game, Hand, HandLog } from '../types';
 import { handStats } from './calc';
+import { handSteps } from './replay';
 import { estAllIn, typedAllIn, isTakedown, bountyQualifiers, bountyWinner, is27, lostChips, minRaiseTo, partlyRecorded, unknownBoxes, actionClosed, closeStreet, contributions, fillBefore, finalists, inAtEnd, inAtStart, newBoxLog, newLog, openStreet, openStreetBoxes, pfr, potTotal, replayStreet, resolve, rowOrder, setAct, setStreetPot, streetOrder, switchRuns, takedown, tapPlayer, typeBet, vpip, wentToShowdown } from './hand';
 
 const ids = ['CY', 'Edwin', 'Mike', 'Fabian', 'Everett'];
@@ -387,6 +388,58 @@ describe('action boxes', () => {
     expect(rp.cells.Nic[0].canStraddle).toBe(true); // next in the chain may re-straddle
     log = setAct(g, log, 'preflop', 'Nic', 0, { k: 'call' }, stacks);
     expect(replayStreet(g, log, 'preflop', stacks).cells.Bel[0].canStraddle).toBe(false); // chain broken
+  });
+
+  it('a sleeper straddle wakes up behind folds: CO may straddle after UTG straddles and the rest fold', () => {
+    const g = g6();
+    // Nat (UTG) straddles to 4, Ev folds: Nic (CO) still has the straddle option
+    let log = newBoxLog(g, six, 'Bel', stacks);
+    log = setAct(g, log, 'preflop', 'Nat', 0, { k: 'bet', to: 4, dark: true }, stacks);
+    log = setAct(g, log, 'preflop', 'Ev', 0, { k: 'fold' }, stacks);
+    let rp = replayStreet(g, log, 'preflop', stacks);
+    expect(rp.cells.Nic[0].canStraddle).toBe(true);
+    log = setAct(g, log, 'preflop', 'Nic', 0, { k: 'bet', to: 8, dark: true }, stacks);
+    rp = replayStreet(g, log, 'preflop', stacks);
+    expect(rp.straddles).toEqual(['Nat', 'Nic']);
+    expect(rp.street.raisers).toEqual([]);
+    expect(rp.high).toBe(8);
+    expect(rp.cells.Bel[0].canStraddle).toBe(true); // the button may straddle again
+    // the replay and the action log read both straddles, with the fold between them
+    expect(handSteps(g, log, stacks).filter((x) => x.k !== 'sb' && x.k !== 'bb').map((x) => [x.pid, x.k, x.to])).toEqual([['Nat', 'straddle', 4], ['Ev', 'fold', 0], ['Nic', 'straddle', 8]]);
+    // the straddlers get a later turn: everyone else calls, then Nat and Nic act again
+    log = setAct(g, log, 'preflop', 'Bel', 0, { k: 'call' }, stacks);
+    for (const p of ['Gab', 'Clar']) log = setAct(g, log, 'preflop', p, 1, { k: 'call' }, stacks);
+    rp = replayStreet(g, log, 'preflop', stacks);
+    expect(rp.next).toEqual({ p: 'Nat', r: 1 });
+    expect(rp.cells.Nat[1].toCall).toBe(4);
+    expect(rp.waiting.map((w) => w.p)).toEqual(['Nat', 'Nic']); // both straddlers have a later turn, UTG first
+    log = setAct(g, log, 'preflop', 'Nat', 1, { k: 'call' }, stacks);
+    rp = replayStreet(g, log, 'preflop', stacks);
+    expect(rp.next).toEqual({ p: 'Nic', r: 1 });
+    expect(rp.cells.Nic[1].toCall).toBe(0);
+    // a sleeper straddle with no straddle before it: UTG folds, UTG+1 straddles
+    let l2 = newBoxLog(g, six, 'Bel', stacks);
+    l2 = setAct(g, l2, 'preflop', 'Nat', 0, { k: 'fold' }, stacks);
+    l2 = setAct(g, l2, 'preflop', 'Ev', 0, { k: 'bet', to: 4, dark: true }, stacks);
+    expect(replayStreet(g, l2, 'preflop', stacks).straddles).toEqual(['Ev']);
+  });
+
+  it('a call before CO ends the straddles: a dark raise from CO is a plain raise', () => {
+    const g = g6();
+    let log = newBoxLog(g, six, 'Bel', stacks);
+    log = setAct(g, log, 'preflop', 'Nat', 0, { k: 'bet', to: 4, dark: true }, stacks);
+    log = setAct(g, log, 'preflop', 'Ev', 0, { k: 'call' }, stacks);
+    let rp = replayStreet(g, log, 'preflop', stacks);
+    expect(rp.cells.Nic[0].canStraddle).toBe(false);
+    log = setAct(g, log, 'preflop', 'Nic', 0, { k: 'bet', to: 8, dark: true }, stacks);
+    rp = replayStreet(g, log, 'preflop', stacks);
+    expect(rp.straddles).toEqual(['Nat']);
+    expect(rp.street.raisers).toEqual(['Nic']);
+    // a raise before CO does the same
+    let l2 = newBoxLog(g, six, 'Bel', stacks);
+    l2 = setAct(g, l2, 'preflop', 'Nat', 0, { k: 'fold' }, stacks);
+    l2 = setAct(g, l2, 'preflop', 'Ev', 0, { k: 'bet', to: 6 }, stacks);
+    expect(replayStreet(g, l2, 'preflop', stacks).cells.Nic[0].canStraddle).toBe(false);
   });
 
   it('the last live player cannot reopen the action against nobody', () => {

@@ -1,5 +1,15 @@
 /** Version history shown in Settings. Newest first. Add an entry and bump package.json "version" for each release. */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
+  { version: '1.15.0', date: '6 Dec 2026', notes: [
+    'Fixed: a stack count typed while a hand is open no longer takes the chips in the pot twice. The count sheet says how many chips the player has in the pot. Count only the chips in front.',
+    'Players can straddle after folds. A call or a raise before a player stops the straddle.',
+    'A new hand starts with no cards for the host. Cards from the last hand do not carry over.',
+    'Player view, Table: a new eye button, Leave cards open, keeps your own cards face up on this phone. Big pips makes the face-up cards larger.',
+    'Table: Back and the other controls are 44 px. No bar covers them.',
+    'Export has a new row, Export Game Data. It saves one Markdown file with the players, the event ledger, every hand and a stack check for each hand. Private cards never go in it.',
+    'Reports: each player page shows a Luck rating from 0 to 100 and the luck in chips. 50 is average luck. Compare has a Luck rating row, from cards shown at the table only.',
+    'Reports: tap Hand, Result or Pot above a hand list to sort it. Tap again to reverse the order.',
+  ] },
   { version: '1.14.0', date: '20 Nov 2026', notes: [
     'Gameplay critique: a recommended bet or raise never passes the chips a player has. With the stack known, the answer says All-in for that amount. An all-in is never graded as too small.',
     'Gameplay critique: a check with a strong hand, followed by a raise or a call when a player bets, is graded green as a Good trap.',

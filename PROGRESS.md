@@ -1,6 +1,16 @@
 # Nightcap: progress
 
-## Latest (20 Nov 2026): 1.14.0
+## Latest (6 Dec 2026): 1.15.0
+
+Owner's 10-item list, split across 5 sessions (Felt sidebar section) plus this one.
+- Item 4 (here): stack counts typed during an open hand were charged twice (Saturday cash, 5 Dec). `StackCount.inPot` from the open draft (`openHandPot`, src/lib/openHand.ts); `countBase` adds it back, older counts add wagers on streets closed before the count. Call logic and 7-2 bounty verified clean (1,229 actions, 87 pots, 11 bounty payments). Report: trial/count-investigation-2026-12-05.md (git-ignored). Open: a 10-chip Mike to Clar difference only the table can explain.
+- Items 1, 2, 6: Big pips enlarges face-up Table cards; Leave cards open eye (`felt-leave-open`); `.tfp` z-index 60, 44 px controls, portrait safe-area mapping (src/css/tablefelt.css, tableFelt.tsx, Join.tsx).
+- Items 3, 7: private card entries tied to a hand id (src/lib/privateCards.ts); sleeper straddle: only a call or raise ends the straddles (src/lib/hand.ts).
+- Item 5: Export Game Data, one Markdown file (src/report/dataMd.ts, Report.tsx row).
+- Items 8, 10: luck rating (src/report/luck.ts, `luck` / `luckPub`), sortable hand lists (`useHandSort`, `HandView.nets`).
+- Item 9: joint dashboard trial on branch claude/joint-dashboard-c0895e only, waiting for owner approval in its session. Not on main.
+
+## Earlier (20 Nov 2026): 1.14.0
 
 - Critique stacks (owner): `HandView.stacks` (name to chips at hand start, exact only; new reports only). `stacksOf` adds the stack of any player who went all-in (total put in). `walk` tracks `spent`; `Spot.myMax/oppMax`; `fit()` caps every raise recommendation at the reachable street total (own chips, or the most the deepest other player can match), says All-in for N, or turns it into a call when no raise fits. `closingFor` never grades an all-in as too small.
 - Check-trap (owner): a check with a monster or strong hand is held in `traps`; a later call or raise of a bet with a strong hand regrades each held check green "Good trap".

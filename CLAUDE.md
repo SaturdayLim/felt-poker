@@ -64,7 +64,8 @@ Standing instructions from the user. They apply to every screen, report and tip.
 - Keypad buttons say Call (Check when nothing is owed) and Fold, with no amounts under them. There is no All-in key: the Bet or Raise key says All-in when the typed total is at or above the chips the player has left, and it then logs an all-in for exactly those chips (owner, 12 Nov 2026). Only the boxes use C and F.
 - Amount box: the minimum shows as ghost text. The first digit replaces it. Bet or Raise with no amount logs the minimum.
 - Minimum-raise error: "Raise minimum = 14" with "Call 4" and "Raise to 14" buttons. No brackets, no "(house rule)".
-- Dark actions carry a shut-eye mark; the SB and BB posts always show it. Straddle only for the first to act preflop (or the next after straddles), at the minimum raise of the house rule; it gives that player a later turn.
+- Dark actions carry a shut-eye mark; the SB and BB posts always show it.
+- Straddle (owner, 6 Dec 2026): a player can straddle while every action before them preflop is a fold or a straddle. A call or a raise ends the straddles. Each straddle is at least the minimum raise of the house rule and gives that player a later turn.
 - A player with nobody left to answer (everyone else folded or all-in) cannot bet or raise: those keys are greyed and a stored raise counts as a call.
 - Use "SB" and "BB" in labels, not "Small blind" and "Big blind".
 - 7-2 bounty (per game; on by default for cash, off for tournaments): Revealed, Winning, Best hand (last hand standing counts); Offsuit only or Suited allowed; chips. Every other player dealt in pays; a player who busts in the hand is exempt, a short stack pays what it has. It moves chips between stacks, never into the pot.
@@ -180,6 +181,13 @@ Standing instructions from the user. They apply to every screen, report and tip.
 - Report hand lists (owner, 20 Nov 2026): each hand is its own card; a tap on the row opens its action with every street open; Expand all opens every hand. Each street head (name, cards, pot at its close) closes or opens that street. No Action log label or arrow.
 - Report critique tag (owner, 20 Nov 2026): with the critique on, the hand grade is a coloured tag left of the cards (green, blue, red); hover or tap shows the reason. It replaces the verdict text line.
 - Critique sizes (owner, 20 Nov 2026): a recommended bet or raise never passes the player's chips or what the deepest other player can match; an all-in is never graded as too small. A check with a strong hand that is later check-raised or check-called is a Good trap (green).
+- Player cards entered while a hand is recorded belong to that hand only. A new hand starts with every player at nil, the host included (6 Dec 2026).
+- Stack counts during an open hand (6 Dec 2026): the host counts only the chips in front. The count sheet reads the open hand and stores the chips already in its pot (`StackCount.inPot`); the stack replay adds them back so the hand charges each chip once (`countBase`, src/lib/stacks.ts).
+- Table screen (`.tfp`): `z-index` 60, above the theme switch, tab bar and header. All its controls are at least 44 px with a 16 px gutter. In portrait the safe-area padding maps top to inset-right, right to inset-bottom, bottom to inset-left and left to inset-top.
+- Leave cards open (owner, 6 Dec 2026): an eye button beside Back in the player Table. Shut eye is face down (default), open eye keeps your own cards face up. It is kept on the phone (`felt-leave-open`), and cards shown at the table win over your own entry. Big pips also enlarges face-up cards on the Table.
+- Export Game Data (owner, 6 Dec 2026): one `.md` file with header, players, event ledger, every hand and a stack check per hand. Only cards shown at the table, chips first and money in brackets (`src/report/dataMd.ts`). Share and Download; the file name is `<game> - data - <date>.md`.
+- Luck rating (owner, 6 Dec 2026): luck = (pot share after each new card minus share before it) x the pot the player can win, from the known cards (`src/report/luck.ts`). Rating = 100 x Phi(total / spread from the odds), 50 = average. NA below 5 hands with known cards at a showdown. Compare uses shown cards only; the player's own entries count only on their own page (`luck` against `luckPub`).
+- Report hand lists sort by a tap on a column head (Hand, then Result on a player page or Pot in the Game Log). A second tap reverses the order. The order is never saved, and the cards glide to their new place (owner, 6 Dec 2026).
 
 ## Motion and structure review (standing checks, owner 10 Nov 2026)
 

@@ -6,7 +6,7 @@
    Public cards only: a hole card turns face up only when the hand carries it as shown at the table. */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { CardBack, PlayingCard } from './ui';
+import { CardBack, Icon, PlayingCard } from './ui';
 import { calm, motionOff } from '../lib/motion';
 import { haptic } from '../lib/haptics';
 import { useBigPips } from './viewerLook';
@@ -71,10 +71,15 @@ function Fly({ amount, bb, from, to, wait, animate }: { amount: number; bb: numb
   return <span ref={el} className="tf-at tf-fly" style={{ left: to.x, top: to.y }} aria-hidden="true"><Chips amount={amount} bb={bb} max={3} /><span className="tf-amt">{feltFig(amount)}</span></span>;
 }
 
-/** `me` is the viewer's own seat: a tap on that photo opens `me.panel` beside it (photo and colour). */
-export interface FeltMe { id: string; panel: (close: () => void) => ReactNode }
+/** `me` is the viewer's own seat: a tap on that photo opens `me.panel` beside it (photo and colour).
+    `cards` gives the viewer's own hidden cards for a hand number (two cards, or none): with Leave cards open on, they show face up. */
+export interface FeltMe { id: string; panel: (close: () => void) => ReactNode; cards?: (n: number) => Card[] }
 
-export function TableFelt({ hand, k, animate, me }: { hand: FeltHand; k: number; animate: boolean; me?: FeltMe }) {
+/** Leave cards open (player view, Table): the viewer's own hole cards stay face up on this phone. Kept on this phone only. */
+const LEAVE_KEY = 'felt-leave-open';
+const readLeave = () => { try { return localStorage.getItem(LEAVE_KEY) === '1'; } catch { return false; } };
+
+export function TableFelt({ hand, k, animate, me, ownUp, turned }: { hand: FeltHand; k: number; animate: boolean; me?: FeltMe; ownUp?: Card[]; turned?: boolean }) {
   const [mine, setMine] = useState(false);
   const area = useRef<HTMLDivElement>(null);
   const [box, setBox] = useState({ w: 0, h: 0, left: 0, top: 0 });
@@ -146,12 +151,13 @@ export function TableFelt({ hand, k, animate, me }: { hand: FeltHand; k: number;
           {hand.players.map((p, i) => {
             const sp = spots[i], inHand = hand.dealt.includes(p.id), out = s.folded.includes(p.id), idle = !none && !inHand;
             const stack = s.stacks[p.id], won = s.won[p.id] ?? 0, text = inHand ? s.act[p.id] ?? '' : '', all = s.allin.includes(p.id) && !out;
-            const up = s.shown && !out ? hand.shown[p.id] : undefined;
+            const own = me?.id === p.id;
+            // cards shown at the table win; else the viewer's own cards, when they chose to leave them open
+            const up = (s.shown && !out ? hand.shown[p.id] : undefined) ?? (own && !out ? ownUp : undefined);
             const state = out ? 'is-out' : idle ? 'is-idle' : lit === i ? 'is-lit' : lit >= 0 ? 'is-dim' : won > 0 ? 'is-win' : '';
             const cols = stack !== undefined && stack > 0 ? chipCols(stack, hand.bb, 4) : [];
             const order = s.folded.indexOf(p.id);
             const hole = out ? { x: muck.x + (((i * 37) % 9) - 4) * M * 0.7, y: muck.y + (((i * 53) % 7) - 3) * M * 0.7, rot: ((i * 67) % 140) - 70 } : up ? { ...sp.hole, rot: 0 } : sp.hole;
-            const own = me?.id === p.id;
             return (
               <div key={p.id} className={`tf-player ${state}`} style={{ ['--hue' as string]: hue[p.id] }}>
                 <span className="tf-stack">
@@ -161,7 +167,7 @@ export function TableFelt({ hand, k, animate, me }: { hand: FeltHand; k: number;
                   <span className={`tf-at tf-hole ${up ? 'is-up' : ''} ${out ? 'is-muck' : ''}`} style={{ left: hole.x, top: hole.y, ['--rot' as string]: `${hole.rot}deg`, zIndex: out ? 1 + order : undefined }} aria-hidden={!up}>
                     {up
                       ? up.map((c) => <span key={c} className="tf-flip"><PlayingCard card={c} size="sm" /></span>)
-                      : <><span><CardBack size="sm" /></span><span><CardBack size="sm" /></span></>}
+                      : <>{[0, 1].map((j) => <span key={j} className={own && turned ? 'tf-flip' : ''}><CardBack size="sm" /></span>)}</>}
                   </span>
                 )}
                 {inHand && <Bet amount={s.bets[p.id] ?? 0} bb={hand.bb} from={sp.stack(0)} at={sp.bet} pot={pots} animate={animate} />}
@@ -208,6 +214,10 @@ const Arrow = ({ flip }: { flip?: boolean }) => <svg viewBox="0 0 24 24" aria-hi
     changes the record. `corner` is the one button at the bottom right (log on, add own hand). */
 export function TablePage({ hands, live, idle, canLive, onBack, corner, me }: { hands: FeltHand[]; live: FeltHand | null; idle: FeltHand; canLive: boolean; onBack?: () => void; corner?: ReactNode | ((hand: FeltHand) => ReactNode); me?: FeltMe }) {
   const big = !!useBigPips();
+  // Leave cards open: the viewer's own cards stay face up. `turned` marks that the viewer pressed the eye, so the cards also turn back with a flip
+  const [leave, setLeave] = useState(readLeave);
+  const [turned, setTurned] = useState(false);
+  const toggleLeave = () => { const v = !leave; setLeave(v); setTurned(true); try { localStorage.setItem(LEAVE_KEY, v ? '1' : '0'); } catch { /* private mode: kept until the page closes */ } };
   const lastDone = hands[hands.length - 1];
   const [pick, setPick] = useState<'live' | number>(() => (canLive || !lastDone ? 'live' : lastDone.n));
   // the step on show; null follows the end of the hand
@@ -276,18 +286,25 @@ export function TablePage({ hands, live, idle, canLive, onBack, corner, me }: { 
     if (left < t.scrollLeft || left + 24 > t.scrollLeft + t.clientWidth) t.scrollLeft = left - t.clientWidth / 2;
   }, [k, hand.n, last]);
 
+  const ownCards = me?.cards?.(hand.n);
+  const ownUp = leave && ownCards?.length === 2 ? ownCards : undefined;
   const label = (h: FeltHand) => (h.winners.length ? `Hand ${h.n} (${h.winners.join(' and ')})` : `Hand ${h.n}`);
   const value = pick === 'live' ? 'live' : String(hand.n);
   return createPortal(
     <div className={`tfp ${big ? 'tfp-big' : ''}`}>
       <div className="tfp-area">
         {onBack && <button type="button" className="tfp-round tfp-back" aria-label="Back" onClick={onBack}><Arrow /></button>}
+        {me?.cards && (
+          <button type="button" className={`tfp-eye tfp-eye--top ${leave ? 'is-on' : ''}`} aria-pressed={leave} title="Leave cards open" onClick={toggleLeave}>
+            <span className="tfp-eye-ico"><Icon name="dark" size={22} /><Icon name="eye" size={22} /></span><span className="tfp-eye-txt">Leave cards open</span>
+          </button>
+        )}
         {canLive && (
           <button type="button" className={`tfp-live ${follow ? 'is-on' : ''}`} aria-label={follow ? 'Live' : behind > 0 ? `Go to live, ${behind} behind` : 'Go to live'} onClick={goLive}>
             <i aria-hidden="true" />Live{behind > 0 && <span className="tfp-behind">{behind}</span>}
           </button>
         )}
-        <TableFelt hand={hand} k={k} animate={animate} me={me} />
+        <TableFelt hand={hand} k={k} animate={animate} me={me} ownUp={ownUp} turned={turned} />
       </div>
       <div className="tfp-bar">
         {(canLive || hands.length > 0) && (

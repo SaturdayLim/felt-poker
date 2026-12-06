@@ -4,28 +4,31 @@
    One accent only: the player to act is lit and everyone else is dimmed, All-in is orange and Live is red. */
 
 /* the screen: always landscape. A phone held upright shows it turned, so the player turns the phone. */
-.tfp { position: fixed; left: 0; top: 0; z-index: 40; width: 100dvw; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; background: #0f1113; color: #ebf1f5;
+/* z-index 60: above the theme switch (42), the tab bar (45) and the sticky header (40), so no bar of the app covers a control here.
+   Padding keeps clear of the notch and the home bar. The turned page maps each edge of this box to the screen edge it lands on:
+   top = screen right, right = screen bottom, bottom = screen left, left = screen top. */
+.tfp { position: fixed; left: 0; top: 0; z-index: 60; width: 100dvw; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; background: #0f1113; color: #ebf1f5;
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); touch-action: none; overscroll-behavior: contain; }
 @media (orientation: portrait) {
   .tfp { width: 100dvh; height: 100dvw; transform-origin: 0 0; transform: rotate(90deg) translateY(-100%);
-    padding: env(safe-area-inset-left) env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom); }
+    padding: env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left) env(safe-area-inset-top); }
 }
 .tfp-area { position: relative; flex: 1; min-height: 0; }
 .tf-area { position: absolute; inset: 0; }
 .tfp button { cursor: pointer; font: inherit; color: inherit; }
-.tfp-round { flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(235,241,245,.18); background: #1c1e21; display: grid; place-items: center; padding: 0; }
+.tfp-round { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(235,241,245,.18); background: #1c1e21; display: grid; place-items: center; padding: 0; }
 .tfp-round svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .tfp-round:disabled { opacity: .35; }
-.tfp-back { position: absolute; left: 10px; top: 10px; z-index: 20; }
-.tfp-live { position: absolute; right: 10px; top: 10px; z-index: 20; min-height: 40px; padding: 0 16px; border-radius: 20px; border: 0; background: #e5484d; color: #fff; font-weight: 700; display: flex; align-items: center; gap: 8px;
+.tfp-back { position: absolute; left: 16px; top: 16px; z-index: 20; }
+.tfp-live { position: absolute; right: 16px; top: 16px; z-index: 20; min-height: 44px; padding: 0 16px; border-radius: 22px; border: 0; background: #e5484d; color: #fff; font-weight: 700; display: flex; align-items: center; gap: 8px;
   box-shadow: inset 0 0 0 1px rgba(255,255,255,.18), 0 0 14px 2px rgba(229,72,77,.7); }
 .tfp-live.is-on { animation: tfp-glow 1.8s ease-in-out infinite; }
 .tfp-live i { width: 9px; height: 9px; border-radius: 50%; background: #fff; }
 .tfp-behind { font: 700 12px var(--sat-font-ui, sans-serif); font-variant-numeric: tabular-nums; padding: 0 6px; border-radius: 9px; background: #fff; color: #e5484d; }
 @keyframes tfp-glow { 50% { box-shadow: inset 0 0 0 1px rgba(255,255,255,.18), 0 0 26px 7px rgba(229,72,77,.75); } }
 
-.tfp-bar { flex: none; display: flex; align-items: center; gap: 8px; height: 50px; padding: 0 10px 6px; }
-.tfp-pick { flex: none; height: 38px; max-width: 150px; padding: 0 8px; border-radius: 8px; border: 1px solid rgba(235,241,245,.18); background: #1c1e21; color: inherit; font: inherit; }
+.tfp-bar { flex: none; display: flex; align-items: center; gap: 8px; height: 64px; padding: 0 16px 12px; }
+.tfp-pick { flex: none; height: 44px; max-width: 150px; padding: 0 8px; border-radius: 8px; border: 1px solid rgba(235,241,245,.18); background: #1c1e21; color: inherit; font: inherit; }
 .tfp-pick option { color: #1c1e21; background: #fff; }
 /* the timeline: plain, with no accent. Past stops are light; the stop on show is a white knob. */
 .tfp-track { flex: 1; min-width: 0; display: flex; gap: 5px; overflow-x: auto; scrollbar-width: none; touch-action: pan-x; }
@@ -33,16 +36,31 @@
 /* scrubbing: the timeline holds still under the finger */
 .tfp-track.is-scrub { touch-action: none; overflow-x: hidden; }
 .tfp-track.is-scrub .tfp-stop[aria-current="step"]::after { transform: scale(1.35); }
-.tfp-seg { flex: none; position: relative; display: flex; height: 38px; border-radius: 6px; background: #1c1e21; border: 1px solid rgba(235,241,245,.14); overflow: hidden; }
+.tfp-seg { flex: none; position: relative; display: flex; height: 44px; border-radius: 6px; background: #1c1e21; border: 1px solid rgba(235,241,245,.14); overflow: hidden; }
 .tfp-seg em { position: absolute; left: 5px; top: 2px; font: 600 9.5px var(--sat-font-ui, sans-serif); font-style: normal; color: #97a1ac; pointer-events: none; white-space: nowrap; }
-.tfp-stop { width: 20px; min-width: 20px; height: 100%; border: 0; padding: 0; background: none; position: relative; }
+.tfp-stop { width: 24px; min-width: 24px; height: 100%; border: 0; padding: 0; background: none; position: relative; }
 .tfp-seg .tfp-stop:first-of-type:last-of-type { min-width: 46px; }
-.tfp-stop::after { content: ''; position: absolute; left: 50%; margin-left: -1px; top: 18px; bottom: 6px; width: 2px; border-radius: 1px; background: #97a1ac; opacity: .45; }
+.tfp-stop::after { content: ''; position: absolute; left: 50%; margin-left: -1px; top: 21px; bottom: 7px; width: 2px; border-radius: 1px; background: #97a1ac; opacity: .45; }
 .tfp-stop.is-past { background: rgba(235,241,245,.08); }
 .tfp-stop.is-past::after { background: #ebf1f5; opacity: .9; }
-.tfp-stop[aria-current="step"]::after { margin-left: -6px; width: 12px; top: 16px; bottom: auto; height: 12px; border-radius: 50%; background: #fff; opacity: 1; box-shadow: 0 0 0 2px #1c1e21, 0 0 0 3.5px #ebf1f5; }
+.tfp-stop[aria-current="step"]::after { margin-left: -6px; width: 12px; top: 19px; bottom: auto; height: 12px; border-radius: 50%; background: #fff; opacity: 1; box-shadow: 0 0 0 2px #1c1e21, 0 0 0 3.5px #ebf1f5; }
+/* Leave cards open: the eye. Shut eye = cards face down (default), open eye = your own cards stay face up. The two eyes cross-fade;
+   it sits beside Back, and the label shows only where there is room (a table 740 px wide or more). */
+.tfp-eye { flex: none; height: 44px; min-width: 44px; padding: 0 11px; border-radius: 22px; border: 1px solid rgba(235,241,245,.18); background: #1c1e21; display: flex; align-items: center; justify-content: center; gap: 8px;
+  font: 600 .8125rem var(--sat-font-ui, sans-serif); white-space: nowrap; transition: background-color 200ms, color 200ms, border-color 200ms; }
+.tfp-eye.is-on { background: #ebf1f5; color: #1c1e21; border-color: #ebf1f5; }
+.tfp-eye--top { position: absolute; left: 68px; top: 16px; z-index: 20; }
+.tfp-eye-ico { position: relative; width: 22px; height: 22px; display: grid; }
+.tfp-eye-ico svg { grid-area: 1 / 1; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: opacity 200ms, transform 200ms; }
+.tfp-eye-ico svg:first-child, .tfp-eye.is-on .tfp-eye-ico svg:last-child { opacity: 1; transform: none; }
+.tfp-eye.is-on .tfp-eye-ico svg:first-child, .tfp-eye-ico svg:last-child { opacity: 0; transform: scale(.6); }
+.tfp-eye-txt { display: none; }
+@media (orientation: portrait) and (min-height: 740px) { .tfp-eye-txt { display: inline; } }
+@media (orientation: landscape) and (min-width: 740px) { .tfp-eye-txt { display: inline; } }
+html[data-calm] .tfp-eye-ico svg { transform: none; }
+html[data-motion-off] .tfp-eye, html[data-motion-off] .tfp-eye-ico svg { transition: none; }
 /* the corner button: the card button of the app, in the Main colour */
-.tfp-fab { flex: none; --felt-fab-bg: var(--sat-accent-fill, #0052cc); width: 46px; height: 46px; border-radius: 50%; border: 0; padding: 0; display: grid; place-items: center; background: var(--felt-fab-bg); color: var(--sat-on-accent, #fff); box-shadow: var(--felt-elev-2); }
+.tfp-fab { flex: none; --felt-fab-bg: var(--sat-accent-fill, #0052cc); width: 48px; height: 48px; border-radius: 50%; border: 0; padding: 0; display: grid; place-items: center; background: var(--felt-fab-bg); color: var(--sat-on-accent, #fff); box-shadow: var(--felt-elev-2); }
 .tfp-fab svg { width: 28px; height: 28px; }
 
 /* ---------- the table ---------- */
@@ -117,11 +135,13 @@
 .tf-hole.is-up .felt-card { width: calc(var(--m) * 7); height: calc(var(--m) * 9.8); }
 .tf-hole.is-up .felt-card .r { font-size: calc(var(--m) * 3.5); }
 .tf-hole.is-up .felt-card .s { font-size: calc(var(--m) * 3.2); margin-top: 0; }
-/* Big pips (Card Settings): bigger rank and suit mark on face-up cards */
-.tfp-big .tf-board .felt-card .r { font-size: calc(var(--m) * 5.8); }
-.tfp-big .tf-board .felt-card .s { font-size: calc(var(--m) * 6.4); }
-.tfp-big .tf-hole.is-up .felt-card .r { font-size: calc(var(--m) * 4.4); }
-.tfp-big .tf-hole.is-up .felt-card .s { font-size: calc(var(--m) * 4.8); }
+/* Big pips (Card Settings): face-up cards grow, with a bigger rank and suit mark. Face-down cards and empty slots keep their size. */
+.tfp-big .tf-board .felt-card { width: calc(var(--m) * 11); height: calc(var(--m) * 15.4); }
+.tfp-big .tf-board .felt-card .r { font-size: calc(var(--m) * 6.6); }
+.tfp-big .tf-board .felt-card .s { font-size: calc(var(--m) * 7.4); }
+.tfp-big .tf-hole.is-up .felt-card { width: calc(var(--m) * 8.6); height: calc(var(--m) * 12); }
+.tfp-big .tf-hole.is-up .felt-card .r { font-size: calc(var(--m) * 5.2); }
+.tfp-big .tf-hole.is-up .felt-card .s { font-size: calc(var(--m) * 5.8); }
 .tf-hole.is-up > span + span { margin-left: calc(var(--m) * .4); }
 .tf-hole.is-muck { opacity: .75; }
 .tf-flip { animation: tf-flip 340ms cubic-bezier(.22,1,.36,1); }
@@ -158,9 +178,9 @@ html[data-motion-off] .tf-flip, html[data-motion-off] .tfp-live.is-on { animatio
 .tf-veil { background: transparent; }
 .tfc > .tfp-fab { position: relative; z-index: 32; }
 .tfc-panel { position: absolute; right: 0; bottom: 0; z-index: 31; width: min(440px, calc(100vmax - 40px)); padding: 12px 12px 60px; border-radius: 16px 16px 26px 16px; background: #1c1e21; border: 1px solid rgba(235,241,245,.18); box-shadow: var(--felt-elev-3);
-  display: flex; flex-direction: column; gap: 8px; color: #ebf1f5; clip-path: circle(0px at calc(100% - 23px) calc(100% - 23px)); visibility: hidden; pointer-events: none;
+  display: flex; flex-direction: column; gap: 8px; color: #ebf1f5; clip-path: circle(0px at calc(100% - 24px) calc(100% - 24px)); visibility: hidden; pointer-events: none;
   transition: clip-path 280ms cubic-bezier(.22,1,.36,1), visibility 0s linear 280ms; }
-.tfc-panel[data-open="true"] { clip-path: circle(150% at calc(100% - 23px) calc(100% - 23px)); visibility: visible; pointer-events: auto; transition: clip-path 320ms cubic-bezier(.22,1,.36,1); }
+.tfc-panel[data-open="true"] { clip-path: circle(150% at calc(100% - 24px) calc(100% - 24px)); visibility: visible; pointer-events: auto; transition: clip-path 320ms cubic-bezier(.22,1,.36,1); }
 .tfc-title { font-size: 1rem; font-weight: 600; }
 .tfc-panel .felt-boxes-cell { height: 46px; }
 .tfc-head { display: flex; align-items: center; gap: 10px; }

@@ -93,6 +93,7 @@ export default function Join({ room, keyFromLink }: { room: string; keyFromLink?
   const [openHand, setOpenHand] = useState<number | null>(null);
   const [cardsHand, setCardsHand] = useState<number | null>(null);
   const [err, setErr] = useState('');
+  const [, setTick] = useState(0);
   // the look this player just chose, shown at once on this phone; the host sends it to everyone with the next snapshot
   const [myLook, setMyLook] = useState<PlayerLook | null>(null);
   // the Sign in words stay on the card button until the first sign-in on this phone
@@ -184,6 +185,7 @@ export default function Join({ room, keyFromLink }: { room: string; keyFromLink?
     if (!me || !code) return;
     await driver.set(room, `inbox/${me.id}/${n}`, await lock({ cards }, code));
     entered.current.set(n, cards);
+    setTick((t) => t + 1); // the Table shows these cards at once when Leave cards open is on
     ss.set(`felt-join-entered:${room}`, JSON.stringify([...entered.current.entries()]));
   };
   // the host tells this player alone, inside the box only their code opens, which hands cannot be right. The host
@@ -198,7 +200,9 @@ export default function Join({ room, keyFromLink }: { room: string; keyFromLink?
     setMyLook(next);
     try { await driver.set(room, `inbox/${me.id}/look`, await lock(next, code)); } catch { toast('Not sent. Check the connection and try again.'); }
   };
-  const tableMe: FeltMe | undefined = me && code ? { id: me.name, panel: (close) => <LookPanel look={look} seat={pub.players.findIndex((p) => p.name === me.name)} onSet={sendLook} onClose={close} /> } : undefined;
+  // this player's own hidden cards for a hand: the host's copy, else what this phone sent (Leave cards open shows them face up)
+  const ownCards = (n: number): Card[] => { const c = me ? loggedOf(me)[n] : undefined; const k = c?.length ? c : entered.current.get(n) ?? []; return k.length === 2 ? k : []; };
+  const tableMe: FeltMe | undefined = me && code ? { id: me.name, cards: ownCards, panel: (close) => <LookPanel look={look} seat={pub.players.findIndex((p) => p.name === me.name)} onSet={sendLook} onClose={close} /> } : undefined;
   const tableCorner = (hand: FeltHand) => <TableCards me={me} onShow={hand.n} hands={hands} now={now} entered={entered.current} tryCode={tryCode} onSave={sendCards}
     onLeave={() => { setMe(null); setCode(null); setMyLook(null); ss.del(`felt-join-code:${room}`); }} />;
   const shownHand = openHand !== null ? hands.find((h) => h.n === openHand) : undefined;

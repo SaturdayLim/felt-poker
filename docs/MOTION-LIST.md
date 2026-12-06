@@ -65,6 +65,7 @@ Springs are stiffness, damping and mass. `physCurve` in `src/lib/motion.ts` play
 | A1b | Highlight | Tabs spring | 620, 42, 0.35 (over-damped: never leaves the frame) |
 | B1, B2 | Commit | Loading button | faces cross-fade on 260, 34, 0.8; Saving 520 ms, then the word |
 | B2b | Saved cards | Flip face down | 420 ms, 70 apart, starts 160 after the list returns |
+| T1 | Table, Leave cards open | Eye cross-fade, card flip | two eyes cross-fade 200 ms; own cards flip face up or down 340 ms (rotateY 90 to 0), Reduced motion: no flip |
 | P1 | Replace player code | Hold to confirm | 1800 ms fill, drain 720 ms, new code loads one box per sixth |
 | O1 | Player code entry | OTP input | blur-in 220 ms, shake 320 ms |
 | S1 | Player search | Expanding search | width spring 380, 38, 0.7; field fades in 60 ms late |

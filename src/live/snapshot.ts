@@ -3,7 +3,7 @@
    approximate stacks). Private cards are never in here. */
 import type { Card, Game, ID, Player, PlayerStatus, Settings, StreetName } from '../types';
 import { playerStatus } from '../lib/calc';
-import { estimateStacks, exactStacks } from '../lib/stacks';
+import { againstPar, estimateStacks, exactStacks } from '../lib/stacks';
 import { bestHand } from '../lib/cards';
 import { contributions, finalists, hasActs, NOT_SHOWN, potTotal, replayStreet, rowOrder, STREETS, wentToShowdown } from '../lib/hand';
 import { units } from '../lib/format';
@@ -200,11 +200,7 @@ export function standings(g: Game): Standing[] {
   const runs: Record<ID, number[]> = Object.fromEntries(g.playerIds.map((p) => [p, [0]]));
   for (const h of hands) {
     const est = estimateStacks(noOut, h.n + 1);
-    const t = h.endedAt ?? h.at;
-    for (const p of g.playerIds) {
-      const bought = g.buyIns.filter((b) => b.playerId === p && b.at <= t).reduce((a, b) => a + b.amount, 0);
-      runs[p].push(bought ? Math.round((est.stack[p] ?? 0) - bought) : 0);
-    }
+    for (const p of g.playerIds) runs[p].push(againstPar(est, p));
   }
   return g.playerIds.map((id) => ({ id, now: runs[id][runs[id].length - 1], low: Math.min(...runs[id]), high: Math.max(...runs[id]) }));
 }

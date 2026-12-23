@@ -3,7 +3,7 @@
    All amounts are chips; the report never converts to money. */
 import type { Card, Game, HandLog, ID, Player, StreetName } from '../types';
 import { playerSummary, type PlayerSummary } from '../lib/stats';
-import { estimateStacks, exactStacks } from '../lib/stacks';
+import { againstPar, estimateStacks, exactStacks } from '../lib/stacks';
 import { STREETS, STREET_CARDS, rowOrder, bountyPay, bountyTotal, contributions, inAtEnd, replayStreet, pfr, takedown, vpip, wentToShowdown } from '../lib/hand';
 import { RANKS, bestHand } from '../lib/cards';
 import { dateLabel, gameTitle, money, runningMs } from '../lib/format';
@@ -306,13 +306,12 @@ export function buildModel(backup: { players: Player[]; games: Game[]; settings?
     // par = chips bought so far; a buy-in after the start is a rebuy, placed after the last hand that ended before it
     const buys = g.buyIns.filter((b) => b.playerId === p).sort((a, b) => a.at - b.at);
     const start = buys.length ? buys[0].at : g.startedAt;
-    const boughtBy = (t: number) => buys.filter((b) => b.at <= t).reduce((a, b) => a + b.amount, 0);
     const rebuys = mergeRebuys(buys.filter((b) => b.at > start + 60000).map((b) => ({
       after: hands.filter((h) => (h.endedAt ?? h.at) <= b.at).length, amount: b.amount,
     })), g.buyIns[0]?.amount ?? 0);
     const dev = [0, ...hands.map((h, i) => (i === hands.length - 1
       ? r.outUnits - r.inUnits
-      : Math.round((estimateStacks(noOut, h.n + 1).stack[p] ?? 0) - boughtBy(h.endedAt ?? h.at))))];
+      : againstPar(estimateStacks(noOut, h.n + 1), p)))];
     const high = Math.max(...dev), low = Math.min(...dev);
     const moves = (g.moves ?? []).reduce((a, m) => a + (m.to === p ? m.amount : 0) - (m.from === p ? m.amount : 0), 0);
     const bounty = hands.reduce((a, h) => a + (h.bounty ? (h.bounty.playerId === p ? bountyTotal(h.bounty) : 0) - (h.bounty.payers.includes(p) ? bountyPay(h.bounty, p) : 0) : 0), 0);

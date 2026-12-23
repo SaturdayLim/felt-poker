@@ -49,7 +49,10 @@ Sources: the Fable advisor review (11 Nov 2026, IDs A1 to A25), agent reports fo
 - [ ] A rebuy-set circle on the stack graph on screen (unit test only).
 - [ ] Export: preview swipe-down exit, Reduced motion close, Animation speed Off.
 - [ ] Every screen at 320 and 430 px, light theme and Reduced motion (R5 in docs/PLAN-v1.7.md).
-- [ ] Not reached in any review: drag to reorder seats, shuffle seats, chip move sheet, game settings sheet, missed hand, player code hold to replace, the ! clash flags, My final chip count, Flag a wrong update, locked room with a password, QR pop-up, Room closed Undo, Expenses and Mark paid, groups and Others, backup and restore, Erase, a card entered twice, New Game with 9 players, the quick editor.
+- [x] 23 Dec 2026, seen in Chrome at 390 px: drag to reorder seats, shuffle seats, My final chip count, Flag a wrong update, locked room with a password, Room closed Undo, backup, Erase and restore (same data back).
+- [ ] 23 Dec 2026, only opened, nothing saved: chip move sheet, game settings sheet, Expenses and Mark paid, groups and Others, New Game with 11 players.
+- [ ] Not reached in any review: missed hand, player code hold to replace, the ! clash flags, QR pop-up, a card entered twice, the quick editor.
+- [ ] Greyed-button tips not seen on screen: recorder keypad, blocked picker cards, Join, rebuy, quick editor, Export.
 
 ## Test setup
 

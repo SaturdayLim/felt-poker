@@ -210,7 +210,9 @@ Run these on every screen change, and again in any UI review. An Opus agent runs
 - **Reduced motion reduces:** screens and sheets cross-fade in 150 ms with no travel, and springs have no bounce. Nothing cuts. Only Animation speed Off cuts.
 - **Every switch moves like the theme switch** (`Toggle`, `LiquidToggle plain`). The live link switch keeps its glow colours.
 - Messages (toasts) sit at the bottom of the screen, above the highest bottom element (tab bar, New Game, recorder dock, bottom bar, keyboard). Felt measures that element (`--felt-bottom-stack`), so a message never covers a button. Inside a sheet they stay at the sheet bottom (owner, 12 Nov 2026).
-- Game time runs from the first buy-in to the last recorded event; a late Close game press does not count, and a reopened game leaves out the time it sat closed (`runningMs`, `Game.pauses`).
+- Game time runs from the first buy-in to the last recorded event; a late Close game press, a late final count (in a game with hands) and the time a game sat closed do not count (`runningMs`, `idleSpans`, `Game.pauses`).
+- Greyed controls stay pressable (`aria-disabled`, never `disabled`) and carry `data-why`: a tap opens the reason (`WhyHost`, src/components/ui.tsx).
+- Settle Up names any money that no payment covers, and why (`settleGap`, src/lib/calc.ts).
 - Back on a sub page goes to its parent (`parentOf` in src/router.ts), also after a reload.
 - **Messages (Settings):** a new message replaces the one on screen (default) or stacks above it (3 at most). Kept on this phone. Replace and Stack are one icon switch (circle over a dotted circle, three lines) with the active option's tip; the example button says Sample.
 - **Player card:** one list of the player's games opens out under the three figures (a tap on any blank part of the card), with each night's net.

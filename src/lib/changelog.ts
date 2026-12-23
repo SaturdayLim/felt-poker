@@ -1,5 +1,15 @@
 /** Version history shown in Settings. Newest first. Add an entry and bump package.json "version" for each release. */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
+  { version: '1.17.0', date: '23 Dec 2026', notes: [
+    'Fixed: a player with a short all-in could win chips that a folded player had matched. Each side pot now pays only the players who paid into it. Hands saved before this version keep their payouts.',
+    'Fixed: game time no longer counts the time a game sat closed, or a late final count.',
+    'Settle Up shows money that no payment covers, and the reason: a chip difference, an expense with no payer, or a payout difference.',
+    'Tap a greyed button to see why it is off.',
+    'End game: if you change a count, Close anyway asks again.',
+    'Shuffle seats shows the name of the player in seat 1.',
+    'Joint report: clearer headline figures, a dot for each graded call or fold, and text that reads well in the dark theme.',
+    'Erase all data keeps your message setting.',
+  ] },
   { version: '1.16.0', date: '6 Dec 2026', notes: [
     'Export, Interactive Game Dashboard: new tick, Unlock joint dashboard. Enter each player code. The tick turns from orange to blue when every code is in.',
     'A joint report opens every player page and adds a Joint page in Players. It replays every hand with every entered card, from each seat.',

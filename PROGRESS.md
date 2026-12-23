@@ -1,15 +1,27 @@
 # Nightcap: progress
 
-## Latest (8 Dec 2026): joint page presentation (not committed, no version bump yet)
+## Latest (23 Dec 2026): 1.17.0, whole-app review
+
+On branch `claude/project-thread-ozrf9d`. Merging its pull request to main makes it live.
+- Money: `potsAndReturns` (src/lib/hand.ts) counts folded players when it returns unmatched chips. Saved hands keep their payouts. 66 hands in the trial backups: none affected.
+- Time: `runningMs`, `idleSpans` (src/lib/format.ts) and `timePlayed` (src/lib/calc.ts) leave out closed time.
+- Settle Up: `settleGap` (src/lib/calc.ts) and its note in CloseTable.tsx.
+- Greyed controls: `WhyHost` (src/components/ui.tsx) opens the text in `data-why` on a tap. Use `aria-disabled`, never `disabled`.
+- Live link: `database.rules.json` allows 24,000 characters for a player photo. **Publish it by hand** in the Firebase console (docs/FIREBASE-SETUP.md, section 4). Until then a photo over about 1 KB can be refused.
+- Removed: `birdsEye.tsx` with its CSS, and a stray rule in motion.css that broke the CSS around it in a build.
+- Dev server only: the live link row can keep the words Live link off while the link is on (React StrictMode). A production build shows the row correctly.
+- Not checked: a real iPhone, two real phones on one live room.
+
+## Earlier (8 Dec 2026): joint page presentation
 
 - Owner: review and refine the joint report presentation. Rendered on Potato Day test data at 390 px (dark) and changed scripts/trial-report.tsx, scripts/trial-report.css, src/lib/help.ts only. No figure logic changed.
 - Headline: "Folds ahead" and "Bluffs won" (were "Best hand folded" and "Bets behind that won", which wrapped their tips onto a second line); NA with "No folds to read" instead of "0, Of 0 folds to a bet".
 - Rows: "N of M right", None for empty rows, "Won N of the hands bet from behind", 7-2 aggression "7-2 NA, other 37%".
 - Hand list: sub line names the known seats ("Known: Bel, Nat") and shows one dot per graded call or fold, worst first. Action rows: 44 px, repeated odds figure removed.
-- Not checked: light theme, a real phone, a game with every card known.
+- Light theme, 320 and 430 px, and every card known: checked on 23 Dec 2026. Not checked: a real phone.
 - Design rule added to docs/DESIGN-PRINCIPLES.md: a greyed control or error icon explains itself on tap.
 
-## Latest (6 Dec 2026): 1.15.0
+## Earlier (6 Dec 2026): 1.15.0
 
 Owner's 10-item list, split across 5 sessions (Felt sidebar section) plus this one.
 - Item 4 (here): stack counts typed during an open hand were charged twice (Saturday cash, 5 Dec). `StackCount.inPot` from the open draft (`openHandPot`, src/lib/openHand.ts); `countBase` adds it back, older counts add wagers on streets closed before the count. Call logic and 7-2 bounty verified clean (1,229 actions, 87 pots, 11 bounty payments). Report: trial/count-investigation-2026-12-05.md (git-ignored). Open: a 10-chip Mike to Clar difference only the table can explain.
@@ -110,7 +122,7 @@ Owner's 10-item list, split across 5 sessions (Felt sidebar section) plus this o
 - Player view (src/screens/Join.tsx): Header icon tabs (Action book, Hands cards, Players person, Game Settings chip, Card Settings spade); Settings split into Game Settings (`Rules`) and Card Settings (`ViewerLookSettings`). Action tip = HELP.viewerAction. Code boxes: caret and selection hidden (styles.css `.felt-boxes-input`). Min raise and 7-2 tips show the selected option only (components/rules.tsx `MinRaiseTip`, `BountyWinTip`, `BountyHandTip`). Pot figure in the Hands rows no longer uses `.sat-num`.
 - NOT SEEN IN A BROWSER: every player-view change above. The synthetic test game was gone from the Browser pane storage, so only `npx tsc -b`, `npx vitest run` and `npm run build` were run (all pass).
 
-## Open (owner list of 13 Nov 2026, not built)
+## Owner list of 13 Nov 2026 (Card Settings, the Players table and the review: done by 23 Dec 2026)
 - Player view > Card Settings: make it the same as host Settings > Cards (card picker order, suit colours). Today it shows the viewer look settings only; check what is missing.
 - Player view > Players: redraw like a table seat (round photo or silhouette, name and stack under it), no action, no dealer button, no second bubble. Current standing chart (src/components/candle.tsx `StandingChart`): drop the Low and High words, put each number at the outer end of its wick. Check every other user of `StandingChart`.
 - Table, top half: put the hole cards above the heads? Recommendation: put the NAME and ACTION above the photo for top-half seats (outside the table, mirroring bottom seats), and keep the cards in front of the photo. Waiting for the owner.

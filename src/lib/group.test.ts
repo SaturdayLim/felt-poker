@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 vi.mock('idb-keyval', () => ({ get: async () => undefined, set: async () => undefined, del: async () => undefined }));
 import { groupSettlement } from '../screens/Group';
+import { rebuildTransfers } from './calc';
 import { leaderboard } from './stats';
 import type { Game } from '../types';
 
@@ -30,5 +31,29 @@ describe('leaderboard order', () => {
   it('follows the figure on screen', () => {
     expect(leaderboard(games, ['a', 'b']).map((s) => s.playerId)).toEqual(['a', 'b']);
     expect(leaderboard(games, ['a', 'b'], true).map((s) => s.playerId)).toEqual(['b', 'a']);
+  });
+});
+
+describe('payments after a change', () => {
+  const paidUp = () => {
+    const g = game('x', 'S$', 1, [150, 50]);
+    g.transfers = rebuildTransfers(g);
+    g.transfers[0].resolved = true;
+    return g;
+  };
+  const list = (g: Game) => rebuildTransfers(g).map((t) => [t.from, t.to, t.amount, t.resolved]);
+  it('keeps a paid payment and asks only for the rest when an expense comes later', () => {
+    const g = paidUp();
+    g.expenses = [{ id: 'e', label: 'Pizza', amount: 20, paidBy: 'a', splitAmong: ['a', 'b'] }];
+    expect(list(g)).toEqual([['b', 'a', 50, true], ['b', 'a', 10, false]]);
+  });
+  it('gives back what was paid too much', () => {
+    const g = paidUp();
+    g.cashOuts = [{ id: '3', playerId: 'a', amount: 130, at: 2 }, { id: '4', playerId: 'b', amount: 70, at: 2 }];
+    expect(list(g)).toEqual([['b', 'a', 50, true], ['a', 'b', 20, false]]);
+  });
+  it('changes nothing when nothing changed', () => {
+    const g = paidUp();
+    expect(rebuildTransfers(g)).toEqual(g.transfers);
   });
 });

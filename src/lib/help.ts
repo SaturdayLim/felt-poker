@@ -138,8 +138,8 @@ export const HELP = {
     'The odds use a fixed set of random boards, so the figures stay the same each time.',
   ] },
   jointKnown: { title: 'Cards known', text: ['Seats with full cards: entered by the player, or shown at the table.', 'A red entry, half a pair or no entry does not count.'] },
-  jointBestFolded: { title: 'Best hand folded', text: ['A fold to a bet by the player with the best true odds at that moment.', 'Only folds with every card still in known count.'] },
-  jointBluffs: { title: 'Bets behind that won', text: ['Hands won after a bet or raise made while behind on the true odds.', 'Draws count too. Only bets with every card still in known count.'] },
+  jointBestFolded: { title: 'Folds ahead', text: ['Folds to a bet by the player with the best true odds at that moment: the best hand gave up.', 'Only folds with every card still in known count.'] },
+  jointBluffs: { title: 'Bluffs won', text: ['Hands won after a bet or raise made while behind on the true odds: a bluff that took the pot.', 'Draws count too. Only bets with every card still in known count.'] },
   jointCalls: { title: 'Calls and folds against the cards', text: [
     'Each call or fold facing a bet, read with every card known.',
     'A call is right when the true odds beat the price. Price = the call / (pot + the call).',
@@ -154,6 +154,7 @@ export const HELP = {
   ] },
   jointHands: { title: 'Every hand, every seat', text: [
     'Tap a hand to open each street. Tap an action to see each seat at that moment.',
+    'Under each street name: the true odds of each known hand as the street starts. The coloured dots under a hand are its graded calls and folds.',
     'True = the real odds with every known card. Seen = the odds from that seat alone, every opponent random.',
     'Needs = the share of the pot that a call must win. Call value = chips won or lost by the call at the true odds.',
     'Green = good, or reasonable: less than 1 BB given up. Blue = give it more thought: less than a quarter of the pot. Red = do not do this.',

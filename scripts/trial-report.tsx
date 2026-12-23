@@ -853,16 +853,16 @@ function JointView({ m }: { m: TrialModel }) {
       </div>
       <Headline label="Joint" items={[
         { label: 'Cards known', value: j.seats.dealt ? `${Math.round((j.seats.known / j.seats.dealt) * 100)}%` : 'NA', note: `${j.seats.known} of ${j.seats.dealt} seats`, tip: 'jointKnown' },
-        { label: 'Best hand folded', value: j.bestFolded[0], note: `Of ${j.bestFolded[1]} folds to a bet`, tip: 'jointBestFolded' },
-        { label: 'Bets behind that won', value: j.bluffsWon[0], note: `Of ${j.bluffsWon[1]} hands`, tip: 'jointBluffs' },
+        { label: 'Folds ahead', value: j.bestFolded[1] ? j.bestFolded[0] : <span className="sat-muted">NA</span>, note: j.bestFolded[1] ? `Of ${j.bestFolded[1]} folds` : 'No folds to read', tip: 'jointBestFolded' },
+        { label: 'Bluffs won', value: j.bluffsWon[1] ? j.bluffsWon[0] : <span className="sat-muted">NA</span>, note: j.bluffsWon[1] ? `Of ${j.bluffsWon[1]} bluffs` : 'No bluffs to read', tip: 'jointBluffs' },
       ]} />
       <StatRows title="Calls and Folds Against the Cards" tip="jointCalls" rows={[
-        ...rows.map(({ p, x }) => ({ label: p.name, value: x.calls.n ? `${x.calls.right} of ${x.calls.n}` : '-', share: x.calls.n >= 5 ? x.calls.right / x.calls.n : undefined, note: x.calls.n ? `Gave up ${units(x.calls.gaveUp)} chips` : undefined })),
-        { label: 'Table', value: n ? `${right} of ${n}` : '-', share: n >= 5 ? right / n : undefined, note: n ? `Gave up ${units(gave)} chips` : undefined },
+        ...rows.map(({ p, x }) => ({ label: p.name, value: x.calls.n ? `${x.calls.right} of ${x.calls.n} right` : <span className="sat-muted">None</span>, share: x.calls.n >= 5 ? x.calls.right / x.calls.n : undefined, note: x.calls.n ? `Gave up ${units(x.calls.gaveUp)} chips` : undefined })),
+        { label: 'Table', value: n ? `${right} of ${n} right` : <span className="sat-muted">None</span>, share: n >= 5 ? right / n : undefined, note: n ? `Gave up ${units(gave)} chips` : undefined },
       ]} />
       <StatRows title="Bets and Raises Against the Cards" tip="jointBets" rows={[
-        ...rows.map(({ p, x }) => { const t = x.bets.ahead + x.bets.behind; return { label: p.name, value: t ? `Ahead ${x.bets.ahead}, behind ${x.bets.behind}` : '-', share: t >= 5 ? x.bets.ahead / t : undefined, note: x.bets.behind ? `Hands won after a bet behind: ${x.bets.behindWon}` : undefined }; }),
-        { label: 'Table', value: ah + be ? `Ahead ${ah}, behind ${be}` : '-', share: ah + be >= 5 ? ah / (ah + be) : undefined, note: be ? `Hands won after a bet behind: ${bw}` : undefined },
+        ...rows.map(({ p, x }) => { const t = x.bets.ahead + x.bets.behind; return { label: p.name, value: t ? `Ahead ${x.bets.ahead}, behind ${x.bets.behind}` : <span className="sat-muted">None</span>, share: t >= 5 ? x.bets.ahead / t : undefined, note: x.bets.behind ? `Won ${x.bets.behindWon} of the hands bet from behind` : undefined }; }),
+        { label: 'Table', value: ah + be ? `Ahead ${ah}, behind ${be}` : <span className="sat-muted">None</span>, share: ah + be >= 5 ? ah / (ah + be) : undefined, note: be ? `Won ${bw} of the hands bet from behind` : undefined },
       ]} />
       {j.b72 && <Bounty72 m={m} b={j.b72} />}
       <JointHands title="Every Hand, Every Seat" tip="jointHands" hands={j.hands} />
@@ -894,9 +894,9 @@ function Bounty72({ m, b }: { m: TrialModel; b: Joint72 }) {
       <StatRows title="7-2 Aggression" tip="b72Aggr" rows={[
         ...ids.map((id) => {
           const r = b.players[id];
-          return { label: name(id), value: `${rate5(...r.aggr72)} with 7-2, ${rate5(...r.aggrBase)} other hands`, share: r.aggr72[1] >= 5 ? r.aggr72[0] / r.aggr72[1] : undefined, note: `7-2: ${r.aggr72[0]} of ${r.aggr72[1]}. Other: ${r.aggrBase[0]} of ${r.aggrBase[1]}.` };
+          return { label: name(id), value: `7-2 ${rate5(...r.aggr72)}, other ${rate5(...r.aggrBase)}`, share: r.aggr72[1] >= 5 ? r.aggr72[0] / r.aggr72[1] : undefined, note: `7-2: ${r.aggr72[0]} of ${r.aggr72[1]}. Other: ${r.aggrBase[0]} of ${r.aggrBase[1]}.` };
         }),
-        { label: 'Table', value: `${rate5(...t.aggr72)} with 7-2, ${rate5(...t.aggrBase)} other hands`, share: t.aggr72[1] >= 5 ? t.aggr72[0] / t.aggr72[1] : undefined,
+        { label: 'Table', value: `7-2 ${rate5(...t.aggr72)}, other ${rate5(...t.aggrBase)}`, share: t.aggr72[1] >= 5 ? t.aggr72[0] / t.aggr72[1] : undefined,
           note: `7-2: ${t.aggr72[0]} of ${t.aggr72[1]}. Other: ${t.aggrBase[0]} of ${t.aggrBase[1]}. Folds to a 7-2 bet: ${t.foldsTo72[0]} of ${t.foldsTo72[1]}.` },
       ]} />
       {hands72.length > 0 && <JointHands title="7-2 Hands" tip="jointHands" hands={hands72} sub={(h) => {
@@ -907,10 +907,15 @@ function Bounty72({ m, b }: { m: TrialModel; b: Joint72 }) {
   );
 }
 
+/** Whose cards the hand knows: by name, so a reader can find the hands of one player. */
 const coverText = (h: JointHand) => {
-  const k = h.seats.filter((s) => s.cards).length;
-  return h.cover === 'all' ? 'All cards' : h.cover === 'none' ? 'No cards' : `Some cards: ${k} of ${h.seats.length}`;
+  if (h.cover === 'all') return 'Every hand known';
+  if (h.cover === 'none') return 'No hands known';
+  return `Known: ${h.seats.filter((s) => s.cards).map((s) => s.name).join(', ')}`;
 };
+/** The grades of the calls and folds in one hand, worst first, so a hand with a red call stands out in the list. */
+const GRADE_ORDER = { red: 0, blue: 1, green: 2 } as const;
+const handGrades = (h: JointHand) => h.streets.flatMap((st) => st.acts.flatMap((a) => (a.g ? [a.g] : []))).sort((a, b) => GRADE_ORDER[a] - GRADE_ORDER[b]);
 
 /** A list of joint hands: each card opens its streets; each action opens the view of each seat. */
 function JointHands({ title, tip, hands, sub = coverText }: { title: string; tip: HelpKey; hands: JointHand[]; sub?: (h: JointHand) => string }) {
@@ -930,7 +935,7 @@ function JointHands({ title, tip, hands, sub = coverText }: { title: string; tip
                 <div className="trial-hrow">
                   <button type="button" className="trial-hrow-hit" aria-expanded={open} aria-label={`Hand ${h.n}, ${h.result}. ${open ? 'Close' : 'Open'} each seat`} onClick={() => list.toggle(h.n)} />
                   <span className="trial-hrow-n">#{h.n}</span>
-                  <span className="trial-hrow-main"><span className="trial-hrow-title">{h.result}</span><span className="trial-hrow-sub">{sub(h)}</span></span>
+                  <span className="trial-hrow-main"><span className="trial-hrow-title">{h.result}</span><span className="trial-hrow-sub">{sub(h)}{(() => { const gs = handGrades(h); return gs.length > 0 && <span className="trial-jdots" aria-hidden="true">{gs.map((g, i) => <i key={i} className={`trial-jdot is-${g}`} />)}</span>; })()}</span></span>
                   <span className="trial-hrow-end"><b className="sat-num">{h.pot}</b></span>
                 </div>
                 <div className="trial-grow trial-hcard-grow" {...inertWhen(!open)}><div>
@@ -983,13 +988,12 @@ function JointBody({ h, open, epoch }: { h: JointHand; open: boolean; epoch: num
                 </div>
               )}
               {st.acts.length === 0 ? <span className="sat-small sat-muted">No action recorded.</span> : st.acts.map((a, i) => {
-                const key = `${k}-${i}`, on = pick === key, tru = h.states[a.si]?.tru[a.a];
+                const key = `${k}-${i}`, on = pick === key;
                 return (
                   <Fragment key={key}>
                     <button type="button" className={`trial-jact ${on ? 'is-open' : ''}`} aria-expanded={on} onClick={() => setPick(on ? null : key)}>
                       <span className="trial-jact-t">{a.t}</span>
                       {a.g && <i className={`trial-jdot is-${a.g}`} role="img" aria-label={gradeWord(a)} />}
-                      <span className="trial-jact-odds sat-num">{tru !== null && tru !== undefined ? `${tru}%` : ''}</span>
                     </button>
                     <div className={`trial-grow trial-jgrow ${on ? 'is-on' : ''}`} {...inertWhen(!on)}><div>
                       <JointViews h={h} a={a} />

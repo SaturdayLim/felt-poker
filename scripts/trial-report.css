@@ -378,9 +378,10 @@
 .trial-jbar { height: 6px; border-radius: 3px; background: var(--sat-well); overflow: hidden; }
 .trial-jbar > i { display: block; height: 100%; border-radius: 3px; background: var(--sat-accent); transition: width 300ms var(--sat-ease); }
 .trial-jodds-row.is-best .trial-jbar > i { background: var(--sat-pos); }
-.trial-jact { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 48px; padding: 0; border: 0; background: none; font: inherit; font-size: var(--sat-fs-small); color: var(--sat-text); text-align: left; cursor: pointer; }
+.trial-jact { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 0; border: 0; background: none; font: inherit; font-size: var(--sat-fs-small); color: var(--sat-text); text-align: left; cursor: pointer; }
 .trial-jact-t { flex: 1; min-width: 0; }
-.trial-jact-odds { width: 40px; flex: none; text-align: right; color: var(--sat-muted); }
+.trial-jdots { display: inline-flex; vertical-align: middle; gap: 4px; margin-left: 8px; }
+.trial-jdots .trial-jdot { width: 8px; height: 8px; }
 .trial-jact-t { transition: color 200ms var(--sat-ease); }
 .trial-jact.is-open .trial-jact-t { color: var(--sat-accent); }
 .trial-jdot { width: 10px; height: 10px; flex: none; border-radius: 50%; background: var(--g, var(--sat-muted)); }

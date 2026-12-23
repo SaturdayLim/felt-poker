@@ -1,5 +1,14 @@
 # Nightcap: progress
 
+## Latest (8 Dec 2026): joint page presentation (not committed, no version bump yet)
+
+- Owner: review and refine the joint report presentation. Rendered on Potato Day test data at 390 px (dark) and changed scripts/trial-report.tsx, scripts/trial-report.css, src/lib/help.ts only. No figure logic changed.
+- Headline: "Folds ahead" and "Bluffs won" (were "Best hand folded" and "Bets behind that won", which wrapped their tips onto a second line); NA with "No folds to read" instead of "0, Of 0 folds to a bet".
+- Rows: "N of M right", None for empty rows, "Won N of the hands bet from behind", 7-2 aggression "7-2 NA, other 37%".
+- Hand list: sub line names the known seats ("Known: Bel, Nat") and shows one dot per graded call or fold, worst first. Action rows: 44 px, repeated odds figure removed.
+- Not checked: light theme, a real phone, a game with every card known.
+- Design rule added to docs/DESIGN-PRINCIPLES.md: a greyed control or error icon explains itself on tap.
+
 ## Latest (6 Dec 2026): 1.15.0
 
 Owner's 10-item list, split across 5 sessions (Felt sidebar section) plus this one.

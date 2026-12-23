@@ -174,3 +174,39 @@ describe('gameplay critique', () => {
     expect(c.close![3][1].g).toBe('green');
   });
 });
+
+describe('pre-flop grades', () => {
+  const SEATS: Record<number, string[]> = { 4: ['SB', 'BB', 'UTG', 'BTN'], 6: ['SB', 'BB', 'UTG', 'HJ', 'CO', 'BTN'] };
+  const grade = (n: number, pos: string, hole: string, before: string[], did: string, more: object = {}) => {
+    const seen = new Set<string>(), lines = [...before, `${pos} ${did}`], acted = new Set(lines.map((l) => l.split(' ')[0]));
+    for (const p of [...SEATS[n].slice(2), 'SB', 'BB']) if (!acted.has(p) && !('dealt' in more)) lines.push(`${p} folds`);
+    const name = (p: string) => (p === pos ? 'You' : `P${p}`);
+    const segs = lines.map((l) => { const [w, ...r] = l.split(' '), f = !seen.has(w); seen.add(w); return [{ t: f ? `${w} (${name(w)})` : w, c: 0 }, { t: ` ${r.join(' ')}.` }]; });
+    const v = { n: 1, pot: 0, button: name('BTN'), shown: [], result: '', streets: [{ street: 'Pre-flop', cards: [], lines: [], segs }], ...more };
+    return critiqueFor([v as never], 'You', { 1: { cards: hole.split(' ') as never, lvl: null } }, { sb: 1, bb: 2 }).hands[0].close![0][before.length].g;
+  };
+  const co = ['UTG folds', 'HJ folds'];
+  it('one suit alone is not a reason to open from the CO', () => {
+    for (const h of ['7s 2s', '3s 2s', 'Js 4s']) { expect(grade(6, 'CO', h, co, 'raises to 6'), h).toBe('red'); expect(grade(6, 'CO', h, co, 'folds'), h).toBe('green'); }
+    for (const h of ['8s 6s', 'Ks 4s']) expect(grade(6, 'CO', h, co, 'raises to 6'), h).toBe('green');
+    for (const d of ['raises to 6', 'folds']) expect(grade(6, 'CO', 'Qs 4s', co, d), d).toBe('green');
+  });
+  it('a call of an all-in follows the odds: a small one gets more calls than a big one', () => {
+    const v = (h: string, amt: number, d: string) => grade(6, 'BTN', h, [...co, `CO is all-in for ${amt}`], d);
+    expect(v('Js Jd', 12, 'calls')).toBe('green');
+    expect(v('Js Jd', 12, 'folds')).toBe('blue');
+    expect(v('7s 2d', 12, 'calls')).toBe('red');
+    expect(v('As Qd', 200, 'calls')).toBe('red');
+    expect(v('As Ad', 200, 'folds')).toBe('blue');
+    for (const d of ['calls', 'folds']) expect(v('Js Jd', 200, d), d).toBe('green');
+  });
+  it('UTG opens 77 and up, as the commentary says, and opens like the CO with 4 players', () => {
+    for (const d of ['raises to 6', 'folds']) expect(grade(6, 'UTG', '9s 9d', [], d), d).toBe('green');
+    expect(grade(6, 'UTG', 'Ks Td', [], 'raises to 6')).toBe('red');
+    expect(grade(4, 'UTG', 'Ks Td', [], 'raises to 6')).toBe('green');
+  });
+  it('counts the players dealt in, not only those the log names', () => {
+    expect(grade(6, 'UTG', 'Ks Td', [], 'raises to 6', { dealt: 6 })).toBe('red');
+    expect(grade(4, 'UTG', 'Ks Td', [], 'raises to 6', { dealt: 4 })).toBe('green');
+  });
+});

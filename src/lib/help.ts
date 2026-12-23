@@ -5,6 +5,24 @@
 export type TipLine = string | { readonly sub: string };
 
 export const HELP = {
+  reads: { title: 'How to improve', text: [
+    'Each read counts how often you did something, out of the chances you had. Chips won or lost do not count: one night is mostly luck.',
+    'Clear pattern: 15 or more chances, and chance alone does not explain the rate.',
+    'Early sign: the rate looks off, but the sample is small. Check it again next game.',
+    'On the line: the dot is your rate, the band is where your true rate likely is, and the tick is a solid player.',
+    'With your cards entered, the read uses the critique grades. The grades are a set of rules, not a solver.',
+  ] },
+  readsOwn: { title: 'How to improve', text: [
+    'Each read counts how often you did something, out of the chances you had, in all games of the period. Chips won or lost do not count.',
+    'Clear pattern: 15 or more chances, and chance alone does not explain the rate.',
+    'Early sign: the rate looks off, but the sample is small. Check it again next game.',
+    'On the line: the dot is your rate, the band is where your true rate likely is, and the tick is a solid player.',
+    'Last game: your latest game against the games before it. No real change: the difference can be chance.',
+    'Hands with your cards entered are graded by the critique rules. The rules are not a solver.',
+  ] },
+  readsRival: { title: 'Playing against', text: ['The habit that helps you most against this player, and how to use it.', 'It uses only the actions at the table, never the cards a player entered.', 'Is this you? Enter your player code in Settings, Data. Nightcap then shows what to work on.'] },
+  readsAgainst: { title: 'Against this table', text: ['One habit of each other player, and how to play against it.', 'It uses only the actions at the table, never the cards a player entered.'] },
+  readsAgain: { title: 'Alternate plays', text: ['Hands where a different play was better. Red grades come first, then the plays that cost the most chips to make.', 'Tap a hand number to open the hand with its grades.', 'A guide, not a verdict.'] },
   units: { title: 'Chips', text: ['1 chip = 1 SB. A 1/2 game has a 2-chip BB.', 'Money = chips x multiplier, at settle-up.'] },
   unitValue: { title: 'Multiplier', text: ['Money value of 1 chip, for example 0.1.', 'At S$0.10, a 200-chip buy-in is S$20.00.'] },
   currency: { title: 'Currency', text: 'Symbol in front of money amounts, for example S$.' },

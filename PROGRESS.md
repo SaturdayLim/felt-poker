@@ -2,20 +2,34 @@
 
 ## Learn (23 Dec 2026): 1.19.0, on branch `claude/project-thread-ovnkib`
 
-Built on 1.17.0. 1.18.0 is left for the player insights work, which runs at the same time.
+Built on 1.18.0 (player reads), because the lessons teach the pre-flop grades corrected there.
 - Owner: "a tutorial, to teach new players (progressively) different available techniques and strategies".
 - Routes: `learn` (list), `learn/<lesson>`, `learn/practice/<drill>`, `learn/words`. A sub page with no tab bar: the four tabs stay as they are. Entry: a row at the end of Home, and a text line on Start, mirrored in the static copy in app/index.html.
 - Content: `src/learn/lessons.ts` (5 levels, 18 lessons), `words.ts`. No lesson is locked; the next one is the main action. Score = right at the first try, best kept, in localStorage `felt-learn`.
 - `src/learn/spots.ts` turns a question into the written log that `critiqueFor` reads. `lessons.test.ts` fails when a lesson grade and the critique grade differ. After a change in critique.ts, run it and change the lesson text.
-- `openFrom` (starting-hand chart) is tighter than the critique in the late seats: the critique opens every suited hand there, 7-2 and 3-2 of one suit too. The practice deals skip hands where the two differ.
+- `openFrom` (starting-hand chart) follows the critique (tested by seat). UTG raises 77 and up, A-Q and up, and suited broadways. For the edge of that range (`edgeOf`) a fold from UTG is graded green too. The practice deals skip hands where raise and fold are both fine.
 - Missed questions: localStorage `felt-learn-missed`, keyed by what the question asks (`spotKey`), so a changed question leaves the list. A repeat never changes a lesson score.
 - Player view: Learn to play sits under Flag a wrong update. `openLearn` keeps the game address for the tab (`felt-learn-from`), so Back returns to the game after a reload too.
 - `drills.ts`: random questions graded by the critique; close prices are dealt again.
-- Seen in the critique, not changed here: J-J on the BTN, facing an all-in for 12 chips from the CO, is told to fold. In the BB it is told to call.
 - Not checked: a real iPhone.
 
 
-## Latest (23 Dec 2026): 1.17.0, whole-app review
+## Latest (23 Dec 2026): 1.18.0, player reads
+
+On branch `claude/project-thread-j2o6jh`, on top of 1.17.0. The tutorial is 1.19.0 and the app review 1.20.0, on their own branches.
+- Owner: "develop more robust insights from player play".
+- `src/report/reads.ts`: every read is a count of chances, never a chip result. All cutoffs sit in `tests()`. Certainty: `sureOf` (Wilson 95%): clear = 15+ chances and the whole range past the cutoff; early = 8+ chances and the range leaves out the solid rate.
+- `reads.test.ts` simulates a solid player: no false clear leak in 1,500 nights of 30, 80 or 200 hands, and a false early sign in about 1 of 10. An 80% range gave 4 of 10, so both rules use 95%.
+- Card reads come from `CritClose.d` (`Decision`, with `miss`), new in critique.ts.
+- Four pre-flop grades corrected in `decidePre` (the tutorial thread found the first three): any suited hand opened from the CO (now `steal`); all-in calls used the price alone (now simulated odds per hand and all-in size, `src/report/allin.ts`; the three all-in ranges are assumptions); UTG opens 77+ and suited broadways, as the commentary says; UTG with 4 players opens like the CO, with 5 like the HJ. `HandView.dealt` holds the players dealt in, because the log leaves out closing folds.
+- On the one real night with cards: 21 of 734 graded actions changed, 4 of them from red to green. Every read kept its verdict; the weak hands counts fell (44 to 29, 37 to 25, 33 to 17), also because close spots (`Decision.close`) no longer count for or against.
+- One read per topic. Card reads replace action reads only with 20+ graded chances over half of the hands.
+- Removed: `notesFor` and `TrialPlayer.notes` (chip-based strengths and weaknesses).
+- App: `src/report/readsApp.ts` pools games, grades one game at a time and keeps the result. UI: `src/components/reads.tsx`.
+- Reads are worked out on the page, so they never sit in the open part of a shared report.
+- The cutoffs are rules of thumb for a home table, not solver figures. Only one real night has cards entered. Not checked: a real phone.
+
+## Earlier (23 Dec 2026): 1.17.0, whole-app review
 
 On branch `claude/project-thread-ozrf9d`. Merging its pull request to main makes it live.
 - Money: `potsAndReturns` (src/lib/hand.ts) counts folded players when it returns unmatched chips. Saved hands keep their payouts. 66 hands in the trial backups: none affected.

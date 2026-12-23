@@ -102,7 +102,7 @@ export const LEVELS: Level[] = [
       {
         id: 'starting', title: 'Hands to play', idea: 'Most hands are folds. Your seat decides how many you can play.',
         points: [
-          'Big pairs and A-K, A-Q are strong in all seats.',
+          'Pairs from 7-7 up, A-K and A-Q are good in all seats. From UTG, a fold with 7-7, 8-8 or 9-9 is fine too.',
           'Suited cards (one suit) can make a flush. Connected cards (8-7) can make a straight.',
           'One high card with a low card of another suit, such as K-7, looks good and loses chips.',
         ],

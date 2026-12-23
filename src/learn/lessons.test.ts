@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { LESSONS, LEVELS } from './lessons';
 import { RANKS, bestHand, isValidCard } from '../lib/cards';
-import { cardsOf, critiqueOf, handClass, openFrom, optionLabel, seatsOf, streetText, tableOf, type HandSpot, type Spot } from './spots';
+import { cardsOf, critiqueOf, edgeOf, handClass, openFrom, optionLabel, seatsOf, streetText, tableOf, type HandSpot, type Spot } from './spots';
 import { streetPots } from '../report/critique';
 
 const all = LESSONS.flatMap((l) => l.spots.map((s, i) => ({ id: `${l.id} ${i + 1}`, s })));
@@ -80,6 +80,13 @@ describe('opening hands', () => {
   it('never opens a hand that the critique folds', () => {
     const from = { early: ['UTG', 'HJ', 'CO', 'BTN', 'SB'], middle: ['HJ', 'CO', 'BTN', 'SB'], late: ['CO', 'BTN', 'SB'], fold: [] } as const;
     const off = classes.flatMap((h) => from[openFrom(h)].filter((p) => critiqueOf(spot(h, p), 'raises to 6').g !== 'green').map((p) => `${h} ${p}`));
+    expect(off).toEqual([]);
+  });
+  it('leaves out no UTG raise that the critique calls good, and names the ones to fold too', () => {
+    const off = classes.flatMap((h) => {
+      const good = critiqueOf(spot(h, 'UTG'), 'raises to 6').g === 'green', fold = critiqueOf(spot(h, 'UTG'), 'folds').g === 'green';
+      return good !== (openFrom(h) === 'early') || (good && fold) !== edgeOf(h) ? [`${h} raise ${good} fold ${fold}`] : [];
+    });
     expect(off).toEqual([]);
   });
   it('folds early and middle hands exactly as the critique does', () => {

@@ -2,7 +2,7 @@
    and the price drills, and the cards decide the showdowns. A close or disputed hand is dealt again, so each answer is clear. */
 import { DECK, SUIT_NAME, bestHand } from '../lib/cards';
 import type { Card } from '../types';
-import { critiqueOf, handClass, openFrom, tableOf, type HandSpot, type OpenFrom, type ShowdownSpot, type Spot } from './spots';
+import { critiqueOf, edgeOf, handClass, openFrom, tableOf, type HandSpot, type OpenFrom, type ShowdownSpot, type Spot } from './spots';
 
 export type DrillId = 'open' | 'price' | 'showdown';
 export const DRILLS: { id: DrillId; title: string; sub: string }[] = [
@@ -34,7 +34,7 @@ function openDrill(r: Rnd): HandSpot | null {
   const s: HandSpot = { kind: 'hand', ask: pos === 'UTG' ? 'You are first to act. What do you do?' : 'All players before you fold. What do you do?', pos, hole, acts: [PRE.slice(0, PRE.indexOf(pos)).map((p) => `${p} folds`)], options: [] };
   const up = critiqueOf(s, 'raises to 6').g, down = critiqueOf(s, 'folds').g;
   if (!up || !down || (up === 'green') !== opens || (down === 'green') === opens) return null;
-  const why = WHERE[from];
+  const why = edgeOf(handClass(hole)) ? 'Raise this hand from all seats. From UTG, a fold is fine too.' : WHERE[from];
   return { ...s, options: [{ do: 'raises to 6', g: up, why }, { do: 'folds', g: down, why }] };
 }
 

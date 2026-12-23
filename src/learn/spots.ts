@@ -140,14 +140,20 @@ const val = (r: string) => V.indexOf(r) + 2;
 /** `hand` is written the usual way: "AA", "AKs" (one suit), "AKo" (two suits). Never wider than the critique (tested). */
 export function openFrom(hand: string): OpenFrom {
   const a = val(hand[0]), b = val(hand[1]), hi = Math.max(a, b), lo = Math.min(a, b), suited = hand[2] === 's', gap = hi - lo;
-  if (hi === lo) return hi >= 10 ? 'early' : 'middle';
+  if (hi === lo) return hi >= 7 ? 'early' : 'middle';
   if (hi === 14 && lo >= 12) return 'early';
-  if (suited && ((hi === 14 && lo === 11) || (hi === 13 && lo === 12))) return 'early';
-  if (suited && (hi === 14 || lo >= 10 || (gap === 1 && lo >= 5))) return 'middle';
+  if (suited && lo >= 10) return 'early';
+  if (suited && (hi === 14 || (gap === 1 && lo >= 5))) return 'middle';
   if (lo >= 10) return 'middle';
   if (hi === 14 || (suited && (hi === 13 || (hi === 12 && lo >= 8) || (gap <= 2 && lo >= 5))) || (lo >= 9 && gap <= 2)) return 'late';
   return 'fold';
 }
+/** An early hand at the edge of the range: from UTG a raise is good, and a fold is fine too. */
+export const edgeOf = (hand: string): boolean => {
+  if (openFrom(hand) !== 'early') return false;
+  const a = val(hand[0]), b = val(hand[1]);
+  return a === b ? a < 10 : !['AK', 'AQ', 'AJ', 'KQ'].includes(hand.slice(0, 2));
+};
 export const handClass = ([a, b]: [Card, Card]): string => {
   const [x, y] = [a, b].sort((p, q) => val(q[0]) - val(p[0]));
   return x[0] === y[0] ? x[0] + y[0] : `${x[0]}${y[0]}${x[1] === y[1] ? 's' : 'o'}`;

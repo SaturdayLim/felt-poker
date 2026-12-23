@@ -9,6 +9,18 @@ export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
     'Players in a live game can open Learn from the end of the Action view. Back returns to the game.',
     'Your progress stays on this phone.',
   ] },
+  { version: '1.18.0', date: '23 Dec 2026', notes: [
+    'Reports, How to Improve: rebuilt. It starts with one thing to work on first, from what you did and not from the chips you won or lost.',
+    'Each read says how sure it is: Clear pattern, or Early sign. A read needs at least 8 chances, so one lucky or unlucky hand no longer makes a strength or a weakness.',
+    'With your cards entered, the reads use the critique grades: weak hands played, loose calls, missed bets, small bets and bad bluffs. Tap a hand number to open that hand.',
+    'Reports: new section, Against This Table. It names one habit of each other player and how to play against it. It never uses the cards they entered.',
+    'Reports, Alternate Plays: the worst plays come first, with at most 2 of the same mistake. It no longer calls a 7-2 played for the bounty a mistake.',
+    'Players, Stats: the same reads over all games in the period, with your last game against the games before it. Open another player to see how to play against them.',
+    'Critique, before the flop: a call of an all-in is now graded by how often your hand wins against an all-in of that size. J-J against a small all-in is a good call.',
+    'Critique, before the flop: 7-2 of one suit is no longer a good raise from the CO. With 4 players, UTG can open as many hands as the CO.',
+    'Reports, stack graph: the chip scale stays readable when a result is large.',
+    'Reports on a small phone: the grade tag no longer covers the result of a hand.',
+  ] },
   { version: '1.17.0', date: '23 Dec 2026', notes: [
     'Fixed: a player with a short all-in could win chips that a folded player had matched. Each side pot now pays only the players who paid into it. Hands saved before this version keep their payouts.',
     'Fixed: game time no longer counts the time a game sat closed, or a late final count.',

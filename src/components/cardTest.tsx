@@ -48,7 +48,7 @@ export function CardPlayground({ suits }: { suits?: CardLook['order'] }) {
         {slots.map((c, i) => <Slot key={i} n={i + 1} card={c} onClear={() => clear(i)} />)}
         <span className="felt-ptest-rank"><RankOrderSeg /></span>
       </div>
-      <CardPickerGrid live suits={suits} disabled={(c) => full || picked.includes(c)} onPick={pick} />
+      <CardPickerGrid live suits={suits} disabled={(c) => full || picked.includes(c)} onPick={pick} why={full ? 'Both slots are full. Tap a slot to turn its card face down.' : 'This card is in a slot.'} />
     </div>
   );
 }

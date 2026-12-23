@@ -42,7 +42,7 @@ function RebuyRow({ g, pid, name, onDone }: { g: Game; pid: ID; name: string; on
           <input className="sat-input sat-num felt-rebuy-n" inputMode="numeric" aria-label="Rebuy chips" aria-invalid={!ok} value={v} onChange={(e) => setV(e.target.value.replace(/[^\d.]/g, ''))} />
           <button type="button" className="sat-btn sat-iconbtn" aria-label="One buy-in more" onClick={() => step(1)}><Icon name="plus" /></button>
         </div>
-        <button type="button" className="sat-btn sat-btn--primary" aria-disabled={!ok} onClick={() => { if (!ok) return; st.addBuyIn(g.id, pid, chips); toast(`${name} rebuys ${units(chips)} chips.`); onDone(); }}>Rebuy</button>
+        <button type="button" className="sat-btn sat-btn--primary" aria-disabled={!ok} data-why="A rebuy needs at least 1 chip. Type the chips, or tap Skip." onClick={() => { if (!ok) return; st.addBuyIn(g.id, pid, chips); toast(`${name} rebuys ${units(chips)} chips.`); onDone(); }}>Rebuy</button>
         <button type="button" className="sat-btn sat-btn--ghost" onClick={onDone}>Skip</button>
       </div>
     </div>

@@ -324,8 +324,8 @@ export function TablePage({ hands, live, idle, canLive, onBack, corner, me }: { 
           ))}
         </div>
         {last > 0 && <>
-          <button type="button" className="tfp-round" aria-label="Back one action" disabled={k <= 0} onClick={() => moveTo(k - 1)}><Arrow /></button>
-          <button type="button" className="tfp-round" aria-label="Forward one action" disabled={k >= last} onClick={() => moveTo(k + 1)}><Arrow flip /></button>
+          <button type="button" className="tfp-round" aria-label="Back one action" aria-disabled={k <= 0} data-why="This is the start of the hand." onClick={() => { if (k > 0) moveTo(k - 1); }}><Arrow /></button>
+          <button type="button" className="tfp-round" aria-label="Forward one action" aria-disabled={k >= last} data-why="This is the latest action in the hand." onClick={() => { if (k < last) moveTo(k + 1); }}><Arrow flip /></button>
         </>}
         {typeof corner === 'function' ? corner(hand) : corner}
       </div>

@@ -475,7 +475,7 @@ function SuitColor({ name, value, off, onChange }: { name: string; value: string
           const h = v.startsWith('#') ? v : `#${v}`;
           if (/^#[0-9a-fA-F]{6}$/.test(h)) onChange(h.toUpperCase());
         }} />
-      <label className="felt-suit-drop" aria-disabled={off} aria-label={`Pick a colour for ${name}`}>
+      <label className="felt-suit-drop" aria-disabled={off} data-why="Default colours do not change. Turn the switch to Custom to pick a colour." aria-label={`Pick a colour for ${name}`}>
         <Icon name="eyedrop" size={18} />
         <input type="color" value={full(value).toLowerCase()} tabIndex={off ? -1 : 0} disabled={off} onChange={(e) => onChange(e.target.value.toUpperCase())} />
       </label>

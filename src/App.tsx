@@ -8,7 +8,7 @@ import { installTabSwipe } from './lib/tabSwipe';
 import { flushSync } from 'react-dom';
 import { bounceBack, calm } from './lib/motion';
 import { FEATURES } from './lib/features';
-import { SlidePane, ToastHost } from './components/ui';
+import { SlidePane, ToastHost, WhyHost } from './components/ui';
 import { PlayerHost } from './components/players';
 import { NavRail, NewGameFab, ThemeHost } from './components/navRail';
 import { SearchHost, type SearchPage } from './components/searchHost';
@@ -201,6 +201,7 @@ export default function App() {
       <PlayerHost />
       {role && <InstallPopup />}
       <ToastHost />
+      <WhyHost />
     </div>
   );
 }

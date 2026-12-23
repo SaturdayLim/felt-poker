@@ -268,7 +268,7 @@ function PassForm({ room, meta, onKey }: { room: string; meta: Meta; onKey: (k: 
             onChange={(e) => { setPass(e.target.value); setBad(false); }} onKeyDown={(e) => e.key === 'Enter' && go()} />
           {bad && <span className="sat-error">Password does not match.</span>}
         </div>
-        <button className="sat-btn sat-btn--primary sat-btn--lg sat-btn--block" aria-disabled={!pass.trim()} onClick={() => pass.trim() && go()}>Join</button>
+        <button className="sat-btn sat-btn--primary sat-btn--lg sat-btn--block" aria-disabled={!pass.trim()} data-why="Type the password from the host." onClick={() => pass.trim() && go()}>Join</button>
       </div>
     </div>
   );
@@ -546,7 +546,7 @@ function SendCount({ onCount }: { onCount: (chips: number) => Promise<void> }) {
         <label htmlFor="mycount">My final chip count <Help k="sendCount" /></label>
         <div className="felt-addchips" style={{ borderTop: 0, paddingTop: 0 }}>
           <input id="mycount" className="sat-input sat-num" inputMode="numeric" placeholder="0" value={v} onChange={(e) => setV(e.target.value)} aria-invalid={v !== '' && !ok} />
-          <WordButton word="Sent" ready={ok} className="sat-btn sat-btn--primary sat-btn--lg" aria-disabled={!ok}
+          <WordButton word="Sent" ready={ok} className="sat-btn sat-btn--primary sat-btn--lg" aria-disabled={!ok} data-why="Type your chips with numbers only, for example 200."
             run={() => { if (ok) onCount(Math.round(n!)).then(() => setV(''), () => toast('Count not sent. Check the connection and try again.')); }}>Send</WordButton>
         </div>
       </div>
@@ -684,10 +684,10 @@ function TableCards({ me, onShow, hands, now, entered, tryCode, onSave, onLeave 
                 <div className="tfc-grid">
                   {[...'shdc'].flatMap((su) => [...'AKQJT98765432'].map((r) => {
                     const c = (r + su) as Card;
-                    return <button key={c} type="button" disabled={h.blocked.includes(c)} aria-pressed={cards.includes(c)} aria-label={`${rankLabel(c)} ${SUIT_SYMBOL[su]}`} style={{ color: cards.includes(c) ? undefined : lookColor(cardLook, su) }} onClick={() => tap(c)}>{rankLabel(c)}<i>{SUIT_SYMBOL[su]}</i></button>;
+                    return <button key={c} type="button" aria-disabled={h.blocked.includes(c)} data-why="This card is on the table or shown by another player." aria-pressed={cards.includes(c)} aria-label={`${rankLabel(c)} ${SUIT_SYMBOL[su]}`} style={{ color: cards.includes(c) ? undefined : lookColor(cardLook, su) }} onClick={() => { if (!h.blocked.includes(c)) tap(c); }}>{rankLabel(c)}<i>{SUIT_SYMBOL[su]}</i></button>;
                   }))}
                 </div>
-                <div className="tfc-foot"><span className="tfc-note">Nobody else can see your hidden cards.</span><button type="button" className="tfc-save" disabled={cards.length !== 2} onClick={save}>Save</button></div>
+                <div className="tfc-foot"><span className="tfc-note">Nobody else can see your hidden cards.</span><button type="button" className="tfc-save" aria-disabled={cards.length !== 2} data-why="Pick two cards first." onClick={() => { if (cards.length === 2) save(); }}>Save</button></div>
               </>
             )}
           </>
@@ -744,7 +744,7 @@ function FlagSheet({ hands, now, onSend, onClose }: { hands: PubSnapshot['hands'
         <label htmlFor="ft">What looks wrong?</label>
         <input id="ft" className="sat-input" maxLength={160} placeholder="For example: Nat bet 8, not 6" value={text} onChange={(e) => setText(e.target.value)} />
       </div>
-      <WordButton word="Sent" ready={!!text.trim()} className="sat-btn sat-btn--primary sat-btn--lg sat-btn--block" aria-disabled={!text.trim()} run={() => { if (text.trim()) onSend(n, text.trim()); }}>Send to host</WordButton>
+      <WordButton word="Sent" ready={!!text.trim()} className="sat-btn sat-btn--primary sat-btn--lg sat-btn--block" aria-disabled={!text.trim()} data-why="Write what looks wrong first." run={() => { if (text.trim()) onSend(n, text.trim()); }}>Send to host</WordButton>
     </Sheet>
   );
 }

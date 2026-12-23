@@ -227,8 +227,8 @@ function ExpenseSheet({ g, expense, onClose, onSave, onDelete }: {
         </div>
         {a !== null && split.length > 0 && <p className="sat-small sat-muted">Each share = <span className="sat-num">{money(round2(a / split.length), g.currency)}</span></p>}
       </div>
-      <button className="sat-btn sat-btn--primary sat-btn--lg sat-btn--block" aria-disabled={bad}
-        onClick={() => { if (bad) { toast('Enter an amount and pick who shares it.'); return; } onSave({ id: expense?.id ?? uid(), label: label.trim() || 'Expense', amount: a!, paidBy, splitAmong: split }); onClose(); }}>Save expense</button>
+      <button className="sat-btn sat-btn--primary sat-btn--lg sat-btn--block" aria-disabled={bad} data-why={a === null || a <= 0 ? 'Type the amount with numbers only, for example 54.' : 'Pick at least one player to share it.'}
+        onClick={() => { if (bad) return; onSave({ id: expense?.id ?? uid(), label: label.trim() || 'Expense', amount: a!, paidBy, splitAmong: split }); onClose(); }}>Save expense</button>
       {expense && (
         <button className="sat-btn sat-btn--ghost sat-btn--block" style={{ color: 'var(--sat-neg)' }} onClick={() => { withUndo('Expense removed.', () => onDelete(expense.id)); onClose(); }}>
           <Icon name="trash" /> Remove expense
@@ -285,9 +285,9 @@ function TournamentFinish({ g }: { g: Game }) {
       </div>
       <div className="sat-split">
         <div className="sat-cluster" style={gap(2)}>
-          <button className="sat-btn sat-iconbtn" aria-disabled={paidPlaces <= 1} onClick={() => paidPlaces > 1 && setPaidPlaces(paidPlaces - 1)} aria-label="Pay one place fewer">−</button>
+          <button className="sat-btn sat-iconbtn" aria-disabled={paidPlaces <= 1} data-why="At least one place is paid." onClick={() => paidPlaces > 1 && setPaidPlaces(paidPlaces - 1)} aria-label="Pay one place fewer">−</button>
           <span className="sat-small sat-num">{paidPlaces} paid</span>
-          <button className="sat-btn sat-iconbtn" aria-disabled={paidPlaces >= g.playerIds.length} onClick={() => paidPlaces < g.playerIds.length && setPaidPlaces(paidPlaces + 1)} aria-label="Pay one more place">+</button>
+          <button className="sat-btn sat-iconbtn" aria-disabled={paidPlaces >= g.playerIds.length} data-why="Every player already has a paid place." onClick={() => paidPlaces < g.playerIds.length && setPaidPlaces(paidPlaces + 1)} aria-label="Pay one more place">+</button>
           <button className="sat-btn sat-btn--ghost sat-btn--sm" onClick={() => commit((x) => { x.tournament!.payouts = suggestPayouts(x); x.tournament!.customPayouts = false; })}>Reset</button>
         </div>
         <span className={`sat-small ${disc === 0 ? 'felt-up' : ''}`} style={disc === 0 ? undefined : { color: 'var(--sat-warn)' }}>{disc === 0 ? 'Total = prize pool' : `Total is ${money(disc, g.currency, { sign: true })} v pool`}</span>

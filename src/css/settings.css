@@ -9,7 +9,7 @@
 .felt-row-label { display: inline-flex; align-items: center; gap: var(--sat-space-2); font-size: var(--sat-fs-body, 1rem); font-weight: 400; color: var(--sat-text); }
 
 /* Suits on Default: the hex codes show but stay greyed and cannot be edited. */
-.felt-suit-custom.is-open.is-off { opacity: 0.45; pointer-events: none; }
+.felt-suit-custom.is-open.is-off { opacity: 0.45; }
 
 /* Animation speed: the stop labels sit under their stops; the first aligns left and the last right. */
 .felt-stops { position: relative; height: 20px; margin-inline: 10px; font-size: var(--sat-fs-caption); color: var(--sat-muted); }

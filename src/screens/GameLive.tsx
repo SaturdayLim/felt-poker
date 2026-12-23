@@ -160,7 +160,7 @@ export default function GameLive({ gameId, initialTab = 'players' }: { gameId: s
       {!closed && (
         <div className="sat-bottombar sat-glass-2">
           <button className="sat-btn sat-btn--ghost sat-btn--lg" style={{ flex: '0 0 auto' }} onClick={() => go(isCash ? `game/${g.id}/count` : `game/${g.id}/close`)}>End game</button>
-          <button ref={rememberLogButton} className="sat-btn sat-btn--primary sat-btn--lg felt-logbtn" aria-disabled={!dealtIn} title={dealtIn ? undefined : 'Nobody is dealt in. Turn a player green first.'} onClick={(e) => { if (!dealtIn) { toast('Nobody is dealt in. Turn a player green first.'); return; } rememberLogButton(e.currentTarget); go(`game/${g.id}/hand/new`); }}>Log hand {nextN}</button>
+          <button ref={rememberLogButton} className="sat-btn sat-btn--primary sat-btn--lg felt-logbtn" aria-disabled={!dealtIn} data-why="Nobody is dealt in. Turn a player green first." onClick={(e) => { if (!dealtIn) return; rememberLogButton(e.currentTarget); go(`game/${g.id}/hand/new`); }}>Log hand {nextN}</button>
         </div>
       )}
 
@@ -376,7 +376,7 @@ function MoveSheet({ g, name, onClose }: { g: Game; name: (id: ID) => string; on
   const ok = !!from && to !== undefined && to !== from && n !== null && n > 0;
   const afterN = g.hands[g.hands.length - 1]?.n ?? 0;
   const save = () => {
-    if (!ok) { toast(!from ? 'Pick who paid.' : to === undefined ? 'Pick who got the chips.' : 'Type the chips moved (for example 20).'); return; }
+    if (!ok) return;
     st.updateGame(g.id, (x) => {
       (x.moves ??= []).push({ id: uid(), from: from!, to: to ?? undefined, amount: n!, kind, note: note.trim() || undefined, at: Date.now(), afterN });
     });
@@ -411,7 +411,7 @@ function MoveSheet({ g, name, onClose }: { g: Game; name: (id: ID) => string; on
         <label htmlFor="mv-note">Note</label>
         <input id="mv-note" className="sat-input" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Optional, for example High card side bet" />
       </div>
-      <WordButton word="Saved" ready={ok} className="sat-btn sat-btn--primary sat-btn--lg sat-btn--block" aria-disabled={!ok} run={save}>Save move</WordButton>
+      <WordButton word="Saved" ready={ok} className="sat-btn sat-btn--primary sat-btn--lg sat-btn--block" aria-disabled={!ok} data-why={!from ? 'Pick who paid.' : to === undefined ? 'Pick who got the chips.' : 'Type the chips moved, for example 20.'} run={save}>Save move</WordButton>
     </Sheet>
   );
 }
@@ -439,7 +439,7 @@ function AmountSheet({ g, title, label, tip, hint, initial, isMoney, cta = 'Add'
           })}
         </div>
       )}
-      <WordButton word="Saved" ready={!bad} className="sat-btn sat-btn--primary sat-btn--lg sat-btn--block" aria-disabled={bad} run={() => { if (!bad) onSave(n!); }}>{cta}</WordButton>
+      <WordButton word="Saved" ready={!bad} className="sat-btn sat-btn--primary sat-btn--lg sat-btn--block" aria-disabled={bad} data-why="Type the amount with numbers only, for example 200." run={() => { if (!bad) onSave(n!); }}>{cta}</WordButton>
       {children}
     </Sheet>
   );
@@ -456,7 +456,7 @@ function AddChips({ g, onAdd }: { g: Game; onAdd: (chips: number) => void }) {
         <label htmlFor="rebuy">Rebuy (chips) <Help k="addChips" /></label>
         <input id="rebuy" className="sat-input sat-num" inputMode="numeric" value={v} onChange={(e) => setV(e.target.value)} aria-invalid={v !== '' && !ok} />
       </div>
-      <button type="button" className="sat-btn sat-btn--lg" aria-disabled={!ok} onClick={() => { if (ok) onAdd(n!); }}><Icon name="plus" size={16} stroke={2.4} /> Add chips</button>
+      <button type="button" className="sat-btn sat-btn--lg" aria-disabled={!ok} data-why="Type the chips with numbers only, for example 200." onClick={() => { if (ok) onAdd(n!); }}><Icon name="plus" size={16} stroke={2.4} /> Add chips</button>
     </div>
   );
 }

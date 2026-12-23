@@ -883,8 +883,8 @@ export default function HandRecorder({ gameId, handId }: { gameId: string; handI
         </DockPanel>
         {readOnly ? (
           <div className="felt-dock-actions">
-            <button className="sat-btn sat-btn--lg" aria-disabled={!prevHand} onClick={() => prevHand && go(`game/${g.id}/hand/${prevHand.id}`, true)}>Previous hand</button>
-            <button className="sat-btn sat-btn--primary sat-btn--lg" aria-disabled={!nextReview} onClick={() => nextReview && go(`game/${g.id}/hand/${nextReview.id}`, true)}>Next hand</button>
+            <button className="sat-btn sat-btn--lg" aria-disabled={!prevHand} data-why="This is the first hand." onClick={() => prevHand && go(`game/${g.id}/hand/${prevHand.id}`, true)}>Previous hand</button>
+            <button className="sat-btn sat-btn--primary sat-btn--lg" aria-disabled={!nextReview} data-why="This is the last hand." onClick={() => nextReview && go(`game/${g.id}/hand/${nextReview.id}`, true)}>Next hand</button>
           </div>
         ) : (
         <div className="felt-dock-actions">
@@ -898,8 +898,8 @@ export default function HandRecorder({ gameId, handId }: { gameId: string; handI
           ))}
           {st.tab === 'showdown' && !target && (
             <>
-              <WordButton word="Saved" ready={!res?.missing} className={`sat-btn sat-btn--lg ${existing ? 'sat-btn--primary' : ''}`} aria-disabled={!!res?.missing} run={() => save(false)}>{existing ? 'Save changes' : 'Save hand'}</WordButton>
-              {!existing && <WordButton word="Saved" ready={!res?.missing} className="sat-btn sat-btn--primary sat-btn--lg" aria-disabled={!!res?.missing} run={() => save(true)}>Save, next hand</WordButton>}
+              <WordButton word="Saved" ready={!res?.missing} className={`sat-btn sat-btn--lg ${existing ? 'sat-btn--primary' : ''}`} aria-disabled={!!res?.missing} data-why={NO_WINNER} run={() => save(false)}>{existing ? 'Save changes' : 'Save hand'}</WordButton>
+              {!existing && <WordButton word="Saved" ready={!res?.missing} className="sat-btn sat-btn--primary sat-btn--lg" aria-disabled={!!res?.missing} data-why={NO_WINNER} run={() => save(true)}>Save, next hand</WordButton>}
             </>
           )}
         </div>
@@ -1169,6 +1169,9 @@ function ActionTable({ g, log, street, replay, sel, stacks, counting, name, onPi
   );
 }
 
+/** Why Save is off at the showdown. */
+const NO_WINNER = 'A pot has no winner yet. Enter the cards shown, set a player to Not shown, or pick the winner.';
+
 /** Choices for the selected box: Call (Check when nothing is owed), Fold, or an amount (the street total they bet
     or raised to). The Bet or Raise key says All-in when the typed amount is at or above the chips the player has
     left; a press then logs an all-in for the chips left. The boxes show these as C, F, the number and All-in. The
@@ -1193,6 +1196,7 @@ function Keypad({ who, toCall, filled, typed, setTyped, isRaise, dark, darkLabel
   useEffect(() => () => window.clearTimeout(nudged.current), []);
   const verb = shove ? 'All-in' : isRaise ? 'Raise' : 'Bet';
   const callWord = toCall ? 'Call' : 'Check';
+  const alone = 'Nobody can answer a bet. Everyone else has folded or is all-in.';
   return (
     <div className="felt-keypad felt-dock-in" role="group" aria-label={`Action for ${who}`}>
       <div className={`felt-keypad-headwrap ${filled ? 'is-open' : ''}`} aria-hidden={!filled}>
@@ -1208,14 +1212,14 @@ function Keypad({ who, toCall, filled, typed, setTyped, isRaise, dark, darkLabel
         <div className="felt-keypad-line felt-tipped">
           <div className={`felt-keypad-field ${typed ? 'has-value' : ''} ${minErr !== null ? 'is-invalid' : ''}`} aria-live="polite" onClick={(e) => { if (!(e.target as HTMLElement).closest('button')) pointAtPad(); }}>
             <span className="felt-keypad-val sat-num">{!canRaise ? <span className="felt-keypad-min">Nobody left to raise</span> : typed || <span className="felt-keypad-ghost">{units(minTo)}</span>}</span>
-            <button type="button" className="felt-keypad-bs" aria-label="Delete last digit" disabled={!typed || !canRaise} onClick={() => setTyped(typed.slice(0, -1))}><Icon name="backspace" size={22} stroke={1.8} /></button>
+            <button type="button" className="felt-keypad-bs" aria-label="Delete last digit" aria-disabled={!typed || !canRaise} data-why={canRaise ? 'No amount is typed yet. Use the number keys.' : alone} onClick={() => { if (typed && canRaise) setTyped(typed.slice(0, -1)); }}><Icon name="backspace" size={22} stroke={1.8} /></button>
           </div>
           <span className="felt-keypad-tip"><Help k="raiseBox" /></span>
         </div>
         <div className="felt-keypad-line felt-keypad-line--act felt-tipped">
-          <button type="button" className="felt-keypad-dark" aria-pressed={dark} disabled={!darkEnabled} onClick={onDark}><Icon name="dark" size={16} stroke={2} /> {darkLabel}</button>
+          <button type="button" className="felt-keypad-dark" aria-pressed={dark} aria-disabled={!darkEnabled} data-why={canRaise ? 'A player can straddle on the first turn only, while every action before is a fold or a straddle. The SB and BB cannot straddle.' : alone} onClick={() => { if (darkEnabled) onDark(); }}><Icon name="dark" size={16} stroke={2} /> {darkLabel}</button>
           <span className="felt-keypad-tip"><Help k={darkLabel === 'Straddle' ? 'straddle' : 'dark'} /></span>
-          <button type="button" className={`felt-keypad-ok ${typed ? 'is-ready' : ''}`} aria-disabled={!canRaise} disabled={!canRaise} onClick={onOk}><KeyWord word={verb} all={['Bet', 'Raise', 'All-in']} /></button>
+          <button type="button" className={`felt-keypad-ok ${typed ? 'is-ready' : ''}`} aria-disabled={!canRaise} data-why={alone} onClick={() => { if (canRaise) onOk(); }}><KeyWord word={verb} all={['Bet', 'Raise', 'All-in']} /></button>
         </div>
       </div>
       {minErr !== null && (
@@ -1228,7 +1232,7 @@ function Keypad({ who, toCall, filled, typed, setTyped, isRaise, dark, darkLabel
         </div>
       )}
       <div className="felt-keypad-digits" data-nudge={nudge || undefined} key={nudge ? `n${nudge}` : 'pad'}>
-        {['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'].map((k) => <button key={k} type="button" disabled={!canRaise} onClick={() => press(k)}>{k}</button>)}
+        {['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'].map((k) => <button key={k} type="button" aria-disabled={!canRaise} data-why={alone} onClick={() => { if (canRaise) press(k); }}>{k}</button>)}
         {nudge > 0 && <svg className="felt-trail" aria-hidden="true"><rect x="1" y="1" width="calc(100% - 2px)" height="calc(100% - 2px)" rx="10" pathLength="1" /></svg>}
       </div>
     </div>

@@ -106,7 +106,7 @@ function JointCodes({ people, ok, onOk, live }: { people: Player[]; ok: Record<I
         const done = !!ok[p.id], open = active === p.id && !done;
         return (
           <div key={p.id} className="felt-joint-row" data-open={open} data-done={done}>
-            <button type="button" className="felt-joint-head" aria-expanded={open} disabled={done || !p.code} onClick={() => setPick(p.id)}>
+            <button type="button" className="felt-joint-head" aria-expanded={open} disabled={done} aria-disabled={!p.code} data-why={p.code ? undefined : `${p.name} has no player code. Open Players, tap ${p.name}, then tap the eye to make one.`} onClick={() => { if (p.code) setPick(p.id); }}>
               <span className="felt-ellipsis">{p.name}</span>
               <span className="felt-joint-state" aria-label={done ? 'Code accepted' : undefined}>{done ? <Icon name="check" size={20} /> : !p.code ? <span className="sat-small sat-muted">No code</span> : null}</span>
             </button>
@@ -427,7 +427,7 @@ function ReportBody({ g }: { g: NonNullable<ReturnType<typeof useGame>> }) {
         <div className="felt-exp-note felt-exp-warn" role="alert">
           <span className="sat-small">{drawing && !isReady ? `Drawing ${have} of ${n}` : isReady ? `${n} images are ready.` : `This shares ${n} images.`}</span>
           <span className="sat-cluster" style={{ ['--sat-gap' as string]: 'var(--sat-space-2)' }}>
-            <button type="button" className="sat-btn sat-btn--sm" aria-disabled={drawing && !isReady} onClick={() => { if (drawing && !isReady) return; void sendImages(jobs(), empty, where, true); }}>Share</button>
+            <button type="button" className="sat-btn sat-btn--sm" aria-disabled={drawing && !isReady} data-why="The images are not ready yet. Wait until every image is drawn." onClick={() => { if (drawing && !isReady) return; void sendImages(jobs(), empty, where, true); }}>Share</button>
             <button type="button" className="sat-btn sat-btn--ghost sat-btn--sm" onClick={() => { drawRun.current++; setDrawing(false); setAsk(null); }}>Cancel</button>
           </span>
         </div>
@@ -532,8 +532,8 @@ function ReportBody({ g }: { g: NonNullable<ReturnType<typeof useGame>> }) {
                 <div className="felt-exp-sub felt-exp-allnone">
                   <span className="sat-small sat-muted">{ticked.length} of {handIds.length} hands</span>
                   <span className="felt-exp-end sat-cluster" style={{ ['--sat-gap' as string]: 'var(--sat-space-2)' }}>
-                    <button type="button" className="sat-btn sat-btn--ghost sat-btn--sm" aria-disabled={ticked.length === handIds.length} onClick={() => setOn(Object.fromEntries(handIds.map((id) => [id, true])))}>All</button>
-                    <button type="button" className="sat-btn sat-btn--ghost sat-btn--sm" aria-disabled={ticked.length === 0} onClick={() => setOn({})}>None</button>
+                    <button type="button" className="sat-btn sat-btn--ghost sat-btn--sm" aria-disabled={ticked.length === handIds.length} data-why="Every hand is ticked." onClick={() => setOn(Object.fromEntries(handIds.map((id) => [id, true])))}>All</button>
+                    <button type="button" className="sat-btn sat-btn--ghost sat-btn--sm" aria-disabled={ticked.length === 0} data-why="No hand is ticked." onClick={() => setOn({})}>None</button>
                   </span>
                 </div>
                 <div className="felt-exp-hands" role="group" aria-label="Hands to include">

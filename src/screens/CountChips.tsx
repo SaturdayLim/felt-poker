@@ -161,7 +161,7 @@ export default function CountChips({ gameId }: { gameId: string }) {
                 {allIn && diff === 0 && off.length > 0 && <span className="sat-small felt-warn-text">{off.length} counts differ from the estimate. Log a missing chip move or side bet from the game page before you close.</span>}
               </div>
               <div className="sat-cluster" style={gap(2)}>
-                <button className="sat-btn sat-btn--sm felt-grow" aria-disabled={idx <= 0} onClick={() => idx > 0 && setSel(ordered[idx - 1])}>Previous</button>
+                <button className="sat-btn sat-btn--sm felt-grow" aria-disabled={idx <= 0} data-why="This is the first player." onClick={() => idx > 0 && setSel(ordered[idx - 1])}>Previous</button>
                 <button className="sat-btn sat-btn--sm felt-grow" onClick={goNext}>Next</button>
               </div>
             </>

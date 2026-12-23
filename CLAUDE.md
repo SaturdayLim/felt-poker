@@ -51,7 +51,7 @@ Standing instructions from the user. They apply to every screen, report and tip.
 - Showdown: one bar opens or closes the shown cards, labelled Cards shown or No cards.
 - Keypad: Straddle (or Dark) sits beside Raise.
 - Live link row order: button, password and tip, then link and QR flush right.
-- Run it twice or three times: the cards of a single run become run 1, and going back to 1 run keeps run 1's cards; they never block their own run (owner, 11 Nov 2026).
+- Run it twice or three times: the cards of a single run become run 1, and going back to 1 run keeps run 1's cards; the cards of the other runs come back when the count goes up again; the Table shows one row per run (`runBoards`, src/lib/felt.ts); they never block their own run (owner, 11 Nov 2026).
 - Hand recorder rows run in time order: small blind first, button last. Columns are passes around the table, newest flush right.
 - A skipped box takes the default: check, or fold when facing a bet. Defaults are there to save taps and stay editable.
 - Shuffling seats does not draw a button: seat 1 has the button, seat 2 the small blind, seat 3 the big blind.
@@ -213,6 +213,9 @@ Run these on every screen change, and again in any UI review. An Opus agent runs
 - Game time runs from the first buy-in to the last recorded event; a late Close game press, a late final count (in a game with hands) and the time a game sat closed do not count (`runningMs`, `idleSpans`, `Game.pauses`).
 - Greyed controls stay pressable (`aria-disabled`, never `disabled`) and carry `data-why`: a tap opens the reason (`WhyHost`, src/components/ui.tsx).
 - Settle Up names any money that no payment covers, and why (`settleGap`, src/lib/calc.ts).
+- A payment marked paid is never recalculated. After a later change, only the rest is worked out again (`rebuildTransfers`). Group payments net each currency on its own (`groupSettlement`).
+- Viewers never see the cash-outs of an open End game count (`withoutOpenCount`, src/store.ts).
+- A result against par uses `againstPar` (src/lib/stacks.ts): the stack and the chips bought must stop at the same moment.
 - Back on a sub page goes to its parent (`parentOf` in src/router.ts), also after a reload.
 - **Messages (Settings):** a new message replaces the one on screen (default) or stacks above it (3 at most). Kept on this phone. Replace and Stack are one icon switch (circle over a dotted circle, three lines) with the active option's tip; the example button says Sample.
 - **Player card:** one list of the player's games opens out under the three figures (a tap on any blank part of the card), with each night's net.

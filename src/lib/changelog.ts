@@ -1,5 +1,16 @@
 /** Version history shown in Settings. Newest first. Add an entry and bump package.json "version" for each release. */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
+  { version: '1.20.0', date: '23 Dec 2026', notes: [
+    'Fixed: viewers see the real stacks while the host fills in the final count. Before, every stack dropped to 0.',
+    'Fixed: a payment marked paid stays when an expense or a count changes later. Settle Up asks only for the rest.',
+    'Fixed: group payments keep each currency apart.',
+    'Fixed: a rebuy between two hands no longer reads as chips won in the stack graph and the lowest and highest results.',
+    'Table: a hand run twice or more shows the board of each run.',
+    'Run cards come back when you raise the number of runs again.',
+    'The group page shows results in chips. Leaderboards rank by the figure on screen, chips or money.',
+    'Player stats say when the logged hands and the final counts give different results.',
+    'The count sheet shows its hint before you type a number.',
+  ] },
   { version: '1.17.0', date: '23 Dec 2026', notes: [
     'Fixed: a player with a short all-in could win chips that a folded player had matched. Each side pot now pays only the players who paid into it. Hands saved before this version keep their payouts.',
     'Fixed: game time no longer counts the time a game sat closed, or a late final count.',

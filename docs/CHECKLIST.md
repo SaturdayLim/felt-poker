@@ -43,6 +43,8 @@ Sources: the Fable advisor review (11 Nov 2026, IDs A1 to A25), agent reports fo
 - [ ] Report text now replays with exact stacks (handView uses exactStacks): old hands with a short all-in call now read the real amount. Spot-check an old game log.
 - [ ] Two real phones on one live room (the mock driver shares one browser origin).
 - [x] 23 Dec 2026, seen in Chrome at 390 px: drag to reorder seats, shuffle seats, My final chip count, Flag a wrong update, locked room with a password, Room closed Undo, backup, Erase and restore (same data back).
+- [ ] The player view, Join and Start at 320 and 430 px. The host screens were checked on 23 Dec 2026.
+- [ ] Players > Others group: only opened, nothing saved.
 - [ ] Greyed-button tips not seen on screen: rebuy, quick editor, Join password. Seen on 23 Dec 2026, and nothing changed on the tap: recorder keypad, blocked cards (host and player), player chip count, Export.
 
 ## Test setup

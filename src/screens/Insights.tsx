@@ -280,7 +280,7 @@ function Standings({ games, board, currency, name, scope }: {
   const share = async () => {
     try {
       await loadReportFonts();
-      const canvases = renderStandings(games, board, name, currency, scope, look);
+      const canvases = renderStandings(games, board, name, currency, scope, look, chipsView);
       const files = await Promise.all(canvases.map((c, i) => canvasToFile(c, `leaderboard-${fileDate()}${canvases.length > 1 ? `-${i + 1}` : ''}.png`)));
       const r = await shareFiles(files, 'Leaderboard');
       if (r === 'downloaded') toast('Leaderboard exported to Downloads');

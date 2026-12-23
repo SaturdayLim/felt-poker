@@ -5,7 +5,7 @@
    Public information only: board cards, and hole cards shown at the table, from the showdown on. A private card
    (Hand.private, the recorder's own cards) is never read, so it is never in this page. Cards never shown stay face down. */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useGame, usePlayerName, useStore } from '../store';
+import { useGame, usePlayerName, useStore, withoutOpenCount } from '../store';
 import { back, go } from '../router';
 import { Empty, Header, Icon } from '../components/ui';
 import { TablePage } from '../components/tableFelt';
@@ -64,7 +64,9 @@ export default function Spectator({ gameId, alone = false }: { gameId: string; a
   return <SpectatorBody g={g} alone={alone} />;
 }
 
-function SpectatorBody({ g, alone }: { g: Game; alone: boolean }) {
+function SpectatorBody({ g: saved, alone }: { g: Game; alone: boolean }) {
+  // a final count in progress is not a cash-out: the seats keep their stacks until the game closes
+  const g = useMemo(() => withoutOpenCount(saved), [saved]);
   const name = usePlayerName();
   const live = useLive(g);
   const people = useStore((s) => s.players);

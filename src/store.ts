@@ -5,7 +5,7 @@ import type { CashOut, Game, GameRules, GameType, Group, Hand, ID, Player, Playe
 import { uid } from './lib/ids';
 import { WATCH, sayStored } from './lib/watch';
 import { newCode } from './lib/codes';
-import { cashOutUnits, defaultPayoutPercents, hasCashedOut, playerStatus, rebuildTransfers, round2, totalPotMoney } from './lib/calc';
+import { cashOutUnits, defaultPayoutPercents, hasCashedOut, openTransfers, playerStatus, rebuildTransfers, round2, totalPotMoney } from './lib/calc';
 
 // The spectator window only reads: it never writes the store (src/lib/watch.ts). Every other window tells the
 // spectator windows after each write, so they follow within a moment.
@@ -408,6 +408,10 @@ export const useStore = create<State>()(
             if (tr) {
               tr.resolved = resolved;
               tr.resolvedAt = resolved ? now() : undefined;
+              // a payment set back to unpaid after a later change can cross the open ones: work those out again
+              const open = openTransfers(g);
+              const crossed = open.some((a) => open.some((b) => a !== b && (a.from === b.to || (a.from === b.from && a.to === b.to))));
+              if (!resolved && crossed) g.transfers = rebuildTransfers(g);
             }
           }),
 

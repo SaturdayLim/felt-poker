@@ -3,8 +3,8 @@
 ## Latest (23 Dec 2026): 1.20.0, second review pass
 
 Built on the 1.17.0 branch. 1.18.0 (player insights) and 1.19.0 (tutorial) are separate branches: expect small conflicts in package.json, src/lib/changelog.ts and this file.
-- Viewers: `withoutOpenCount` (src/store.ts) hides the cash-outs of an open End game count from the live room.
-- Money: `rebuildTransfers` keeps paid payments; `groupSettlement` (src/screens/Group.tsx) nets each currency on its own.
+- Viewers: `withoutOpenCount` (src/store.ts) hides the cash-outs of an open End game count from the live room and from the Table.
+- Money: `rebuildTransfers` keeps paid payments; `groupSettlement` (src/screens/Group.tsx) nets each currency on its own. Undo on a paid payment works the open ones out again when they cross. The leaderboard image follows the unit on screen.
 - Stack graph: `againstPar` (src/lib/stacks.ts). A rebuy between two hands was in the stack and not in the chips bought.
 - Table: `runBoards` (src/lib/felt.ts) and `.tf-runs` (tablefelt.css) show one row per run, for host and viewers.
 - Test: src/lib/fuzz.test.ts plays random hands (2 to 9 players, all minimum raise rules) and checks that no chip appears or vanishes.

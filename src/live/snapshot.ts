@@ -171,7 +171,8 @@ export function buildView(g: Game, log: HandLog, board: Card[], name: (id: ID) =
     // a takedown (everyone else folded or Not shown) is not a showdown: viewers and Copy hand read "Result"
     streets.push({ key: 'showdown', label: wentToShowdown(log) ? STAGE.showdown : 'Result', old: [], fresh: [], lines, cols: 0, rows: [], pot: 0, shown, mucked: end?.mucked });
   }
-  const runs = multi ? (log.runCards ?? []).filter((r) => r.length).map((cards) => ({ common, cards })) : [];
+  // every run once one has a card, so the Table can show the boards as they fill
+  const runs = multi && (log.runCards ?? []).some((r) => r?.length) ? Array.from({ length: log.runs! }, (_, r) => ({ common, cards: log.runCards?.[r] ?? [] })) : [];
   return { streets, dealt: log.dealt.map(name), button: log.button ? name(log.button) : null, runs: runs.length ? runs : undefined };
 }
 
@@ -185,7 +186,7 @@ export function viewText(n: number, sb: number, bb: number, v: HandView): string
       out.push(s.label);
       for (const x of s.shown ?? []) out.push(`${x.name} shows ${x.cards.join(' ')}`);
       for (const m of s.mucked ?? []) out.push(`${m}: ${NOT_SHOWN}`);
-      (v.runs ?? []).forEach((r, i) => out.push(`Run ${i + 1}: ${[...r.common, ...r.cards].join(' ')}`));
+      (v.runs ?? []).forEach((r, i) => r.cards.length && out.push(`Run ${i + 1}: ${[...r.common, ...r.cards].join(' ')}`));
     } else out.push(s.fresh.length ? `${s.label}: ${s.fresh.join(' ')}` : s.label);
     out.push(...s.lines);
     blocks.push(out);

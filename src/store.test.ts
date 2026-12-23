@@ -127,6 +127,21 @@ describe('reopen game', () => {
   });
 });
 
+describe('undo on a paid payment', () => {
+  it('works the open payments out again when they cross', () => {
+    const { a, b, id, game } = setup();
+    st().setCashOut(id, a, 250); st().setCashOut(id, b, 150);
+    st().finishGame(id);
+    const first = game().transfers[0];
+    st().setTransferResolved(id, first.id, true);
+    st().setCashOut(id, a, 230); st().setCashOut(id, b, 170);
+    st().refreshTransfers(id);
+    expect(game().transfers).toHaveLength(2); // the paid one, and the difference back
+    st().setTransferResolved(id, first.id, false);
+    expect(game().transfers.map((t) => [t.from, t.to, t.resolved])).toEqual([[b, a, false]]);
+  });
+});
+
 describe('open final count', () => {
   const kept = new Map<string, string>();
   beforeEach(() => {

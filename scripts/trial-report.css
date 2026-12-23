@@ -392,3 +392,5 @@
 .trial-jgrow.is-on { grid-template-rows: 1fr; opacity: 1; }
 .trial-jviews { display: grid; gap: 8px; margin: 0 0 8px; padding: 8px 12px; border-radius: 8px; background: var(--sat-well); font-size: var(--sat-fs-small); }
 .trial-jview { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.trial-again li { align-items: flex-start; }
+.trial-again .felt-read-hand { flex: none; margin: -10px 0; text-align: left; padding: 0; }

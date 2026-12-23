@@ -20,7 +20,13 @@ export interface CritNote { tone: CritTone; text: string; a?: string; g?: CritGr
 export type CritGrade = 'green' | 'blue' | 'red';
 /** The closing comment on one of the player's own actions: a grade and its label (none when no cards were entered), then
     the takeaway: how the action compares with the recommended action, what it shows the table and what to represent next. */
-export interface CritClose { g?: CritGrade; v?: string; text: string; /** The comparison with the recommended action alone (the tag explanation in the hand list). */ why?: string }
+export interface CritClose { g?: CritGrade; v?: string; text: string; /** The comparison with the recommended action alone (the tag explanation in the hand list). */ why?: string; /** What was decided, for the patterns across hands (src/report/reads.ts). Only with cards entered. */ d?: Decision }
+/** Why an action missed the recommended one. `loose` = put chips in where a fold was right; `tight` = folded a hand worth
+    the price; `passive` = checked or called where a bet or raise was right; `small`, `big` = the size; `bluff` = a bluff in a
+    bad spot; `thin` = a raise with a weak pair; `free` = a fold when a check was free. */
+export type Miss = 'loose' | 'tight' | 'passive' | 'small' | 'big' | 'bluff' | 'thin' | 'free';
+/** One graded decision. `add` = the chips the action put in, `facing` = there was a bet or raise (or a blind) to match. */
+export interface Decision { pre: boolean; did: 'raise' | 'call' | 'check' | 'fold'; rec: 'raise' | 'call' | 'check' | 'fold'; miss?: Miss; facing: boolean; bluff: boolean; add: number }
 type Notes = Record<number, Record<number, CritNote[]>>;
 /** Comments for one hand, by street and line. Line -1 = notes on the street's cards. */
 export interface HandCrit {
@@ -667,7 +673,7 @@ function closingFor(o: { did: Move; to: number; c: Ctx; x: Spot | null; rec: Rec
   const pre = c.st.key === 'preflop', river = c.st.key === 'river';
   const word = did === 'raise' ? (pre || c.toCall > 0 ? 'raise' : 'bet') : did;
   const risky = !!x && (x.station || x.others.length > 1);
-  let g: CritGrade | undefined, v: string | undefined, why = '';
+  let g: CritGrade | undefined, v: string | undefined, miss: Miss | undefined, why = '';
   const often: Record<Move, string> = {
     fold: 'A fold with a hand that is behind keeps your chips for better spots.',
     call: pre ? 'The price is small, and the hand plays well after the flop.' : 'The price fits your hand.',
@@ -683,30 +689,31 @@ function closingFor(o: { did: Move; to: number; c: Ctx; x: Spot | null; rec: Rec
     const aim = rec.lo !== undefined && rec.hi !== undefined && rec.hi - rec.lo >= 2 ? `${rec.lo} to ${rec.hi}` : `about ${rec.to}`;
     if (rec.k === did) {
       // an all-in is the whole stack: it can never be bigger, so it is never graded as too small
-      if (did === 'raise' && !o.bluff && !o.allin && lo !== undefined && o.to && o.to < lo && lo - o.to >= slack) { g = 'blue'; v = `${word === 'bet' ? 'Bet' : 'Raise'} a bit more`; why = `Aim for ${aim}: a bigger ${word} charges worse hands more and folds out more draws.`; }
-      else if (did === 'raise' && !o.bluff && hi !== undefined && o.to && o.to > hi && o.to - hi >= slack) { g = 'blue'; v = 'Smaller size'; why = `${cap(aim)} gets the same calls from worse hands and risks less.`; }
+      if (did === 'raise' && !o.bluff && !o.allin && lo !== undefined && o.to && o.to < lo && lo - o.to >= slack) { g = 'blue'; miss = 'small'; v = `${word === 'bet' ? 'Bet' : 'Raise'} a bit more`; why = `Aim for ${aim}: a bigger ${word} charges worse hands more and folds out more draws.`; }
+      else if (did === 'raise' && !o.bluff && hi !== undefined && o.to && o.to > hi && o.to - hi >= slack) { g = 'blue'; miss = 'big'; v = 'Smaller size'; why = `${cap(aim)} gets the same calls from worse hands and risks less.`; }
       else if (o.bluff && x?.story) { g = 'green'; v = 'Consistent story'; why = `${rec.why}`; }
       else { g = 'green'; v = `Good ${word}`; why = o.bluff || x?.mine72 ? rec.why : did === 'raise' && rec.to ? `Good size too. ${often.raise}` : often[did]; }
     } else if (rec.ok?.includes(did) && did === 'raise' && !o.allin && rec.altTo && o.to && o.to < rec.altTo * 0.75 && rec.altTo * 0.75 - o.to >= o.bb) {
-      g = 'blue'; v = 'Raise a bit more'; why = `A raise is fine, but aim for about ${rec.altTo} (${Math.round(rec.altTo * 0.75)} to ${Math.round(rec.altTo * 1.6)}): a small raise gets called by every limper. ${next} is the main line: ${low(rec.why)}`;
+      g = 'blue'; miss = 'small'; v = 'Raise a bit more'; why = `A raise is fine, but aim for about ${rec.altTo} (${Math.round(rec.altTo * 0.75)} to ${Math.round(rec.altTo * 1.6)}): a small raise gets called by every limper. ${next} is the main line: ${low(rec.why)}`;
     } else if (rec.ok?.includes(did)) {
       g = 'green'; v = o.bluff && x?.story ? 'Consistent story' : 'Reasonable'; why = `${next} is the main line: ${low(rec.why)} Your ${word} works too.`;
     } else if (did === 'fold' && rec.k === 'check') {
-      g = 'blue'; v = 'Free check'; why = 'Check next time: a fold when a check is free gives the pot away.';
+      g = 'blue'; miss = 'free'; v = 'Free check'; why = 'Check next time: a fold when a check is free gives the pot away.';
     } else if (rec.k === 'raise' && (did === 'call' || did === 'check')) {
-      g = 'blue'; v = 'Too passive'; why = `${next} next time. ${rec.why}`;
+      g = 'blue'; miss = 'passive'; v = 'Too passive'; why = `${next} next time. ${rec.why}`;
     } else if (did === 'raise' && o.bluff) {
-      g = risky ? 'red' : 'blue'; v = 'Risky bluff'; why = `${next} next time. ${risky ? `A bluff into ${x!.station ? 'a calling station' : 'several players'} rarely works. ` : ''}${rec.why}`;
+      g = risky ? 'red' : 'blue'; miss = 'bluff'; v = 'Risky bluff'; why = `${next} next time. ${risky ? `A bluff into ${x!.station ? 'a calling station' : 'several players'} rarely works. ` : ''}${rec.why}`;
     } else if (did === 'raise' && x?.s === 'weak') {
-      g = 'blue'; v = `${rec.k === 'call' ? 'Call' : rec.k === 'check' ? 'Check' : 'Fold'} instead`; why = `${next} next time. A raise with a weak pair gets called only by better hands, and it folds out the bluffs you beat.`;
+      g = 'blue'; miss = 'thin'; v = `${rec.k === 'call' ? 'Call' : rec.k === 'check' ? 'Check' : 'Fold'} instead`; why = `${next} next time. A raise with a weak pair gets called only by better hands, and it folds out the bluffs you beat.`;
     } else if (did === 'raise' && (rec.k === 'call' || rec.k === 'check')) {
       g = 'green'; v = 'Reasonable'; why = `A ${rec.k} risks less here, but the ${word} keeps the lead.`;
     } else if (rec.k === 'fold') {
+      miss = 'loose';
       if (pre && did === 'call' && c.raises === 0) { g = 'blue'; v = 'Fold more often'; why = `A limp costs little, but ${low(rec.why)}`; }
       else if (did === 'raise') { g = 'red'; v = 'Fold here'; why = rec.why; }
       else { g = c.need <= 0.2 ? 'blue' : 'red'; v = 'Loose call'; why = `Fold next time. ${rec.why}`; }
     } else if (did === 'fold') {
-      g = 'blue'; v = 'Too tight'; why = `${next} next time. ${rec.why}`;
+      g = 'blue'; miss = 'tight'; v = 'Too tight'; why = `${next} next time. ${rec.why}`;
     } else { g = 'green'; v = 'Reasonable'; why = rec.why; }
   }
   const allinCall = did === 'call' && (c.facingAllin || o.x?.noRaise);
@@ -722,7 +729,8 @@ function closingFor(o: { did: Move; to: number; c: Ctx; x: Spot | null; rec: Rec
     : did === 'raise' ? 'Next street: keep the story. Bet again on a safe card; slow down when the card helps the callers.'
     : did === 'call' ? 'Next street: if a draw card comes, a bet from you represents the draw that hit.'
     : 'Next street: a bet after a check can represent a slowplay or the card that came.';
-  return { g, v, why: why || undefined, text: [why, shows, next].filter(Boolean).join(' ') };
+  return { g, v, why: why || undefined, text: [why, shows, next].filter(Boolean).join(' '),
+    ...(rec ? { d: { pre, did, rec: rec.k, ...(miss ? { miss } : {}), facing: c.toCall > 0, bluff: o.bluff, add: did === 'fold' || did === 'check' ? 0 : c.add } } : {}) };
 }
 
 interface Tally { valueBets: number; semis: number; bluffs: number; bluffSum: number; bluffed: boolean }
@@ -875,7 +883,7 @@ function thinkHand(p: Parsed, me: string, hole: Card[] | null, habits: Record<st
       if (x && strongNow && did === 'check' && st.key !== 'preflop') traps.push({ st: st.i, line: a.line, word: x.word });
       else if (x && strongNow && c.toCall > 0 && c.highBy && (did === 'raise' || did === 'call') && traps.length) {
         const why = `You checked ${traps[0].word} and let ${label(c.highBy)} bet. Your ${did === 'raise' ? (a.allin ? 'all-in' : 'raise') : 'call'} after the bet makes the check a trap, not a missed bet.`;
-        for (const tr of traps.splice(0)) close[tr.st][tr.line] = { g: 'green', v: 'Good trap', why, text: `${why} A check shows a weak or medium hand: here it hid a strong one.` };
+        for (const tr of traps.splice(0)) close[tr.st][tr.line] = { ...(close[tr.st][tr.line].d ? { d: { ...close[tr.st][tr.line].d!, miss: undefined } } : {}), g: 'green', v: 'Good trap', why, text: `${why} A check shows a weak or medium hand: here it hid a strong one.` };
       }
     } else {
       // another player's action, read from my seat

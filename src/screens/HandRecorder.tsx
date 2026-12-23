@@ -1434,7 +1434,7 @@ function BountyBlock({ ro, live, dealt, to, auto, amount, off, name, busted, pay
       {to ? (
         <>
           <p className="felt-bounty-head"><b>{name(to)}</b> collects <b className="sat-num">{units(total)}</b> chips{auto ? ' for the shown 7-2' : ''}.</p>
-          <span className="sat-small sat-muted">{short ? `${payers.length} players pay ${units(amount)} chips each, or the chips they have left.` : `${payers.length} players pay ${units(amount)} chips each.`}{ro ? '' : ' Tap a name to leave that player out.'}</span>
+          <span className="sat-small sat-muted">{payers.length === 1 ? `1 player pays ${units(amount)} chips${short ? ', or the chips left' : ''}.` : short ? `${payers.length} players pay ${units(amount)} chips each, or the chips they have left.` : `${payers.length} players pay ${units(amount)} chips each.`}{ro ? '' : ' Tap a name to leave that player out.'}</span>
           <div className="sat-cluster" style={gap(2)}>
             {others.map((p) => (ro ? (busted.includes(p) || off.includes(p) ? null : <span key={p} className="sat-small">{name(p)}{payOf(p) < amount ? ` ${units(payOf(p))}` : ''}</span>)
               : busted.includes(p)

@@ -902,6 +902,10 @@ export function Info({ title, children, trigger, className, label, anchor, onShu
     };
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') shut(); };
     const onScroll = () => place();
+    // the reason a control is off goes as soon as the user acts on it: typing, or a press on the control once it is on
+    const onAct = (e: Event) => { if (anchor && (e.type === 'input' || (anchor.contains(e.target as Node) && anchor.getAttribute('aria-disabled') !== 'true'))) shut(); };
+    document.addEventListener('input', onAct, true);
+    document.addEventListener('click', onAct, true);
     // a sheet that opens (the page gets felt-sheet-open) and a route change take the tip away
     window.addEventListener('felt-sheet-open', shut);
     window.addEventListener('pointerdown', onDown, true);
@@ -911,6 +915,8 @@ export function Info({ title, children, trigger, className, label, anchor, onShu
     window.addEventListener('scroll', onScroll, true);
     return () => {
       window.removeEventListener('felt-sheet-open', shut);
+      document.removeEventListener('input', onAct, true);
+      document.removeEventListener('click', onAct, true);
       window.removeEventListener('pointerdown', onDown, true);
       window.removeEventListener('hashchange', shut);
       window.removeEventListener('popstate', shut);

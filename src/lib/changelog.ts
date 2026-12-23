@@ -10,6 +10,8 @@ export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
     'The group page shows results in chips. Leaderboards rank by the figure on screen, chips or money.',
     'Player stats say when the logged hands and the final counts give different results.',
     'The count sheet shows its hint before you type a number.',
+    'The leaderboard image shows chips, the same as the screen.',
+    'The reason on a greyed button goes away when you type or press.',
   ] },
   { version: '1.17.0', date: '23 Dec 2026', notes: [
     'Fixed: a player with a short all-in could win chips that a folded player had matched. Each side pot now pays only the players who paid into it. Hands saved before this version keep their payouts.',

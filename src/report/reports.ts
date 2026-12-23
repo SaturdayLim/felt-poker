@@ -3,7 +3,7 @@ import {
   buyInTimeline, gameResults, handStats, playerResult, round2, timePlayed, totalBuyInUnits, totalPotMoney,
 } from '../lib/calc';
 import { bestHand } from '../lib/cards';
-import { dateLabel, duration, money, runningLabel, runningMs, timeLabel, units } from '../lib/format';
+import { dateLabel, duration, money, plural, runningLabel, runningMs, timeLabel, units } from '../lib/format';
 import {
   C, INNER, PAD, W, avatar, badge, caption, cardsRow, dealerChip, deltaText, feltMark, font, paginate, panel, rrect,
   sectionTitle, setReportTheme, spacer, text, textWidth, wrap, type Block, type ReportTheme,
@@ -419,7 +419,7 @@ export function renderStandings(
       text(ctx, 'Nightcap', PAD + 46, y + 108, font(400, 40, 'display'), C.text);
       caption(ctx, 'Leaderboard', W - PAD, y + 104, { align: 'right' });
       text(ctx, 'Standings', PAD, y + 214, font(400, 88, 'display'), C.text);
-      text(ctx, `${scope}, ${games.length} Games, ${board.length} Players`, PAD, y + 260, font(400, 26), C.muted, 'left', INNER);
+      text(ctx, `${scope}, ${plural(games.length, 'Game')}, ${plural(board.length, 'Player')}`, PAD, y + 260, font(400, 26), C.muted, 'left', INNER);
     },
   }, {
     h: 70,
@@ -456,7 +456,7 @@ export function renderStandings(
       draw: (ctx, y) => {
         ctx.fillStyle = C.line;
         ctx.fillRect(PAD, y + 30, INNER, 2);
-        text(ctx, `${games.length} closed games${latest ? `, latest ${dateLabel(latest.startedAt)}` : ''}. Net in ${unit}.`, PAD, y + 76, font(400, 22), C.muted, 'left', INNER - 120);
+        text(ctx, `${plural(games.length, 'closed game')}${latest ? `, latest ${dateLabel(latest.startedAt)}` : ''}. Net in ${unit}.`, PAD, y + 76, font(400, 22), C.muted, 'left', INNER - 120);
         if (n > 1) text(ctx, `${p + 1} of ${n}`, W - PAD, y + 76, font(500, 22, 'mono'), C.muted, 'right');
       },
     }),

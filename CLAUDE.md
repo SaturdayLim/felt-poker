@@ -214,5 +214,6 @@ Run these on every screen change, and again in any UI review. An Opus agent runs
 - Greyed controls stay pressable (`aria-disabled`, never `disabled`) and carry `data-why`: a tap opens the reason (`WhyHost`, src/components/ui.tsx).
 - Settle Up names any money that no payment covers, and why (`settleGap`, src/lib/calc.ts).
 - Back on a sub page goes to its parent (`parentOf` in src/router.ts), also after a reload.
+- **Learn (23 Dec 2026):** the course for new players sits on its own page (`learn`), opened from Home and from Start, with no tab. No lesson is locked. A lesson has one idea, a few points, 2 to 4 questions and one thing to try at the next game. Each hand answer keeps the grade of the gameplay critique (`src/learn/lessons.test.ts`). Grade words: Good, Think again, Avoid. Progress belongs to the phone.
 - **Messages (Settings):** a new message replaces the one on screen (default) or stacks above it (3 at most). Kept on this phone. Replace and Stack are one icon switch (circle over a dotted circle, three lines) with the active option's tip; the example button says Sample.
 - **Player card:** one list of the player's games opens out under the three figures (a tap on any blank part of the card), with each night's net.

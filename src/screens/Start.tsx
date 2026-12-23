@@ -1,4 +1,5 @@
 import { FeltMark, Icon } from '../components/ui';
+import { go } from '../router';
 
 /** The first view when Nightcap opens: host a game on this phone, or join one as a player (the camera scanner).
     The two choices skip the app press handler (data-press="none"): they only dim on press, so they do not move. */
@@ -18,6 +19,8 @@ export default function Start({ onHost, onPlayer }: { onHost: () => void; onPlay
           <span className="sat-small sat-muted">Scan the QR code to follow the action and log your hands.</span>
         </button>
       </div>
+      {/* the static copy in app/index.html has the same line, so the mark does not jump at the hand-over */}
+      <button type="button" className="felt-start-learn" data-press="none" onClick={() => go('learn')}>New to poker? Learn to play</button>
     </div>
   );
 }

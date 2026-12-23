@@ -1,5 +1,18 @@
 # Nightcap: progress
 
+## Learn (23 Dec 2026): 1.19.0, on branch `claude/project-thread-ovnkib`
+
+Built on 1.17.0. 1.18.0 is left for the player insights work, which runs at the same time.
+- Owner: "a tutorial, to teach new players (progressively) different available techniques and strategies".
+- Routes: `learn` (list), `learn/<lesson>`, `learn/practice/<drill>`, `learn/words`. A sub page with no tab bar: the four tabs stay as they are. Entry: a row at the end of Home, and a text line on Start, mirrored in the static copy in app/index.html.
+- Content: `src/learn/lessons.ts` (5 levels, 18 lessons), `words.ts`. No lesson is locked; the next one is the main action. Score = right at the first try, best kept, in localStorage `felt-learn`.
+- `src/learn/spots.ts` turns a question into the written log that `critiqueFor` reads. `lessons.test.ts` fails when a lesson grade and the critique grade differ. After a change in critique.ts, run it and change the lesson text.
+- `openFrom` (starting-hand chart) is tighter than the critique in the late seats: the critique opens every suited hand there, 7-2 and 3-2 of one suit too. The practice deals skip hands where the two differ.
+- `drills.ts`: random questions graded by the critique; close prices are dealt again.
+- Seen in the critique, not changed here: J-J on the BTN, facing an all-in for 12 chips from the CO, is told to fold. In the BB it is told to call.
+- Not checked: a real iPhone.
+
+
 ## Latest (23 Dec 2026): 1.17.0, whole-app review
 
 On branch `claude/project-thread-ozrf9d`. Merging its pull request to main makes it live.

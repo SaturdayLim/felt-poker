@@ -1,0 +1,94 @@
+import { describe, expect, it } from 'vitest';
+import { LESSONS, LEVELS } from './lessons';
+import { RANKS, bestHand, isValidCard } from '../lib/cards';
+import { cardsOf, critiqueOf, handClass, openFrom, optionLabel, seatsOf, streetText, tableOf, type HandSpot, type Spot } from './spots';
+import { streetPots } from '../report/critique';
+
+const all = LESSONS.flatMap((l) => l.spots.map((s, i) => ({ id: `${l.id} ${i + 1}`, s })));
+const hands = all.filter((x): x is { id: string; s: HandSpot } => x.s.kind === 'hand');
+const cardsIn = (s: Spot) => (s.kind === 'showdown' ? [...s.board, ...s.a, ...s.b] : [...(s.hole ?? []), ...(s.board ?? [])]);
+const wins = (a: string[], b: string[]) => { const x = bestHand(a)!.score, y = bestHand(b)!.score; return x === y ? 'split' : x > y ? 'a' : 'b'; };
+
+describe('lessons', () => {
+  it('have one id each, 2 to 4 questions and at most 5 lessons a level', () => {
+    expect(new Set(LESSONS.map((l) => l.id)).size).toBe(LESSONS.length);
+    for (const l of LESSONS) { expect(l.spots.length, l.id).toBeGreaterThanOrEqual(2); expect(l.spots.length, l.id).toBeLessThanOrEqual(4); }
+    for (const l of LEVELS) expect(l.lessons.length).toBeLessThanOrEqual(5);
+  });
+  it('use real cards, each one once', () => {
+    for (const { id, s } of all) { const c = cardsIn(s); expect(c.every(isValidCard), id).toBe(true); expect(new Set(c).size, id).toBe(c.length); }
+  });
+  it('a word question has one right answer', () => {
+    for (const { id, s } of all) if (s.kind === 'choice') expect(s.options.filter((o) => o.right).length, id).toBe(1);
+  });
+  it('the showdowns end as the text says', () => {
+    const got = all.flatMap(({ s }) => (s.kind === 'showdown' ? [wins([...s.board, ...s.a], [...s.board, ...s.b])] : []));
+    expect(got).toEqual(['b', 'a', 'split']);
+  });
+  it('every hand answer has the grade of the gameplay critique', () => {
+    const off = hands.flatMap(({ id, s }) => s.options.flatMap((o) => { const c = critiqueOf(s, o.do); return c.g === o.g ? [] : [`${id} "${o.do}": lesson ${o.g}, critique ${c.g} (${c.v}: ${c.why})`]; }));
+    expect(off).toEqual([]);
+  });
+  it('every hand question has a right and a wrong answer', () => {
+    for (const { id, s } of hands) { expect(s.options.some((o) => o.g === 'green'), id).toBe(true); expect(s.options.some((o) => o.g !== 'green'), id).toBe(true); }
+  });
+  it('the action before each decision is complete and in turn', () => {
+    for (const { id, s } of hands) {
+      const seats = seatsOf(s), out = new Set<string>(), pre = [...seats.slice(2), 'SB', 'BB'];
+      expect((s.board ?? []).length, id).toBe([0, 3, 4, 5][s.acts.length - 1]);
+      s.acts.forEach((street, i) => {
+        const order = i === 0 ? pre : seats, last = i === s.acts.length - 1;
+        let at = -1;
+        for (const a of [...street, ...(last ? [`${s.pos} acts`] : [])]) {
+          const who = a.split(' ')[0];
+          expect(out.has(who), `${id}: ${a}`).toBe(false);
+          // the next seat still in, round the table
+          let k = at; do { k = (k + 1) % order.length; } while (out.has(order[k]));
+          expect(order[k], `${id}: ${a}`).toBe(who);
+          at = k;
+          if (/folds$/.test(a)) out.add(who);
+        }
+      });
+    }
+  });
+});
+
+describe('spots', () => {
+  const s = hands.find((x) => x.id === 'price 2')!.s;
+  it('works out the pot and the price', () => {
+    expect(tableOf(s)).toMatchObject({ pot: 26, toCall: 5 });
+    expect(optionLabel(s, { do: 'calls' })).toBe('Call 5');
+    expect(streetText(s, s.acts[0])).toBe('UTG folds. HJ calls. CO raises to 6. You call. SB and BB fold. HJ calls.');
+  });
+  it('agrees with the pots of the critique', () => {
+    for (const { id, s: h } of hands.filter((x) => x.s.acts.length > 1)) {
+      const seen = new Set<string>();
+      const view = { n: 1, pot: 0, button: 'x', shown: [], result: '', streets: h.acts.map((acts, i) => ({ street: 'x', cards: (h.board ?? []).slice(0, i ? i + 2 : 0), lines: [], segs: acts.map((a) => { const w = a.split(' ')[0], f = !seen.has(w); seen.add(w); return [{ t: f ? `${w} (P${w})` : w, c: 0 }, { t: ` ${a.slice(w.length + 1)}.` }]; }) })) };
+      const pots = streetPots(view as never, { sb: 1, bb: 2 });
+      expect(pots[pots.length - 1], id).toBe(tableOf(h).pot);
+    }
+  });
+});
+
+describe('opening hands', () => {
+  const classes = RANKS.flatMap((a, i) => RANKS.map((b, j) => (i === j ? a + b : i < j ? `${a}${b}s` : `${b}${a}o`)));
+  const spot = (h: string, pos: string): HandSpot => {
+    const pre = ['UTG', 'HJ', 'CO', 'BTN', 'SB', 'BB'];
+    return { kind: 'hand', ask: '', pos, hole: cardsOf(h), acts: [pre.slice(0, pre.indexOf(pos)).map((p) => `${p} folds`)], options: [] };
+  };
+  it('reads a hand class from two cards', () => { for (const c of classes) expect(handClass(cardsOf(c))).toBe(c); });
+  it('never opens a hand that the critique folds', () => {
+    const from = { early: ['UTG', 'HJ', 'CO', 'BTN', 'SB'], middle: ['HJ', 'CO', 'BTN', 'SB'], late: ['CO', 'BTN', 'SB'], fold: [] } as const;
+    const off = classes.flatMap((h) => from[openFrom(h)].filter((p) => critiqueOf(spot(h, p), 'raises to 6').g !== 'green').map((p) => `${h} ${p}`));
+    expect(off).toEqual([]);
+  });
+  it('folds early and middle hands exactly as the critique does', () => {
+    const off = classes.flatMap((h) => {
+      const f = openFrom(h), out: string[] = [];
+      if (f !== 'early' && critiqueOf(spot(h, 'UTG'), 'folds').g !== 'green') out.push(`${h} UTG`);
+      if ((f === 'late' || f === 'fold') && critiqueOf(spot(h, 'HJ'), 'folds').g !== 'green') out.push(`${h} HJ`);
+      return out;
+    });
+    expect(off).toEqual([]);
+  });
+});

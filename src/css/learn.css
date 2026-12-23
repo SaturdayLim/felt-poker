@@ -1,0 +1,62 @@
+/* Learn: the course for new players (src/screens/Learn.tsx) */
+.felt-start-learn { align-self: center; min-height: 48px; padding: 0 var(--sat-space-4); display: inline-flex; align-items: center; background: none; border: 0; color: var(--sat-accent-text); font: inherit; font-weight: 600;
+  -webkit-tap-highlight-color: transparent; transition: opacity 160ms ease-out; animation: felt-start-in 280ms ease-out backwards; }
+.felt-start-learn:active { opacity: .6; }
+#felt-boot .felt-start-learn { opacity: 0; animation: none; }
+html[data-calm] .felt-start-learn { animation: none; }
+
+.felt-learn-next, .felt-learn-read, .felt-learn-q { display: grid; gap: var(--sat-space-4); padding: var(--sat-space-6); }
+.felt-learn-next > *, .felt-learn-read > *, .felt-learn-q > * { min-width: 0; margin: 0; }
+.felt-learn-next .sat-small { text-align: center; }
+.felt-learn-bar { height: 8px; border-radius: 4px; background: var(--sat-well); overflow: hidden; }
+.felt-learn-bar > i { display: block; height: 100%; border-radius: inherit; background: var(--sat-accent); }
+.felt-learn-mark { flex: none; display: grid; place-items: center; width: 24px; height: 24px; color: var(--sat-muted); font-size: var(--sat-fs-small); font-variant-numeric: tabular-nums; }
+.felt-learn-mark[data-done="true"] { color: var(--sat-pos); }
+
+.felt-learn-idea { font-size: var(--sat-fs-h3); font-weight: 600; line-height: 1.35; text-wrap: pretty; }
+.felt-learn-points { display: grid; gap: var(--sat-space-3); padding: 0; list-style: none; line-height: 1.45; }
+.felt-learn-points > li { position: relative; padding-left: var(--sat-space-4); }
+.felt-learn-points > li::before { content: ''; position: absolute; left: 0; top: .6em; width: 4px; height: 4px; border-radius: 50%; background: var(--sat-muted); }
+
+/* a part that opens lands under the sticky header */
+.felt-learn-enter { scroll-margin-top: calc(var(--felt-safe-top, 0px) + 88px); }
+
+.felt-learn-cards { display: flex; flex-wrap: wrap; gap: var(--sat-space-3) var(--sat-space-6); }
+.felt-learn-set { display: grid; gap: var(--sat-space-1); justify-items: start; }
+.felt-learn-hand { display: grid; gap: var(--sat-space-3); }
+.felt-learn-hand p { margin: 0; }
+.felt-learn-log { display: grid; gap: var(--sat-space-1); margin: 0; font-size: var(--sat-fs-small); line-height: 1.45; }
+.felt-learn-log > div { display: grid; grid-template-columns: 4.25rem minmax(0, 1fr); gap: var(--sat-space-2); }
+.felt-learn-log dt { color: var(--sat-muted); }
+.felt-learn-log dd { margin: 0; }
+
+.felt-learn-answers { display: grid; gap: var(--sat-space-2); }
+.felt-learn-answer { --g: var(--sat-line-strong, var(--sat-line)); border: 1px solid var(--g); border-radius: var(--sat-radius-md); background: var(--sat-solid-2); overflow: hidden; transition: border-color 200ms var(--sat-ease), background-color 200ms var(--sat-ease); }
+.felt-learn-answer[data-g="green"] { --g: var(--sat-pos); }
+.felt-learn-answer[data-g="blue"] { --g: var(--sat-accent-text); }
+.felt-learn-answer[data-g="red"] { --g: var(--sat-neg); }
+/* the picked answer has a tint; the others keep only their edge */
+.felt-learn-answer[data-g]:not([data-picked]) { border-color: var(--sat-line); }
+.felt-learn-answer[data-picked] { background: color-mix(in oklab, var(--sat-solid-2), var(--g) 10%); }
+.felt-learn-pick { display: flex; align-items: center; justify-content: space-between; gap: var(--sat-space-3); width: 100%; min-height: 48px; padding: var(--sat-space-2) var(--sat-space-4); border: 0; background: none; color: inherit; font: inherit; font-weight: 600; text-align: left; }
+.felt-learn-tag { flex: none; display: inline-flex; align-items: center; gap: var(--sat-space-1); color: var(--g); font-size: var(--sat-fs-small); animation: felt-start-in 200ms ease-out; }
+.felt-learn-why { margin: 0; padding: 0 var(--sat-space-4) var(--sat-space-3); line-height: 1.45; }
+
+.felt-learn-ranks { display: grid; gap: var(--sat-space-2); margin: 0; padding: 0; list-style: none; }
+.felt-learn-ranks > li { display: flex; align-items: center; justify-content: space-between; gap: var(--sat-space-2); }
+
+.felt-learn-order { display: grid; gap: var(--sat-space-2); }
+.felt-learn-order ol { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--sat-space-1); margin: 0; padding: 0; list-style: none; }
+.felt-learn-order li { display: grid; justify-items: center; gap: 2px; padding: var(--sat-space-2) 0; border-radius: var(--sat-radius-xs); background: var(--sat-well); font-size: var(--sat-fs-small); }
+.felt-learn-order li[data-last] { background: var(--sat-accent-fill); color: var(--sat-on-accent); }
+
+.felt-learn-grid { display: grid; grid-template-columns: repeat(13, minmax(0, 1fr)); gap: 1px; touch-action: none; cursor: pointer; border-radius: 4px; }
+.felt-learn-grid > span { display: grid; place-items: center; aspect-ratio: 1; border-radius: 2px; background: var(--sat-well); color: var(--sat-muted); font-size: 0.625rem; line-height: 1; transition: background-color 200ms var(--sat-ease), color 200ms var(--sat-ease); }
+.felt-learn-grid > span[data-on] { background: var(--sat-accent-fill); color: var(--sat-on-accent); font-weight: 600; }
+.felt-learn-grid > span[data-at] { outline: 2px solid var(--sat-text); outline-offset: 0; z-index: 1; }
+
+.felt-learn-words { display: grid; gap: var(--sat-space-3); margin: 0; padding: var(--sat-space-6); }
+.felt-learn-words > div { display: grid; gap: 2px; }
+.felt-learn-words dt { font-weight: 600; }
+.felt-learn-words dd { margin: 0; color: var(--sat-muted); line-height: 1.45; }
+html[data-calm] .felt-learn-answer, html[data-calm] .felt-learn-grid > span { transition: none; }

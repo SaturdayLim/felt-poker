@@ -23,6 +23,9 @@ describe('parentOf', () => {
     expect(parentOf('#/game/l/report')).toBe('game/l/close');
     expect(parentOf('#/group/g')).toBe('players');
     expect(parentOf('#/new/cash')).toBe('');
+    expect(parentOf('#/learn')).toBe('');
+    expect(parentOf('#/learn/price')).toBe('learn');
+    expect(parentOf('#/learn/practice/open')).toBe('learn');
   });
   it('has none for a main tab', () => {
     expect(parentOf('#/games/stats')).toBeUndefined();

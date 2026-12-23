@@ -153,6 +153,7 @@ export function parentOf(path: string, closed: (id: string) => boolean = () => f
   const p = path.replace(/^#?\/?/, '').split('/').filter(Boolean);
   if (p[0] === 'group' || p[0] === 'join') return p[0] === 'group' ? 'players' : '';
   if (p[0] === 'new') return '';
+  if (p[0] === 'learn') return p[1] ? 'learn' : '';
   if (p[0] !== 'game' || !p[1]) return undefined;
   const id = p[1], sub = p[2];
   if (!sub || sub === 'hands') return closed(id) ? 'games' : '';

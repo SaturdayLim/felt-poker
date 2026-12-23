@@ -69,7 +69,8 @@ export default function Insights({ initialPlayer, embedded, mode, type: typeIn, 
   const type = typeIn ?? type0, range = rangeIn ?? range0;
   const setType = setTypeIn ?? setType0, setRange = setRangeIn ?? setRange0;
   const games = useMemo(() => filterGames(allGames, type, range), [allGames, type, range]);
-  const board = useMemo(() => leaderboard(games, players.map((p) => p.id)), [games, players]);
+  const byMoney = useStore((s) => s.settings.showMoney);
+  const board = useMemo(() => leaderboard(games, players.map((p) => p.id), byMoney), [games, players, byMoney]);
   const [pid, setPid] = useState<ID | undefined>(initialPlayer && initialPlayer !== 'standings' ? initialPlayer : undefined);
   // a player opened from elsewhere (Full stats on a player card) is selected, also when this view is already open
   useEffect(() => { if (initialPlayer && initialPlayer !== 'standings') setPid(initialPlayer); }, [initialPlayer]);

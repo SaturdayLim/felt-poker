@@ -482,6 +482,12 @@ export function rememberCountOpen(g: Game) {
 export function forgetCountOpen(id: ID) {
   try { localStorage.removeItem(COUNT_OPEN(id)); } catch { /* ignore */ }
 }
+/** The game without the figures of an open count, for the live link: a count in progress is not a cash-out, so viewers
+    must not see every stack drop to 0. */
+export function withoutOpenCount(g: Game): Game {
+  if (g.status === 'closed') return g;
+  try { const t = localStorage.getItem(COUNT_OPEN(g.id)); return t === null ? g : { ...g, cashOuts: JSON.parse(t) as CashOut[] }; } catch { return g; }
+}
 /** Leaving the count without closing: the cash-outs go back to the saved list, if the game is still live. */
 export function undoCountOpen(id: ID) {
   let saved: CashOut[] | null = null;

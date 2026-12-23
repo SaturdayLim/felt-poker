@@ -21,7 +21,7 @@ export default function Home() {
   const live = games.filter((g) => g.status === 'live');
   const closed = games.filter((g) => g.status === 'closed').sort((a, b) => b.startedAt - a.startedAt);
   const allClosed = filterGames(games, 'all', 'all');
-  const board = leaderboard(allClosed, players.map((p) => p.id)).slice(0, 3);
+  const board = leaderboard(allClosed, players.map((p) => p.id), showMoney).slice(0, 3);
 
   return (
     <div className="felt-page">

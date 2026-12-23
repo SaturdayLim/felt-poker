@@ -251,14 +251,16 @@ export function lostChips(g: Game, h: { log?: HandLog; winners: { amount: number
   return Math.max(0, round2(potTotal(g, h.log, h.log.button) - out));
 }
 
-/** Pots from wagers. A wager nobody could match comes back to its owner. */
+/** Pots from wagers. The part of the top wager that nobody matched comes back to its owner. A player who called it and
+    folded later did match it: those chips are in a side pot that only the top player can win, never in the short
+    all-in's pot. */
 export function potsAndReturns(contrib: Record<ID, number>, live: ID[]): { pots: { amount: number; eligible: ID[] }[]; returned: Record<ID, number> } {
   const returned: Record<ID, number> = {};
   const c = { ...contrib };
   if (live.length >= 2) {
-    const sorted = [...live].sort((a, b) => (c[b] ?? 0) - (c[a] ?? 0));
-    const top = c[sorted[0]] ?? 0, second = c[sorted[1]] ?? 0;
-    if (top > second) { returned[sorted[0]] = round2(top - second); c[sorted[0]] = second; }
+    const first = [...live].sort((a, b) => (c[b] ?? 0) - (c[a] ?? 0))[0];
+    const top = c[first] ?? 0, second = Math.max(0, ...Object.keys(c).filter((p) => p !== first).map((p) => c[p] ?? 0));
+    if (top > second) { returned[first] = round2(top - second); c[first] = second; }
   }
   const entries = Object.keys(c).map((p) => ({ playerId: p, putIn: c[p] ?? 0, folded: !live.includes(p) }));
   if (live.length === 1) {

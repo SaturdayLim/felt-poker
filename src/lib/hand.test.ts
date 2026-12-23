@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Act, Game, Hand, HandLog } from '../types';
 import { handStats } from './calc';
 import { handSteps } from './replay';
-import { estAllIn, typedAllIn, isTakedown, bountyQualifiers, bountyWinner, is27, lostChips, minRaiseTo, partlyRecorded, unknownBoxes, actionClosed, closeStreet, contributions, fillBefore, finalists, inAtEnd, inAtStart, newBoxLog, newLog, openStreet, openStreetBoxes, pfr, potTotal, replayStreet, resolve, rowOrder, setAct, setStreetPot, streetOrder, switchRuns, takedown, tapPlayer, typeBet, vpip, wentToShowdown } from './hand';
+import { estAllIn, typedAllIn, isTakedown, bountyQualifiers, bountyWinner, is27, lostChips, minRaiseTo, partlyRecorded, potsAndReturns, unknownBoxes, actionClosed, closeStreet, contributions, fillBefore, finalists, inAtEnd, inAtStart, newBoxLog, newLog, openStreet, openStreetBoxes, pfr, potTotal, replayStreet, resolve, rowOrder, setAct, setStreetPot, streetOrder, switchRuns, takedown, tapPlayer, typeBet, vpip, wentToShowdown } from './hand';
 
 const ids = ['CY', 'Edwin', 'Mike', 'Fabian', 'Everett'];
 const game = () => ({
@@ -10,6 +10,33 @@ const game = () => ({
   seats: { CY: 1, Edwin: 2, Mike: 3, Fabian: 4, Everett: 5 },
   buyIns: [], cashOuts: [], expenses: [], hands: [], statusEvents: [], transfers: [],
 }) as unknown as Game;
+
+describe('a caller who folds later matched the bet', () => {
+  it('the short all-in cannot win chips it never matched', () => {
+    // A bet, B went all-in for 40, C called 100 and folded to 50 more
+    expect(potsAndReturns({ A: 150, B: 40, C: 100 }, ['A', 'B'])).toEqual({
+      pots: [{ amount: 120, eligible: ['A', 'B'] }, { amount: 120, eligible: ['A'] }], returned: { A: 50 },
+    });
+  });
+  it('every chip lands, and a winner never takes more from a player than it put in', () => {
+    let seed = 7; const rnd = (n: number) => { seed = (seed * 48271) % 2147483647; return seed % n; };
+    for (let t = 0; t < 3000; t++) {
+      const ids = ['A', 'B', 'C', 'D', 'E'].slice(0, 2 + rnd(4));
+      const live = ids.filter((_, i) => i < 2 || rnd(2));
+      const top = 20 + rnd(200);
+      // a folded player never put in more than the top live wager
+      const c: Record<string, number> = Object.fromEntries(ids.map((p) => [p, p === live[0] ? top : 1 + rnd(top)]));
+      const { pots, returned } = potsAndReturns(c, live);
+      const all = Object.values(c).reduce((a, b) => a + b, 0);
+      expect(pots.reduce((a, p) => a + p.amount, 0) + Object.values(returned).reduce((a, b) => a + b, 0)).toBe(all);
+      for (const w of live) {
+        const most = ids.reduce((a, q) => a + Math.min(c[q], c[w]), 0);
+        const can = pots.filter((p) => p.eligible.includes(w)).reduce((a, p) => a + p.amount, 0) + (returned[w] ?? 0);
+        expect(can).toBe(most);
+      }
+    }
+  });
+});
 
 describe('a player dealt in with no chips', () => {
   it('cannot take part in the pot: the folded chips go to the last real bettor', () => {

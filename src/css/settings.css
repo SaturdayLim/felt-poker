@@ -25,6 +25,11 @@ html[data-calm] .felt-stops > [data-on="true"] { transition: none; }
 .felt-notebook:has(> .felt-ntab--view:nth-child(4)) { gap: 0; }
 .felt-notebook:has(> .felt-ntab--view:nth-child(4)) > .felt-ntab--view { flex: 0 0 auto; padding-inline: var(--sat-space-2); }
 .felt-notebook:has(> .felt-ntab--view:nth-child(4)) .felt-header-title { font-size: 0.9375rem; }
+/* a 320 px screen: five tabs with the widest title open still fit */
+@media (max-width: 345px) {
+  .felt-notebook:has(> .felt-ntab--view:nth-child(4)) { padding-inline: 4px; }
+  .felt-notebook:has(> .felt-ntab--view:nth-child(4)) > .felt-ntab--view:not(.is-on) { padding-inline: 4px; }
+}
 
 
 /* Display: a tip and its switch sit together at the right end of a row. */

@@ -126,11 +126,14 @@ export function summaryFigure(s: PlayerSummary, currency: string): Figure {
   return { money: s.net, chips: s.hasTournament ? null : s.netChips, currency };
 }
 
-export function leaderboard(games: Game[], playerIds: ID[]): PlayerSummary[] {
+/** Ranked by the figure the screen shows: chips, or money with Show money on. Games with different chip values rank
+    differently in the two. With a tournament in the set there is no chip figure, so money ranks everyone. */
+export function leaderboard(games: Game[], playerIds: ID[], showMoney = false): PlayerSummary[] {
+  const byMoney = showMoney || games.some((g) => g.type === 'tournament');
   return playerIds
     .map((p) => playerSummary(games, p))
     .filter((s) => s.games > 0)
-    .sort((a, b) => b.net - a.net);
+    .sort((a, b) => (byMoney ? b.net - a.net : b.netChips - a.netChips || b.net - a.net));
 }
 
 /** Cumulative net per player at each game in the list. chips: cash chips instead of money (tournaments count 0). */

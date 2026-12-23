@@ -219,18 +219,21 @@ export function settleGap(g: Game): number {
   return Math.abs(gap) > 0.01 * g.playerIds.length + 0.001 ? gap : 0;
 }
 
-/** Rebuild transfers, keeping resolved state for identical transfers. */
+/** Rebuild the payments. A payment marked paid is money that changed hands, so it stays, and only the rest is worked out
+    again: a later expense or a corrected count never asks a player to pay the same money twice. A player who then paid
+    too much gets the difference back. */
 export function rebuildTransfers(g: Game): Transfer[] {
-  const fresh = suggestTransfers(gameResults(g));
-  const prev = [...g.transfers];
-  return fresh.map((t) => {
+  const paid = g.transfers.filter((t) => t.resolved);
+  const prev = g.transfers.filter((t) => !t.resolved);
+  const left = gameResults(g).map((r) => ({
+    playerId: r.playerId,
+    balance: round2(r.balance + paid.reduce((a, t) => a + (t.from === r.playerId ? t.amount : 0) - (t.to === r.playerId ? t.amount : 0), 0)),
+  }));
+  const open = suggestTransfers(left).map((t) => {
     const i = prev.findIndex((p) => p.from === t.from && p.to === t.to && Math.abs(p.amount - t.amount) < 0.005);
-    if (i >= 0) {
-      const keep = prev.splice(i, 1)[0];
-      return { ...keep };
-    }
-    return { ...t, id: uid(), resolved: false };
+    return i >= 0 ? { ...prev.splice(i, 1)[0] } : { ...t, id: uid(), resolved: false };
   });
+  return [...paid.map((t) => ({ ...t })), ...open];
 }
 
 export function openTransfers(g: Game) {

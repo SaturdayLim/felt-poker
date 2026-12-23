@@ -22,6 +22,8 @@ export interface StackEstimate {
   stack: Record<ID, number | undefined>;
   /** Plus or minus chips around the best guess. 0 = exact. */
   spread: Record<ID, number>;
+  /** Chips each player bought up to the same moment as `stack`. */
+  bought?: Record<ID, number>;
   /** True when every hand so far was logged with every wager (no spread anywhere). */
   complete: boolean;
 }
@@ -38,6 +40,8 @@ export function estimateStacks(g: Game, beforeN?: number): StackEstimate {
   ].sort((a, b) => a.at - b.at);
   const stack: Record<ID, number | undefined> = Object.fromEntries(g.playerIds.map((p) => [p, 0]));
   const spread: Record<ID, number> = Object.fromEntries(g.playerIds.map((p) => [p, 0]));
+  const bought: Record<ID, number> = Object.fromEntries(g.playerIds.map((p) => [p, 0]));
+  const buy = (b: { playerId: ID; amount: number }) => { stack[b.playerId] = round2((stack[b.playerId] ?? 0) + b.amount); bought[b.playerId] = round2((bought[b.playerId] ?? 0) + b.amount); seated.add(b.playerId); };
   const seated = new Set<ID>();
   // before hand n: buy-ins, cash-outs, counts and moves after that hand started do not count yet
   const cutoff = beforeN === undefined ? Infinity : Math.min(Infinity, ...g.hands.filter((h) => h.n >= beforeN).map((h) => h.at));
@@ -46,12 +50,10 @@ export function estimateStacks(g: Game, beforeN?: number): StackEstimate {
   // a player's first buy-in always counts: a hand opened before the buy-ins were entered must not read every stack as 0
   const firstBuy = new Set<ID>();
   for (const e of evs) {
-    if (e.kind === 'buy' && !firstBuy.has(g.buyIns[e.i].playerId)) { firstBuy.add(g.buyIns[e.i].playerId); if (e.at > cutoff) { const b = g.buyIns[e.i]; stack[b.playerId] = round2((stack[b.playerId] ?? 0) + b.amount); seated.add(b.playerId); continue; } }
+    if (e.kind === 'buy' && !firstBuy.has(g.buyIns[e.i].playerId)) { firstBuy.add(g.buyIns[e.i].playerId); if (e.at > cutoff) { buy(g.buyIns[e.i]); continue; } }
     if (e.kind !== 'hand' && e.at > cutoff) continue;
     if (e.kind === 'buy') {
-      const b = g.buyIns[e.i];
-      stack[b.playerId] = round2((stack[b.playerId] ?? 0) + b.amount);
-      seated.add(b.playerId);
+      buy(g.buyIns[e.i]);
     } else if (e.kind === 'move') {
       const m = g.moves![e.i];
       if (beforeN !== undefined && m.afterN >= beforeN) continue;
@@ -111,8 +113,12 @@ export function estimateStacks(g: Game, beforeN?: number): StackEstimate {
       }
     }
   }
-  return { stack, spread, complete: Object.values(spread).every((s) => !(s > 0)) };
+  return { stack, spread, bought, complete: Object.values(spread).every((s) => !(s > 0)) };
 }
+
+/** A player's result against par (the chips bought) at the moment of an estimate, in whole chips. Both sides stop at the same
+    moment, so a rebuy between two hands never reads as chips won. */
+export const againstPar = (est: StackEstimate, p: ID): number => (est.bought?.[p] ? Math.round((est.stack[p] ?? 0) - est.bought[p]) : 0);
 
 /** The stack a count stands for, before the hand it falls in. A count typed while a hand was open (between the hand's
     start and its save) saw only the chips in front of the player: what they had already put in that hand's pot was not

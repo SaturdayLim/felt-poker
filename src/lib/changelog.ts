@@ -1,5 +1,18 @@
 /** Version history shown in Settings. Newest first. Add an entry and bump package.json "version" for each release. */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
+  { version: '1.20.0', date: '23 Dec 2026', notes: [
+    'Fixed: viewers see the real stacks while the host fills in the final count. Before, every stack dropped to 0.',
+    'Fixed: a payment marked paid stays when an expense or a count changes later. Settle Up asks only for the rest.',
+    'Fixed: group payments keep each currency apart.',
+    'Fixed: a rebuy between two hands no longer reads as chips won in the stack graph and the lowest and highest results.',
+    'Table: a hand run twice or more shows the board of each run.',
+    'Run cards come back when you raise the number of runs again.',
+    'The group page shows results in chips. Leaderboards rank by the figure on screen, chips or money.',
+    'Player stats say when the logged hands and the final counts give different results.',
+    'The count sheet shows its hint before you type a number.',
+    'The leaderboard image shows chips, the same as the screen.',
+    'The reason on a greyed button goes away when you type or press.',
+  ] },
   { version: '1.19.0', date: '23 Dec 2026', notes: [
     'New: Learn, a course for new players. 18 short lessons in 5 levels go from what beats what to bluffs, traps and the 7-2 bounty. Open it from Home, or from the first screen before you pick Host or Player.',
     'Each lesson has one idea and 2 to 4 questions. Each answer shows a grade and the reason. The hand grades are the same as in the report critique.',

@@ -1,6 +1,16 @@
 # Nightcap: progress
 
-## Learn (23 Dec 2026): 1.19.0, on branch `claude/project-thread-ovnkib`
+## Latest (23 Dec 2026): 1.20.0, second review pass
+
+Branch `claude/project-thread-ovnkib` (pull request 3) holds 1.17.0 to 1.20.0 together. Merging it to main makes all of them live.
+- Viewers: `withoutOpenCount` (src/store.ts) hides the cash-outs of an open End game count from the live room and from the Table.
+- Money: `rebuildTransfers` keeps paid payments; `groupSettlement` (src/screens/Group.tsx) nets each currency on its own. Undo on a paid payment works the open ones out again when they cross. The leaderboard image follows the unit on screen.
+- Stack graph: `againstPar` (src/lib/stacks.ts). A rebuy between two hands was in the stack and not in the chips bought.
+- Table: `runBoards` (src/lib/felt.ts) and `.tf-runs` (tablefelt.css) show one row per run, for host and viewers.
+- Test: src/lib/fuzz.test.ts plays random hands (2 to 9 players, all minimum raise rules) and checks that no chip appears or vanishes.
+- Not checked: a real iPhone, two real phones on one live room.
+
+## Earlier (23 Dec 2026): 1.19.0, Learn
 
 Built on 1.18.0 (player reads), because the lessons teach the pre-flop grades corrected there.
 - Owner: "a tutorial, to teach new players (progressively) different available techniques and strategies".
@@ -13,10 +23,8 @@ Built on 1.18.0 (player reads), because the lessons teach the pre-flop grades co
 - `drills.ts`: random questions graded by the critique; close prices are dealt again.
 - Not checked: a real iPhone.
 
+## Earlier (23 Dec 2026): 1.18.0, player reads
 
-## Latest (23 Dec 2026): 1.18.0, player reads
-
-On branch `claude/project-thread-j2o6jh`, on top of 1.17.0. The tutorial is 1.19.0 and the app review 1.20.0, on their own branches.
 - Owner: "develop more robust insights from player play".
 - `src/report/reads.ts`: every read is a count of chances, never a chip result. All cutoffs sit in `tests()`. Certainty: `sureOf` (Wilson 95%): clear = 15+ chances and the whole range past the cutoff; early = 8+ chances and the range leaves out the solid rate.
 - `reads.test.ts` simulates a solid player: no false clear leak in 1,500 nights of 30, 80 or 200 hands, and a false early sign in about 1 of 10. An 80% range gave 4 of 10, so both rules use 95%.
@@ -301,7 +309,6 @@ Owner's 10-item list, split across 5 sessions (Felt sidebar section) plus this o
 - The user must publish database.rules.json again in the Firebase console, or report links fail (docs/FIREBASE-SETUP.md).
 - Not tested: real Firebase, second phone, camera scan on a device, predictive back on Android.
 - Skipped: sheets closing on Back, interruptible sheet animation, leaving the report template out for players (the host needs it offline).
-
 
 ## Done (29 Oct 2026, commit b292e3e on main, pushed)
 - 2-7 bounty: per-game rule (New Game and game settings), on for cash and off for tournaments by default, copied from the last game of the same type. Win conditions: Revealed, Winning, Best hand. Busted payers are exempt, short stacks pay what they have (`Bounty.short`).

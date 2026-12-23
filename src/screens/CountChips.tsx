@@ -96,7 +96,7 @@ export default function CountChips({ gameId }: { gameId: string }) {
   const selOut = sel ? num(text[sel] ?? '') : null;
 
   const finish = () => {
-    if (!allIn) { toast(`${ordered.length - entered} players not counted. Enter a count for each player.`); return; }
+    if (!allIn) { toast(`${ordered.length - entered === 1 ? '1 player' : `${ordered.length - entered} players`} not counted. Enter a count for each player.`); return; }
     if (diff !== 0 && !confirm) { setConfirm(true); toast(`Counts differ from buy-ins by ${units(diff)} chips. Tap Close game again to close anyway.`); return; }
     keep.current = true;
     finishGame(g.id);

@@ -3,7 +3,7 @@ import {
   buyInTimeline, gameResults, handStats, playerResult, round2, timePlayed, totalBuyInUnits, totalPotMoney,
 } from '../lib/calc';
 import { bestHand } from '../lib/cards';
-import { dateLabel, duration, money, runningLabel, runningMs, timeLabel, units } from '../lib/format';
+import { dateLabel, duration, money, plural, runningLabel, runningMs, timeLabel, units } from '../lib/format';
 import {
   C, INNER, PAD, W, avatar, badge, caption, cardsRow, dealerChip, deltaText, feltMark, font, paginate, panel, rrect,
   sectionTitle, setReportTheme, spacer, text, textWidth, wrap, type Block, type ReportTheme,
@@ -405,11 +405,13 @@ export function totalNet(g: Game) {
 /* ---------------------------- leaderboard image ---------------------------- */
 
 export function renderStandings(
-  games: Game[], board: { playerId: ID; games: number; net: number; wins: number; winRate: number }[],
-  name: NameFn, currency: string, scope: string, theme: ReportTheme = 'dark',
+  games: Game[], board: { playerId: ID; games: number; net: number; netChips: number; wins: number; winRate: number }[],
+  name: NameFn, currency: string, scope: string, theme: ReportTheme = 'dark', inChips = false,
 ): HTMLCanvasElement[] {
   setReportTheme(theme);
   const latest = games[games.length - 1];
+  // the image reads in the same unit as the screen it is shared from
+  const unit = inChips ? 'chips' : currency;
   const blocks: Block[] = [{
     h: 300,
     draw: (ctx, y) => {
@@ -417,7 +419,7 @@ export function renderStandings(
       text(ctx, 'Nightcap', PAD + 46, y + 108, font(400, 40, 'display'), C.text);
       caption(ctx, 'Leaderboard', W - PAD, y + 104, { align: 'right' });
       text(ctx, 'Standings', PAD, y + 214, font(400, 88, 'display'), C.text);
-      text(ctx, `${scope}, ${games.length} Games, ${board.length} Players`, PAD, y + 260, font(400, 26), C.muted, 'left', INNER);
+      text(ctx, `${scope}, ${plural(games.length, 'Game')}, ${plural(board.length, 'Player')}`, PAD, y + 260, font(400, 26), C.muted, 'left', INNER);
     },
   }, {
     h: 70,
@@ -425,7 +427,7 @@ export function renderStandings(
       caption(ctx, 'Player', PAD + 32, y + 50);
       caption(ctx, 'Games', W - PAD - 440, y + 50, { align: 'right' });
       caption(ctx, 'Win rate', W - PAD - 270, y + 50, { align: 'right' });
-      caption(ctx, 'Net', W - PAD - 32, y + 50, { q: currency, align: 'right' });
+      caption(ctx, 'Net', W - PAD - 32, y + 50, { q: unit, align: 'right' });
     },
   }];
   board.forEach((b, i) => {
@@ -440,7 +442,7 @@ export function renderStandings(
         text(ctx, name(b.playerId), PAD + 150, mid + 13, font(400, 40, 'display'), C.text, 'left', 300);
         text(ctx, String(b.games), W - PAD - 440, mid + 10, font(500, 28, 'mono'), C.muted, 'right');
         text(ctx, `${Math.round(b.winRate * 100)}%`, W - PAD - 270, mid + 10, font(500, 28, 'mono'), C.muted, 'right');
-        const d = deltaText(b.net, (a) => money(a, ''));
+        const d = inChips ? deltaText(b.netChips, (a) => units(a)) : deltaText(b.net, (a) => money(a, ''));
         text(ctx, d.s, W - PAD - 32, mid + 12, font(500, 32, 'mono'), d.color, 'right');
       },
     });
@@ -454,7 +456,7 @@ export function renderStandings(
       draw: (ctx, y) => {
         ctx.fillStyle = C.line;
         ctx.fillRect(PAD, y + 30, INNER, 2);
-        text(ctx, `${games.length} closed games${latest ? `, latest ${dateLabel(latest.startedAt)}` : ''}. Net in ${currency}.`, PAD, y + 76, font(400, 22), C.muted, 'left', INNER - 120);
+        text(ctx, `${plural(games.length, 'closed game')}${latest ? `, latest ${dateLabel(latest.startedAt)}` : ''}. Net in ${unit}.`, PAD, y + 76, font(400, 22), C.muted, 'left', INNER - 120);
         if (n > 1) text(ctx, `${p + 1} of ${n}`, W - PAD, y + 76, font(500, 22, 'mono'), C.muted, 'right');
       },
     }),

@@ -127,6 +127,18 @@ html[data-motion-off] .tfp-eye, html[data-motion-off] .tfp-eye-ico svg { transit
 .tf-board .felt-card { width: calc(var(--m) * 9.4); height: calc(var(--m) * 13.2); border-radius: calc(var(--m) * .9); }
 .tf-board .felt-card .r { font-size: calc(var(--m) * 4.6); }
 .tf-board .felt-card .s { font-size: calc(var(--m) * 4.2); margin-top: 0; }
+/* run it twice or more: one row of five per run. The common cards are quieter, so the cards that differ stand out */
+.tf-runs { --rw: 7.4; display: grid; gap: calc(var(--m) * 1.2) calc(var(--m) * 3); z-index: 3; }
+.tf-runs.is-many { --rw: 5; grid-template-columns: auto auto; }
+.tf-run { display: flex; align-items: center; gap: calc(var(--m) * .7); }
+.tf-run > span { display: block; }
+.tf-run > .tf-amt { min-width: 1.6em; justify-content: center; display: inline-flex; margin-right: calc(var(--m) * .4); }
+.tf-run .is-common { filter: brightness(.76); }
+.tf-run .felt-card { width: calc(var(--m) * var(--rw)); height: calc(var(--m) * var(--rw) * 1.4); border-radius: calc(var(--m) * .7); }
+.tf-run .felt-card .r { font-size: calc(var(--m) * var(--rw) * .52); }
+.tf-run .felt-card .s { font-size: calc(var(--m) * var(--rw) * .48); margin-top: 0; }
+.tfp-big .tf-runs { --rw: 8; }
+.tfp-big .tf-runs.is-many { --rw: 5.6; }
 .tf-slot { background: rgba(0,0,0,.16); border: 0; box-shadow: inset 0 calc(var(--m) * .3) calc(var(--m) * .5) rgba(0,0,0,.45), 0 1px 0 rgba(255,255,255,.12); display: block; }
 .tf-hole { display: flex; z-index: 4; transform: translate(-50%, -50%) rotate(var(--rot, 0deg)); }
 .tf-hole .felt-card { width: calc(var(--m) * 5.2); height: calc(var(--m) * 7.3); border-radius: calc(var(--m) * .5); box-shadow: 0 calc(var(--m) * .3) calc(var(--m) * .6) rgba(0,0,0,.45); }

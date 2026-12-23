@@ -70,7 +70,7 @@ const PotLine = ({ h }: { h: PubSnapshot['hands'][number] }) => (
 /** Every run of the board, when the rest of the board ran more than once. */
 const RunBoards = ({ runs, size }: { runs: NonNullable<HandView['runs']>; size?: 'sm' }) => (
   <div className="felt-runs">
-    {runs.map((r, i) => (
+    {runs.map((r, i) => r.cards.length > 0 && (
       <div key={i} className="felt-run"><span className="sat-caption">Run {i + 1}</span>{r.common.length > 0 && <span className="felt-cards-old"><VCards cards={r.common} size={size} /></span>}<VCards cards={r.cards} size={size} /></div>
     ))}
   </div>

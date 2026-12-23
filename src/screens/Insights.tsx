@@ -71,7 +71,8 @@ export default function Insights({ initialPlayer, embedded, mode, type: typeIn, 
   const type = typeIn ?? type0, range = rangeIn ?? range0;
   const setType = setTypeIn ?? setType0, setRange = setRangeIn ?? setRange0;
   const games = useMemo(() => filterGames(allGames, type, range), [allGames, type, range]);
-  const board = useMemo(() => leaderboard(games, players.map((p) => p.id)), [games, players]);
+  const byMoney = useStore((s) => s.settings.showMoney);
+  const board = useMemo(() => leaderboard(games, players.map((p) => p.id), byMoney), [games, players, byMoney]);
   const [pid, setPid] = useState<ID | undefined>(initialPlayer && initialPlayer !== 'standings' ? initialPlayer : undefined);
   // a player opened from elsewhere (Full stats on a player card) is selected, also when this view is already open
   useEffect(() => { if (initialPlayer && initialPlayer !== 'standings') setPid(initialPlayer); }, [initialPlayer]);
@@ -221,7 +222,7 @@ function PlayerStats({ games, board, selected, setPid, currency, name }: {
               { label: 'Showdown', win: f.winShowdown, loss: f.lossShowdown },
               { label: 'Others', win: f.winOther, loss: f.lossOther },
             ]} />
-            <p className="sat-small"><b>Net = {net > 0 ? '+' : ''}{units(net)} chips</b> (logged hands, 7-2 bounties, chip moves).</p>
+            <p className="sat-small"><b>Net = {net > 0 ? '+' : ''}{units(net)} chips</b> from logged hands, 7-2 bounties and chip moves.{!s.hasTournament && Math.abs(net - s.netChips) >= 1 ? ` The final counts give ${units(s.netChips, { sign: true })} chips.` : ''}</p>
           </section>
         );
       })()}
@@ -283,7 +284,7 @@ function Standings({ games, board, currency, name, scope }: {
   const share = async () => {
     try {
       await loadReportFonts();
-      const canvases = renderStandings(games, board, name, currency, scope, look);
+      const canvases = renderStandings(games, board, name, currency, scope, look, chipsView);
       const files = await Promise.all(canvases.map((c, i) => canvasToFile(c, `leaderboard-${fileDate()}${canvases.length > 1 ? `-${i + 1}` : ''}.png`)));
       const r = await shareFiles(files, 'Leaderboard');
       if (r === 'downloaded') toast('Leaderboard exported to Downloads');

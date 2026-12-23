@@ -3,7 +3,7 @@
 import { clashHands, clashWhy, effectivePairs } from '../lib/clash';
 import type { NowSnapshot as Now } from './snapshot';
 import type { Card, Game, ID, PlayerLook } from '../types';
-import { useStore } from '../store';
+import { useStore, withoutOpenCount } from '../store';
 import { toast } from '../components/ui';
 import { lock, unlock, type LockBox } from '../report/lock';
 import { CHECK_TEXT, keyFromPassphrase, newRoomId, newRoomKey, open, seal } from './crypto';
@@ -102,7 +102,7 @@ export async function publishPub(gameId: ID) {
   const st = useStore.getState();
   s.lastAct = Date.now();
   save(s);
-  await s.driver.set(s.room, 'pub', await seal(buildPub(g, st.players, st.settings), s.key));
+  await s.driver.set(s.room, 'pub', await seal(buildPub(withoutOpenCount(g), st.players, st.settings), s.key));
   await s.driver.set(s.room, 'meta/updatedAt', Date.now());
   await s.driver.set(s.room, 'meta/handCount', handCount(g));
   await syncIdent(s, g);
@@ -242,7 +242,7 @@ export async function startSharing(gameId: ID, passphrase?: string): Promise<str
   await driver.create(room, {
     owner: uid, createdAt: Date.now(),
     meta: { v: 1, locked, check: locked ? await seal(CHECK_TEXT, key) : null, updatedAt: Date.now(), handCount: handCount(g) },
-    pub: await seal(buildPub(g, st.players, st.settings), key),
+    pub: await seal(buildPub(withoutOpenCount(g), st.players, st.settings), key),
   });
   sessions.set(gameId, s);
   // a locked room keeps no key (it comes from the password): reopening asks for the password again, and only the room id is reused

@@ -428,7 +428,7 @@ function AmountSheet({ g, title, label, tip, hint, initial, isMoney, cta = 'Add'
       <div className="sat-field">
         <label htmlFor="amt">{label ?? (isMoney ? `Amount (${g.currency})` : 'Amount (chips)')}{tip && <> <Help k={tip} /></>}</label>
         <input id="amt" className="sat-input sat-num" style={{ fontSize: '1.5rem', minHeight: 56 }} autoFocus inputMode="decimal" value={v} onChange={(e) => setV(e.target.value)} placeholder="0" aria-invalid={v !== '' && bad} />
-        {!isMoney && n !== null && <span className="sat-hint">{inBB(g, n)}{hint ? `. ${hint}` : ''}</span>}
+        {!isMoney && (n !== null || hint) && <span className="sat-hint">{[n !== null && inBB(g, n), hint].filter(Boolean).join('. ')}</span>}
         {v !== '' && bad && <span className="sat-error">Use numbers only (for example 200).</span>}
       </div>
       {!isMoney && g.type === 'cash' && !hint && (

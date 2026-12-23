@@ -456,7 +456,7 @@ function ReportBody({ g }: { g: NonNullable<ReturnType<typeof useGame>> }) {
   };
   const downloadMd = () => { downloadFiles([mdFile()]); toast('File saved to Downloads'); return true; };
 
-  const note = (what: string, min = MIN_REPORT_HANDS) => <div className="felt-exp-note sat-small">{what} needs a closed game with at least {min} recorded {min === 1 ? 'hand' : 'hands'}. This game has {recordedHands(g)}.</div>;
+  const note = (what: string, min = MIN_REPORT_HANDS) => <div className="felt-exp-note sat-small">{what} {what.endsWith('s') ? 'need' : 'needs'} a closed game with at least {min} recorded {min === 1 ? 'hand' : 'hands'}. This game has {recordedHands(g)}.</div>;
 
 
   return (

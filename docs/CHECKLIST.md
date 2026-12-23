@@ -52,7 +52,7 @@ Sources: the Fable advisor review (11 Nov 2026, IDs A1 to A25), agent reports fo
 - [x] 23 Dec 2026, seen in Chrome at 390 px: drag to reorder seats, shuffle seats, My final chip count, Flag a wrong update, locked room with a password, Room closed Undo, backup, Erase and restore (same data back).
 - [ ] 23 Dec 2026, only opened, nothing saved: chip move sheet, game settings sheet, Expenses and Mark paid, groups and Others, New Game with 11 players.
 - [ ] Not reached in any review: missed hand, player code hold to replace, the ! clash flags, QR pop-up, a card entered twice, the quick editor.
-- [ ] Greyed-button tips not seen on screen: recorder keypad, blocked picker cards, Join, rebuy, quick editor, Export.
+- [ ] Greyed-button tips not seen on screen: rebuy, quick editor, Join password. Seen on 23 Dec 2026, and nothing changed on the tap: recorder keypad, blocked cards (host and player), player chip count, Export.
 
 ## Test setup
 

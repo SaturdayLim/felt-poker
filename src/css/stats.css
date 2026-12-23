@@ -53,8 +53,8 @@ html[data-calm] .felt-filter-slot { transition: none; }
 .felt-rate { display: grid; gap: 4px; margin: 4px 0; }
 .felt-rate-track { position: relative; height: 16px; margin: 0 8px; }
 .felt-rate-track::before { content: ''; position: absolute; inset: 6px -8px; border-radius: 2px; background: var(--sat-well); }
-.felt-rate-band { position: absolute; top: 4px; bottom: 4px; border-radius: 4px; background: color-mix(in srgb, var(--sat-accent) 40%, transparent); }
-.felt-rate-dot { position: absolute; top: 2px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--sat-accent); }
+.felt-rate-band { position: absolute; top: 4px; bottom: 4px; border-radius: 4px; background: color-mix(in srgb, var(--sat-accent-text) 40%, transparent); }
+.felt-rate-dot { position: absolute; top: 2px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--sat-accent-text); }
 .felt-rate-solid { position: absolute; top: 0; width: 2px; height: 16px; margin-left: -1px; background: var(--sat-text); }
 .felt-rate-key { display: flex; gap: 16px; font-variant-numeric: tabular-nums; }
 .felt-rate-key > span { display: inline-flex; align-items: center; gap: 8px; }

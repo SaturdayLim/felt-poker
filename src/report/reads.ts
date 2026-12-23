@@ -7,7 +7,8 @@
      solid player a false sign in 4 of 10 nights of 80 hands (reads.test.ts simulates it), so both rules use 95%.
    - Fewer than MIN_CHANCES chances, or neither rule met: no read.
    Two sources. With cards entered, the graded decisions of the critique (`Decision`). Without, the action alone. Card reads
-   win: an action read on the same question shows only while there are few graded chances (`FEW_GRADED`).
+   win: an action read on the same question stays out once there are enough graded chances (`FEW_GRADED`) over at least half
+   of the hands.
    One read per topic, so two reads never say opposite things.
    The cutoffs are house rules in one table (`TESTS`). They are not solver figures. */
 import type { ID } from '../types';
@@ -75,6 +76,8 @@ interface Test {
   title: string; stat: (c: Count, x: ReadInput) => string; advice: string;
   /** An action-only read: the card read that answers the same question better. */
   behind?: ReadKey;
+  /** Times too many, when the plain count (rate against the solid rate) would mislead. */
+  extra?: (c: Count, x: ReadInput) => number;
 }
 
 const refKey = (r: HandRef) => `${r.g ?? ''}#${r.n}`;
@@ -117,6 +120,8 @@ const tests = (x: ReadInput): Test[] => {
       advice: 'Play more hands from the button and the seat before it. The blinds cost chips while you wait.' },
     // raise or call before the flop
     { key: 'raisePre', topic: 'preRaise', kind: 'weakness', cut: 0.25, solid: 0.6, title: 'Rarely raises before the flop',
+      // raises missing from the hands a solid player plays: a loose player must first fold the rest, not raise them
+      extra: (c, y) => Math.max(0, 0.6 * Math.min(c.n, goal * y.s.logged) - c.hit),
       count: (y) => ({ hit: y.s.pfr, n: y.s.vpip }),
       stat: (c) => `Raised ${c.hit} of ${c.n} hands played`,
       advice: 'Raise the hands worth playing, and fold the rest. A raise can win the pot at once. A call cannot.' },
@@ -183,16 +188,20 @@ const tests = (x: ReadInput): Test[] => {
 
 /** Every read the hands support: one per topic, weaknesses first in each topic, the most certain and most costly first. */
 export function allReads(x: ReadInput): Read[] {
+  // cards for a few hands can be a one-sided sample (only the hands shown, or only one night): they overrule the action
+  // reads only when they cover half of the hands
+  const covered = new Set(x.decisions.map((y) => refKey(y.ref))).size >= x.s.logged * 0.5;
   const list = tests(x), at = new Map<ReadKey, number>();
   const found: (Read & { topic: Topic; card: boolean })[] = [];
   for (const t of list) {
     const c = t.count(x);
     if (c.hands) at.set(t.key, c.n);
-    if (t.behind && (at.get(t.behind) ?? 0) >= FEW_GRADED) continue;
+    if (t.behind && covered && (at.get(t.behind) ?? 0) >= FEW_GRADED) continue;
     const sure = sureOf(c.hit, c.n, t.cut, t.solid);
-    if (!sure) continue;
+    // a count that explains itself away (enough raises, too many hands) is no leak
+    if (!sure || (t.extra && t.extra(c, x) <= 0)) continue;
     found.push({ key: t.key, kind: t.kind, sure, title: t.title, hit: c.hit, n: c.n, stat: t.stat(c, x), advice: t.advice,
-      extra: Math.abs(c.hit - t.solid * c.n), solid: t.solid, lo: likelyRange(c.hit, c.n)[0], hi: likelyRange(c.hit, c.n)[1], hands: t.kind === 'weakness' ? c.hands ?? [] : [], topic: t.topic, card: !!c.hands });
+      extra: t.extra ? t.extra(c, x) : Math.abs(c.hit - t.solid * c.n), solid: t.solid, lo: likelyRange(c.hit, c.n)[0], hi: likelyRange(c.hit, c.n)[1], hands: t.kind === 'weakness' ? c.hands ?? [] : [], topic: t.topic, card: !!c.hands });
   }
   const rank = (a: typeof found[number], b: typeof found[number]) =>
     Number(a.sure === 'early') - Number(b.sure === 'early') || b.extra - a.extra;
@@ -241,11 +250,13 @@ const AGAINST: Partial<Record<ReadKey, string>> = {
   vpipHigh: 'Raise your good hands bigger before the flop. This player calls with weaker ones.',
 };
 /** The most useful habit to play against, from the action alone. Null when nothing stands out. */
-export function against(x: Omit<ReadInput, 'decisions'>): { title: string; stat: string; sure: Sure; plan: string } | null {
-  const all = allReads({ ...x, decisions: [] }).filter((r) => r.kind === 'weakness' && AGAINST[r.key]);
+export function against(x: Omit<ReadInput, 'decisions'>): { key: ReadKey; title: string; stat: string; sure: Sure; plan: string } | null {
+  const all = allReads({ ...x, decisions: [] }).filter((r) => r.kind === 'weakness' && AGAINST[r.key]
+    // few raises among many hands can still be a lot of raises: only a player who hardly raises gets "believe it"
+    && (r.key !== 'raisePre' || x.s.pfr / x.s.logged <= 0.08));
   const order = Object.keys(AGAINST);
   const best = all.sort((a, b) => order.indexOf(a.key) - order.indexOf(b.key))[0];
-  return best ? { title: best.title, stat: best.stat, sure: best.sure, plan: AGAINST[best.key]! } : null;
+  return best ? { key: best.key, title: best.title, stat: best.stat, sure: best.sure, plan: AGAINST[best.key]! } : null;
 }
 
 /** Every graded decision of a critique, with its hand. */
@@ -256,12 +267,15 @@ export function decisionsOf(crit: PlayerCrit | null, g?: ID): ReadInput['decisio
 
 /** A play worth another look: the hand, the grade and the reason. */
 export interface Replay { n: number; g: 'red' | 'blue'; label: string; text: string }
-/** The hands to look at again: red before blue, then the most chips put in. One decision per hand. */
+/** The hands to look at again: red before blue, then the most chips put in. One decision per hand, and at most 2 of the same
+    mistake, so the list shows different things to fix. */
 export function replays(crit: PlayerCrit | null, max = 5): Replay[] {
   const all = (crit?.hands ?? []).flatMap((h) => {
     const bad = Object.values(h.close ?? {}).flatMap((st) => Object.values(st)).filter((c) => c.d?.miss && c.why && (c.g === 'red' || c.g === 'blue'));
     const worst = bad.sort((a, b) => Number(b.g === 'red') - Number(a.g === 'red') || b.d!.add - a.d!.add)[0];
-    return worst ? [{ n: h.n, g: worst.g as 'red' | 'blue', label: worst.v!, text: worst.why!, add: worst.d!.add }] : [];
+    return worst ? [{ n: h.n, g: worst.g as 'red' | 'blue', label: worst.v!, text: worst.why!, add: worst.d!.add, same: `${worst.d!.miss}${worst.d!.pre}` }] : [];
   });
-  return all.sort((a, b) => Number(b.g === 'red') - Number(a.g === 'red') || b.add - a.add).slice(0, max).map(({ add: _a, ...r }) => r);
+  const times: Record<string, number> = {};
+  return all.sort((a, b) => Number(b.g === 'red') - Number(a.g === 'red') || b.add - a.add)
+    .filter((r) => (times[r.same] = (times[r.same] ?? 0) + 1) <= 2).slice(0, max).map(({ n, g, label, text }) => ({ n, g, label, text }));
 }

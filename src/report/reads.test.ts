@@ -53,6 +53,11 @@ describe('player reads', () => {
     expect(allReads(input({ style: calls })).map((r) => r.key)).toContain('passive');
     expect(allReads(input({ style: calls, decisions: fine })).map((r) => r.key)).not.toContain('passive');
   });
+  it('cards for a few hands do not overrule what the action shows', () => {
+    const tidy = many(2, 24, { pre: true, rec: 'fold', did: 'call', miss: 'loose' }, { pre: true, rec: 'fold', did: 'fold' });
+    expect(allReads(input({ logged: 100, vpip: 82, pfr: 50, decisions: tidy }))[0].key).toBe('vpipHigh');
+    expect(allReads(input({ logged: 40, vpip: 32, pfr: 20, decisions: tidy })).map((r) => r.key)).not.toContain('vpipHigh');
+  });
   it('no praise for flop bets while the bluffs go wrong', () => {
     const x = input({ style: { cbet: 19, cbetOpp: 20 } });
     expect(allReads(x)[0]).toMatchObject({ key: 'cbet', kind: 'strength' });
@@ -68,6 +73,15 @@ describe('player reads', () => {
     const t = topReads(input({ logged: 80, vpip: 70, pfr: 0, decisions: loose(20, 30) }));
     expect(t.focus?.kind).toBe('weakness');
     expect(t.leaks.length).toBeLessThanOrEqual(2);
+  });
+  it('a loose player hears fold more before raise more', () => {
+    const weak = Array.from({ length: 50 }, (_, i) => ({ d: d({ pre: true, rec: 'fold', did: i < 44 ? 'call' : 'fold', miss: i < 44 ? 'loose' : undefined }), ref: { n: i } }));
+    const t = topReads(input({ logged: 81, vpip: 64, pfr: 0, decisions: weak }));
+    expect([t.focus?.key, t.leaks[0]?.key]).toEqual(['weakHands', 'raisePre']);
+  });
+  it('does not call raises rare for a loose player who raises 1 hand in 5', () => {
+    expect(against(input({ logged: 81, vpip: 68, pfr: 17 }))?.title).toBe('Plays too many hands');
+    expect(against(input({ logged: 81, vpip: 30, pfr: 1 }))?.title).toBe('Rarely raises before the flop');
   });
   it('the plan against a player uses the action only', () => {
     const x = input({ logged: 40, vpip: 30, pfr: 1, style: { foldCbet: 12, foldCbetOpp: 14 } });
@@ -99,6 +113,10 @@ describe('plays to look at again', () => {
   ] } as unknown as PlayerCrit;
   it('red first, then the most chips, one per hand, good plays left out', () => {
     expect(replays(crit).map((x) => [x.n, x.text])).toEqual([[3, 'why 60'], [2, 'why 5'], [1, 'why 90']]);
+  });
+  it('shows the same mistake twice at most', () => {
+    const same = { hands: Array.from({ length: 6 }, (_, i) => ({ n: i, status: 'cards', lines: {}, close: { 0: { 0: close('red', i, i === 0 ? 'bluff' : 'loose') } } })) } as unknown as PlayerCrit;
+    expect(replays(same).map((x) => x.n)).toEqual([5, 4, 0]);
   });
   it('collects the decisions with their hands', () => {
     expect(decisionsOf(crit, 'g1').length).toBe(6);

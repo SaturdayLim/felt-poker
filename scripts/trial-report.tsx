@@ -648,7 +648,8 @@ function PlayerView({ m, p }: { m: TrialModel; p: TrialPlayer }) {
   /** Opens one hand of the action log with its grades and brings it into view. */
   const openHand = (n: number) => {
     setCritOn(true); setAdvOn(true); list.show(n);
-    requestAnimationFrame(() => order.ref.current?.querySelector(`[data-flip="${n}"]`)?.scrollIntoView({ block: 'start', behavior: REDUCED() ? 'auto' : 'smooth' }));
+    // the grade tags and the critique options grow in above the hand: scroll once they have their size
+    setTimeout(() => order.ref.current?.querySelector(`[data-flip="${n}"]`)?.scrollIntoView({ block: 'start', behavior: REDUCED() ? 'auto' : 'smooth' }), REDUCED() ? 50 : 380);
   };
   const critBy = (n: number) => crit?.hands.find((x) => x.n === n);
   const rate = (a: number, b: number) => (b < 5 ? 'NA' : `${Math.round((a / b) * 100)}%`);

@@ -1,6 +1,19 @@
 # Nightcap: progress
 
-## Latest (23 Dec 2026): 1.17.0, whole-app review
+## Latest (23 Dec 2026): 1.18.0, player reads
+
+On branch `claude/project-thread-j2o6jh`, on top of 1.17.0. The tutorial is 1.19.0 and the app review 1.20.0, on their own branches.
+- Owner: "develop more robust insights from player play".
+- `src/report/reads.ts`: every read is a count of chances, never a chip result. All cutoffs sit in `tests()`. Certainty: `sureOf` (Wilson 95%): clear = 15+ chances and the whole range past the cutoff; early = 8+ chances and the range leaves out the solid rate.
+- `reads.test.ts` simulates a solid player: no false clear leak in 1,500 nights of 30, 80 or 200 hands, and a false early sign in about 1 of 10. An 80% range gave 4 of 10, so both rules use 95%.
+- Card reads come from `CritClose.d` (`Decision`, with `miss`), new in critique.ts. No grade changed.
+- One read per topic. Card reads replace action reads only with 20+ graded chances over half of the hands.
+- Removed: `notesFor` and `TrialPlayer.notes` (chip-based strengths and weaknesses).
+- App: `src/report/readsApp.ts` pools games, grades one game at a time and keeps the result. UI: `src/components/reads.tsx`.
+- Reads are worked out on the page, so they never sit in the open part of a shared report.
+- The cutoffs are rules of thumb for a home table, not solver figures. Only one real night has cards entered. Not checked: a real phone.
+
+## Earlier (23 Dec 2026): 1.17.0, whole-app review
 
 On branch `claude/project-thread-ozrf9d`. Merging its pull request to main makes it live.
 - Money: `potsAndReturns` (src/lib/hand.ts) counts folded players when it returns unmatched chips. Saved hands keep their payouts. 66 hands in the trial backups: none affected.

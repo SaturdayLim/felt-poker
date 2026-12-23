@@ -1,5 +1,5 @@
 import { Icon } from './ui';
-import type { HandRef, Read, Trend } from '../report/reads';
+import type { HandRef, Read, Sure, Trend } from '../report/reads';
 
 /* The player reads on a page: the one leak to work on first, with its likely range drawn, then the other leaks and the
    strengths as rows. The report's player page and Players > Stats share it. */
@@ -24,12 +24,14 @@ function RateLine({ r }: { r: Read }) {
   );
 }
 
-function Hands({ hands, onHand }: { hands: HandRef[]; onHand?: (h: HandRef) => void }) {
+/** `dayOf` names the game of a hand when the reads cover more than one game: hand 32 exists in each. */
+interface HandLinks { onHand?: (h: HandRef) => void; dayOf?: (h: HandRef) => string }
+function Hands({ hands, onHand, dayOf }: { hands: HandRef[] } & HandLinks) {
   if (!hands.length || !onHand) return null;
   return (
     <span className="felt-read-hands">
       <span className="sat-small sat-muted">Biggest hands</span>
-      {hands.slice(0, 3).map((h) => <button key={`${h.g ?? ''}${h.n}`} type="button" className="felt-read-hand" onClick={() => onHand(h)} aria-label={`Open hand ${h.n}`}>#{h.n}</button>)}
+      {hands.slice(0, 3).map((h) => <button key={`${h.g ?? ''}${h.n}`} type="button" className="felt-read-hand" onClick={() => onHand(h)} aria-label={`Open hand ${h.n}${dayOf ? `, ${dayOf(h)}` : ''}`}>#{h.n}{dayOf ? ` (${dayOf(h)})` : ''}</button>)}
     </span>
   );
 }
@@ -37,18 +39,18 @@ function Hands({ hands, onHand }: { hands: HandRef[]; onHand?: (h: HandRef) => v
 const TrendLine = ({ t }: { t: Trends[Read['key']] | undefined }) => (t
   ? <span className={`sat-small felt-read-trend is-${t.trend}`}>Last game {pct(t.now)}, before {pct(t.was)}: {TREND[t.trend]}</span> : null);
 
-export function ReadList({ focus, leaks, strengths, onHand, trends }: { focus: Read | null; leaks: Read[]; strengths: Read[]; onHand?: (h: HandRef) => void; trends?: Trends }) {
+export function ReadList({ focus, leaks, strengths, onHand, dayOf, trends }: { focus: Read | null; leaks: Read[]; strengths: Read[]; trends?: Trends } & HandLinks) {
   const rows = [...leaks, ...strengths];
   return (
     <div className="felt-reads">
       {focus && (
         <div className="felt-read-focus">
-          <h3 className="sat-h3">Work on this first: {focus.title.charAt(0).toLowerCase() + focus.title.slice(1)}</h3>
+          <h3 className="sat-h3">Work on this first: {lowFirst(focus.title)}</h3>
           <span className="sat-small"><b>{SURE_WORD[focus.sure]}.</b> {focus.stat}.</span>
           <RateLine r={focus} />
           <span>{focus.advice}</span>
           <TrendLine t={trends?.[focus.key]} />
-          <Hands hands={focus.hands} onHand={onHand} />
+          <Hands hands={focus.hands} onHand={onHand} dayOf={dayOf} />
         </div>
       )}
       {rows.length > 0 && (
@@ -61,13 +63,32 @@ export function ReadList({ focus, leaks, strengths, onHand, trends }: { focus: R
                 <span className="sat-small sat-muted">{SURE_WORD[r.sure]}. {r.stat}.</span>
                 <span className="sat-small">{r.advice}</span>
                 <TrendLine t={r.kind === 'weakness' ? trends?.[r.key] : undefined} />
-                <Hands hands={r.hands} onHand={onHand} />
+                <Hands hands={r.hands} onHand={onHand} dayOf={dayOf} />
               </span>
             </li>
           ))}
         </ul>
       )}
       {!focus && !rows.length && <p className="sat-small sat-muted">No pattern stands out yet. More logged hands give more reads.</p>}
+    </div>
+  );
+}
+
+const lowFirst = (t: string) => t.charAt(0).toLowerCase() + t.slice(1);
+/** Another player: the habit to use against them, then their other habits. From the action at the table only. */
+export function RivalRead({ plan, habits }: { plan: { key: string; title: string; stat: string; sure: Sure; plan: string } | null; habits: Read[] }) {
+  const rest = habits.filter((r) => r.key !== plan?.key);
+  if (!plan && !rest.length) return <p className="sat-small sat-muted">No habit stands out yet. More logged hands give more reads.</p>;
+  return (
+    <div className="felt-reads">
+      {plan && (
+        <div className="felt-read-focus">
+          <h3 className="sat-h3">{plan.title}</h3>
+          <span className="sat-small"><b>{SURE_WORD[plan.sure]}.</b> {plan.stat}.</span>
+          <span>{plan.plan}</span>
+        </div>
+      )}
+      {rest.map((r) => <span key={r.key} className="felt-read-row"><b className="sat-small">Also: {lowFirst(r.title)}</b><span className="sat-small sat-muted">{SURE_WORD[r.sure]}. {r.stat}.</span></span>)}
     </div>
   );
 }

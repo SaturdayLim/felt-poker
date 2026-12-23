@@ -394,3 +394,9 @@
 .trial-jview { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
 .trial-again li { align-items: flex-start; }
 .trial-again .felt-read-hand { flex: none; margin: -10px 0; text-align: left; padding: 0; }
+.trial-hgroup { scroll-margin-top: 76px; }
+/* a small phone: the grade tag takes its own line under the cards */
+@media (max-width: 360px) {
+  .trial-hrow:has(> .trial-tagwrap.is-on) { flex-wrap: wrap; }
+  .trial-hrow > .trial-tagwrap.is-on { order: 3; flex: 0 0 100%; box-sizing: border-box; padding-left: 36px; justify-items: start; }
+}

@@ -63,29 +63,51 @@ type Clock = Pick<Game, 'hands'> &
 
 /** Game time, the one clock (also for hands per hour). It starts at the first buy-in (the close of hand 1 when a game
     has no buy-in). A live game runs to now. A closed game stops at its last recorded event (a hand close, buy-in,
-    cash-out, status change or chip move), never later than the close, so a Close game press next morning adds nothing.
-    A closed game with no events and no end time stops at its start. Null until something gives it a start. */
+    clock-out, status change or chip move), so a count and a Close game press next morning add nothing, also when the
+    game is reopened and closed again. Null until something gives it a start. */
 export function runningMs(g: Clock, now = Date.now()): number | null {
   const closes = g.hands.filter((h) => !h.missed).map((h) => h.endedAt ?? h.at);
   const buys = (g.buyIns ?? []).map((b) => b.at);
   const starts = buys.length ? buys : closes;
   if (!starts.length) return null;
   const start = Math.min(...starts);
-  const closed = g.status === 'closed' || (g.status === undefined && g.endedAt !== undefined);
-  // time the game sat closed before a reopen does not count
-  const paused = (end: number) => (g.pauses ?? []).reduce((a, p) => a + Math.max(0, Math.min(p.to, end) - Math.max(p.from, start)), 0);
-  if (!closed) return Math.max(0, now - start - paused(now));
-  // an event at the close press is the close itself (Close game writes an 'out' for each player then)
-  const before = (t: number) => g.endedAt === undefined || t < g.endedAt;
-  const events = [
+  const idle = idleSpans(g).reduce((a, s) => a + Math.max(0, Math.min(s.to, now) - Math.max(s.from, start)), 0);
+  if (!isClosed(g)) return Math.max(0, now - start - idle);
+  const end = g.endedAt ?? Math.max(start, ...realEvents(g));
+  return Math.max(0, end - start - idleSpans(g).reduce((a, s) => a + Math.max(0, Math.min(s.to, end) - Math.max(s.from, start)), 0));
+}
+
+const isClosed = (g: Clock) => g.status === 'closed' || (g.status === undefined && g.endedAt !== undefined);
+
+/** The times something happened at the table. Closing and reopening write their own entries (an 'out' for each player at
+    the close, 'playing' at the reopen): those are not play. Nor is the final count, a cash-out with no 'out' beside it,
+    in a game with hands: the host can count the next morning. A clock-out during the game has that 'out'. */
+function realEvents(g: Clock): number[] {
+  const marks = new Set<number>([...(g.pauses ?? []).flatMap((p) => [p.from, p.to]), ...(g.endedAt === undefined ? [] : [g.endedAt])]);
+  const closes = g.hands.filter((h) => !h.missed).map((h) => h.endedAt ?? h.at);
+  const outs = new Set((g.statusEvents ?? []).filter((e) => e.status === 'out').map((e) => e.at));
+  return [
     ...closes,
-    ...buys,
-    ...(g.cashOuts ?? []).map((c) => c.at),
+    ...(g.buyIns ?? []).map((b) => b.at),
+    ...(g.cashOuts ?? []).filter((c) => !closes.length || outs.has(c.at)).map((c) => c.at),
     ...(g.statusEvents ?? []).map((e) => e.at),
     ...(g.moves ?? []).map((m) => m.at),
-  ].filter(before);
-  const end = Math.max(start, ...events);
-  return Math.max(0, end - start - paused(end));
+  ].filter((t) => !marks.has(t));
+}
+
+/** Time that is not play: from the last event before each close to the reopen (or to the last close). Spans never overlap. */
+export function idleSpans(g: Clock): { from: number; to: number }[] {
+  const events = realEvents(g);
+  const closes = [...(g.pauses ?? []), ...(isClosed(g) && g.endedAt !== undefined ? [{ from: g.endedAt, to: g.endedAt }] : [])].sort((a, b) => a.from - b.from);
+  const out: { from: number; to: number }[] = [];
+  for (const c of closes) {
+    const last = Math.max(-Infinity, ...events.filter((t) => t < c.from));
+    let from = last === -Infinity ? c.from : last;
+    // nothing happened between the reopen and the next close: one span covers both
+    while (out.length && out[out.length - 1].to >= from) from = Math.min(from, out.pop()!.from);
+    out.push({ from, to: c.to });
+  }
+  return out;
 }
 
 /** Text for the game time: "-" until it has a start. */

@@ -76,9 +76,9 @@ describe('game time, one clock with the players', () => {
     expect(runningMs(g, 999 * min)).toBe(90 * min);
   });
 
-  it('counts a cash-out, a status change and a chip move as events', () => {
+  it('counts a clock-out, a status change and a chip move as events', () => {
     const base = { hands: [hand(0, 10 * min)], buyIns: [buy(0)], status: 'closed' as const, endedAt: 700 * min };
-    expect(runningMs({ ...base, cashOuts: [{ at: 120 * min } as Game['cashOuts'][number]] }, 0)).toBe(120 * min);
+    expect(runningMs({ ...base, cashOuts: [{ at: 120 * min } as Game['cashOuts'][number]], statusEvents: [{ at: 120 * min, status: 'out' } as Game['statusEvents'][number]] }, 0)).toBe(120 * min);
     expect(runningMs({ ...base, statusEvents: [{ at: 130 * min } as Game['statusEvents'][number]] }, 0)).toBe(130 * min);
     expect(runningMs({ ...base, moves: [{ at: 140 * min } as NonNullable<Game['moves']>[number]] }, 0)).toBe(140 * min);
   });
@@ -91,9 +91,24 @@ describe('game time, one clock with the players', () => {
 
   it('leaves out the time a reopened game sat closed', () => {
     const live = { hands: [hand(0, 10 * min)], buyIns: [buy(0)], status: 'live' as const, pauses: [{ from: 60 * min, to: 1000 * min }] };
-    expect(runningMs(live, 1030 * min)).toBe(90 * min);
+    // the time from the last hand to the late close is not play either: 10 to 1000 is out
+    expect(runningMs(live, 1030 * min)).toBe(40 * min);
     const again = { ...live, status: 'closed' as const, endedAt: 1100 * min, hands: [hand(0, 10 * min), hand(1000 * min, 1040 * min)] };
-    expect(runningMs(again, 9999 * min)).toBe(1040 * min - 940 * min);
+    expect(runningMs(again, 9999 * min)).toBe(50 * min);
+  });
+
+  it('a count the next morning adds nothing, but it ends a game with no hands', () => {
+    const count = [{ at: 700 * min, playerId: 'a', amount: 5 } as Game['cashOuts'][number]];
+    const g = { hands: [hand(0, 90 * min)], buyIns: [buy(0)], cashOuts: count, status: 'closed' as const, endedAt: 701 * min };
+    expect(runningMs(g, 9999 * min)).toBe(90 * min);
+    expect(runningMs({ ...g, hands: [] }, 9999 * min)).toBe(700 * min);
+  });
+
+  it('a late close, a reopen and a second close with no new events keep the length (was 12h)', () => {
+    const ev = (at: number, status: string) => ({ at, status, playerId: 'a' }) as Game['statusEvents'][number];
+    const g = { hands: [hand(0, 89 * min)], buyIns: [buy(0)], status: 'closed' as const, endedAt: 900 * min,
+      statusEvents: [ev(0, 'playing'), ev(720 * min, 'out'), ev(800 * min, 'playing'), ev(900 * min, 'out')], pauses: [{ from: 720 * min, to: 800 * min }] };
+    expect(runningLabel(g, 9999 * min)).toBe('1h 29m');
   });
 
   it('hands per hour use this same span', () => {

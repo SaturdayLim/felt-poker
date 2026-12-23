@@ -8,7 +8,7 @@ On branch `claude/project-thread-j2o6jh`, on top of 1.17.0. The tutorial is 1.19
 - `reads.test.ts` simulates a solid player: no false clear leak in 1,500 nights of 30, 80 or 200 hands, and a false early sign in about 1 of 10. An 80% range gave 4 of 10, so both rules use 95%.
 - Card reads come from `CritClose.d` (`Decision`, with `miss`), new in critique.ts.
 - Four pre-flop grades corrected in `decidePre` (the tutorial thread found the first three): any suited hand opened from the CO (now `steal`); all-in calls used the price alone (now simulated odds per hand and all-in size, `src/report/allin.ts`; the three all-in ranges are assumptions); UTG opens 77+ and suited broadways, as the commentary says; UTG with 4 players opens like the CO, with 5 like the HJ. `HandView.dealt` holds the players dealt in, because the log leaves out closing folds.
-- On the one real night with cards: 21 of 734 graded actions changed, 4 of them from red to green. No main read changed.
+- On the one real night with cards: 21 of 734 graded actions changed, 4 of them from red to green. Every read kept its verdict; the weak hands counts fell (44 to 29, 37 to 25, 33 to 17), also because close spots (`Decision.close`) no longer count for or against.
 - One read per topic. Card reads replace action reads only with 20+ graded chances over half of the hands.
 - Removed: `notesFor` and `TrialPlayer.notes` (chip-based strengths and weaknesses).
 - App: `src/report/readsApp.ts` pools games, grades one game at a time and keeps the result. UI: `src/components/reads.tsx`.

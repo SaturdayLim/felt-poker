@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { CritClose, Decision, PlayerCrit } from './critique';
+import { critiqueFor, type CritClose, type Decision, type PlayerCrit } from './critique';
 import { against, allReads, decisionsOf, likelyRange, replays, sureOf, topReads, trendOf, type ReadInput } from './reads';
 import { emptyStyle, type StyleCounts } from '../lib/style';
 
@@ -152,5 +152,30 @@ describe('a solid player over a few nights', () => {
     }
     expect(clear / T).toBeLessThan(0.02);
     expect(early / T).toBeLessThan(0.15);
+  });
+});
+
+describe('close spots', () => {
+  /** 30 hands of the same spot, graded by the critique: the reads must agree with the grades. */
+  const night30 = (pos: string, hole: string, before: string[], did: string) => {
+    const views = Array.from({ length: 30 }, (_, i) => {
+      const seen = new Set<string>(), lines = [...before, `${pos} ${did}`];
+      const segs = lines.map((l) => { const [w, ...r] = l.split(' '), f = !seen.has(w); seen.add(w); return [{ t: f ? `${w} (${w === pos ? 'You' : `P${w}`})` : w, c: 0 }, { t: ` ${r.join(' ')}.` }]; });
+      return { n: i + 1, pot: 0, button: 'PBTN', shown: [], result: '', dealt: 6, streets: [{ street: 'Pre-flop', cards: [], lines: [], segs }] };
+    });
+    const cards = Object.fromEntries(views.map((v) => [v.n, { cards: hole.split(' '), lvl: null }]));
+    const dec = decisionsOf(critiqueFor(views as never, 'You', cards as never, { sb: 1, bb: 2 }));
+    return { dec, keys: allReads(input({ decisions: dec })).map((r) => `${r.kind} ${r.key}`) };
+  };
+  const co = ['UTG folds', 'HJ folds'];
+  it('a hand graded fine is never a leak', () => {
+    for (const x of [night30('CO', 'Qs 4s', co, 'raises to 6'), night30('BTN', 'Js Jd', [...co, 'CO is all-in for 200'], 'calls'), night30('UTG', '9s 9d', [], 'folds')]) {
+      expect(x.dec).toHaveLength(30);
+      expect(x.dec.every((y) => y.d.close && !y.d.miss)).toBe(true);
+      expect(x.keys).toEqual([]);
+    }
+  });
+  it('a clear fold that is played is still a leak', () => {
+    expect(night30('CO', '7s 2s', co, 'raises to 6').keys).toEqual(['weakness weakHands']);
   });
 });

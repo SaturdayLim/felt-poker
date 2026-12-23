@@ -94,7 +94,7 @@ const post = (d: Decision) => !d.pre;
 const weakDealt = (x: ReadInput): Count => {
   const seen = new Set<string>();
   const first = x.decisions.filter(({ d, ref }) => { const k = refKey(ref); if (!d.pre || seen.has(k)) return false; seen.add(k); return true; });
-  return graded({ ...x, decisions: first }, (d) => d.rec === 'fold', (d) => d.did !== 'fold');
+  return graded({ ...x, decisions: first }, (d) => d.rec === 'fold' && !d.close, (d) => d.did !== 'fold');
 };
 
 /** Every test. `cut` is where a rate becomes a leak (or a strength), `solid` the rate of a solid home player. */
@@ -135,7 +135,7 @@ const tests = (x: ReadInput): Test[] => {
       stat: (c) => `${c.hit} of ${c.n} calls had too little chance to win`,
       advice: 'Before you call, name a worse hand that bets this much. If you cannot name one, fold.' },
     { key: 'tightFolds', topic: 'answer', kind: 'weakness', cut: 0.3, solid: 0.1, title: 'Folds hands worth a call',
-      count: (y) => graded(y, (d) => post(d) && d.facing && (d.rec === 'call' || d.rec === 'raise'), (d) => d.did === 'fold'),
+      count: (y) => graded(y, (d) => post(d) && d.facing && !d.close && (d.rec === 'call' || d.rec === 'raise'), (d) => d.did === 'fold'),
       stat: (c) => `Folded ${c.hit} of ${c.n} hands worth the price`,
       advice: 'Compare the call with the pot before you fold. A call of 10 to win 40 needs to win only 1 time in 5.' },
     { key: 'goodAnswers', topic: 'answer', kind: 'strength', cut: 0.85, solid: 0.65, title: 'Answers bets well',

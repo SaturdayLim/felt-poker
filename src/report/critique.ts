@@ -26,8 +26,8 @@ export interface CritClose { g?: CritGrade; v?: string; text: string; /** The co
     the price; `passive` = checked or called where a bet or raise was right; `small`, `big` = the size; `bluff` = a bluff in a
     bad spot; `thin` = a raise with a weak pair; `free` = a fold when a check was free. */
 export type Miss = 'loose' | 'tight' | 'passive' | 'small' | 'big' | 'bluff' | 'thin' | 'free';
-/** One graded decision. `add` = the chips the action put in, `facing` = there was a bet or raise (or a blind) to match. */
-export interface Decision { pre: boolean; did: 'raise' | 'call' | 'check' | 'fold'; rec: 'raise' | 'call' | 'check' | 'fold'; miss?: Miss; facing: boolean; bluff: boolean; add: number }
+/** One graded decision. `close` = to fold and to play on are both fine, so it says nothing about a habit. `add` = the chips the action put in, `facing` = there was a bet or raise (or a blind) to match. */
+export interface Decision { pre: boolean; did: 'raise' | 'call' | 'check' | 'fold'; rec: 'raise' | 'call' | 'check' | 'fold'; miss?: Miss; close?: true; facing: boolean; bluff: boolean; add: number }
 type Notes = Record<number, Record<number, CritNote[]>>;
 /** Comments for one hand, by street and line. Line -1 = notes on the street's cards. */
 export interface HandCrit {
@@ -747,7 +747,7 @@ function closingFor(o: { did: Move; to: number; c: Ctx; x: Spot | null; rec: Rec
     : did === 'call' ? 'Next street: if a draw card comes, a bet from you represents the draw that hit.'
     : 'Next street: a bet after a check can represent a slowplay or the card that came.';
   return { g, v, why: why || undefined, text: [why, shows, next].filter(Boolean).join(' '),
-    ...(rec ? { d: { pre, did, rec: rec.k, ...(miss ? { miss } : {}), facing: c.toCall > 0, bluff: o.bluff, add: did === 'fold' || did === 'check' ? 0 : c.add } } : {}) };
+    ...(rec ? { d: { pre, did, rec: rec.k, ...(miss ? { miss } : {}), ...((rec.k === 'fold' ? rec.ok?.length : rec.ok?.includes('fold')) ? { close: true as const } : {}), facing: c.toCall > 0, bluff: o.bluff, add: did === 'fold' || did === 'check' ? 0 : c.add } } : {}) };
 }
 
 interface Tally { valueBets: number; semis: number; bluffs: number; bluffSum: number; bluffed: boolean }

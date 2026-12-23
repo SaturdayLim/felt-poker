@@ -3,6 +3,7 @@
    chip) and renders at 2x, so it stays sharp when zoomed on a phone.
    Figures come from the report model (src/report/model.ts), so the images match the HTML report. All amounts are chips. */
 import type { HandView, TrialModel } from './model';
+import { niceStep } from '../lib/format';
 import { logColor, type LogLine } from './logText';
 import {
   C, INNER, PAD, W, awardIcon, cardsRow, dealerChip, feltMark, font, paginate, panel, rrect, sectionTitle, setReportTheme,
@@ -46,11 +47,6 @@ function card(h: number, draw: (ctx: Ctx, x: number, y: number, w: number) => vo
 
 /** A chart drawn straight on the image background (no panel). */
 const chart = (h: number, draw: (ctx: Ctx, y: number) => void): Block => ({ h, draw });
-
-const niceStep = (span: number) => {
-  const raw = span / 5, pow = 10 ** Math.floor(Math.log10(raw || 1)), f = raw / pow;
-  return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * pow;
-};
 
 /** Shared x-axis of the stack chart and the pot charts: index 0 is the start, index i is after hand i. */
 const CL = PAD + 70, CR = PAD + INNER - 200;

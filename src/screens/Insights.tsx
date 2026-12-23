@@ -4,6 +4,8 @@ import { useStore, usePlayerName } from '../store';
 import { go } from '../router';
 import { Avatar, Caption, Cards, Delta, Disclose, Empty, Header, Help, Icon, toast, TabPill } from '../components/ui';
 import { Headline, StatRows } from '../components/statRows';
+import { ReadList, RivalRead } from '../components/reads';
+import { gameDecisions, playerReads, ungraded } from '../report/readsApp';
 import { myHands } from '../lib/style';
 import { BackToBack, CountBars, LineChart, SERIES_COLORS } from '../components/charts';
 import { gameFigure, playerResult } from '../lib/calc';
@@ -157,6 +159,8 @@ function PlayerStats({ games, board, selected, setPid, currency, name }: {
           </figure>
         )}
       </section>
+
+      {s.logged > 0 && <Reads games={games} p={selected} who={name(selected)} />}
 
       <Headline label="Key figures" items={[
         { label: 'Best game', q: unit, value: s.biggestWin > 0 ? plain(s.biggestWin, s.biggestWinChips) : '-' },
@@ -345,6 +349,35 @@ function Standings({ games, board, currency, name, scope }: {
 }
 
 /** The phone owner's own hands (My cards), shown or not: bluff rate and a list to review each decision. */
+/** What the logged hands say about how a player plays, pooled over the games in view. The phone owner gets what to work on,
+    from their own cards too. Another player shows the habit to use against them. */
+function Reads({ games, p, who }: { games: Game[]; p: ID; who: string }) {
+  const settings = useStore((x) => x.settings);
+  const own = settings.me === p;
+  // grading a night takes a moment on a phone: one game at a time, so taps and slides stay smooth
+  const [, tick] = useState(0);
+  const left = own ? ungraded(games, p, settings) : [];
+  useEffect(() => {
+    if (!left.length) return;
+    const t = setTimeout(() => { gameDecisions([left[0]], p, settings); tick((x) => x + 1); }, 16);
+    return () => clearTimeout(t);
+  });
+  const ready = left.length === 0;
+  const r = useMemo(() => (ready ? playerReads(games, p, settings) : null), [ready, games, p, settings]);
+  const open = (h: { n: number; g?: ID }) => {
+    const id = games.find((g) => g.id === h.g)?.hands.find((x) => x.n === h.n)?.id;
+    if (id) go(`game/${h.g}/hand/${id}`);
+  };
+  return (
+    <section className="sat-glass sat-card sat-stack" style={gap(3)}>
+      <div className="sat-split"><h2 className="sat-h2">{own ? 'How to improve' : `Playing against ${who}`}</h2><Help k={own ? 'readsOwn' : 'readsRival'} /></div>
+      {!r ? <p className="sat-small sat-muted" aria-live="polite">Reading your hands: {plural(left.length, 'game')} to go.</p>
+        : own ? <ReadList {...r.top} trends={r.trends} onHand={open}
+          dayOf={games.length > 1 ? (h) => shortDate(games.find((g) => g.id === h.g)?.startedAt ?? 0) : undefined} /> : <RivalRead plan={r.plan} habits={[...(r.top.focus ? [r.top.focus] : []), ...r.top.leaks, ...r.top.strengths]} />}
+    </section>
+  );
+}
+
 function YourHands({ games, me }: { games: Game[]; me: ID }) {
   const check = useStore((s) => s.settings.checkCards !== false);
   const list = myHands(games, me, check);

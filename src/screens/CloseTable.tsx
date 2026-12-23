@@ -3,7 +3,7 @@ import { PlayerName } from '../components/players';
 import { useGame, useStore, usePlayerName, suggestPayouts } from '../store';
 import { back, backTo, go } from '../router';
 import { Avatar, Caption, Delta, Empty, Header, Help, Icon, Sheet, num, toast, withUndo } from '../components/ui';
-import { gameFigure, gameResults, payoutDiscrepancy, playerStatus, round2, tournamentPlace, totalPotMoney } from '../lib/calc';
+import { chipDiscrepancy, gameFigure, gameResults, payoutDiscrepancy, playerStatus, round2, settleGap, tournamentPlace, totalPotMoney } from '../lib/calc';
 import { figureDelta, gameTitle, runningLabel, money, units } from '../lib/format';
 import { uid } from '../lib/ids';
 import type { Expense, Game, ID } from '../types';
@@ -132,6 +132,7 @@ export default function CloseTable({ gameId, view = 'results' }: { gameId: strin
               <h2 className="sat-h2">Payments</h2>
               {open.length > 1 && <button className="sat-btn sat-btn--sm" onClick={() => open.forEach((t) => st.setTransferResolved(g.id, t.id, true))}><Icon name="check" /> Mark all paid</button>}
             </div>
+            <SettleGap g={g} />
             {g.transfers.length === 0 && <Empty title="Nobody owes anything" />}
             {payers.map((p) => {
               const ts = g.transfers.filter((t) => t.from === p);
@@ -172,6 +173,24 @@ export default function CloseTable({ gameId, view = 'results' }: { gameId: strin
           onSave={(e) => mutateExpenses((x) => { const i = x.expenses.findIndex((y) => y.id === e.id); if (i >= 0) x.expenses[i] = e; else x.expenses.push(e); })}
           onDelete={(id) => mutateExpenses((x) => { x.expenses = x.expenses.filter((y) => y.id !== id); })} />
       )}
+    </div>
+  );
+}
+
+/** The payments cannot cover everything: says how much is left over, and why. Nightcap never decides who pays it. */
+function SettleGap({ g }: { g: Game }) {
+  const left = settleGap(g);
+  if (!left) return null;
+  const chips = g.type === 'cash' ? round2(chipDiscrepancy(g)) : 0;
+  const unpaid = round2(g.expenses.filter((e) => !e.paidBy && e.splitAmong.length).reduce((a, e) => a + e.amount, 0));
+  const pool = g.type === 'tournament' ? payoutDiscrepancy(g) : 0;
+  return (
+    <div className="sat-flat sat-card sat-stack" style={gap(1)} role="note">
+      <b className="felt-warn-text">{money(Math.abs(left), g.currency)} {left > 0 ? 'has no payer' : 'has no receiver'}</b>
+      {chips !== 0 && <span className="sat-small">The final counts are {units(Math.abs(chips))} chips {chips > 0 ? 'over' : 'under'} the buy-ins.</span>}
+      {unpaid > 0 && <span className="sat-small">Expenses of {money(unpaid, g.currency)} have no payer. Open Expenses and pick who paid.</span>}
+      {pool !== 0 && <span className="sat-small">The payouts are {money(Math.abs(pool), g.currency)} {pool > 0 ? 'over' : 'under'} the prize pool.</span>}
+      <span className="sat-small sat-muted">The payments below leave this amount out. Agree at the table who takes it.</span>
     </div>
   );
 }

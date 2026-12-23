@@ -83,6 +83,7 @@ export default function CountChips({ gameId }: { gameId: string }) {
     setText((t) => ({ ...t, [p]: v }));
     const n = num(v);
     setCashOut(g.id, p, n);
+    setConfirm(false); // a changed count is a new difference: Close anyway asks again
   };
   const idx = sel ? ordered.indexOf(sel) : -1;
   // Next (or Enter on the keyboard): the next player not counted yet

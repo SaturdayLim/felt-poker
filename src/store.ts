@@ -424,7 +424,7 @@ export const useStore = create<State>()(
           const s = get();
           return { app: 'felt', version: 1, exportedAt: now(), players: s.players, games: s.games, groups: s.groups, settings: s.settings };
         },
-        eraseAll: () => set((s) => ({ players: [], games: [], groups: [], settings: { ...DEFAULT_SETTINGS, theme: s.settings.theme, splashMs: s.settings.splashMs, cards: s.settings.cards, palette: s.settings.palette, showMoney: s.settings.showMoney } })),
+        eraseAll: () => set((s) => ({ players: [], games: [], groups: [], settings: { ...DEFAULT_SETTINGS, theme: s.settings.theme, splashMs: s.settings.splashMs, cards: s.settings.cards, palette: s.settings.palette, showMoney: s.settings.showMoney, toastMode: s.settings.toastMode } })),
       };
     },
     {

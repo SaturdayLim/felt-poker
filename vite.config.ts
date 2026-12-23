@@ -54,5 +54,6 @@ export default defineConfig({
       },
     },
   ],
-  test: { environment: 'node' },
+  // other sessions keep copies of the source in .claude/worktrees: their tests are not this app's tests
+  test: { environment: 'node', exclude: ['**/node_modules/**', '**/dist/**', '.claude/**'] },
 } as any);

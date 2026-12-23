@@ -5,6 +5,8 @@ export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
     'Each lesson has one idea and 2 to 4 questions. Each answer shows a grade and the reason. The hand grades are the same as in the report critique.',
     'A chart of starting hands shows which hands to raise from each seat.',
     'Practice deals new hands without end: Raise or fold, Call or fold, Which hand wins. Poker words explains the terms.',
+    'Questions you missed: Learn keeps each question you answered wrong until you answer it right.',
+    'Players in a live game can open Learn from the end of the Action view. Back returns to the game.',
     'Your progress stays on this phone.',
   ] },
   { version: '1.17.0', date: '23 Dec 2026', notes: [

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { back, backTo, go } from '../router';
+import { back, backTo, go, learnFrom } from '../router';
 import { Cards, Disclose, Empty, Header, Icon } from '../components/ui';
 import { SPRING, calm, spring } from '../lib/motion';
 import { RANKS, bestHand } from '../lib/cards';
@@ -8,7 +8,7 @@ import { LESSONS, LEVELS, levelOf, nextAfter, type Figure, type Lesson } from '.
 import { STREETS, openFrom, optionLabel, streetText, tableOf, type Grade, type HandSpot, type Spot } from '../learn/spots';
 import { DRILLS, drill, type DrillId } from '../learn/drills';
 import { WORDS } from '../learn/words';
-import { finish, nextLesson, useDone } from '../learn/progress';
+import { finish, mark, nextLesson, readMissed, spotKey, useDone, useMissed } from '../learn/progress';
 
 /* Learn: a course for new players, from Home and from the Start view. The list shows the levels in order with the next
    lesson as the main action; no lesson is locked. A lesson is one idea, an example and a few questions. Practice deals new
@@ -16,6 +16,7 @@ import { finish, nextLesson, useDone } from '../learn/progress';
 
 export default function Learn({ id, sub }: { id?: string; sub?: string }) {
   if (id === 'practice') { const d = DRILLS.find((x) => x.id === sub); if (d) return <Practice key={d.id} id={d.id} title={d.title} />; }
+  if (id === 'practice' && sub === 'missed') return <MissedPractice />;
   if (id === 'words') return <Words />;
   const lesson = LESSONS.find((l) => l.id === id);
   if (lesson) return <LessonPage key={lesson.id} lesson={lesson} />;
@@ -27,12 +28,13 @@ export default function Learn({ id, sub }: { id?: string; sub?: string }) {
 
 function LearnList() {
   const done = useDone();
+  const missed = useMissed();
   const next = nextLesson(done);
   const n = LESSONS.filter((l) => done[l.id] !== undefined).length;
   const level = next && levelOf(next.id);
   return (
     <div className="felt-page">
-      <Header back={() => back('')} title="Learn" sub={`${n} of ${LESSONS.length} lessons done`} />
+      <Header back={() => back(learnFrom())} title="Learn" sub={`${n} of ${LESSONS.length} lessons done`} />
       <div className="sat-stack">
         <section className="sat-glass sat-card felt-learn-next">
           {next ? (
@@ -76,6 +78,11 @@ function LearnList() {
         <section className="felt-section">
           <h2 className="sat-h3">Practice</h2>
           <div className="sat-glass-2 felt-list">
+            {missed.length > 0 && (
+              <button type="button" className="felt-row felt-row--slim" onClick={() => go('learn/practice/missed')}>
+                <span className="felt-row-main"><span className="felt-row-title">Questions you missed</span><span className="felt-row-sub">{missed.length} to answer again</span></span>
+              </button>
+            )}
             {DRILLS.map((d) => (
               <button key={d.id} type="button" className="felt-row felt-row--slim" onClick={() => go(`learn/practice/${d.id}`)}>
                 <span className="felt-row-main"><span className="felt-row-title">{d.title}</span><span className="felt-row-sub">{d.sub}</span></span>
@@ -104,6 +111,7 @@ function LessonPage({ lesson }: { lesson: Lesson }) {
   const answer = (ok: boolean) => {
     const all = [...right, ok];
     setRight(all);
+    mark(spotKey(lesson.id, lesson.spots[all.length - 1]), ok);
     // the last answer finishes the lesson, also when the player leaves before the end card
     if (all.length === n) finish(lesson.id, all.filter(Boolean).length);
   };
@@ -338,6 +346,32 @@ function Practice({ id, title }: { id: DrillId; title: string }) {
         <Swap key={q.n} first={q.n === 0}>
           <Question spot={q.spot} onAnswer={(ok) => setCount((c) => ({ right: c.right + (ok ? 1 : 0), of: c.of + 1, row: ok ? c.row + 1 : 0 }))}
             next={{ label: 'Next hand', run: () => { setQ({ n: q.n + 1, spot: drill(id) }); window.scrollTo(0, 0); } }} />
+        </Swap>
+      </div>
+    </div>
+  );
+}
+/** The lesson questions missed at the first try, once each. A right answer takes the question off the list. */
+function MissedPractice() {
+  const [list] = useState(readMissed);
+  const [at, setAt] = useState(0);
+  const left = useMissed().length;
+  const m = list[at];
+  return (
+    <div className="felt-page">
+      <Header back={() => backTo('learn')} title="Missed" sub={m ? `Question ${at + 1} of ${list.length}` : undefined} />
+      <div className="sat-stack">
+        <Swap key={at} first={at === 0}>
+          {m ? (
+            <Question spot={m.spot} label={m.lesson.title} onAnswer={(ok) => mark(m.key, ok)}
+              next={{ label: at + 1 < list.length ? 'Next question' : 'Finish', run: () => { setAt(at + 1); window.scrollTo(0, 0); } }} />
+          ) : (
+            <section className="sat-glass sat-card felt-learn-read" role="status">
+              <h2 className="sat-h2">{left === 0 ? 'No questions left' : `${left} to answer again`}</h2>
+              <p>{left === 0 ? 'You answered all the questions you missed.' : 'A question stays on the list until you answer it right.'}</p>
+              <button type="button" className="sat-btn sat-btn--primary sat-btn--lg sat-btn--block" onClick={() => backTo('learn')}>All lessons</button>
+            </section>
+          )}
         </Swap>
       </div>
     </div>

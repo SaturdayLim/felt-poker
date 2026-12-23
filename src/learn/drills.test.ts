@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { DRILLS, drill } from './drills';
 import { critiqueOf } from './spots';
 import { bestHand } from '../lib/cards';
-import { cleanDone, nextLesson } from './progress';
+import { cleanDone, missedFrom, nextLesson, spotKey } from './progress';
 import { LESSONS } from './lessons';
 
 /** Repeatable random numbers. */
@@ -28,6 +28,15 @@ describe('practice', () => {
       expect(n, id).toBeGreaterThan(15); expect(n, id).toBeLessThan(45);
     }
   });
+  it('counts the outs it names', () => {
+    const r = seeded(5);
+    for (let i = 0; i < 60; i++) {
+      const s = drill('price', r);
+      if (s.kind !== 'hand') continue;
+      const m = /^(?:(\d+) (?:spades|hearts|clubs|diamonds) make a flush)?(?: and )?(?:(\d+) (?:other )?cards? makes? a straight)?\. (\d+) outs/.exec(s.options[0].why)!;
+      expect(Number(m[1] ?? 0) + Number(m[2] ?? 0), s.options[0].why).toBe(Number(m[3]));
+    }
+  });
   it('explains a showdown with the hand that wins', () => {
     const r = seeded(11);
     for (let i = 0; i < 200; i++) {
@@ -43,6 +52,12 @@ describe('progress', () => {
   it('ignores what it does not know', () => {
     expect(cleanDone({ hands: 3, old: 2, streets: 'x' })).toEqual({ hands: 3 });
     expect(cleanDone(null)).toEqual({});
+  });
+  it('knows each question by what it asks', () => {
+    const keys = LESSONS.flatMap((l) => l.spots.map((s) => spotKey(l.id, s)));
+    expect(new Set(keys).size).toBe(keys.length);
+    expect(missedFrom([keys[4], 'old:abc']).map((m) => m.key)).toEqual([keys[4]]);
+    expect(missedFrom({})).toEqual([]);
   });
   it('goes on with the first lesson not finished', () => {
     expect(nextLesson({})?.id).toBe(LESSONS[0].id);

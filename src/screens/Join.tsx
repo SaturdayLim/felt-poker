@@ -20,7 +20,7 @@ import { pickDriver } from '../live/host';
 import { viewText, type HandView, type NowSnapshot, type PubSnapshot, type StackLine, type ViewStreet } from '../live/snapshot';
 import type { HelpKey } from '../lib/help';
 import type { Card, PlayerLook } from '../types';
-import { go } from '../router';
+import { go, openLearn } from '../router';
 import { SHOWDOWN_LOCK } from '../components/cardEntry';
 import { bountyFromRules, critiqueFor, type CritClose } from '../report/critique';
 import type { HandView as LogView } from '../report/model';
@@ -389,6 +389,7 @@ function ActionLog({ pub, me, stacks, now: sent, hands, blinds, onFlag, tablePub
         return <HandFrame key={h.n} n={h.n} view={h.view} blinds={blinds} talk={hc?.close && h.log ? <Talk log={h.log} close={hc.close} /> : undefined} />;
       })}
       <button className="sat-btn sat-btn--ghost" onClick={onFlag}><Icon name="flag" size={18} /> Flag a wrong update</button>
+      <button className="sat-btn sat-btn--ghost" onClick={openLearn}><Icon name="book" size={18} /> Learn to play</button>
     </>
   );
 }

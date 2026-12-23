@@ -147,13 +147,22 @@ export function backPlain(fallback = '') {
     empty and history.length lies (Nightcap keeps spare entries), so go to the logical parent instead. */
 export const backWay = (trailLength: number): 'history' | 'parent' => (trailLength > 0 ? 'history' : 'parent');
 
+const LEARN_FROM = 'felt-learn-from';
+/** The live game a player opened Learn from (its address), or '' for Home or Start. Kept for this tab, so Back finds the game after a reload too. */
+export const learnFrom = (): string => { try { const h = sessionStorage.getItem(LEARN_FROM) ?? ''; return /^join\/./.test(h) ? h : ''; } catch { return ''; } };
+/** Opens Learn, and keeps the live game in view as the way back. */
+export function openLearn() {
+  try { sessionStorage.setItem(LEARN_FROM, hashPath(window.location.hash)); } catch { /* private mode: Back still works through the history */ }
+  go('learn');
+}
+
 /** The screen Back leads to from a sub page when the session has no trail, or undefined for a main tab. `closed` says whether
     a game is closed (its parent is the Games list and its hand review sits under Hands). */
 export function parentOf(path: string, closed: (id: string) => boolean = () => false): string | undefined {
   const p = path.replace(/^#?\/?/, '').split('/').filter(Boolean);
   if (p[0] === 'group' || p[0] === 'join') return p[0] === 'group' ? 'players' : '';
   if (p[0] === 'new') return '';
-  if (p[0] === 'learn') return p[1] ? 'learn' : '';
+  if (p[0] === 'learn') return p[1] ? 'learn' : learnFrom();
   if (p[0] !== 'game' || !p[1]) return undefined;
   const id = p[1], sub = p[2];
   if (!sub || sub === 'hands') return closed(id) ? 'games' : '';

@@ -1,5 +1,5 @@
 import { useStore, usePlayerName } from '../store';
-import { go } from '../router';
+import { go, openLearn } from '../router';
 import { PlayerName, openPlayer } from '../components/players';
 import { Delta, Empty, Header, Icon, useTick } from '../components/ui';
 import { gameResults, playerStatus } from '../lib/calc';
@@ -87,7 +87,7 @@ export default function Home() {
         <section className="felt-section">
           <h2 className="sat-h3">Learn</h2>
           <div className="sat-glass-2 felt-list">
-            <button type="button" className="felt-row felt-row--slim" onClick={() => go('learn')}>
+            <button type="button" className="felt-row felt-row--slim" onClick={openLearn}>
               <span className="felt-row-main">
                 <span className="felt-row-title">{lesson ? lesson.title : 'Practice hands'}</span>
                 <span className="felt-row-sub">{lesson ? `Lesson ${LESSONS.indexOf(lesson) + 1} of ${LESSONS.length}` : 'All lessons done'}</span>

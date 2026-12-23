@@ -8,6 +8,8 @@ Built on 1.17.0. 1.18.0 is left for the player insights work, which runs at the 
 - Content: `src/learn/lessons.ts` (5 levels, 18 lessons), `words.ts`. No lesson is locked; the next one is the main action. Score = right at the first try, best kept, in localStorage `felt-learn`.
 - `src/learn/spots.ts` turns a question into the written log that `critiqueFor` reads. `lessons.test.ts` fails when a lesson grade and the critique grade differ. After a change in critique.ts, run it and change the lesson text.
 - `openFrom` (starting-hand chart) is tighter than the critique in the late seats: the critique opens every suited hand there, 7-2 and 3-2 of one suit too. The practice deals skip hands where the two differ.
+- Missed questions: localStorage `felt-learn-missed`, keyed by what the question asks (`spotKey`), so a changed question leaves the list. A repeat never changes a lesson score.
+- Player view: Learn to play sits under Flag a wrong update. `openLearn` keeps the game address for the tab (`felt-learn-from`), so Back returns to the game after a reload too.
 - `drills.ts`: random questions graded by the critique; close prices are dealt again.
 - Seen in the critique, not changed here: J-J on the BTN, facing an all-in for 12 chips from the CO, is told to fold. In the BB it is told to call.
 - Not checked: a real iPhone.

@@ -66,8 +66,8 @@ function priceDrill(r: Rnd, want: boolean): HandSpot | null {
   // name the outs: the cards of the flush suit, then the other cards that make a straight
   const suit = (['s', 'h', 'd', 'c'] as const).find((x) => cards.filter((c) => c[1] === x).length === 4);
   const flush = suit ? helps.filter((c) => c[1] === suit).length : 0, line = outs - flush;
-  const parts = [flush ? `${flush} ${SUIT_NAME[suit!].toLowerCase()} for a flush` : '', line ? `${line} ${flush ? 'other ' : ''}cards for a straight` : ''].filter(Boolean).join(' and ');
-  const why = `You have ${parts}. ${outs} outs give about ${pct(chance)} on the next card. You pay ${t.toCall} for a pot of ${t.pot + t.toCall} after your call: ${pct(need)}.`;
+  const parts = [flush ? `${flush} ${SUIT_NAME[suit!].toLowerCase()} make a flush` : '', line ? `${line} ${flush ? 'other ' : ''}${line === 1 ? 'card makes' : 'cards make'} a straight` : ''].filter(Boolean).join(' and ');
+  const why = `${parts}. ${outs} outs give about ${pct(chance)} on the next card. You pay ${t.toCall} for a pot of ${t.pot + t.toCall} after your call: ${pct(need)}.`;
   return { ...s, options: [{ do: 'calls', g: call, why }, { do: 'folds', g: fold, why }] };
 }
 

@@ -148,6 +148,8 @@ export default function HandRecorder({ gameId, handId }: { gameId: string; handI
   const [, setSaved] = useState(0);
   // sheetDue: busted players exist, so the sheet is about to open (its state lands a render after the save).
   // If it never opens (everyone skipped before), a short timer moves on, so nothing blocks.
+  // cards of runs taken away by a lower run count: they come back when the count goes up again
+  const spareRuns = useRef<{ key: string; runs: (Card | null)[][] }>({ key: '', runs: [] });
   const sheetDue = useRef(false);
   const move = () => {
     sheetDue.current = false;
@@ -658,6 +660,16 @@ export default function HandRecorder({ gameId, handId }: { gameId: string; handI
   const setRuns = (n: number) => {
     // run 1 is the single run: its cards move between the board and the first run, so nothing entered is lost or blocked
     const sw = switchRuns(st.board, st.runSlots, log.runFrom ?? 0, log.runs ?? 1, n);
+    const key = `${st.id}/${log.runFrom ?? 0}`;
+    if (spareRuns.current.key !== key) spareRuns.current = { key, runs: [] };
+    st.runSlots.forEach((r, i) => { spareRuns.current.runs[i] = [...r]; });
+    const taken = new Set<Card | null>([...sw.board, ...sw.runSlots.flat(), ...Object.values(st.shown).flat()]);
+    sw.runSlots = sw.runSlots.map((r, i) => (i < (log.runs ?? 1) || r.some(Boolean) ? r : r.map((_, j) => {
+      const c = spareRuns.current.runs[i]?.[j] ?? null;
+      if (!c || taken.has(c)) return null;
+      taken.add(c);
+      return c;
+    })));
     setSt({ ...st, log: { ...log, runs: n }, board: sw.board, runSlots: sw.runSlots });
     setTarget(firstEmptyRun({ ...log, runs: n }, sw.board, sw.runSlots));
   };

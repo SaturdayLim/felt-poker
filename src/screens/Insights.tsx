@@ -218,7 +218,7 @@ function PlayerStats({ games, board, selected, setPid, currency, name }: {
               { label: 'Showdown', win: f.winShowdown, loss: f.lossShowdown },
               { label: 'Others', win: f.winOther, loss: f.lossOther },
             ]} />
-            <p className="sat-small"><b>Net = {net > 0 ? '+' : ''}{units(net)} chips</b> (logged hands, 7-2 bounties, chip moves).</p>
+            <p className="sat-small"><b>Net = {net > 0 ? '+' : ''}{units(net)} chips</b> from logged hands, 7-2 bounties and chip moves.{!s.hasTournament && Math.abs(net - s.netChips) >= 1 ? ` The final counts give ${units(s.netChips, { sign: true })} chips.` : ''}</p>
           </section>
         );
       })()}

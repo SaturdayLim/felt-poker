@@ -10,7 +10,7 @@ import { CardBack, Icon, PlayingCard } from './ui';
 import { calm, motionOff } from '../lib/motion';
 import { haptic } from '../lib/haptics';
 import { useBigPips } from './viewerLook';
-import { FELT_HUES, chipCols, chipSvg, feltAt, feltFig, seatSpots, type FeltHand, type FeltSeg, type Pt } from '../lib/felt';
+import { FELT_HUES, chipCols, chipSvg, feltAt, feltFig, runBoards, seatSpots, type FeltHand, type FeltSeg, type Pt } from '../lib/felt';
 import type { Card } from '../types';
 
 const BOARD = { x: 50, y: 42 }, POTS = { x: 50, y: 60 }, MUCK = { x: 27.5, y: 42 };
@@ -106,6 +106,7 @@ export function TableFelt({ hand, k, animate, me, ownUp, turned }: { hand: FeltH
   const nameOf = Object.fromEntries(hand.players.map((p) => [p.id, p.name]));
   const btn = hand.players.findIndex((p) => p.id === hand.button);
   const lit = hand.players.findIndex((p) => p.id === s.toAct);
+  const boards = runBoards(hand, s.boardCount);
 
   return (
     <div ref={area} className="tf-area">
@@ -123,12 +124,24 @@ export function TableFelt({ hand, k, animate, me, ownUp, turned }: { hand: FeltH
           {/* the light on the player to act */}
           <span className="tf-at tf-light" data-on={lit >= 0} style={lit >= 0 ? { left: (spots[lit].seat.x + spots[lit].hole.x) / 2, top: (spots[lit].seat.y + spots[lit].hole.y) / 2 } : undefined} aria-hidden="true" />
 
-          <div className="tf-at tf-board" style={{ left: mid(BOARD).x, top: mid(BOARD).y }} aria-label="Board">
+          {boards ? (
+            <div className={`tf-at tf-runs ${boards.length > 2 ? 'is-many' : ''}`} style={{ left: mid(BOARD).x, top: mid(BOARD).y }} role="group" aria-label="Boards">
+              {boards.map((b, r) => (
+                <div key={r} className="tf-run" role="group" aria-label={`Run ${r + 1}`}>
+                  <span className="tf-amt">{r + 1}</span>
+                  {[0, 1, 2, 3, 4].map((i) => {
+                    const c = b.cards[i];
+                    return <span key={`${i}${c ?? ''}`} className={c ? (i < b.common ? 'is-common' : 'tf-flip') : ''}>{c ? <PlayingCard card={c} size="lg" /> : <span className="felt-card lg tf-slot" aria-hidden="true" />}</span>;
+                  })}
+                </div>
+              ))}
+            </div>
+          ) : <div className="tf-at tf-board" style={{ left: mid(BOARD).x, top: mid(BOARD).y }} aria-label="Board">
             {[0, 1, 2, 3, 4].map((i) => {
               const c: Card | null = i < s.boardCount ? hand.board[i] ?? null : null;
               return <span key={`${i}${c ?? ''}`} className={c ? 'tf-flip' : ''}>{c ? <PlayingCard card={c} size="lg" /> : <span className="felt-card lg tf-slot" aria-hidden="true" />}</span>;
             })}
-          </div>
+          </div>}
 
           {/* the pot that still grows sits under the board; each side pot joins the row to its left */}
           <div className="tf-pots" style={{ top: pots.y }} aria-live="polite">

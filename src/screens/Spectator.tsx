@@ -19,18 +19,22 @@ import type { Card, Game, HandLog, ID } from '../types';
 /** The hand in play, as the recorder keeps it on this phone. Only public fields are kept: the recorder's own cards are dropped on read. */
 interface LiveHand { n: number; log: HandLog; board: (Card | null)[]; ended: boolean; shown: Record<ID, Card[]> }
 
+/** Each run of the board, when the rest of it ran more than once. */
+const runsOf = (log: HandLog, board: Card[]): FeltHand['runs'] => ((log.runs ?? 1) > 1 && log.runFrom !== undefined
+  ? Array.from({ length: log.runs! }, (_, r) => ({ common: board.slice(0, log.runFrom), cards: (log.runCards?.[r] ?? []).filter(Boolean) })) : undefined);
+
 const draftKey = (gameId: string) => `felt-draft-${gameId}`;
 function readLive(g: Game | undefined): LiveHand | null {
   if (!g || g.status !== 'live') return null;
   try {
-    const d = JSON.parse(localStorage.getItem(draftKey(g.id)) ?? 'null') as { v?: number; st?: { n: number; log: HandLog; board: (Card | null)[]; ended: boolean; shown?: Record<ID, (Card | null)[]> } } | null;
+    const d = JSON.parse(localStorage.getItem(draftKey(g.id)) ?? 'null') as { v?: number; st?: { n: number; log: HandLog; board: (Card | null)[]; ended: boolean; shown?: Record<ID, (Card | null)[]>; runSlots?: (Card | null)[][] } } | null;
     const st = d?.v === 1 ? d.st : null;
     const nNew = (g.hands[g.hands.length - 1]?.n ?? 0) + 1;
     if (!st || st.n !== nNew || !st.log) return null;
     // shown cards are public only once the hand is at the showdown; before that nothing is kept
     const shown: Record<ID, Card[]> = {};
     if (st.ended) for (const [p, cs] of Object.entries(st.shown ?? {})) { const c = (cs ?? []).filter(Boolean) as Card[]; if (c.length === 2) shown[p] = c; }
-    return { n: st.n, log: st.log, board: st.board ?? [], ended: !!st.ended, shown };
+    return { n: st.n, log: { ...st.log, runCards: (st.runSlots ?? []).map((r) => r.filter(Boolean) as Card[]) }, board: st.board ?? [], ended: !!st.ended, shown };
   } catch { return null; }
 }
 
@@ -80,7 +84,7 @@ function SpectatorBody({ g, alone }: { g: Game; alone: boolean }) {
     return {
       n: h.n, live: false, players: seats(log.dealt), dealt: log.dealt, button: log.button ?? null,
       steps: feltSteps(acts(handSteps(g, log, start)), { board: board.length, show: Object.keys(shown).length > 0, win: true }),
-      start, board, shown, pays: Object.entries(won).filter(([, v]) => v > 0).map(([id, amount]) => ({ id, amount })),
+      start, board, runs: runsOf(log, board), shown, pays: Object.entries(won).filter(([, v]) => v > 0).map(([id, amount]) => ({ id, amount })),
       toActEnd: null, bb: g.bb, showdown: wentToShowdown(log), winners: [...new Set(h.winners.map((w) => name(w.playerId)))],
     };
   }), [g, names]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -92,7 +96,7 @@ function SpectatorBody({ g, alone }: { g: Game; alone: boolean }) {
     return {
       n: live.n, live: true, players: seats(live.log.dealt), dealt: live.log.dealt, button: live.log.button ?? null,
       steps: feltSteps(acts(steps), { board: board.length, show: live.ended && Object.keys(live.shown).length > 0, win: false }),
-      start, board, shown: live.shown, pays: [], toActEnd: live.ended ? null : tableAt({ g, log: live.log, steps, start, board: live.board, live: true }, steps.length).toAct,
+      start, board, runs: runsOf(live.log, board), shown: live.shown, pays: [], toActEnd: live.ended ? null : tableAt({ g, log: live.log, steps, start, board: live.board, live: true }, steps.length).toAct,
       bb: g.bb, showdown: true, winners: [],
     };
   }, [g, live, names]); // eslint-disable-line react-hooks/exhaustive-deps

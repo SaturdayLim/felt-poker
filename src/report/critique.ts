@@ -9,6 +9,7 @@
    entry gets the basic analysis and ungraded insights.
    The input is the written action log (HandView): its lines follow one fixed grammar (src/report/logText.ts), so the
    actions, amounts and positions can be read back from it. The same code runs in the report builder and in old reports. */
+import { allinEquity, shoveRange } from './allin';
 import type { Card } from '../types';
 import { RANKS, bestHand, DECK } from '../lib/cards';
 import type { HandView } from './model';
@@ -61,13 +62,15 @@ type Kind = 'fold' | 'check' | 'call' | 'bet' | 'raise' | 'allin' | 'straddle';
 interface Act { who: string; pos: string; k: Kind; to: number; allin: boolean; line: number }
 interface Street { i: number; key: 'preflop' | 'flop' | 'turn' | 'river'; board: Card[]; acts: Act[] }
 /** `stack`: chips each player had at the start of the hand, by name (exact stacks only; a report from before 1.14 has none). */
-interface Parsed { n: number; streets: Street[]; posOf: Record<string, string>; winners: string[]; stack: Record<string, number> }
+interface Parsed { n: number; streets: Street[]; posOf: Record<string, string>; winners: string[]; stack: Record<string, number>; dealt: number }
 
 const KEYS = ['preflop', 'flop', 'turn', 'river'] as const;
 const ORDER = ['SB', 'BB', 'UTG', 'UTG+1', 'MP', 'LJ', 'HJ', 'CO', 'BTN'];
 const PRE_ORDER = ['UTG', 'UTG+1', 'MP', 'LJ', 'HJ', 'CO', 'BTN', 'SB', 'BB'];
-const LATE = new Set(['CO', 'BTN']);
-const EARLY = new Set(['UTG', 'UTG+1']);
+/** What a seat plays like depends on how many players act after it, not on its name: with 4 dealt in, UTG sits right
+    before the button, so it opens like the CO. With 5 it opens like the HJ. */
+const late = (pos: string, dealt: number) => pos === 'CO' || pos === 'BTN' || pos === 'UTG' && dealt === 4;
+const early = (pos: string, dealt: number) => pos === 'UTG+1' || pos === 'UTG' && dealt > 5;
 const r2 = (v: number) => Math.round(v * 10) / 10;
 const pct = (v: number) => `${Math.round(v * 100)}%`;
 
@@ -107,7 +110,7 @@ export function parseView(v: HandView): Parsed {
     streets.push({ i, key, board: st.cards, acts });
   });
   const winners = /^(.+?) wins/.exec(v.result)?.[1]?.split(/, | and /).map((x) => x.replace(/ wins.*$/, '')) ?? [];
-  return { n: v.n, streets, posOf, winners, stack: { ...(v.stacks ?? {}) } };
+  return { n: v.n, streets, posOf, winners, dealt: Math.max(v.dealt ?? 0, Object.keys(posOf).length), stack: { ...(v.stacks ?? {}) } };
 }
 
 /* ------------------------------- hand strength ------------------------------- */
@@ -177,6 +180,11 @@ function tier(hole: Card[]): { t: number; cls: string; pair: boolean; suited: bo
   if (lo >= 10) return out(2);
   if (suited || (lo >= 9 && hi - lo <= 2) || hi === 14) return out(3);
   return out(4);
+}
+/** Suited cards worth a raise from the last seats when everyone folds: a king, Q8s and up, or two cards that make straights. */
+function steal({ hi, lo }: { hi: number; lo: number }): 'yes' | 'close' | 'no' {
+  const gap = hi - lo;
+  return hi >= 13 || (hi === 12 && lo >= 8) || (gap <= 2 && lo >= 5) ? 'yes' : hi === 12 || (hi === 11 && lo >= 7) || (gap <= 2 && lo >= 3) || (gap === 3 && lo >= 5) ? 'close' : 'no';
 }
 const TIER_WORD = ['a premium hand', 'a strong hand', 'a playable hand', 'a marginal hand', 'a weak hand'];
 const NEXT: Record<string, string> = { preflop: 'the flop', flop: 'the turn', turn: 'the river', river: 'the showdown' };
@@ -400,9 +408,9 @@ function commentate(p: Parsed, blinds: { sb: number; bb: number }, habits: Recor
   const out: Notes = {};
   const say = (st: number, line: number, text: string) => { ((out[st] ??= {})[line] ??= []).push({ tone: 'info', text }); };
   const { bb } = blinds;
-  const label = (x: string) => (p.posOf[x] ? `${p.posOf[x]} (${x})` : x);
+  const label = (x: string) => (p.posOf[x] ? `${p.posOf[x]} (${x})` : x), dealt = p.dealt;
   const habitOf = (x: string) => { const w = habitWord(habits[x]); return w ? ` ${x} is ${w}.` : ''; };
-  const prize = bounty ? bounty.amount * Math.max(0, Object.keys(p.posOf).length - 1) : 0;
+  const prize = bounty ? bounty.amount * Math.max(0, p.dealt - 1) : 0;
   /** A note when a likely bounty hunter makes the kind of move a 7-2 makes under this game's rule. */
   const hunt = (x: string, kind: 'raise' | 'bet' | 'limp') => {
     if (!bounty || !chaser(habits[x])) return '';
@@ -437,7 +445,7 @@ function commentate(p: Parsed, blinds: { sb: number; bb: number }, habits: Recor
         const size = a.to / bb;
         if (a.k === 'allin') t = `${who} is all-in for ${a.to} (${r2(size)} BB). ${size <= 20 ? 'A short stack goes all-in with a wide range: any pair, any good ace.' : 'A big all-in before the flop is most often a big pair or AK.'}${habitOf(a.who)}`;
         else if (c.raises === 0 && c.limpers === 0) {
-          const range = EARLY.has(pos) ? 'From early position this shows a tight range: pairs 77 and up, AQ and up, suited broadways.' : LATE.has(pos) || pos === 'SB' ? 'From late position this can be a steal, so the range is wide: any pair, any ace, suited connectors, broadways.' : 'From the middle this shows a medium range: most pairs, AT and up, suited broadways.';
+          const range = early(pos, dealt) ? 'From early position this shows a tight range: pairs 77 and up, AQ and up, suited broadways.' : late(pos, dealt) || pos === 'SB' ? 'From late position this can be a steal, so the range is wide: any pair, any ace, suited connectors, broadways.' : 'From the middle this shows a medium range: most pairs, AT and up, suited broadways.';
           const sz = a.to / c.level < 2.2 ? ` ${r2(size)} BB is small: it invites calls with any two cards.` : a.to / c.level > 4.5 ? ` ${r2(size)} BB is large: it risks a lot to win the blinds.` : '';
           t = `${who} opens with a raise to ${r2(size)} BB. ${range}${sz}${habitOf(a.who)}${hunt(a.who, 'raise')}`;
         } else if (c.raises === 0) {
@@ -513,6 +521,8 @@ interface Spot {
   /** The street total the player can reach (own chips), and the most any other live player can match, with that
       player's name. Infinity = the stack is not known. */
   myMax: number; oppMax: number; oppMaxBy: string;
+  /** Players dealt into the hand. */
+  dealt: number;
 }
 /** A raise never goes past what the stacks allow: the player's own chips, or the most the deepest other player can
     match (a bigger bet adds nothing). With no room for a raise, the answer is a call (or a check). */
@@ -532,26 +542,33 @@ function fit(r: Rec, x: Spot): Rec {
 }
 function decidePre(x: Spot): Rec {
   if (x.mine72) return bountyPre(x);
-  const { c, pos } = x, t = tier(x.hole), L = c.level;
+  const { c, pos, dealt } = x, t = tier(x.hole), L = c.level;
   const iso = 3 * L + c.limpers * L;
   if (c.high > c.level) {
     // facing a raise
-    if (x.noRaise) return t.t === 0 || (t.t <= 1 && c.need <= 0.4) || (t.pair && t.hi >= 10 && c.need <= 0.35)
-      ? { k: 'call', why: `${t.cls} is ${TIER_WORD[t.t]}, and the all-in leaves only call or fold. You need ${pct(c.need)}.` }
-      : { k: 'fold', why: `${t.cls} is behind most all-in ranges, and you need ${pct(c.need)}.` };
+    if (x.noRaise) {
+      const bbs = Math.min(c.high, x.myMax) / L, range = shoveRange(bbs, c.raises >= 2);
+      const eq = allinEquity(x.hole, range, x.others.filter((y) => (c.put[y] ?? 0) >= c.high).length), gap = eq - c.need;
+      const why = `${['Players go all-in with many hands when few chips are at stake', 'An all-in of this size shows a good hand', 'An all-in this big shows a very strong hand'][range]}. ${t.cls} wins about ${pct(eq)} against that range, and you need ${pct(c.need)}.`;
+      return { k: gap >= 0 ? 'call' : 'fold', ok: Math.abs(gap) <= 0.03 ? [gap >= 0 ? 'fold' : 'call'] : [], why: Math.abs(gap) <= 0.03 ? `${why} This is close.` : why };
+    }
     if (t.t === 0) return { k: 'raise', ...(c.raises >= 2 ? sized(2.5 * c.high, 2.2 * c.high, 3 * c.high) : sized(3 * c.high, 2.5 * c.high, 4 * c.high)), ok: ['call'], why: `${t.cls} is ahead of almost every raising range. A re-raise builds the pot while you are ahead.` };
-    if (t.t === 1) return EARLY.has(x.raiserPos)
+    if (t.t === 1) return early(x.raiserPos, dealt)
       ? { k: 'call', ok: ['raise'], why: `${t.cls} plays well against a strong early range, but a re-raise only gets called by better.` }
       : { k: 'raise', ...sized(3 * c.high, 2.5 * c.high, 4 * c.high), ok: ['call'], why: `Against a wider raising range ${t.cls} is ahead.` };
     if (pos === 'BB' && c.toCall <= 2 * L && t.t <= 3) return { k: 'call', why: `${t.cls} in the BB gets a good price: you need only ${pct(c.need)}.` };
     if (t.t === 2 && (t.pair || c.need <= 0.3)) return { k: 'call', why: `The price is ${pct(c.need)}, and ${t.pair ? 'a set' : 'a straight or flush'} can win a big pot.` };
-    if (t.t === 3 && t.suited && (LATE.has(pos) || pos === 'BB') && c.raises === 1 && c.need <= 0.3) return { k: 'fold', ok: ['call'], why: `${t.cls} is behind a raising range, but in position a suited hand can call a single raise and hope for a flush or a straight.` };
+    if (t.t === 3 && t.suited && (late(pos, dealt) || pos === 'BB') && c.raises === 1 && c.need <= 0.3) return { k: 'fold', ok: ['call'], why: `${t.cls} is behind a raising range, but in position a suited hand can call a single raise and hope for a flush or a straight.` };
     return { k: 'fold', why: `${t.cls} is behind most raising ranges, and you need ${pct(c.need)} to call.` };
   }
   if (c.limpers === 0 && c.toCall > 0) {
     // nobody has entered: open or fold
-    const opens = EARLY.has(pos) ? t.t <= 1 : LATE.has(pos) || pos === 'SB' ? t.t <= 3 : t.t <= 2;
-    return opens ? { k: 'raise', ...sized(3 * L, 2.2 * L, 4.5 * L), why: `${t.cls} is good enough to open from ${pos}. Raise; do not limp.` } : { k: 'fold', why: `${t.cls} is too weak to open from ${pos}.` };
+    const wide = late(pos, dealt) || pos === 'SB';
+    // the edge of a range: a raise is the main line, and a fold is fine too
+    const edge = early(pos, dealt) && t.t === 2 && (t.pair ? t.hi >= 7 : t.suited && t.lo >= 10);
+    const opens = early(pos, dealt) ? t.t <= 1 || edge : wide ? t.t <= 2 || t.t === 3 && (!t.suited || steal(t) === 'yes') : t.t <= 2;
+    if (!opens && wide && t.t === 3 && steal(t) === 'close') return { k: 'fold', ok: ['raise'], ...sized(3 * L, 2.2 * L, 4.5 * L), why: `${t.cls} is a close steal from ${pos}: it wins mostly when everyone folds.` };
+    return opens ? { ...(edge ? { ok: ['fold' as const] } : {}), k: 'raise', ...sized(3 * L, 2.2 * L, 4.5 * L), why: `${t.cls} is good enough to open from ${pos}. Raise; do not limp.` } : { k: 'fold', why: `${t.cls} is too weak to open from ${pos}.${t.suited && t.t === 3 ? ' One suit alone adds little: two suited cards make a flush by the river in about 1 hand of 16.' : ''}` };
   }
   if (c.toCall === 0) return t.t <= 1 || (t.pair && t.hi >= 10)
     ? { k: 'raise', to: iso, ok: ['check'], why: `With ${t.cls} you are likely ahead of every limper, so build the pot now.` }
@@ -567,7 +584,7 @@ function decidePre(x: Spot): Rec {
     ? { k: 'raise', to: iso, ok: ['call'], why: `${t.cls} plays best against one player: high cards win more heads-up than in a crowd.` }
     : c.limpers >= 2 ? { k: 'call', ok: ['raise'], altTo: iso, why: `With ${c.limpers} limpers the pot pays well when ${t.cls} makes a straight, a flush or a set.` }
     : { k: 'raise', to: iso, ok: ['call'], why: 'Raise to isolate the limper. You take the lead and often win the pot on the flop.' };
-  if (t.t === 3 && LATE.has(pos) && c.limpers >= 2 && (t.suited || t.pair)) return { k: 'call', ok: ['fold'], why: `In position with ${c.limpers} limpers, ${t.cls} can see a cheap flop.` };
+  if (t.t === 3 && late(pos, dealt) && c.limpers >= 2 && (t.suited || t.pair)) return { k: 'call', ok: ['fold'], why: `In position with ${c.limpers} limpers, ${t.cls} can see a cheap flop.` };
   return { k: 'fold', why: `${t.cls} is ${TIER_WORD[t.t]}. Weak hands lose more chips after the flop than they win, even for a small price.` };
 }
 function decidePost(x: Spot): Rec {
@@ -742,7 +759,7 @@ function thinkHand(p: Parsed, me: string, hole: Card[] | null, habits: Record<st
   /** A quiz question and its answer: the recommended action first, then the reason. */
   const ask = (st: number, line: number, q: string, a: string) => add(st, line, { tone: 'ask', text: q, a });
   const { bb } = blinds;
-  const label = (x: string) => (p.posOf[x] ? `${p.posOf[x]} (${x})` : x);
+  const label = (x: string) => (p.posOf[x] ? `${p.posOf[x]} (${x})` : x), dealt = p.dealt;
   const hw = (x: string) => habitWord(habits[x]);
   const habitLine = (x: string) => { const w = hw(x); return w ? ` ${x} is ${w}.` : ''; };
   const is = (x: string, re: RegExp) => re.test(hw(x) ?? '');
@@ -750,7 +767,7 @@ function thinkHand(p: Parsed, me: string, hole: Card[] | null, habits: Record<st
   const t = hole ? tier(hole) : null;
   const yours = t ? t.cls : 'your hand';
   let imIn = Object.keys(p.posOf).includes(me);
-  const prize = bounty ? bounty.amount * Math.max(0, Object.keys(p.posOf).length - 1) : 0;
+  const prize = bounty ? bounty.amount * Math.max(0, p.dealt - 1) : 0;
   const mine72 = !!hole && is72(hole, bounty);
   let toldBounty = false;
   const stk = stacksOf(p, blinds);
@@ -825,9 +842,9 @@ function thinkHand(p: Parsed, me: string, hole: Card[] | null, habits: Record<st
         story: st.key !== 'flop' && st.key !== 'preflop' && c.prevAgg === me, cbet: st.key === 'flop' && c.raiserPre === me && !c.firstBet,
         stab: c.prevChecked && c.toCall === 0, wet: !!tx?.wet, multi: others.length > 1, raiserPos: c.highBy ? p.posOf[c.highBy] ?? '' : '',
         bounty, prize, mine72, huntBet: !!bounty && bounty.win !== 'shown' && c.toCall > 0 && !!c.highBy && chaser(habits[c.highBy]),
-        myMax: room(me), oppMax: deep ? deep[1] : Infinity, oppMaxBy: deep ? label(deep[0]) : '',
+        myMax: room(me), oppMax: deep ? deep[1] : Infinity, oppMaxBy: deep ? label(deep[0]) : '', dealt,
       } : null;
-      if (mine72 && !toldBounty) { toldBounty = true; tell(st.i, a.line, `You hold 7-2 with the bounty on. It pays ${prize} (${bounty!.amount} from each of ${Object.keys(p.posOf).length - 1} players) ${BOUNTY_PAYS[bounty!.win]}.`); }
+      if (mine72 && !toldBounty) { toldBounty = true; tell(st.i, a.line, `You hold 7-2 with the bounty on. It pays ${prize} (${bounty!.amount} from each of ${dealt - 1} players) ${BOUNTY_PAYS[bounty!.win]}.`); }
       const rec: Rec | null = x ? fit(st.key === 'preflop' ? decidePre(x) : decidePost(x), x) : null;
       const answer = (generic: string) => (rec ? `${verbOf(rec, c, myPos)}. ${rec.why}` : generic) + (c.toCall > 0 && st.key !== 'preflop' || c.high > c.level ? ` ${choices(c, noRaise, x)}` : '');
       const did = moveOf(a, c.isRaise);
@@ -836,11 +853,11 @@ function thinkHand(p: Parsed, me: string, hole: Card[] | null, habits: Record<st
         if (c.high > c.level) {
           const r = [...st.acts.slice(0, c.ai)].reverse().find((y) => y.to === c.high && y.who !== me);
           const rp = r ? p.posOf[r.who] ?? '' : '';
-          if (r) tell(st.i, a.line, `${label(r.who)} ${r.k === 'allin' ? 'is all-in for' : 'raised to'} ${c.high} (${r2(c.high / bb)} BB).${EARLY.has(rp) ? ' From early position this shows a strong range.' : LATE.has(rp) ? ' From late position this can be a steal, so the range is wide.' : ''}${habitLine(r.who)}`);
+          if (r) tell(st.i, a.line, `${label(r.who)} ${r.k === 'allin' ? 'is all-in for' : 'raised to'} ${c.high} (${r2(c.high / bb)} BB).${early(rp, dealt) ? ' From early position this shows a strong range.' : late(rp, dealt) ? ' From late position this can be a steal, so the range is wide.' : ''}${habitLine(r.who)}`);
           ask(st.i, a.line, noRaise ? `${t ? t.cls : 'Your hand'} faces an all-in. Call or fold?` : `Is ${yours} ahead of that range? Call, re-raise or fold?`,
             answer('Re-raise premium hands, call with pairs and suited connectors when the price is small, and fold the rest.'));
         } else if (c.limpers === 0 && c.toCall > 0) {
-          const range = EARLY.has(myPos) ? 'a tight range: pairs 77 and up, AQ and up, suited broadways' : LATE.has(myPos) || myPos === 'SB' ? 'a wide range: any pair, any ace, suited connectors, broadways' : 'a medium range: most pairs, AT and up, suited broadways and connectors';
+          const range = early(myPos, dealt) ? 'a tight range: pairs 77 and up, AQ and up, suited broadways' : late(myPos, dealt) || myPos === 'SB' ? 'a wide range: any pair, any ace, suited connectors, broadways' : 'a medium range: most pairs, AT and up, suited broadways and connectors';
           ask(st.i, a.line, `Nobody has entered and ${c.behind.length} ${c.behind.length === 1 ? 'player acts' : 'players act'} after you. Which hands open from ${myPos}, and to what size?`,
             rec && mine72 ? `${verbOf(rec, c, myPos)}. ${rec.why}` : `${rec ? `${verbOf(rec, c, myPos)}. ${rec.why} ` : ''}Open ${range}. Raise to 2.5 to 3 BB (${2.5 * bb} to ${3 * bb}); do not limp.`);
         } else {
@@ -895,7 +912,7 @@ function thinkHand(p: Parsed, me: string, hole: Card[] | null, habits: Record<st
         tell(st.i, a.line, `${label(a.who)} ${verb} ${a.to}${st.key === 'preflop' ? ` (${r2(a.to / bb)} BB)` : ` (${pct(size)} of the pot)`}.${habitLine(a.who)}`);
         const pos = p.posOf[a.who] ?? '';
         if (st.key === 'preflop') ask(st.i, a.line, `Which hands raise from ${pos || 'this seat'}?`,
-          `${EARLY.has(pos) ? 'Strong hands: big pairs, AK, AQ, suited broadways.' : LATE.has(pos) ? 'A wide range: any pair, any ace, suited connectors, broadways.' : 'A medium range: most pairs, good aces, suited broadways.'}${is(a.who, /loose|aggressive/) ? ` ${a.who} raises wider than that: re-raise your strong hands for value.` : is(a.who, /tight/) ? ` ${a.who} is tight: give the raise credit and fold medium hands.` : ''}`);
+          `${early(pos, dealt) ? 'Strong hands: big pairs, AK, AQ, suited broadways.' : late(pos, dealt) ? 'A wide range: any pair, any ace, suited connectors, broadways.' : 'A medium range: most pairs, good aces, suited broadways.'}${is(a.who, /loose|aggressive/) ? ` ${a.who} raises wider than that: re-raise your strong hands for value.` : is(a.who, /tight/) ? ` ${a.who} is tight: give the raise credit and fold medium hands.` : ''}`);
         else {
           const toMe = Math.max(0, a.to - (c.put[me] ?? 0));
           const needMe = toMe / Math.max(1, c.potBefore + c.add + toMe);

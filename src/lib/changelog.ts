@@ -7,6 +7,8 @@ export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
     'Reports: new section, Against This Table. It names one habit of each other player and how to play against it. It never uses the cards they entered.',
     'Reports, Alternate Plays: the worst plays come first, with at most 2 of the same mistake. It no longer calls a 7-2 played for the bounty a mistake.',
     'Players, Stats: the same reads over all games in the period, with your last game against the games before it. Open another player to see how to play against them.',
+    'Critique, before the flop: a call of an all-in is now graded by how often your hand wins against an all-in of that size. J-J against a small all-in is a good call.',
+    'Critique, before the flop: 7-2 of one suit is no longer a good raise from the CO. With 4 players, UTG can open as many hands as the CO.',
     'Reports on a small phone: the grade tag no longer covers the result of a hand.',
   ] },
   { version: '1.17.0', date: '23 Dec 2026', notes: [

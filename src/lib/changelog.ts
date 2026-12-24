@@ -1,5 +1,14 @@
 /** Version history shown in Settings. Newest first. Add an entry and bump package.json "version" for each release. */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
+  { version: '1.25.0', date: '24 Dec 2026', notes: [
+    'School now has seven sections: Rules, Basic strategy, Math, Advanced strategy, People, Practice and Exercises. It has 58 lessons, 27 of them new since 1.22.0.',
+    'Rules starts from zero: how to play, one hand step by step, the names of the hands, the seats, side pots, table rules and house rules.',
+    'Poker words are links. A tap opens the meaning under the text.',
+    'Each hand question shows the table: your seat, the dealer button, the bets and the pot. Answers show a picture too.',
+    'Practice: Which hand wins deals close hands. New: Which hand is better, and an odds quiz.',
+    'Exercises: Name your hand, Best possible hand, and Count the pot, with no end.',
+    'Your finished lessons and scores stay.',
+  ] },
   { version: '1.24.0', date: '24 Dec 2026', notes: [
     'School suggests a lesson from your own hands (For you). Set who you are in Settings first. Players, Stats, How to improve links each weakness to its lesson.',
     'New row, Look up: all hands in order, the starting hands chart, one line per lesson, and the poker words.',

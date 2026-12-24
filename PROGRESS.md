@@ -1,6 +1,17 @@
 # Nightcap: progress
 
-## Latest (24 Dec 2026): 1.24.0, School from your own hands
+## Latest (24 Dec 2026): 1.25.0, School in seven sections, with pictures
+
+Branch `claude/project-thread-f3ss38`. 1.24.0 is on main (pull request 9 merged).
+- Owner: seven sections (Rules, Basic strategy, Math, Advanced strategy, People, Practice, Exercises). Rules starts from zero. Poker words are links that open their meaning. Questions and explanations have pictures and plain sentences. Jargon such as EV is fine once a lesson has taught it.
+- Lessons sit in `src/learn/topics/*.ts`, one file per section. `part` groups the lessons of Math and Advanced strategy. The order rule is tested: no lesson uses a poker word before the lesson that explains it (`in` in `src/learn/words.ts`).
+- Pictures: `src/screens/learnPics.tsx` (`TablePic`, `WhyPic`, `Bars`, `Piles`). A choice question takes `chips`, `bars`, `seats`, `sum` or `five` (src/learn/spots.ts).
+- Practice and Exercises: 8 generators in `src/learn/drills.ts`. Answers are worked out from the cards. `shareOf` counts every run-out after the flop and samples 400 boards before it.
+- Math figures are held by a test ("the Math figures are right").
+- Lesson ids and old questions did not change, so progress stays.
+- Checked in a browser at 390 x 844, 375 x 667 and 320 px wide, light and dark theme. Not checked: a real iPhone.
+
+## Earlier (24 Dec 2026): 1.24.0, School from your own hands
 
 Branch `claude/project-thread-f3ss38`. 1.23.0 is on main (pull request 8 merged).
 - Owner, later: "take it as far as you can". Added:

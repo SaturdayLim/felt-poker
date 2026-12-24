@@ -26,13 +26,20 @@ export interface HandSpot {
   stacks?: Record<string, number>;
   read?: { pos: string; is: Read };
   bounty?: Bounty;
+  /** The chance that the next card completes the hand, from 0 to 1, for the picture beside the price. */
+  chance?: number;
   options: HandOption[];
 }
 /** Two hands and a board. The winner comes from the cards. */
 export interface ShowdownSpot { kind: 'showdown'; ask: string; board: Card[]; a: [Card, Card]; b: [Card, Card]; why: string }
-/** A question about words, seats or numbers. */
-export interface ChoiceSpot { kind: 'choice'; ask: string; hole?: [Card, Card]; board?: Card[]; options: { label: string; right?: boolean; why: string }[] }
-export type Spot = HandSpot | ShowdownSpot | ChoiceSpot;
+/** Two hands before the end: which one wins more often? `share` = the part of the pot that Hand 1 wins on average (0 to 1). */
+export interface BetterSpot { kind: 'better'; ask: string; board: Card[]; a: [Card, Card]; b: [Card, Card]; share: number; why: string }
+/** One line of a picture: a share from 0 to 1. */
+export interface Bar { label: string; v: number; tone?: 'good' | 'bad' }
+/** A question about words, seats or numbers. Pictures: `chips` shows the pot and the bet with the question. With the answer
+    come `bars`, `seats` (the seats to light), `sum` (piles that add up) and `five` (the five cards of the best hand). */
+export interface ChoiceSpot { kind: 'choice'; ask: string; hole?: [Card, Card]; board?: Card[]; chips?: { pot: number; bet: number; call?: true }; bars?: Bar[]; seats?: string[]; sum?: [string, number][]; five?: Card[]; options: { label: string; right?: boolean; why: string }[] }
+export type Spot = HandSpot | ShowdownSpot | BetterSpot | ChoiceSpot;
 
 export const seatsOf = (s: HandSpot) => positionsFor(s.seats ?? 6);
 const split = (a: string): [string, string] => { const i = a.indexOf(' '); return [a.slice(0, i), a.slice(i + 1)]; };
@@ -57,6 +64,40 @@ export function tableOf(s: HandSpot): { pot: number; toCall: number; put: number
   });
   const mine = put[s.pos] ?? 0;
   return { pot, toCall: Math.max(0, high - mine), put: mine, live: seatsOf(s).filter((p) => !out.has(p)) };
+}
+
+/** The table in the picture: each seat in order, with what it did on this street. `act` is empty for a seat still to act. */
+export function seatsNow(s: HandSpot): { pos: string; out: boolean; bet: number; act: string }[] {
+  const street = s.acts[s.acts.length - 1], pre = s.acts.length === 1;
+  const bet: Record<string, number> = pre ? { SB, BB } : {}, act: Record<string, string> = {};
+  let high = pre ? BB : 0;
+  for (const a of street) {
+    const [who, verb] = split(a);
+    act[who] = verb.replace(/^is /, '').split(' ')[0];
+    if (verb === 'folds' || verb === 'checks') continue;
+    high = verb === 'calls' ? high : num(verb);
+    bet[who] = high;
+  }
+  const live = new Set(tableOf(s).live);
+  return seatsOf(s).map((pos) => ({ pos, out: !live.has(pos), bet: bet[pos] ?? 0, act: act[pos] ?? '' }));
+}
+/** The decision in plain words: the pot, the price, and how many players still act in this round. */
+export function plainSpot(s: HandSpot): string {
+  const t = tableOf(s);
+  let left = new Set(seatsOf(s)), high = s.acts.length === 1 ? BB : 0;
+  for (const a of s.acts[s.acts.length - 1]) {
+    const [who, verb] = split(a), to = verb === 'calls' ? 0 : num(verb);
+    // a bet or a raise gives all the others a new turn
+    if (to > high) { high = to; left = new Set(seatsOf(s)); }
+    left.delete(who);
+  }
+  const after = t.live.filter((p) => left.has(p) && p !== s.pos).length;
+  return `You sit in the ${s.pos} seat. There ${t.pot === 1 ? 'is 1 chip' : `are ${t.pot} chips`} in the pot. ${t.toCall ? `It costs you ${t.toCall} to stay in.` : 'It costs you nothing to stay in.'} ${after === 0 ? 'You are the last to act in this round.' : after === 1 ? 'One player still acts after you.' : `${after} players still act after you.`}`;
+}
+/** The seats that raise this hand when no player has entered. */
+export function raiseSeats(hand: string): string[] {
+  const from = openFrom(hand), all = ['UTG', 'HJ', 'CO', 'BTN', 'SB'];
+  return from === 'fold' ? [] : all.slice({ early: 0, middle: 1, late: 2 }[from]);
 }
 
 /** An answer as the button says it: "Raise to 6", "Call 4", "Check". */

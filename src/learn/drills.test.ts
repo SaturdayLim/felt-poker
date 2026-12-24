@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { DRILLS, drill } from './drills';
+import { DRILLS, drill, nameAt, shareOf } from './drills';
 import { critiqueOf } from './spots';
 import { bestHand } from '../lib/cards';
+import type { Card } from '../types';
 import { READ, cleanDone, missedFrom, mixedFrom, nextLesson, spotKey } from './progress';
 import { LESSONS } from './lessons';
 import { LESSON_FOR, lessonFor } from './reads';
@@ -15,8 +16,9 @@ describe('practice', () => {
       const r = seeded(7);
       for (let i = 0; i < 60; i++) {
         const s = drill(id, r);
-        const cards = s.kind === 'showdown' ? [...s.board, ...s.a, ...s.b] : [...(s.hole ?? []), ...(s.board ?? [])];
+        const cards = s.kind === 'showdown' || s.kind === 'better' ? [...s.board, ...s.a, ...s.b] : [...(s.hole ?? []), ...(s.board ?? [])];
         expect(new Set(cards).size).toBe(cards.length);
+        if (s.kind === 'choice') { expect(s.options.filter((o) => o.right), s.ask).toHaveLength(1); expect(new Set(s.options.map((o) => o.label)).size).toBe(s.options.length); }
         if (s.kind !== 'hand') continue;
         expect(s.options.filter((o) => o.g === 'green')).toHaveLength(1);
         for (const o of s.options) expect(critiqueOf(s, o.do).g).toBe(o.g);
@@ -37,6 +39,33 @@ describe('practice', () => {
       const m = /^(?:(\d+) (?:spades|hearts|clubs|diamonds) make a flush)?(?: and )?(?:(\d+) (?:other )?cards? makes? a straight)?\. (\d+) outs/.exec(s.options[0].why)!;
       expect(Number(m[1] ?? 0) + Number(m[2] ?? 0), s.options[0].why).toBe(Number(m[3]));
     }
+  });
+  it('deals close showdowns only', () => {
+    const r = seeded(4), kinds = { split: 0, same: 0, other: 0 };
+    for (let i = 0; i < 100; i++) {
+      const s = drill('showdown', r);
+      if (s.kind !== 'showdown') continue;
+      const x = bestHand([...s.board, ...s.a])!, y = bestHand([...s.board, ...s.b])!;
+      expect(Math.abs(x.category - y.category)).toBeLessThanOrEqual(2);
+      kinds[x.score === y.score ? 'split' : x.category === y.category ? 'same' : 'other']++;
+    }
+    expect(kinds.split).toBeGreaterThan(3); expect(kinds.same).toBeGreaterThan(30); expect(kinds.other).toBeGreaterThan(20);
+  });
+  it('knows which hand is better', () => {
+    expect(shareOf(['Jc', 'Ts'], ['As', 'Ad'], ['9d', '8h', '2c'])).toBeCloseTo(0.342, 2);
+    expect(shareOf(['9h', '8h'], ['As', 'Td'], ['Th', '7c', '2h'])).toBeCloseTo(0.568, 2);
+    const r = seeded(8);
+    for (let i = 0; i < 25; i++) {
+      const s = drill('better', r);
+      if (s.kind !== 'better') continue;
+      expect(s.why).toMatch(new RegExp(`Hand ${s.share > 0.5 ? 1 : 2}[^.]* wins about|so it wins about`));
+      if (s.board.length) expect(shareOf(s.a, s.b, s.board)).toBeCloseTo(s.share, 5);
+    }
+  });
+  it('names a hand', () => {
+    const at = (h: string, b: string) => nameAt(h.split(' ') as Card[], b.split(' ') as Card[]);
+    expect([at('Ah Kd', 'Kc 8s 3d'), at('Qs Qh', 'Jc 7d 2s'), at('8s 8h', '8d Kc 3h'), at('Ah 7c', '7d 7s Kc'), at('Kh 7h', 'Kd 7s 2c'), at('9s 9h', 'Kd 7s 2c'), at('Ah 4d', 'Kd 7s 2c')]).toEqual([4, 5, 8, 7, 6, 3, 0]);
+    expect([at('8h 7h', 'Kh Jd 2h'), at('Jc Ts', '9d 8h 2c'), at('Ah 9h', 'Kh 9d 2h')]).toEqual([2, 1, -1]);
   });
   it('explains a showdown with the hand that wins', () => {
     const r = seeded(11);

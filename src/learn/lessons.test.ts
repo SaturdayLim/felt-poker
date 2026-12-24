@@ -3,18 +3,48 @@ import { LESSONS, TOPICS } from './lessons';
 import { RANKS, bestHand, isValidCard } from '../lib/cards';
 import { cardsOf, critiqueOf, edgeOf, handClass, openFrom, optionLabel, seatsOf, streetText, tableOf, type HandSpot, type Spot } from './spots';
 import { streetPots } from '../report/critique';
+import { TERMS, pieces, wordsIn } from './terms';
 
 const all = LESSONS.flatMap((l) => l.spots.map((s, i) => ({ id: `${l.id} ${i + 1}`, s })));
 const hands = all.filter((x): x is { id: string; s: HandSpot } => x.s.kind === 'hand');
-const cardsIn = (s: Spot) => (s.kind === 'showdown' ? [...s.board, ...s.a, ...s.b] : [...(s.hole ?? []), ...(s.board ?? [])]);
+const cardsIn = (s: Spot) => (s.kind === 'showdown' || s.kind === 'better' ? [...s.board, ...s.a, ...s.b] : [...(s.hole ?? []), ...(s.board ?? [])]);
 const wins = (a: string[], b: string[]) => { const x = bestHand(a)!.score, y = bestHand(b)!.score; return x === y ? 'split' : x > y ? 'a' : 'b'; };
 
 describe('lessons', () => {
-  it('have one id each, 2 to 4 questions, in five topics of at most 10', () => {
+  it('have one id each, 2 to 4 questions, in six topics, with at most 10 under one heading', () => {
     expect(new Set(LESSONS.map((l) => l.id)).size).toBe(LESSONS.length);
     for (const l of LESSONS) { expect(l.spots.length, l.id).toBeGreaterThanOrEqual(2); expect(l.spots.length, l.id).toBeLessThanOrEqual(4); }
-    expect(TOPICS.length).toBe(5);
-    for (const t of TOPICS) expect(t.lessons.length, t.id).toBeLessThanOrEqual(10);
+    expect(TOPICS.map((t) => t.id)).toEqual(['rules', 'basic', 'math', 'advanced', 'people', 'exercises']);
+    for (const t of TOPICS) for (const p of new Set(t.lessons.map((l) => l.part))) expect(t.lessons.filter((l) => l.part === p).length, `${t.id} ${p}`).toBeLessThanOrEqual(10);
+  });
+  it('no lesson uses a poker word before the lesson that explains it', () => {
+    const at = (id: string) => LESSONS.findIndex((l) => l.id === id);
+    for (const w of TERMS) if (w.in) expect(at(w.in), w.w).toBeGreaterThanOrEqual(0);
+    const early = LESSONS.flatMap((l, i) => {
+      const spots = l.spots.flatMap((s) => [s.ask, ...(s.kind === 'showdown' || s.kind === 'better' ? [s.why] : s.kind === 'choice' ? s.options.flatMap((o) => [o.label, o.why]) : [s.pos, ...s.acts.map((a) => streetText(s, a)), ...s.options.map((o) => o.why)])]);
+      return [l.title, l.idea, ...l.points, l.example?.text ?? '', l.tryIt, ...spots].flatMap((t) => wordsIn(t).filter((w) => w.in && at(w.in) > i).map((w) => `${l.id}: ${w.w} in "${t}"`));
+    });
+    expect(early).toEqual([]);
+  });
+  it('makes each poker word a link once, and leaves the text as it is', () => {
+    const t = 'The BB checks the turn, and a flush draw is not a check-raise. The BB folds.', p = pieces(t);
+    expect(p.map((x) => x.t).join('')).toBe(t);
+    expect(p.filter((x) => x.word).map((x) => [x.t, x.word!.w])).toEqual([['BB', 'BB'], ['the turn', 'Turn'], ['flush draw', 'Draw'], ['check-raise', 'Check-raise']]);
+    expect(pieces('Act in turn. The host sets the rule. Draw to the best.').some((x) => x.word)).toBe(false);
+    expect(pieces('Fold or bet the pot', new Set(), true).filter((x) => x.word)).toHaveLength(3);
+  });
+  it('the Math figures are right', () => {
+    const c = (n: number, k: number) => { let v = 1; for (let i = 0; i < k; i++) v = (v * (n - i)) / (i + 1); return v; };
+    const hit = (outs: number) => 1 - c(47 - outs, 2) / c(47, 2);
+    expect(1326 / 78).toBeCloseTo(17, 0); expect(1326 / 6).toBe(221);
+    expect(1 - c(44, 3) / c(50, 3)).toBeCloseTo(0.32, 2);
+    expect(1 / (1 - c(48, 3) / c(50, 3))).toBeCloseTo(8.5, 1);
+    expect(c(50, 3) / (c(11, 2) * 39)).toBeCloseTo(9.1, 1);
+    expect(hit(9)).toBeCloseTo(0.35, 2); expect(hit(15)).toBeCloseTo(0.54, 2);
+    // Q-Q against A-A, K-K (12 ways) and A-K (16 ways)
+    expect((12 * 0.19 + 16 * 0.55) / 28).toBeCloseTo(0.4, 1);
+    const from = (k: string[]) => RANKS.flatMap((a, i) => RANKS.map((b, j) => (i === j ? a + b : i < j ? `${a}${b}s` : `${b}${a}o`))).filter((h) => k.includes(openFrom(h))).reduce((n, h) => n + (h.length === 2 ? 6 : h[2] === 's' ? 4 : 12), 0) / 1326;
+    expect(1 / from(['early'])).toBeCloseTo(12, 0); expect(1 / from(['early', 'middle', 'late'])).toBeCloseTo(3, 0);
   });
   it('use real cards, each one once', () => {
     for (const { id, s } of all) { const c = cardsIn(s); expect(c.every(isValidCard), id).toBe(true); expect(new Set(c).size, id).toBe(c.length); }
@@ -33,7 +63,7 @@ describe('lessons', () => {
   it('an example does not show the hand of a question in the same lesson', () => {
     const start = (a: string[] = [], b: string[] = []) => a.slice(0, Math.min(a.length, b.length)).join() === b.slice(0, Math.min(a.length, b.length)).join();
     // 7-2 is the subject of its own lesson
-    const same = LESSONS.filter((l) => l.id !== 'bounty' && l.example?.hole && l.spots.some((s) => s.kind !== 'showdown' && s.hole?.join() === l.example!.hole!.join() && start(s.board, l.example!.board)));
+    const same = LESSONS.filter((l) => l.id !== 'bounty' && l.example?.hole && l.spots.some((s) => (s.kind === 'hand' || s.kind === 'choice') && s.hole?.join() === l.example!.hole!.join() && start(s.board, l.example!.board)));
     expect(same.map((l) => l.id)).toEqual([]);
   });
   it('every hand question has a right and a wrong answer', () => {

@@ -1,14 +1,20 @@
 /* Endless practice: new hands dealt at random, in the same form as a lesson question. The gameplay critique grades the open
    and the price drills, and the cards decide the showdowns. A close or disputed hand is dealt again, so each answer is clear. */
-import { DECK, SUIT_NAME, bestHand } from '../lib/cards';
+import { DECK, SUITS, SUIT_NAME, bestHand, cardText } from '../lib/cards';
 import type { Card } from '../types';
-import { critiqueOf, edgeOf, handClass, openFrom, tableOf, type HandSpot, type OpenFrom, type ShowdownSpot, type Spot } from './spots';
+import { critiqueOf, edgeOf, handClass, openFrom, tableOf, type BetterSpot, type ChoiceSpot, type HandSpot, type OpenFrom, type ShowdownSpot, type Spot } from './spots';
 
-export type DrillId = 'open' | 'price' | 'showdown';
-export const DRILLS: { id: DrillId; title: string; sub: string }[] = [
-  { id: 'open', title: 'Raise or fold', sub: 'Your seat and two cards' },
-  { id: 'price', title: 'Call or fold', sub: 'A draw and a price' },
-  { id: 'showdown', title: 'Which hand wins', sub: 'Two hands and a board' },
+export type DrillId = 'open' | 'price' | 'showdown' | 'better' | 'odds' | 'name' | 'nuts' | 'pot';
+/** `at`: the section of School that holds it. */
+export const DRILLS: { id: DrillId; at: 'practice' | 'exercises'; title: string; sub: string }[] = [
+  { id: 'open', at: 'practice', title: 'Raise or fold', sub: 'Your seat and two cards' },
+  { id: 'price', at: 'practice', title: 'Call or fold', sub: 'A draw and a price' },
+  { id: 'showdown', at: 'practice', title: 'Which hand wins', sub: 'Close hands on a full board' },
+  { id: 'better', at: 'practice', title: 'Which hand is better', sub: 'Two hands, and cards still to come' },
+  { id: 'odds', at: 'practice', title: 'Odds quiz', sub: 'Chances, prices, bluffs and EV' },
+  { id: 'name', at: 'exercises', title: 'Name your hand', sub: 'New cards, no end' },
+  { id: 'nuts', at: 'exercises', title: 'Best possible hand', sub: 'What can this board give?' },
+  { id: 'pot', at: 'exercises', title: 'Count the pot', sub: 'Follow the bets' },
 ];
 type Rnd = () => number;
 const pick = <T,>(xs: readonly T[], r: Rnd) => xs[Math.floor(r() * xs.length)];
@@ -21,10 +27,10 @@ function deal(n: number, r: Rnd): Card[] {
 const PRE = ['UTG', 'HJ', 'CO', 'BTN', 'SB'];
 const FROM: Record<Exclude<OpenFrom, 'fold'>, string[]> = { early: PRE, middle: PRE.slice(1), late: PRE.slice(2) };
 const WHERE: Record<OpenFrom, string> = {
-  early: 'Raise this hand from all seats.',
-  middle: 'Raise this hand from the HJ and later. From UTG, fold it.',
-  late: 'Raise this hand from the CO, the BTN and the SB. From an earlier seat, fold it.',
-  fold: 'Fold this hand from all seats.',
+  early: 'This hand is strong enough to raise from each seat, also when all other players act after you.',
+  middle: 'This hand is good, but not from the first seat (UTG), where 5 players act after you. Raise it from each later seat.',
+  late: 'This hand needs a late seat, with few players left to act after you: the CO, the BTN or the SB. From UTG and the HJ, fold it.',
+  fold: 'This hand is too weak to raise from any seat. Most hands are.',
 };
 function openDrill(r: Rnd): HandSpot | null {
   const hole = deal(2, r) as [Card, Card], pos = pick(PRE, r), from = openFrom(handClass(hole));
@@ -34,13 +40,13 @@ function openDrill(r: Rnd): HandSpot | null {
   const s: HandSpot = { kind: 'hand', ask: pos === 'UTG' ? 'You are first to act. What do you do?' : 'All players before you fold. What do you do?', pos, hole, acts: [PRE.slice(0, PRE.indexOf(pos)).map((p) => `${p} folds`)], options: [] };
   const up = critiqueOf(s, 'raises to 6').g, down = critiqueOf(s, 'folds').g;
   if (!up || !down || (up === 'green') !== opens || (down === 'green') === opens) return null;
-  const why = edgeOf(handClass(hole)) ? 'Raise this hand from all seats. From UTG, a fold is fine too.' : WHERE[from];
+  const why = edgeOf(handClass(hole)) ? 'This hand is good enough to raise from each seat. From the first seat (UTG) it is close, so a fold is fine too.' : WHERE[from];
   return { ...s, options: [{ do: 'raises to 6', g: up, why }, { do: 'folds', g: down, why }] };
 }
 
 const pct = (v: number) => `${Math.round(v * 100)}%`;
 /** `want`: the answer to deal for. Most random draws are folds, so the two answers take turns by a coin. */
-function priceDrill(r: Rnd, want: boolean): HandSpot | null {
+function priceDrill(r: Rnd, want: boolean): (HandSpot & { outs: number; parts: string }) | null {
   const turn = r() < 0.4, cards = deal(turn ? 6 : 5, r), hole = cards.slice(0, 2) as [Card, Card], board = cards.slice(2);
   // two cards that a player would call a raise with
   if (openFrom(handClass(hole)) === 'fold') return null;
@@ -67,26 +73,203 @@ function priceDrill(r: Rnd, want: boolean): HandSpot | null {
   const suit = (['s', 'h', 'd', 'c'] as const).find((x) => cards.filter((c) => c[1] === x).length === 4);
   const flush = suit ? helps.filter((c) => c[1] === suit).length : 0, line = outs - flush;
   const parts = [flush ? `${flush} ${SUIT_NAME[suit!].toLowerCase()} make a flush` : '', line ? `${line} ${flush ? 'other ' : ''}${line === 1 ? 'card makes' : 'cards make'} a straight` : ''].filter(Boolean).join(' and ');
-  const why = `${parts}. ${outs} outs give about ${pct(chance)} on the next card. You pay ${t.toCall} for a pot of ${t.pot + t.toCall} after your call: ${pct(need)}.`;
-  return { ...s, options: [{ do: 'calls', g: call, why }, { do: 'folds', g: fold, why }] };
+  const why = `${parts}. ${outs} outs give about ${pct(chance)} on the next card. You pay ${t.toCall} for a pot of ${t.pot + t.toCall} after your call, so you must win ${pct(need)} of the time.`;
+  return { ...s, chance, outs, parts, options: [{ do: 'calls', g: call, why }, { do: 'folds', g: fold, why }] };
 }
 
-const NAME = ['a high card', 'a pair', 'two pair', 'three of a kind', 'a straight', 'a flush', 'a full house', 'four of a kind', 'a straight flush'];
-function showdownDrill(r: Rnd): ShowdownSpot | null {
+/* ------------------------------- two hands ------------------------------- */
+
+const VAL = (v: number) => (v === 14 ? 'A' : v === 13 ? 'K' : v === 12 ? 'Q' : v === 11 ? 'J' : String(v));
+/** The five values that decide a score, most important first (a pair of kings with A-9-7: 13, 14, 9, 7). */
+const keys = (score: number) => Array.from({ length: 5 }, (_, i) => Math.floor(score / 16 ** (4 - i)) % 16);
+/** A made hand in words: "a pair of K", "two pair, K and 7". */
+export function madeText(h: { score: number; category: number }): string {
+  const k = keys(h.score).map(VAL), c = h.category;
+  return c === 0 ? `only a high card, ${k[0]}` : c === 1 ? `a pair of ${k[0]}s` : c === 2 ? `two pair, ${k[0]}s and ${k[1]}s` : c === 3 ? `three ${k[0]}s`
+    : c === 4 ? `a straight up to ${k[0]}` : c === 5 ? `a flush with ${k[0]} high` : c === 6 ? `a full house, ${k[0]}s with ${k[1]}s` : c === 7 ? `four ${k[0]}s` : `a straight flush up to ${k[0]}`;
+}
+/** Only close hands: the same kind of hand on both sides, a split, or two strong hands of different kinds. */
+function showdownDrill(r: Rnd, want: number): ShowdownSpot | null {
   const c = deal(9, r), board = c.slice(0, 5), a = c.slice(5, 7) as [Card, Card], b = c.slice(7) as [Card, Card];
-  const x = bestHand([...board, ...a])!, y = bestHand([...board, ...b])!;
-  // two high cards teach little; one side needs two pair or better, or both sides the same kind of hand
-  if (Math.max(x.category, y.category) < 2 && !(x.category === 1 && y.category === 1 && r() < 0.2)) return null;
-  const why = x.score === y.score ? `Both best hands are the same five values: ${NAME[x.category]}. They split the pot.`
-    : x.category === y.category ? `Both hands have ${NAME[x.category]}. Hand ${x.score > y.score ? 1 : 2} has the higher cards in its best five.`
-    : `Hand 1 has ${NAME[x.category]}. Hand 2 has ${NAME[y.category]}. ${cap(NAME[Math.max(x.category, y.category)])} wins.`;
+  const x = bestHand([...board, ...a])!, y = bestHand([...board, ...b])!, p = keys(x.score), q = keys(y.score);
+  const kind = x.score === y.score ? 'split' : x.category === y.category ? 'same' : 'other';
+  if (kind !== (want < 0.15 ? 'split' : want < 0.65 ? 'same' : 'other')) return null;
+  if (kind === 'other' ? Math.min(x.category, y.category) < 2 || Math.abs(x.category - y.category) > 2 : x.category < 1) return null;
+  if (kind === 'same' && x.category < 4 && p[0] !== q[0]) return null;
+  const at = p.findIndex((v, i) => v !== q[i]), win = x.score > y.score ? 1 : 2;
+  const why = kind === 'split' ? `Both players have ${madeText(x)}, with the same five values. They split the pot.`
+    : kind === 'other' ? `Hand 1 has ${madeText(x)}. Hand 2 has ${madeText(y)}. ${KIND[Math.max(x.category, y.category)]} beats ${KIND[Math.min(x.category, y.category)].toLowerCase()}, so Hand ${win} wins.`
+    : x.category === 4 || x.category === 8 ? `Both players have a straight. Hand ${win} goes higher: up to ${VAL(Math.max(p[0], q[0]))}, against ${VAL(Math.min(p[0], q[0]))}.`
+    : `Both players have ${KIND[x.category].toLowerCase()}. The first card that differs decides: Hand 1 has ${VAL(p[at])}, and Hand 2 has ${VAL(q[at])}.`;
   return { kind: 'showdown', ask: 'Which hand wins?', board, a, b, why };
 }
-const cap = (t: string) => t[0].toUpperCase() + t.slice(1);
+const KIND = ['A high card', 'A pair', 'Two pair', 'Three of a kind', 'A straight', 'A flush', 'A full house', 'Four of a kind', 'A straight flush'];
+
+/** The part of the pot that hand `a` wins on average. Every run-out from the flop or the turn, a sample before the flop. */
+export function shareOf(a: Card[], b: Card[], board: Card[], r: Rnd = Math.random): number {
+  const seen = new Set([...a, ...b, ...board]), deck = DECK.filter((c) => !seen.has(c));
+  let sum = 0, n = 0;
+  const run = (more: Card[]) => { const x = bestHand([...board, ...more, ...a])!.score, y = bestHand([...board, ...more, ...b])!.score; sum += x > y ? 1 : x === y ? 0.5 : 0; n++; };
+  if (board.length === 4) for (const c of deck) run([c]);
+  else if (board.length === 3) for (let i = 0; i < deck.length; i++) for (let j = i + 1; j < deck.length; j++) run([deck[i], deck[j]]);
+  else for (let k = 0; k < 400; k++) {
+    for (let i = 0; i < 5; i++) { const j = i + Math.floor(r() * (deck.length - i)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
+    run(deck.slice(0, 5));
+  }
+  return sum / n;
+}
+/** Rounded to 5, because a player needs the size of the chance and not its last digit. */
+const near = (v: number) => `${Math.round(v * 20) * 5}%`;
+function betterDrill(r: Rnd, want: number): BetterSpot | null {
+  const n = want < 0.3 ? 0 : want < 0.65 ? 3 : 4, c = deal(4 + n, r), a = c.slice(0, 2) as [Card, Card], b = c.slice(2, 4) as [Card, Card], board = c.slice(4);
+  const v = (h: Card[]) => h.map((x) => '23456789TJQKA'.indexOf(x[0]) + 2).sort((p, q) => q - p), p = v(a), q = v(b);
+  // hands that a player would hold
+  if ([a, b].some((h) => openFrom(handClass(h)) === 'fold')) return null;
+  if (p.join() === q.join()) return null;
+  const x = n ? bestHand([...board, ...a])! : null, y = n ? bestHand([...board, ...b])! : null;
+  if (x && y && (Math.max(x.category, y.category) > 3 || Math.max(x.category, y.category) < 1)) return null;
+  const share = shareOf(a, b, board, r), top = Math.max(share, 1 - share);
+  if (top < (n ? 0.57 : 0.6) || top > 0.88) return null;
+  const fav = share > 0.5 ? 1 : 2, dog = 3 - fav, f = fav === 1 ? p : q, d = fav === 1 ? q : p;
+  let why: string;
+  if (x && y) {
+    const lead = x.score === y.score ? 0 : x.score > y.score ? 1 : 2;
+    if (!lead) return null;
+    const has = madeText(lead === 1 ? x : y);
+    why = lead === fav ? `Hand ${fav} is ahead now with ${has}, and wins about ${near(top)} of the time. Hand ${dog} needs help from the next ${n === 3 ? 'two cards' : 'card'}.`
+      : `Hand ${lead} is ahead now with ${has}. But many cards help Hand ${fav}, so it wins about ${near(top)} of the time.`;
+  } else {
+    const pairF = f[0] === f[1], pairD = d[0] === d[1], shared = f.find((z) => d.includes(z));
+    const because = pairF && pairD ? 'The higher pair is far ahead.' : pairF ? 'A pair is ahead until the other hand improves.' : pairD ? null
+      : shared ? `Both hands hold ${VAL(shared) === 'A' || VAL(shared) === '8' ? 'an' : 'a'} ${VAL(shared)}, so the other card decides.` : f[0] > d[0] ? 'The highest card wins when no hand improves.' : null;
+    if (!because) return null;
+    why = `${because} Hand ${fav} wins about ${near(top)} of the time.`;
+  }
+  return { kind: 'better', ask: n ? 'Cards are still to come. Which hand wins more often?' : 'Before the flop: which hand wins more often?', board, a, b, share, why };
+}
+
+/* ------------------------------- odds quiz ------------------------------- */
+
+/** Number answers, lowest first, so the place of an answer says nothing. Null when two of them look the same. */
+function numbers(right: number, wrong: [number, string][], why: string, show: (v: number) => string): ChoiceSpot['options'] | null {
+  const all = [{ v: right, right: true, why }, ...wrong.map(([v, w]) => ({ v, right: false, why: w }))].sort((a, b) => a.v - b.v);
+  const labels = all.map((x) => show(x.v));
+  if (new Set(labels).size !== labels.length) return null;
+  return all.map((x, i) => ({ label: labels[i], ...(x.right ? { right: true } : {}), why: x.why }));
+}
+function oddsDrill(r: Rnd, want: number): ChoiceSpot | null {
+  const make = (q: Omit<ChoiceSpot, 'kind' | 'options'>, options: ChoiceSpot['options'] | null): ChoiceSpot | null => options && { kind: 'choice', ...q, options };
+  const pot = pick([10, 12, 15, 20, 24, 30, 40, 60], r), bet = Math.round(pot * pick([1 / 4, 1 / 3, 1 / 2, 2 / 3, 1], r));
+  if (want < 0.4) {
+    const s = priceDrill(r, r() < 0.5);
+    if (!s || (want >= 0.2 && s.board!.length !== 3)) return null;
+    const one = s.chance!, two = 1 - ((47 - s.outs) * (46 - s.outs)) / (47 * 46), many = `${s.parts}. That is ${s.outs} outs.`;
+    if (want < 0.2) return make({ ask: 'You have a draw. How often does the next card complete it?', hole: s.hole, board: s.board, bars: [{ label: 'You hit', v: one, tone: 'good' }, { label: 'You miss', v: 1 - one }] },
+      numbers(one, [[one / 2, `${many} Each out is worth about 2%, not 1%.`], [Math.min(0.9, one * 2), `${many} This is about the chance with two cards to come.`]], `${many} Outs x 2 is about ${s.outs * 2}%.`, (v) => `About ${pct(v)}`));
+    return make({ ask: 'You have a draw on the flop, and all chips are in. How often do you hit by the river?', hole: s.hole, board: s.board, bars: [{ label: 'You hit', v: two, tone: 'good' }, { label: 'You miss', v: 1 - two }] },
+      numbers(two, [[one, `${many} This is the chance for one card. Two cards come.`], [Math.min(0.95, two + 0.25), `${many} Outs x 4 is about ${s.outs * 4}%.`]], `${many} With two cards to come, outs x 4 is about ${s.outs * 4}%. The exact figure is ${pct(two)}.`, (v) => `About ${pct(v)}`));
+  }
+  if (want < 0.6) {
+    const need = bet / (pot + 2 * bet);
+    return make({ ask: `The pot is ${pot}, and a player bets ${bet}. How often must a call win to pay for itself?`, chips: { pot, bet, call: true }, bars: [{ label: 'You must win', v: need, tone: 'good' }] },
+      numbers(need, [[bet / pot, `You divided ${bet} by the ${pot} chips in the pot. Add the bet and your call first.`], [bet / (pot + bet), `You left out your own call. The pot after it is ${pot + 2 * bet}.`]], `The pot after your call is ${pot} + ${bet} + ${bet} = ${pot + 2 * bet}. ${bet} / ${pot + 2 * bet} = ${pct(need)}.`, (v) => `${pct(v)} of the time`));
+  }
+  if (want < 0.75) {
+    const need = bet / (pot + bet);
+    return make({ ask: `The pot is ${pot}, and you bluff ${bet}. How often must all other players fold, to pay for the bluff?`, chips: { pot, bet }, bars: [{ label: 'They must fold', v: need, tone: 'good' }] },
+      numbers(need, [[bet / pot, `You divided by the pot before your bet. Add your ${bet} first.`], [bet / (pot + 2 * bet), 'This is the figure for the player who calls you.']], `You risk ${bet} to win ${pot}. ${bet} / (${pot} + ${bet}) = ${pct(need)}.`, (v) => `${pct(v)} of the time`));
+  }
+  if (want < 0.85) {
+    const n = pick([2, 3, 4, 5, 6, 7, 9], r), v = 1 / (n + 1);
+    return make({ ask: `The odds are ${n} to 1 against you. How often do you win?`, bars: [{ label: 'You win', v, tone: 'good' }, { label: 'You lose', v: 1 - v }] },
+      numbers(v, [[1 / n, `Add both numbers first: ${n} + 1 = ${n + 1}.`], [n / (n + 1), 'This is how often you lose.']], `You lose ${n} times for each win. That is 1 in ${n + 1}, or ${pct(v)}.`, pct));
+  }
+  const p = pick([20, 25, 30, 40, 50], r), win = pick([20, 30, 40, 60, 80], r), cost = pick([10, 20], r), up = (p * win) / 100, down = ((100 - p) * cost) / 100, ev = up - down;
+  if (!Number.isInteger(up) || !Number.isInteger(down) || cost > win) return null;
+  const sign = (x: number) => (x > 0 ? `+${x} chips` : x < 0 ? `-${-x} chips` : '0 chips');
+  return make({ ask: `A call costs ${cost} and can win ${win}. You win ${p}% of the time. What is the EV of the call?`, bars: [{ label: 'You win', v: p / 100, tone: 'good' }, { label: 'You lose', v: 1 - p / 100, tone: 'bad' }] },
+    numbers(ev, [[up, `You counted only the wins. Take away ${100 - p}% x ${cost} = ${down}.`], [-down, `You counted only the losses. Add ${p}% x ${win} = ${up}.`]], `${p}% x ${win} = ${up}, minus ${100 - p}% x ${cost} = ${down}. The EV is ${sign(ev)}, so ${ev > 0 ? 'a call is right' : ev < 0 ? 'a fold is right' : 'a call and a fold are equal'}.`, sign));
+}
+
+/* ------------------------------- exercises ------------------------------- */
+
+/** The names of a hand after the flop, weakest first, with what each one means. */
+const HAND_NAMES: [string, string][] = [
+  ['Nothing yet', 'No pair, and not one card short of a straight or a flush.'],
+  ['A straight draw', 'One card short of five cards in a row.'],
+  ['A flush draw', 'Four cards of one suit, one short of a flush.'],
+  ['A pair below the top card', 'A pair, and the board has a higher card.'],
+  ['Top pair', 'One of your cards pairs the highest card on the board.'],
+  ['An overpair', 'Your own two cards are a pair, higher than each card on the board.'],
+  ['Two pair', 'Each of your two cards pairs a card on the board.'],
+  ['Trips', 'A pair on the board, and a third one in your hand.'],
+  ['A set', 'A pair in your hand, and a third one on the board.'],
+  ['A straight', 'Five cards in a row.'],
+  ['A flush', 'Five cards of one suit.'],
+  ['A full house', 'Three of a kind and a pair.'],
+];
+/** The place in HAND_NAMES, or -1 for a hand with two fair names (a pair with a draw, two pair from the board). */
+export function nameAt(hole: Card[], board: Card[]): number {
+  const all = [...hole, ...board], h = bestHand(all)!, val = (c: Card) => '23456789TJQKA'.indexOf(c[0]);
+  const on = board.map(val), [x, y] = hole.map(val), top = Math.max(...on), pocket = x === y, paired = new Set(on).size < on.length;
+  if (h.category >= 7) return -1;
+  if (h.category >= 4) {
+    // the board must need your cards
+    if (board.length === 5 && bestHand(board)!.score === h.score) return -1;
+    return h.category + 5;
+  }
+  const seen = new Set(all), next = board.length === 5 ? [] : DECK.filter((c) => !seen.has(c) && bestHand([...all, c])!.category >= 4 && bestHand([...all, c])!.category <= 5);
+  const suited = SUITS.some((s) => all.filter((c) => c[1] === s).length === 4);
+  if (h.category === 0) {
+    if (!next.length) return 0;
+    const line = next.some((c) => bestHand([...all, c])!.category === 4);
+    // the draw must be yours, and only one kind
+    if (board.length === 4 && (SUITS.some((s) => board.filter((c) => c[1] === s).length === 4) || next.some((c) => bestHand([...board, c])!.category >= 4))) return -1;
+    return suited && line ? -1 : suited ? 2 : 1;
+  }
+  if (next.length) return -1;
+  if (h.category === 3) return pocket && on.includes(x) ? 8 : !pocket && paired && (on.filter((v) => v === x).length === 2 || on.filter((v) => v === y).length === 2) ? 7 : -1;
+  if (h.category === 2) return !pocket && !paired && on.includes(x) && on.includes(y) ? 6 : -1;
+  if (paired) return -1;
+  return pocket ? (x > top ? 5 : 3) : Math.max(on.includes(x) ? x : -1, on.includes(y) ? y : -1) === top ? 4 : 3;
+}
+function nameDrill(r: Rnd, want: number): ChoiceSpot | null {
+  const n = r() < 0.6 ? 3 : 4, c = deal(2 + n, r), hole = c.slice(0, 2) as [Card, Card], board = c.slice(2);
+  const at = nameAt(hole, board);
+  // each name comes about equally often
+  if (at !== Math.floor(want * HAND_NAMES.length)) return null;
+  const near = HAND_NAMES.map((_, i) => i).filter((i) => i !== at && Math.abs(i - at) <= 4), wrong = new Set<number>();
+  while (wrong.size < 3) wrong.add(pick(near, r));
+  return { kind: 'choice', ask: 'What do you have?', hole, board, options: [...wrong, at].sort((a, b) => a - b).map((i) => ({ label: HAND_NAMES[i][0], ...(i === at ? { right: true } : {}), why: `${HAND_NAMES[i][1]}${i === at ? '' : ' That is not this hand.'}` })) };
+}
+function nutsDrill(r: Rnd): ChoiceSpot | null {
+  const board = deal(pick([3, 4, 5], r), r), seen = new Set(board), deck = DECK.filter((c) => !seen.has(c));
+  let best = bestHand([...board, deck[0], deck[1]])!, hold: [Card, Card] = [deck[0], deck[1]];
+  for (let i = 0; i < deck.length; i++) for (let j = i + 1; j < deck.length; j++) {
+    const h = bestHand([...board, deck[i], deck[j]])!;
+    if (h.score > best.score) { best = h; hold = [deck[i], deck[j]]; }
+  }
+  const at = best.category;
+  // most boards give only a straight or three of a kind: keep fewer of those
+  if (at < 3 || (at <= 4 && r() < 0.5)) return null;
+  const near = [3, 4, 5, 6, 7, 8].filter((x) => x !== at).sort((x, y) => Math.abs(x - at) - Math.abs(y - at) || x - y).slice(0, 3);
+  const why = `A player with ${cardText(hold[0])} ${cardText(hold[1])} has ${madeText(best)}. No two cards do better on this board.`;
+  return { kind: 'choice', ask: 'What is the best hand that a player can have on this board?', board, options: [...near, at].sort((a, b) => a - b).map((x) => ({ label: KIND[x], ...(x === at ? { right: true } : {}), why: x === at ? why : x > at ? 'This board cannot give it with two more cards.' : 'It is possible, but a stronger hand is too.' })) };
+}
+function potDrill(r: Rnd): ChoiceSpot | null {
+  const open = pick([6, 7, 8], r), callers = pick([1, 2], r), bet = pick([5, 6, 8, 10, 12, 15], r), who = callers === 1 ? 'The BTN calls' : 'The BTN and the BB call', blinds = callers === 1 ? 3 : 1;
+  const pre = open * (callers + 1) + blinds, pot = pre + bet * 2;
+  const options = numbers(pot, [[pot - blinds, `You left out the blinds: ${blinds === 1 ? 'the SB put in 1 chip' : 'the SB and the BB put in 3 chips'} and folded.`], [pot - bet, 'You counted the flop bet once. The call puts in the same number of chips.']],
+    `Before the flop: ${callers + 1} x ${open} = ${open * (callers + 1)}, plus ${blinds} from the blinds that folded = ${pre}. On the flop: 2 x ${bet} = ${bet * 2}. Together ${pot}.`, (v) => `${v} chips`);
+  return options && { kind: 'choice', ask: `The CO raises to ${open}. ${who}, and the others fold. On the flop the CO bets ${bet}, and only the BTN calls. How big is the pot?`, options };
+}
 
 /** One new question. `r` gives numbers from 0 to 1 (a test passes its own). */
 export function drill(id: DrillId, r: Rnd = Math.random): Spot {
-  const want = r() < 0.5;
-  const make = id === 'open' ? openDrill : id === 'price' ? (x: Rnd) => priceDrill(x, want) : showdownDrill;
-  for (;;) { const s = make(r); if (s) return s; }
+  const w = r(), want = w < 0.5;
+  const make: Record<DrillId, () => Spot | null> = {
+    open: () => openDrill(r), price: () => priceDrill(r, want), showdown: () => showdownDrill(r, w), better: () => betterDrill(r, w),
+    odds: () => oddsDrill(r, w), name: () => nameDrill(r, w), nuts: () => nutsDrill(r), pot: () => potDrill(r),
+  };
+  for (;;) { const s = make[id](); if (s) return s; }
 }

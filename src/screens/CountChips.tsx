@@ -83,6 +83,7 @@ export default function CountChips({ gameId }: { gameId: string }) {
     setText((t) => ({ ...t, [p]: v }));
     const n = num(v);
     setCashOut(g.id, p, n);
+    setConfirm(false); // a changed count is a new difference: Close anyway asks again
   };
   const idx = sel ? ordered.indexOf(sel) : -1;
   // Next (or Enter on the keyboard): the next player not counted yet
@@ -95,7 +96,7 @@ export default function CountChips({ gameId }: { gameId: string }) {
   const selOut = sel ? num(text[sel] ?? '') : null;
 
   const finish = () => {
-    if (!allIn) { toast(`${ordered.length - entered} players not counted. Enter a count for each player.`); return; }
+    if (!allIn) { toast(`${ordered.length - entered === 1 ? '1 player' : `${ordered.length - entered} players`} not counted. Enter a count for each player.`); return; }
     if (diff !== 0 && !confirm) { setConfirm(true); toast(`Counts differ from buy-ins by ${units(diff)} chips. Tap Close game again to close anyway.`); return; }
     keep.current = true;
     finishGame(g.id);
@@ -160,7 +161,7 @@ export default function CountChips({ gameId }: { gameId: string }) {
                 {allIn && diff === 0 && off.length > 0 && <span className="sat-small felt-warn-text">{off.length} counts differ from the estimate. Log a missing chip move or side bet from the game page before you close.</span>}
               </div>
               <div className="sat-cluster" style={gap(2)}>
-                <button className="sat-btn sat-btn--sm felt-grow" aria-disabled={idx <= 0} onClick={() => idx > 0 && setSel(ordered[idx - 1])}>Previous</button>
+                <button className="sat-btn sat-btn--sm felt-grow" aria-disabled={idx <= 0} data-why="This is the first player." onClick={() => idx > 0 && setSel(ordered[idx - 1])}>Previous</button>
                 <button className="sat-btn sat-btn--sm felt-grow" onClick={goNext}>Next</button>
               </div>
             </>

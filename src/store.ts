@@ -5,7 +5,7 @@ import type { CashOut, Game, GameRules, GameType, Group, Hand, ID, Player, Playe
 import { uid } from './lib/ids';
 import { WATCH, sayStored } from './lib/watch';
 import { newCode } from './lib/codes';
-import { cashOutUnits, defaultPayoutPercents, hasCashedOut, playerStatus, rebuildTransfers, round2, totalPotMoney } from './lib/calc';
+import { cashOutUnits, defaultPayoutPercents, hasCashedOut, openTransfers, playerStatus, rebuildTransfers, round2, totalPotMoney } from './lib/calc';
 
 // The spectator window only reads: it never writes the store (src/lib/watch.ts). Every other window tells the
 // spectator windows after each write, so they follow within a moment.
@@ -408,6 +408,10 @@ export const useStore = create<State>()(
             if (tr) {
               tr.resolved = resolved;
               tr.resolvedAt = resolved ? now() : undefined;
+              // a payment set back to unpaid after a later change can cross the open ones: work those out again
+              const open = openTransfers(g);
+              const crossed = open.some((a) => open.some((b) => a !== b && (a.from === b.to || (a.from === b.from && a.to === b.to))));
+              if (!resolved && crossed) g.transfers = rebuildTransfers(g);
             }
           }),
 
@@ -424,7 +428,7 @@ export const useStore = create<State>()(
           const s = get();
           return { app: 'felt', version: 1, exportedAt: now(), players: s.players, games: s.games, groups: s.groups, settings: s.settings };
         },
-        eraseAll: () => set((s) => ({ players: [], games: [], groups: [], settings: { ...DEFAULT_SETTINGS, theme: s.settings.theme, splashMs: s.settings.splashMs, cards: s.settings.cards, palette: s.settings.palette, showMoney: s.settings.showMoney } })),
+        eraseAll: () => set((s) => ({ players: [], games: [], groups: [], settings: { ...DEFAULT_SETTINGS, theme: s.settings.theme, splashMs: s.settings.splashMs, cards: s.settings.cards, palette: s.settings.palette, showMoney: s.settings.showMoney, toastMode: s.settings.toastMode } })),
       };
     },
     {
@@ -481,6 +485,12 @@ export function rememberCountOpen(g: Game) {
 /** Close game keeps the counts: the record goes. */
 export function forgetCountOpen(id: ID) {
   try { localStorage.removeItem(COUNT_OPEN(id)); } catch { /* ignore */ }
+}
+/** The game without the figures of an open count, for the live link: a count in progress is not a cash-out, so viewers
+    must not see every stack drop to 0. */
+export function withoutOpenCount(g: Game): Game {
+  if (g.status === 'closed') return g;
+  try { const t = localStorage.getItem(COUNT_OPEN(g.id)); return t === null ? g : { ...g, cashOuts: JSON.parse(t) as CashOut[] }; } catch { return g; }
 }
 /** Leaving the count without closing: the cash-outs go back to the saved list, if the game is still live. */
 export function undoCountOpen(id: ID) {

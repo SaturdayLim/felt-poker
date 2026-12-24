@@ -49,7 +49,7 @@ describe('settlement', () => {
   });
 });
 
-import { buildPots, positionSplit, timePlayed } from './calc';
+import { buildPots, positionSplit, rebuildTransfers, settleGap, timePlayed } from './calc';
 
 const table = (over: Partial<Game> = {}) => ({
   id: 't', type: 'cash', sb: 1, bb: 2, unitValue: 0.1,
@@ -85,6 +85,22 @@ describe('buildPots', () => {
   it('merges pots with the same contenders', () => {
     expect(buildPots([{ playerId: 'a', putIn: 40, folded: false }, { playerId: 'b', putIn: 40, folded: false }, { playerId: 'c', putIn: 80, folded: true }]))
       .toEqual([{ amount: 160, eligible: ['a', 'b'] }]);
+  });
+});
+
+describe('money that no payment covers', () => {
+  const game = (outs: number[], expenses: unknown[] = []) => ({ type: 'cash', unitValue: 0.1, playerIds: ['a', 'b', 'c'], transfers: [], expenses,
+    buyIns: ['a', 'b', 'c'].map((p) => ({ playerId: p, amount: 200 })), cashOuts: ['a', 'b', 'c'].map((p, i) => ({ playerId: p, amount: outs[i] })) }) as unknown as Game;
+  it('is 0 when counts match, also with a share that does not divide', () => {
+    expect(settleGap(game([300, 200, 100]))).toBe(0);
+    expect(settleGap(game([300, 200, 100], [{ amount: 100, paidBy: 'a', splitAmong: ['a', 'b', 'c'] }]))).toBe(0);
+  });
+  it('names a miscount and an expense with no payer', () => {
+    const over = game([350, 200, 100]);
+    expect(settleGap(over)).toBe(5);
+    expect(rebuildTransfers(over).reduce((t, x) => t + x.amount, 0)).toBe(10); // 15 owed to a, 10 paid
+    expect(settleGap(game([250, 200, 100]))).toBe(-5);
+    expect(settleGap(game([300, 200, 100], [{ amount: 30, splitAmong: ['a', 'b', 'c'] }]))).toBe(-30);
   });
 });
 

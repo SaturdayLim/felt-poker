@@ -18,7 +18,7 @@
 .tfp button { cursor: pointer; font: inherit; color: inherit; }
 .tfp-round { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(235,241,245,.18); background: #1c1e21; display: grid; place-items: center; padding: 0; }
 .tfp-round svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-.tfp-round:disabled { opacity: .35; }
+.tfp-round[aria-disabled="true"] { opacity: .35; }
 .tfp-back { position: absolute; left: 16px; top: 16px; z-index: 20; }
 .tfp-live { position: absolute; right: 16px; top: 16px; z-index: 20; min-height: 44px; padding: 0 16px; border-radius: 22px; border: 0; background: #e5484d; color: #fff; font-weight: 700; display: flex; align-items: center; gap: 8px;
   box-shadow: inset 0 0 0 1px rgba(255,255,255,.18), 0 0 14px 2px rgba(229,72,77,.7); }
@@ -127,6 +127,18 @@ html[data-motion-off] .tfp-eye, html[data-motion-off] .tfp-eye-ico svg { transit
 .tf-board .felt-card { width: calc(var(--m) * 9.4); height: calc(var(--m) * 13.2); border-radius: calc(var(--m) * .9); }
 .tf-board .felt-card .r { font-size: calc(var(--m) * 4.6); }
 .tf-board .felt-card .s { font-size: calc(var(--m) * 4.2); margin-top: 0; }
+/* run it twice or more: one row of five per run. The common cards are quieter, so the cards that differ stand out */
+.tf-runs { --rw: 7.4; display: grid; gap: calc(var(--m) * 1.2) calc(var(--m) * 3); z-index: 3; }
+.tf-runs.is-many { --rw: 5; grid-template-columns: auto auto; }
+.tf-run { display: flex; align-items: center; gap: calc(var(--m) * .7); }
+.tf-run > span { display: block; }
+.tf-run > .tf-amt { min-width: 1.6em; justify-content: center; display: inline-flex; margin-right: calc(var(--m) * .4); }
+.tf-run .is-common { filter: brightness(.76); }
+.tf-run .felt-card { width: calc(var(--m) * var(--rw)); height: calc(var(--m) * var(--rw) * 1.4); border-radius: calc(var(--m) * .7); }
+.tf-run .felt-card .r { font-size: calc(var(--m) * var(--rw) * .52); }
+.tf-run .felt-card .s { font-size: calc(var(--m) * var(--rw) * .48); margin-top: 0; }
+.tfp-big .tf-runs { --rw: 8; }
+.tfp-big .tf-runs.is-many { --rw: 5.6; }
 .tf-slot { background: rgba(0,0,0,.16); border: 0; box-shadow: inset 0 calc(var(--m) * .3) calc(var(--m) * .5) rgba(0,0,0,.45), 0 1px 0 rgba(255,255,255,.12); display: block; }
 .tf-hole { display: flex; z-index: 4; transform: translate(-50%, -50%) rotate(var(--rot, 0deg)); }
 .tf-hole .felt-card { width: calc(var(--m) * 5.2); height: calc(var(--m) * 7.3); border-radius: calc(var(--m) * .5); box-shadow: 0 calc(var(--m) * .3) calc(var(--m) * .6) rgba(0,0,0,.45); }
@@ -191,11 +203,11 @@ html[data-motion-off] .tf-flip, html[data-motion-off] .tfp-live.is-on { animatio
 .tfc-grid button { height: 32px; padding: 0; border-radius: 5px; border: 0; background: #fbfcfc; font: 700 13px/1 var(--sat-font-ui, sans-serif); display: flex; align-items: center; justify-content: center; gap: 1px; }
 .tfc-grid button i { font: 400 12px/1 system-ui, sans-serif; font-style: normal; }
 .tfc-grid button[aria-pressed="true"] { background: var(--sat-accent-fill, #0052cc); color: #fff; }
-.tfc-grid button:disabled { opacity: .18; }
+.tfc-grid button[aria-disabled="true"] { opacity: .18; }
 .tfc-foot { display: flex; align-items: center; gap: 10px; padding-right: 56px; }
 .tfc-foot .tfc-note { flex: 1; }
 .tfc-save { height: 40px; padding: 0 22px; border-radius: 10px; border: 0; background: var(--sat-accent-fill, #0052cc); color: #fff; font-weight: 600; }
-.tfc-save:disabled { opacity: .4; }
+.tfc-save[aria-disabled="true"] { opacity: .4; }
 html[data-calm] .tfc-panel, html[data-calm] .tfc-panel[data-open="true"] { clip-path: none; opacity: 0; transition: opacity 150ms linear, visibility 0s linear 150ms; }
 html[data-calm] .tfc-panel[data-open="true"] { opacity: 1; transition: opacity 150ms linear; }
 html[data-motion-off] .tfc-panel, html[data-motion-off] .tfc-panel[data-open="true"] { transition: none; }

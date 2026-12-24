@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('idb-keyval', () => ({ get: async () => undefined, set: async () => undefined, del: async () => undefined }));
-import { useStore } from './store';
+import { rememberCountOpen, useStore, withoutOpenCount } from './store';
 import { estimateStacks } from './lib/stacks';
 import { hasCashedOut, playerStatus } from './lib/calc';
 
@@ -124,5 +124,42 @@ describe('reopen game', () => {
     tick(); st().finishGame(id);
     tick(); st().reopenGame(id);
     expect([playerStatus(game(), a), playerStatus(game(), b)]).toEqual(['playing', 'playing']);
+  });
+});
+
+describe('undo on a paid payment', () => {
+  it('works the open payments out again when they cross', () => {
+    const { a, b, id, game } = setup();
+    st().setCashOut(id, a, 250); st().setCashOut(id, b, 150);
+    st().finishGame(id);
+    const first = game().transfers[0];
+    st().setTransferResolved(id, first.id, true);
+    st().setCashOut(id, a, 230); st().setCashOut(id, b, 170);
+    st().refreshTransfers(id);
+    expect(game().transfers).toHaveLength(2); // the paid one, and the difference back
+    st().setTransferResolved(id, first.id, false);
+    expect(game().transfers.map((t) => [t.from, t.to, t.resolved])).toEqual([[b, a, false]]);
+  });
+});
+
+describe('open final count', () => {
+  const kept = new Map<string, string>();
+  beforeEach(() => {
+    kept.clear();
+    vi.stubGlobal('localStorage', { getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => { kept.set(k, v); }, removeItem: (k: string) => { kept.delete(k); } });
+    vi.useFakeTimers(); vi.setSystemTime(1_000_000); useStore.setState({ players: [], games: [] });
+  });
+  afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
+
+  it('viewers keep the real stacks while the host fills in the count', () => {
+    const { a, b, id, game, tick } = setup();
+    tick(); st().clockOut(id, b, 120); // b left before the count
+    tick(); rememberCountOpen(game());
+    st().setCashOut(id, a, 260);
+    expect(estimateStacks(game()).stack[a]).toBe(0);
+    expect(estimateStacks(withoutOpenCount(game())).stack[a]).toBe(200);
+    expect(hasCashedOut(withoutOpenCount(game()), b)).toBe(true);
+    st().finishGame(id);
+    expect(hasCashedOut(withoutOpenCount(game()), a)).toBe(true);
   });
 });

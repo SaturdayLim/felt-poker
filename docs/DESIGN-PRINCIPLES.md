@@ -28,6 +28,16 @@ Picked 4 Nov 2026.
 - Use `--felt-elev-1`, `--felt-elev-2`, `--felt-elev-3`. Do not write a new drop shadow.
 - Glows that show a state (lamps, the live switch) and inset lines (etched slots, wells) are not elevation.
 
+## Greyed controls and errors explain themselves
+
+Owner rule, 8 Dec 2026. Applies to every screen.
+
+- A tap on a greyed (disabled) button opens a tip that says why it is off and what turns it on. Example: Bet greyed with nobody left to answer: "Nobody can answer a bet. Everyone else has folded or is all-in."
+- A tap on an error message or an error icon (a red box, a ! flag) opens a tip that says what it means and how to fix it.
+- Use the info tip (`Info`, motion A7), so it sits in the top layer, above open sheets. Do not write a new pop-up.
+- A greyed control must still take taps. Do not use the HTML `disabled` attribute, which swallows the tap. Use `aria-disabled="true"`, block the action in code, and open the tip instead.
+- This does not change "A control exists only when it works" (felt-ui skill): leave a control off the page when it needs something else first. A greyed control stays only when the reader must learn that it exists, and then it explains itself.
+
 ## Phone details
 
 - Numbers use tabular figures (`.sat-num`), so counters do not jiggle.

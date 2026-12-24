@@ -10,7 +10,7 @@
 
 .trial { max-width: 560px; margin: 0 auto; padding: 16px 16px 48px; display: flex; flex-direction: column; gap: var(--sat-space-4); }
 .trial-head { display: flex; justify-content: space-between; align-items: center; gap: var(--sat-space-3); }
-.trial-joint { display: flex; align-items: center; gap: var(--sat-space-1); margin-top: var(--sat-space-1); font-size: var(--sat-fs-small); font-weight: 600; color: var(--sat-accent); }
+.trial-joint { display: flex; align-items: center; gap: var(--sat-space-1); margin-top: var(--sat-space-1); font-size: var(--sat-fs-small); font-weight: 600; color: var(--sat-accent-text); }
 .trial-lead { margin: 0; font-size: 1.0625rem; }
 .trial-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; flex: none; margin-right: 6px; vertical-align: 0; }
 .trial-num { display: flex; flex-direction: column; align-items: flex-end; font-variant-numeric: tabular-nums; }
@@ -378,11 +378,12 @@
 .trial-jbar { height: 6px; border-radius: 3px; background: var(--sat-well); overflow: hidden; }
 .trial-jbar > i { display: block; height: 100%; border-radius: 3px; background: var(--sat-accent); transition: width 300ms var(--sat-ease); }
 .trial-jodds-row.is-best .trial-jbar > i { background: var(--sat-pos); }
-.trial-jact { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 48px; padding: 0; border: 0; background: none; font: inherit; font-size: var(--sat-fs-small); color: var(--sat-text); text-align: left; cursor: pointer; }
+.trial-jact { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 0; border: 0; background: none; font: inherit; font-size: var(--sat-fs-small); color: var(--sat-text); text-align: left; cursor: pointer; }
 .trial-jact-t { flex: 1; min-width: 0; }
-.trial-jact-odds { width: 40px; flex: none; text-align: right; color: var(--sat-muted); }
+.trial-jdots { display: inline-flex; vertical-align: middle; gap: 4px; margin-left: 8px; }
+.trial-jdots .trial-jdot { width: 8px; height: 8px; }
 .trial-jact-t { transition: color 200ms var(--sat-ease); }
-.trial-jact.is-open .trial-jact-t { color: var(--sat-accent); }
+.trial-jact.is-open .trial-jact-t { color: var(--sat-accent-text); }
 .trial-jdot { width: 10px; height: 10px; flex: none; border-radius: 50%; background: var(--g, var(--sat-muted)); }
 .trial-jdot.is-green, .trial-jgrade.is-green { --g: var(--sat-pos); }
 .trial-jdot.is-blue, .trial-jgrade.is-blue { --g: var(--trial-s1); }
@@ -391,3 +392,11 @@
 .trial-jgrow.is-on { grid-template-rows: 1fr; opacity: 1; }
 .trial-jviews { display: grid; gap: 8px; margin: 0 0 8px; padding: 8px 12px; border-radius: 8px; background: var(--sat-well); font-size: var(--sat-fs-small); }
 .trial-jview { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.trial-again li { align-items: flex-start; }
+.trial-again .felt-read-hand { flex: none; margin: -10px 0; text-align: left; padding: 0; }
+.trial-hgroup { scroll-margin-top: 76px; }
+/* a small phone: the grade tag takes its own line under the cards */
+@media (max-width: 360px) {
+  .trial-hrow:has(> .trial-tagwrap.is-on) { flex-wrap: wrap; }
+  .trial-hrow > .trial-tagwrap.is-on { order: 3; flex: 0 0 100%; box-sizing: border-box; padding-left: 36px; justify-items: start; }
+}

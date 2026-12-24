@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { chipCols, feltAt, feltPots, feltSteps, seatSpots, type FeltAction, type FeltHand } from './felt';
+import { chipCols, feltAt, feltPots, feltSteps, runBoards, seatSpots, type FeltAction, type FeltHand } from './felt';
 
 const dist = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.hypot(a.x - b.x, a.y - b.y);
 
@@ -19,6 +19,20 @@ describe('seatSpots', () => {
         });
       }
     }
+  });
+});
+
+describe('runBoards', () => {
+  const runs = [{ common: ['As', 'Kd', '2c'], cards: ['7h', '9s'] }, { common: ['As', 'Kd', '2c'], cards: ['Qd', 'Jc'] }] as never as FeltHand['runs'];
+  it('is one board until the runs part ways, then one row per run up to the street reached', () => {
+    expect(runBoards({ live: false, runs }, 3)).toBeNull();
+    expect(runBoards({ live: false, runs }, 4)?.map((b) => b.cards.join(' '))).toEqual(['As Kd 2c 7h', 'As Kd 2c Qd']);
+    expect(runBoards({ live: false, runs }, 5)?.map((b) => b.cards.length)).toEqual([5, 5]);
+    expect(runBoards({ live: false }, 5)).toBeNull();
+  });
+  it('shows the runs of a hand in play as their cards are entered', () => {
+    expect(runBoards({ live: true, runs }, 3)?.map((b) => b.cards.length)).toEqual([5, 5]);
+    expect(runBoards({ live: true, runs: runs!.map((r) => ({ ...r, cards: [] })) }, 3)).toBeNull();
   });
 });
 

@@ -22,7 +22,7 @@
           "$pid": {
             "$n": {
               ".write": "auth != null",
-              ".validate": "newData.hasChildren(['salt', 'iv', 'data']) && newData.child('data').val().length < 2000"
+              ".validate": "newData.hasChildren(['salt', 'iv', 'data']) && newData.child('data').val().length < ($n === 'look' ? 24000 : 2000)"
             }
           }
         },

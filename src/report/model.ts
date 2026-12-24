@@ -3,7 +3,7 @@
    All amounts are chips; the report never converts to money. */
 import type { Card, Game, HandLog, ID, Player, StreetName } from '../types';
 import { playerSummary, type PlayerSummary } from '../lib/stats';
-import { estimateStacks, exactStacks } from '../lib/stacks';
+import { againstPar, estimateStacks, exactStacks } from '../lib/stacks';
 import { STREETS, STREET_CARDS, rowOrder, bountyPay, bountyTotal, contributions, inAtEnd, replayStreet, pfr, takedown, vpip, wentToShowdown } from '../lib/hand';
 import { RANKS, bestHand } from '../lib/cards';
 import { dateLabel, gameTitle, money, runningMs } from '../lib/format';
@@ -19,8 +19,6 @@ import { buildJoint, streetActs, type JointModel } from './joint';
 
 /** A table position: BTN, SB, BB, then UTG, UTG+1 and so on round to HJ and CO (see `positionNames`). */
 export type Pos = string;
-/** A strength or weakness: "Strength: Aggression - Won 42 in takedowns", with what to do about it. */
-export interface Note { kind: 'strength' | 'weakness'; title: string; stat: string; advice: string; w: number }
 /** A table award. `detail` is one sentence with the figures behind it (shown when the award is expanded). */
 export interface Award { title: string; to: ID[]; detail: string }
 
@@ -60,7 +58,6 @@ export interface TrialPlayer {
   rebuys: { after: number; amount: number; buyins: number }[];
   /** Highest and lowest point against par, and the hand after which each came. */
   high: number; highAt: number; low: number; lowAt: number;
-  notes: Note[];
   /** Luck from the cards (src/report/luck.ts). `luck` uses the player's own entries too, so it is part of the locked
       page; `luckPub` uses only cards shown at the table, for Compare. Reports before 1.15 have neither. */
   luck?: Luck; luckPub?: Luck;
@@ -77,6 +74,8 @@ export interface LogStreet {
 export interface HandView {
   n: number; pot: number; button: string; streets: LogStreet[];
   shown: { p: string; cards: Card[]; rank: string }[]; result: string; note?: string;
+  /** Players dealt in. The log leaves out closing folds, so it can name fewer. Missing in reports from before 1.18.0. */
+  dealt?: number;
   /** Chips each player dealt in had at the start of the hand, by name. Exact stacks only (a range is left out).
       The critique uses them so a recommended size never passes a stack. Reports before 1.14 have none. */
   stacks?: Record<string, number>;
@@ -202,7 +201,7 @@ export function handView(g: Game, h: Game['hands'][number], name: (id: ID) => st
     : 'No winner recorded';
   return {
     n: h.n, pot: h.pot, button: L.button ? name(L.button) : '', streets, result, note: h.note,
-    nets, stacks: Object.fromEntries(L.dealt.filter((p) => stacks[p] !== undefined).map((p) => [name(p), Math.round(stacks[p])])),
+    nets, dealt: L.dealt.length, stacks: Object.fromEntries(L.dealt.filter((p) => stacks[p] !== undefined).map((p) => [name(p), Math.round(stacks[p])])),
     shown: h.shown.filter((x) => x.cards.length).map((x) => ({ p: name(x.playerId), cards: x.cards, rank: h.board.length === 5 && x.cards.length === 2 ? bestHand([...x.cards, ...h.board])?.name ?? '' : '' })),
   };
 }
@@ -306,13 +305,12 @@ export function buildModel(backup: { players: Player[]; games: Game[]; settings?
     // par = chips bought so far; a buy-in after the start is a rebuy, placed after the last hand that ended before it
     const buys = g.buyIns.filter((b) => b.playerId === p).sort((a, b) => a.at - b.at);
     const start = buys.length ? buys[0].at : g.startedAt;
-    const boughtBy = (t: number) => buys.filter((b) => b.at <= t).reduce((a, b) => a + b.amount, 0);
     const rebuys = mergeRebuys(buys.filter((b) => b.at > start + 60000).map((b) => ({
       after: hands.filter((h) => (h.endedAt ?? h.at) <= b.at).length, amount: b.amount,
     })), g.buyIns[0]?.amount ?? 0);
     const dev = [0, ...hands.map((h, i) => (i === hands.length - 1
       ? r.outUnits - r.inUnits
-      : Math.round((estimateStacks(noOut, h.n + 1).stack[p] ?? 0) - boughtBy(h.endedAt ?? h.at))))];
+      : againstPar(estimateStacks(noOut, h.n + 1), p)))];
     const high = Math.max(...dev), low = Math.min(...dev);
     const moves = (g.moves ?? []).reduce((a, m) => a + (m.to === p ? m.amount : 0) - (m.from === p ? m.amount : 0), 0);
     const bounty = hands.reduce((a, h) => a + (h.bounty ? (h.bounty.playerId === p ? bountyTotal(h.bounty) : 0) - (h.bounty.payers.includes(p) ? bountyPay(h.bounty, p) : 0) : 0), 0);
@@ -323,13 +321,12 @@ export function buildModel(backup: { players: Player[]; games: Game[]; settings?
       estimate, off: r.outUnits - estimate, moves, bounty, s,
       vpip: ratio(s.vpip, s.logged) * 100, pfr: ratio(s.pfr, s.logged) * 100, af: st.calls ? st.betsRaises / st.calls : st.betsRaises,
       sdNet: f.winShowdown - f.lossShowdown, foldNet: f.winFold - f.lossFold,
-      byPos, byPosN, shown, mine, takedowns, range, known, unknown, advice: advice.slice(0, 8), logs, dev, rebuys, high, highAt: dev.indexOf(high), low, lowAt: dev.indexOf(low), notes: [],
+      byPos, byPosN, shown, mine, takedowns, range, known, unknown, advice, logs, dev, rebuys, high, highAt: dev.indexOf(high), low, lowAt: dev.indexOf(low),
       luck: nightLuck(luckRows), luckPub: nightLuck(luckPubRows),
     };
   });
   const dealtN = Math.round(hands.reduce((a, h) => a + h.log!.dealt.length, 0) / (hands.length || 1));
   const target = targetFor(dealtN);
-  for (const x of players) x.notes = notesFor(x, target, dealtN);
 
   const reach = { preflop: hands.length, flop: 0, turn: 0, river: 0, showdown: 0 };
   for (const h of hands) {
@@ -406,42 +403,6 @@ export function rulesList(g: Game, s?: Settings): { label: string; value: string
   return out;
 }
 
-/** Strengths, then weaknesses, each with what to do next. Each needs at least 5 chances (or 30 chips). */
-function notesFor(x: TrialPlayer, target: TrialModel['target'], n: number): Note[] {
-  const s = x.s, st = s.style, f = s.flow;
-  const out: Note[] = [];
-  const add = (kind: Note['kind'], title: string, stat: string, advice: string, w: number) => out.push({ kind, title, stat, advice, w });
-  if (s.logged >= 10 && x.vpip >= target.vpip + 20) add('weakness', 'Plays too many hands', `VPIP ${Math.round(x.vpip)}%`,
-    `Fold more weak hands before the flop. About ${target.vpip}% suits ${n} players: keep pairs, big cards and suited connectors.`, 35 + (x.vpip - target.vpip) / 4);
-  if (s.wtsd >= 5) {
-    if (x.sdNet >= 30) add('strength', 'Showdown strength', `Won ${s.wsd}/${s.wtsd}, +${x.sdNet}`,
-      'Keep betting strong hands for value: this table pays you off at showdown.', x.sdNet);
-    else if (x.sdNet <= -30) add('weakness', 'Showdown strength', `Won ${s.wsd}/${s.wtsd}, ${x.sdNet}`,
-      'Call less on the turn and river with one pair. A bet there is rarely a bluff at this table.', -x.sdNet);
-  }
-  if (x.foldNet >= 30) add('strength', 'Aggression', `Won ${x.foldNet} in takedowns`,
-    'Keep betting when others check: pots won without a showdown add up.', x.foldNet);
-  else if (x.foldNet <= -30) add('weakness', 'Late folds', `Lost ${f.lossFold} before folding`,
-    'Decide earlier. Fold before you put chips in, or keep going with hands worth the pot.', -x.foldNet);
-  if (st.foldCbetOpp >= 5 && st.foldCbet / st.foldCbetOpp >= 0.6) add('weakness', 'Folds to c-bets', `${st.foldCbet}/${st.foldCbetOpp}`,
-    'Call or raise some flop bets with a pair or a draw. Players bet the flop because you fold.', 40);
-  if (st.foldCbetOpp >= 5 && st.foldCbet / st.foldCbetOpp <= 0.25) add('strength', 'Stands up to c-bets', `Folded ${st.foldCbet}/${st.foldCbetOpp}`,
-    'Keep defending against flop bets, and raise your strong hands.', 30);
-  if (st.cbetOpp >= 5 && st.cbet / st.cbetOpp >= 0.7) add('strength', 'Follows through', `C-bet ${st.cbet}/${st.cbetOpp}`,
-    'Keep betting the flop after you raise. Check some strong hands so the bet does not give your hand away.', 30);
-  if (st.threeBetOpp >= 5 && st.threeBet === 0) add('weakness', 'Never re-raises', `3-bet 0/${st.threeBetOpp}`,
-    'Re-raise your best hands before the flop (big pairs, AK). It builds the pot while you are ahead.', 25);
-  if (s.logged >= 10 && x.pfr < 5) add('weakness', 'Rarely raises pre-flop', `PFR ${s.pfr}/${s.logged}`,
-    'Raise good hands instead of calling. A raise thins the field and takes control of the hand.', 24);
-  if (st.bbDefendOpp >= 5 && st.bbDefend / st.bbDefendOpp >= 0.8) add('strength', 'Defends the BB', `${st.bbDefend}/${st.bbDefendOpp}`,
-    'Keep defending: the BB already has chips in, so a call costs less.', 15);
-  // up to 2 strengths and 2 weaknesses, so every player sees both sides when the data has them
-  const by = (k: Note['kind']) => out.filter((n) => n.kind === k).sort((a, b) => b.w - a.w);
-  const pick = [...by('strength').slice(0, 2), ...by('weakness').slice(0, 2)];
-  const rest = out.filter((n) => !pick.includes(n)).sort((a, b) => b.w - a.w);
-  return [...pick, ...rest].slice(0, 4).sort((a, b) => (a.kind === b.kind ? b.w - a.w : a.kind === 'strength' ? -1 : 1));
-}
-
 /** The award list. Each award goes to the best player in its category, but only once that player clears
     the minimum, so a thin sample never hands out an award. Ties share it. */
 export const AWARD_LIST: { title: string; best: string; min: string }[] = [
@@ -502,7 +463,7 @@ export function awardsFor(ps: TrialPlayer[], big: TrialModel['biggest'][number] 
     Strengths, weaknesses, seats, cards shown and chip sources stay in the player's locked box. */
 export function publicPlayer(p: TrialPlayer): TrialPlayer {
   return {
-    ...p, luck: p.luckPub, notes: [], shown: [], mine: [], range: {}, known: 0, unknown: 0, advice: [], logs: [], byPos: {}, byPosN: {}, sdNet: 0, foldNet: 0, locked: true,
+    ...p, luck: p.luckPub, shown: [], mine: [], range: {}, known: 0, unknown: 0, advice: [], logs: [], byPos: {}, byPosN: {}, sdNet: 0, foldNet: 0, locked: true,
     s: {
       ...p.s, history: [],
       flow: { winFold: 0, winShowdown: 0, winOther: 0, lossFold: 0, lossShowdown: 0, lossOther: 0 },

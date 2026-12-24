@@ -6,3 +6,4 @@ reports/
 trial/
 public/report-template.html
 Ship.exe
+tsconfig.tsbuildinfo

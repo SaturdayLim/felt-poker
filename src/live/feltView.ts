@@ -53,7 +53,7 @@ export function pubFelt(pub: PubSnapshot, h: PubHand): FeltHand {
   return {
     n: h.n, live: false, players: seats(pub, h.dealt), dealt: h.dealt, button: h.view.button,
     steps: feltSteps(viewActions(h.view), { board: h.board.length, show: Object.keys(shown).length > 0, win: true }),
-    start: {}, board: h.board, shown, pays: h.winners.filter((w) => w.amount > 0).map((w) => ({ id: w.name, amount: w.amount })),
+    start: {}, board: h.board, runs: h.view.runs, shown, pays: h.winners.filter((w) => w.amount > 0).map((w) => ({ id: w.name, amount: w.amount })),
     toActEnd: null, bb: pub.game.bb, showdown: h.view.streets.some((s) => s.key === 'showdown' && s.label === 'Showdown'), winners: [...new Set(h.winners.map((w) => w.name))],
   };
 }
@@ -71,7 +71,7 @@ export function nowFelt(pub: PubSnapshot, now: NowSnapshot): FeltHand {
   return {
     n: now.n, live: true, players: seats(pub), dealt: now.view.dealt, button: now.view.button ?? pub.button,
     steps: feltSteps(actions, { board: now.board.length, show: Object.keys(shown).length > 0, win: false }),
-    start, board: now.board, shown, pays: [], toActEnd: now.ended ? null : now.toAct, bb: pub.game.bb, showdown: true, winners: [],
+    start, board: now.board, runs: now.view.runs, shown, pays: [], toActEnd: now.ended ? null : now.toAct, bb: pub.game.bb, showdown: true, winners: [],
   };
 }
 

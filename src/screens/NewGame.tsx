@@ -134,7 +134,7 @@ export default function NewGame({ type }: { type: GameType }) {
       </div>
 
       <div className="sat-bottombar sat-glass-2">
-        <button className="sat-btn sat-btn--primary sat-btn--lg" onClick={start} aria-disabled={!valid || !enough}>
+        <button className="sat-btn sat-btn--primary sat-btn--lg" onClick={start} aria-disabled={!valid || !enough} data-why={!enough ? 'A game needs at least 2 players. Pick or add them above.' : 'An amount above is empty or not a number. The blinds, the buy-in and the multiplier need numbers, for example 200.'}>
           {enough ? `Start ${type === 'cash' ? 'game' : 'tournament'} with ${sel.length} players` : `Pick ${2 - sel.length} more player${sel.length === 1 ? '' : 's'}`}
         </button>
       </div>

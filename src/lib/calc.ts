@@ -1,5 +1,5 @@
 import type { Game, ID, PlayerStatus, Transfer } from '../types';
-import type { Figure } from './format';
+import { idleSpans, type Figure } from './format';
 import { uid } from './ids';
 import { bestHand } from './cards';
 import { wentToShowdown } from './hand';
@@ -12,8 +12,11 @@ export function playerStatus(g: Game, pid: ID): PlayerStatus {
   return s;
 }
 
-/** Milliseconds a player spent playing. Time away from the table (amber) does not count. */
+/** Milliseconds a player spent playing. Time away from the table (amber) does not count, nor does the time between the
+    last event of the game and a late close (the same clock as `runningMs`). */
 export function timePlayed(g: Game, pid: ID, now = Date.now()): number {
+  const idle = idleSpans(g);
+  const played = (from: number, to: number) => to - from - idle.reduce((a, s) => a + Math.max(0, Math.min(s.to, to) - Math.max(s.from, from)), 0);
   let total = 0;
   let since: number | null = null;
   for (const e of g.statusEvents) {
@@ -21,11 +24,11 @@ export function timePlayed(g: Game, pid: ID, now = Date.now()): number {
     if (e.status === 'playing') {
       if (since === null) since = e.at;
     } else if (since !== null) {
-      total += e.at - since;
+      total += played(since, e.at);
       since = null;
     }
   }
-  if (since !== null) total += (g.endedAt ?? now) - since;
+  if (since !== null) total += played(since, g.endedAt ?? now);
   return total;
 }
 
@@ -208,18 +211,29 @@ export function suggestTransfers(balances: { playerId: ID; balance: number }[]):
   return out;
 }
 
-/** Rebuild transfers, keeping resolved state for identical transfers. */
+/** Money that no payment covers: what the winners are owed minus what the losers owe. Not 0 when a game closed with a
+    count that differs from the buy-ins, when an expense has no payer, or when the payouts differ from the prize pool.
+    Rounding (a share of 33.33) never counts. */
+export function settleGap(g: Game): number {
+  const gap = round2(gameResults(g).reduce((a, r) => a + r.balance, 0));
+  return Math.abs(gap) > 0.01 * g.playerIds.length + 0.001 ? gap : 0;
+}
+
+/** Rebuild the payments. A payment marked paid is money that changed hands, so it stays, and only the rest is worked out
+    again: a later expense or a corrected count never asks a player to pay the same money twice. A player who then paid
+    too much gets the difference back. */
 export function rebuildTransfers(g: Game): Transfer[] {
-  const fresh = suggestTransfers(gameResults(g));
-  const prev = [...g.transfers];
-  return fresh.map((t) => {
+  const paid = g.transfers.filter((t) => t.resolved);
+  const prev = g.transfers.filter((t) => !t.resolved);
+  const left = gameResults(g).map((r) => ({
+    playerId: r.playerId,
+    balance: round2(r.balance + paid.reduce((a, t) => a + (t.from === r.playerId ? t.amount : 0) - (t.to === r.playerId ? t.amount : 0), 0)),
+  }));
+  const open = suggestTransfers(left).map((t) => {
     const i = prev.findIndex((p) => p.from === t.from && p.to === t.to && Math.abs(p.amount - t.amount) < 0.005);
-    if (i >= 0) {
-      const keep = prev.splice(i, 1)[0];
-      return { ...keep };
-    }
-    return { ...t, id: uid(), resolved: false };
+    return i >= 0 ? { ...prev.splice(i, 1)[0] } : { ...t, id: uid(), resolved: false };
   });
+  return [...paid.map((t) => ({ ...t })), ...open];
 }
 
 export function openTransfers(g: Game) {

@@ -148,7 +148,7 @@ button, a, [role="button"] { -webkit-tap-highlight-color: transparent; }
 .sat-switch::after { box-shadow: var(--felt-elev-1); }
 dialog.sat-sheet, .sat-tip-body, .felt-toast { box-shadow: var(--felt-elev-3); }
 .felt-fab.felt-fab { --felt-fab-bg: var(--felt-coral); color: var(--felt-on-coral); }
-.felt-keypad .felt-keypad-ok.is-ready:not(:disabled), .felt-keypad .felt-keypad-err-acts .is-primary, .felt-rec-dock .sat-btn--primary { background: var(--felt-coral); color: var(--felt-on-coral); border-color: transparent; }
+.felt-keypad .felt-keypad-ok.is-ready:not([aria-disabled="true"]), .felt-keypad .felt-keypad-err-acts .is-primary, .felt-rec-dock .sat-btn--primary { background: var(--felt-coral); color: var(--felt-on-coral); border-color: transparent; }
 .felt-acts .felt-box.is-next { border-color: var(--felt-coral); }
 
 @supports (corner-shape: squircle) {
@@ -389,7 +389,7 @@ html[data-calm] .felt-skel { animation: none; }
   display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; font-weight: 600; }
 .felt-picker button .r { font-size: 13.5px; letter-spacing: -0.03em; }
 .felt-picker button .s { font-size: 11px; margin-top: 2px; font-family: system-ui, sans-serif; }
-.felt-picker button:disabled { opacity: 0.18; }
+.felt-picker button[aria-disabled="true"] { opacity: 0.18; }
 /* Settings, Cards: the live board. A new suit colour wipes left to right across the row; a holographic band runs on
    the wipe edge, over the text and the card face. Browsers without @property show the new colour at the end. */
 @property --felt-wp { syntax: '<percentage>'; inherits: true; initial-value: 130%; }
@@ -416,6 +416,8 @@ html[data-calm] .felt-skel { animation: none; }
 .felt-seats .felt-table { position: absolute; inset: 14% 12%; border-radius: 999px; background: var(--sat-accent-soft); border: 1px solid var(--sat-accent); }
 .felt-seats .felt-seat { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 3px; width: 76px; text-align: center; }
 .felt-seats .felt-seat span:last-child { font-size: var(--sat-fs-small); font-weight: 600; max-width: 76px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* the button sits on the edge of seat 1, so the name of that player keeps its place */
+.felt-seats .felt-seat .felt-dealer { position: absolute; top: 2px; right: 2px; }
 .felt-seats .felt-avatar { background: var(--sat-solid-2); }
 .felt-dealer { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: #FBFCFC; color: #10201F;
   font: 600 10px/1 var(--sat-font-ui); border: 1px solid rgba(16,32,31,0.3); flex: none; }
@@ -622,7 +624,7 @@ fieldset.felt-setup:disabled { opacity: 0.5; }
 .felt-keypad-quick small { font-size: var(--sat-fs-caption); font-weight: 500; color: var(--sat-muted); }
 .felt-keypad .felt-keypad-dark { min-height: 44px; padding: 0 10px; gap: 4px; flex-direction: row; font-size: var(--sat-fs-caption); color: var(--sat-muted);
   border: 1px solid var(--sat-line-strong); border-radius: var(--sat-radius-pill); }
-.felt-keypad button:disabled { opacity: 0.35; }
+.felt-keypad button[aria-disabled="true"] { opacity: 0.35; }
 .felt-keypad-amount.is-off .felt-keypad-field { opacity: 0.5; }
 .felt-keypad .felt-keypad-dark[aria-pressed="true"] { color: var(--sat-accent-text); border-color: var(--sat-accent); background: var(--sat-accent-soft); }
 .felt-keypad-min { font-size: var(--sat-fs-small); font-weight: 500; color: var(--sat-muted); }
@@ -640,7 +642,7 @@ fieldset.felt-setup:disabled { opacity: 0.5; }
 .felt-keypad-label { font-size: var(--sat-fs-caption); font-weight: 600; }
 .felt-keypad-val { flex: 1; font-size: 1.25rem; font-weight: 600; text-align: right; }
 .felt-keypad .felt-keypad-bs { width: 48px; min-height: 40px; color: var(--sat-text); background: transparent; }
-.felt-keypad .felt-keypad-bs:disabled { opacity: 0.3; }
+.felt-keypad .felt-keypad-bs[aria-disabled="true"] { opacity: 0.3; }
 .felt-keypad .felt-keypad-ok { background: var(--sat-glass); color: var(--sat-text); border: 1px solid var(--sat-line-strong); }
 .felt-keypad .felt-keypad-ok[aria-disabled="true"] { opacity: 0.4; }
 .felt-keypad-digits { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
@@ -737,6 +739,7 @@ fieldset.felt-review { border: 0; padding: 0; margin: 0; min-inline-size: 0; }
 .felt-suit-row .felt-row-title { font-size: .9375rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .felt-suit-hex { width: 90px; min-height: 40px; padding: 0 6px; font-size: 16px; } /* 16 px: iPhone zooms into any smaller field */
 .felt-suit-drop { position: relative; flex: none; width: 32px; height: 44px; display: grid; place-items: center; color: var(--sat-text); cursor: pointer; }
+.felt-suit-drop[aria-disabled="true"] input { pointer-events: none; }
 .felt-suit-drop input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: 0; padding: 0; }
 .felt-look-toggle { display: inline-flex; align-items: center; gap: var(--sat-space-2); min-height: 44px; cursor: pointer; }
 .felt-look-switch { position: relative; width: 52px; height: 30px; flex: none; padding: 0; border-radius: 15px; border: 1px solid var(--sat-line-strong); background: var(--sat-surface-2, rgba(127,127,127,.12)); cursor: pointer; }

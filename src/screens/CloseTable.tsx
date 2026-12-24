@@ -3,7 +3,7 @@ import { PlayerName } from '../components/players';
 import { useGame, useStore, usePlayerName, suggestPayouts } from '../store';
 import { back, backTo, go } from '../router';
 import { Avatar, Caption, Delta, Empty, Header, Help, Icon, Sheet, num, toast, withUndo } from '../components/ui';
-import { gameFigure, gameResults, payoutDiscrepancy, playerStatus, round2, tournamentPlace, totalPotMoney } from '../lib/calc';
+import { chipDiscrepancy, gameFigure, gameResults, payoutDiscrepancy, playerStatus, round2, settleGap, tournamentPlace, totalPotMoney } from '../lib/calc';
 import { figureDelta, gameTitle, runningLabel, money, units } from '../lib/format';
 import { uid } from '../lib/ids';
 import type { Expense, Game, ID } from '../types';
@@ -132,6 +132,7 @@ export default function CloseTable({ gameId, view = 'results' }: { gameId: strin
               <h2 className="sat-h2">Payments</h2>
               {open.length > 1 && <button className="sat-btn sat-btn--sm" onClick={() => open.forEach((t) => st.setTransferResolved(g.id, t.id, true))}><Icon name="check" /> Mark all paid</button>}
             </div>
+            <SettleGap g={g} />
             {g.transfers.length === 0 && <Empty title="Nobody owes anything" />}
             {payers.map((p) => {
               const ts = g.transfers.filter((t) => t.from === p);
@@ -176,6 +177,24 @@ export default function CloseTable({ gameId, view = 'results' }: { gameId: strin
   );
 }
 
+/** The payments cannot cover everything: says how much is left over, and why. Nightcap never decides who pays it. */
+function SettleGap({ g }: { g: Game }) {
+  const left = settleGap(g);
+  if (!left) return null;
+  const chips = g.type === 'cash' ? round2(chipDiscrepancy(g)) : 0;
+  const unpaid = round2(g.expenses.filter((e) => !e.paidBy && e.splitAmong.length).reduce((a, e) => a + e.amount, 0));
+  const pool = g.type === 'tournament' ? payoutDiscrepancy(g) : 0;
+  return (
+    <div className="sat-flat sat-card sat-stack" style={gap(1)} role="note">
+      <b className="felt-warn-text">{money(Math.abs(left), g.currency)} {left > 0 ? 'has no payer' : 'has no receiver'}</b>
+      {chips !== 0 && <span className="sat-small">The final counts are {units(Math.abs(chips))} chips {chips > 0 ? 'over' : 'under'} the buy-ins.</span>}
+      {unpaid > 0 && <span className="sat-small">Expenses of {money(unpaid, g.currency)} have no payer. Open Expenses and pick who paid.</span>}
+      {pool !== 0 && <span className="sat-small">The payouts are {money(Math.abs(pool), g.currency)} {pool > 0 ? 'over' : 'under'} the prize pool.</span>}
+      <span className="sat-small sat-muted">The payments below leave this amount out. Agree at the table who takes it.</span>
+    </div>
+  );
+}
+
 function ExpenseSheet({ g, expense, onClose, onSave, onDelete }: {
   g: Game; expense: Expense | null; onClose: () => void; onSave: (e: Expense) => void; onDelete: (id: ID) => void;
 }) {
@@ -208,8 +227,8 @@ function ExpenseSheet({ g, expense, onClose, onSave, onDelete }: {
         </div>
         {a !== null && split.length > 0 && <p className="sat-small sat-muted">Each share = <span className="sat-num">{money(round2(a / split.length), g.currency)}</span></p>}
       </div>
-      <button className="sat-btn sat-btn--primary sat-btn--lg sat-btn--block" aria-disabled={bad}
-        onClick={() => { if (bad) { toast('Enter an amount and pick who shares it.'); return; } onSave({ id: expense?.id ?? uid(), label: label.trim() || 'Expense', amount: a!, paidBy, splitAmong: split }); onClose(); }}>Save expense</button>
+      <button className="sat-btn sat-btn--primary sat-btn--lg sat-btn--block" aria-disabled={bad} data-why={a === null || a <= 0 ? 'Type the amount with numbers only, for example 54.' : 'Pick at least one player to share it.'}
+        onClick={() => { if (bad) return; onSave({ id: expense?.id ?? uid(), label: label.trim() || 'Expense', amount: a!, paidBy, splitAmong: split }); onClose(); }}>Save expense</button>
       {expense && (
         <button className="sat-btn sat-btn--ghost sat-btn--block" style={{ color: 'var(--sat-neg)' }} onClick={() => { withUndo('Expense removed.', () => onDelete(expense.id)); onClose(); }}>
           <Icon name="trash" /> Remove expense
@@ -266,9 +285,9 @@ function TournamentFinish({ g }: { g: Game }) {
       </div>
       <div className="sat-split">
         <div className="sat-cluster" style={gap(2)}>
-          <button className="sat-btn sat-iconbtn" aria-disabled={paidPlaces <= 1} onClick={() => paidPlaces > 1 && setPaidPlaces(paidPlaces - 1)} aria-label="Pay one place fewer">−</button>
+          <button className="sat-btn sat-iconbtn" aria-disabled={paidPlaces <= 1} data-why="At least one place is paid." onClick={() => paidPlaces > 1 && setPaidPlaces(paidPlaces - 1)} aria-label="Pay one place fewer">−</button>
           <span className="sat-small sat-num">{paidPlaces} paid</span>
-          <button className="sat-btn sat-iconbtn" aria-disabled={paidPlaces >= g.playerIds.length} onClick={() => paidPlaces < g.playerIds.length && setPaidPlaces(paidPlaces + 1)} aria-label="Pay one more place">+</button>
+          <button className="sat-btn sat-iconbtn" aria-disabled={paidPlaces >= g.playerIds.length} data-why="Every player already has a paid place." onClick={() => paidPlaces < g.playerIds.length && setPaidPlaces(paidPlaces + 1)} aria-label="Pay one more place">+</button>
           <button className="sat-btn sat-btn--ghost sat-btn--sm" onClick={() => commit((x) => { x.tournament!.payouts = suggestPayouts(x); x.tournament!.customPayouts = false; })}>Reset</button>
         </div>
         <span className={`sat-small ${disc === 0 ? 'felt-up' : ''}`} style={disc === 0 ? undefined : { color: 'var(--sat-warn)' }}>{disc === 0 ? 'Total = prize pool' : `Total is ${money(disc, g.currency, { sign: true })} v pool`}</span>

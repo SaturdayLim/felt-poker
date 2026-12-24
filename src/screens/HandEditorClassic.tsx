@@ -364,8 +364,8 @@ export default function HandEditorClassic({ gameId, handId }: { gameId: string; 
       </div>
 
       <div className="sat-bottombar sat-glass-2">
-        {!existing && <button className="sat-btn sat-btn--lg" aria-disabled={!valid} onClick={() => save(true)}>Save, next hand</button>}
-        <button className="sat-btn sat-btn--primary sat-btn--lg" aria-disabled={!valid} onClick={() => save(false)}>{existing ? 'Save changes' : 'Save hand'}</button>
+        {!existing && <button className="sat-btn sat-btn--lg" aria-disabled={!valid} data-why="A pot has no winner yet. Pick who won each pot." onClick={() => save(true)}>Save, next hand</button>}
+        <button className="sat-btn sat-btn--primary sat-btn--lg" aria-disabled={!valid} data-why="A pot has no winner yet. Pick who won each pot." onClick={() => save(false)}>{existing ? 'Save changes' : 'Save hand'}</button>
       </div>
 
       {allInSheet && (
@@ -489,7 +489,7 @@ function AllInSheet({ g, players, name, onClose, onBuild }: {
           ))}
         </div>
       )}
-      <button className="sat-btn sat-btn--primary sat-btn--lg sat-btn--block" aria-disabled={!pots.length} onClick={() => pots.length && onBuild(pots)}>
+      <button className="sat-btn sat-btn--primary sat-btn--lg sat-btn--block" aria-disabled={!pots.length} data-why="Type what each player put in first." onClick={() => pots.length && onBuild(pots)}>
         {pots.length > 1 ? `Use ${pots.length} pots` : 'Use this pot'}
       </button>
       {g.sb > 1 && <p className="sat-small sat-muted">Shares round to the SB ({g.sb}).</p>}

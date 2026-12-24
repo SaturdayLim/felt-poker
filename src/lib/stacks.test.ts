@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Game, Hand } from '../types';
-import { bustedAfterSave, bustedPlayers, estimateStacks, isRangeStack, needsCount, rebuyDefault, rebuyOffered, roomFrom, shoveAt, stackBounds, type StackEstimate } from './stacks';
+import { againstPar, bustedAfterSave, bustedPlayers, estimateStacks, isRangeStack, needsCount, rebuyDefault, rebuyOffered, roomFrom, shoveAt, stackBounds, type StackEstimate } from './stacks';
 
 const bustHand = (bWins = 400): Hand => ({
   id: 'h1', n: 1, at: 10, endedAt: 20, pot: 400, winners: [{ playerId: 'B', amount: bWins }], board: [], shown: [],
@@ -21,6 +21,14 @@ describe('bust and rebuy', () => {
     const g = game();
     expect(estimateStacks(g).stack).toMatchObject({ A: 0, B: 400, C: 200 });
     expect(bustedPlayers(g, g.hands[0])).toEqual(['A']);
+  });
+  it('a rebuy between two hands never reads as chips won', () => {
+    const g = game();
+    const buyIns = [...g.buyIns, { id: 'r', playerId: 'A', amount: 200, at: 30 }];
+    const two = game({ buyIns, hands: [g.hands[0], { ...g.hands[0], id: 'h2', n: 2, at: 40, endedAt: 50 }] });
+    // after hand 1 player A is down one buy-in, before and after the rebuy
+    expect(againstPar(estimateStacks(g), 'A')).toBe(-200);
+    expect(againstPar(estimateStacks(two, 2), 'A')).toBe(-200);
   });
   it('ignores tournaments, ranges and clocked-out players', () => {
     const t = game({ type: 'tournament' });

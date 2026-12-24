@@ -69,7 +69,7 @@ export function NameEntry({ onPick, placeholder = 'Player name (e.g. Dani)' }: {
       <div className="sat-cluster" style={{ ['--sat-gap' as string]: 'var(--sat-space-2)', flexWrap: 'nowrap' }}>
         <input className="sat-input" aria-label="Player name" aria-invalid={!!close} placeholder={placeholder} value={v} autoCapitalize="words" autoComplete="off" autoCorrect="off" spellCheck={false}
           onChange={(e) => setV(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); enter(); } }} enterKeyHint="done" />
-        <button className="sat-btn sat-iconbtn" onClick={enter} aria-disabled={!v.trim() || (!exact && !!close)} aria-label={exact ? `Add ${exact.name}` : 'Add new player'}><Icon name="plus" /></button>
+        <button className="sat-btn sat-iconbtn" onClick={enter} aria-disabled={!v.trim() || (!exact && !!close)} data-why={close ? `${close.name} is saved. Pick one of the two buttons below.` : 'Type a player name first.'} aria-label={exact ? `Add ${exact.name}` : 'Add new player'}><Icon name="plus" /></button>
       </div>
       {close && !exact && (
         <div className="sat-stack sat-small" role="alert" style={{ ['--sat-gap' as string]: 'var(--sat-space-2)' }}>
@@ -114,7 +114,7 @@ export function SeatPicker({ inGame, onPick }: { inGame: ID[]; onPick: (p: Playe
       <div className="sat-cluster" style={{ ['--sat-gap' as string]: 'var(--sat-space-2)', flexWrap: 'nowrap' }}>
         <input className="sat-input" aria-label="New player name" aria-invalid={!!flag} placeholder="New player name" value={v} autoCapitalize="words" autoComplete="off" autoCorrect="off" spellCheck={false}
           onChange={(e) => setV(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addNew(); } }} enterKeyHint="done" />
-        <button type="button" className="sat-btn sat-iconbtn" onClick={addNew} aria-disabled={!typed || !!same} aria-label={typed ? `Add ${typed}` : 'Add new player'}><Icon name="plus" /></button>
+        <button type="button" className="sat-btn sat-iconbtn" onClick={addNew} aria-disabled={!typed || !!same} data-why={flag || 'Type a player name first.'} aria-label={typed ? `Add ${typed}` : 'Add new player'}><Icon name="plus" /></button>
       </div>
       {flag && <span className="sat-error" role="alert">{flag}</span>}
     </div>

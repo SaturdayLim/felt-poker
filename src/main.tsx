@@ -18,6 +18,7 @@ import './css/report.css';
 import './css/settings.css';
 import './css/splash.css';
 import './css/tablefelt.css';
+import './css/learn.css';
 import { installMotion, installPresses } from './lib/motion';
 
 installMotion();

@@ -838,26 +838,29 @@ const hasPopover = typeof HTMLElement !== 'undefined' && 'showPopover' in HTMLEl
 
 /** `trigger`: draw the button with this content and `className` instead of the i circle (a grade tag in the report).
     `label` is then its accessible name. Hover (mouse) and tap open it the same way. */
-export function Info({ title, children, trigger, className, label }: { title?: string; children: ReactNode; trigger?: ReactNode; className?: string; label?: string }) {
+/** `anchor`: no button of its own. The tip opens at once beside that element (a greyed control, see WhyHost), and `onShut` runs once it has gone. */
+export function Info({ title, children, trigger, className, label, anchor, onShut }: { title?: string; children: ReactNode; trigger?: ReactNode; className?: string; label?: string; anchor?: Element; onShut?: () => void }) {
   const wrap = useRef<HTMLSpanElement>(null);
   const body = useRef<HTMLSpanElement | null>(null);
-  const [open, setOpen] = useState(false);
+  const at = () => anchor ?? wrap.current;
+  const [open, setOpen] = useState(!!anchor);
   const [hover, setHover] = useState(false);
   const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
   const show = open || hover;
   // the tip stays mounted a moment after closing, so it can fade
   const [mounted, setMounted] = useState(false);
   const place = () => {
-    const btn = wrap.current?.getBoundingClientRect();
+    const btn = at()?.getBoundingClientRect();
     const b = body.current?.getBoundingClientRect();
     if (!btn || !b) return;
+    if (anchor && !anchor.isConnected) { setOpen(false); return; }
     const vw = document.documentElement.clientWidth, vh = window.innerHeight;
     if (btn.bottom < 0 || btn.top > vh) { setOpen(false); setHover(false); return; }
     const left = Math.max(8, Math.min(btn.left + btn.width / 2 - b.width / 2, vw - 8 - b.width));
     const below = btn.bottom + 8;
     const top = below + b.height > vh - 8 && btn.top - 8 - b.height > 8 ? btn.top - 8 - b.height : below;
     // an open sheet covers the page. A popover goes above it; without popover the tip sits inside the sheet.
-    const host = hasPopover ? null : wrap.current?.closest('dialog')?.getBoundingClientRect();
+    const host = hasPopover ? null : at()?.closest('dialog')?.getBoundingClientRect();
     setPos(host ? { top: top - host.top, left: left - host.left } : { top, left });
   };
   useLayoutEffect(() => {
@@ -882,7 +885,7 @@ export function Info({ title, children, trigger, className, label }: { title?: s
   useLayoutEffect(() => {
     if (!show || !mounted) return;
     place();
-    const el = body.current, btn = wrap.current?.getBoundingClientRect();
+    const el = body.current, btn = at()?.getBoundingClientRect();
     if (!el?.animate || !btn || calm()) return;
     const b = el.getBoundingClientRect();
     el.style.transformOrigin = `${btn.left + btn.width / 2 - b.left}px ${btn.top < b.top ? 0 : b.height}px`;
@@ -894,11 +897,15 @@ export function Info({ title, children, trigger, className, label }: { title?: s
     // capture-phase pointerdown on window: no handler can stop it. The tap goes on and presses what is under it.
     const onDown = (e: PointerEvent) => {
       const t = e.target as Node;
-      if (wrap.current?.contains(t) || body.current?.contains(t)) return;
+      if (at()?.contains(t) || body.current?.contains(t)) return;
       shut();
     };
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') shut(); };
     const onScroll = () => place();
+    // the reason a control is off goes as soon as the user acts on it: typing, or a press on the control once it is on
+    const onAct = (e: Event) => { if (anchor && (e.type === 'input' || (anchor.contains(e.target as Node) && anchor.getAttribute('aria-disabled') !== 'true'))) shut(); };
+    document.addEventListener('input', onAct, true);
+    document.addEventListener('click', onAct, true);
     // a sheet that opens (the page gets felt-sheet-open) and a route change take the tip away
     window.addEventListener('felt-sheet-open', shut);
     window.addEventListener('pointerdown', onDown, true);
@@ -908,6 +915,8 @@ export function Info({ title, children, trigger, className, label }: { title?: s
     window.addEventListener('scroll', onScroll, true);
     return () => {
       window.removeEventListener('felt-sheet-open', shut);
+      document.removeEventListener('input', onAct, true);
+      document.removeEventListener('click', onAct, true);
       window.removeEventListener('pointerdown', onDown, true);
       window.removeEventListener('hashchange', shut);
       window.removeEventListener('popstate', shut);
@@ -915,6 +924,13 @@ export function Info({ title, children, trigger, className, label }: { title?: s
       window.removeEventListener('scroll', onScroll, true);
     };
   }, [show]);
+  const shown = useRef(false);
+  useEffect(() => { if (mounted) shown.current = true; else if (shown.current && !show) onShut?.(); }, [mounted, show]);
+  const tip = mounted && createPortal(
+    <span ref={(e) => { body.current = e; if (e && hasPopover && !e.matches(':popover-open')) e.showPopover(); }} {...(hasPopover ? { popover: 'manual' } : {})} className="sat-tip-body felt-tip-float" role={anchor ? 'status' : 'tooltip'} style={pos ? { top: pos.top, left: pos.left } : { visibility: 'hidden', top: 0, left: 0 }}>{children}</span>,
+    (hasPopover ? null : at()?.closest('dialog')) ?? document.body,
+  );
+  if (anchor) return <>{tip}</>;
   return (
     <span ref={wrap} className={`sat-tip ${open ? 'is-open' : ''}`} onPointerEnter={(e) => { if (e.pointerType === 'mouse') setHover(true); }} onPointerLeave={(e) => { if (e.pointerType === 'mouse') setHover(false); }}>
       <button type="button" className={trigger ? className : 'sat-tip-btn'} aria-expanded={open} aria-label={label ?? (title ? `About ${title.toLowerCase()}` : 'More information')}
@@ -922,12 +938,31 @@ export function Info({ title, children, trigger, className, label }: { title?: s
         {/* drawn, not typed: a letter i leans and sits right of centre in its circle */}
         {trigger ?? <svg viewBox="0 0 10 10" width="10" height="10" aria-hidden="true"><circle cx="5" cy="2.3" r="0.95" fill="currentColor" /><path d="M5 4.5v3.6" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" fill="none" /></svg>}
       </button>
-      {mounted && createPortal(
-        <span ref={(e) => { body.current = e; if (e && hasPopover && !e.matches(':popover-open')) e.showPopover(); }} {...(hasPopover ? { popover: 'manual' } : {})} className="sat-tip-body felt-tip-float" role="tooltip" style={pos ? { top: pos.top, left: pos.left } : { visibility: 'hidden', top: 0, left: 0 }}>{children}</span>,
-        (hasPopover ? null : wrap.current?.closest('dialog')) ?? document.body,
-      )}
+      {tip}
     </span>
   );
+}
+
+/** Greyed controls explain themselves (docs/DESIGN-PRINCIPLES.md). A control that is off carries `aria-disabled="true"` and
+    `data-why`: the reason, and what turns it on. A tap opens that text as an info tip and never reaches the control. Mounted
+    once, in App. Never use the HTML `disabled` attribute for this: it swallows the tap. */
+export function WhyHost() {
+  const [on, setOn] = useState<{ el: Element; text: string; n: number } | null>(null);
+  const cur = useRef(on);
+  cur.current = on;
+  useEffect(() => {
+    let n = 0;
+    const onClick = (e: MouseEvent) => {
+      const el = (e.target as Element | null)?.closest?.('[aria-disabled="true"][data-why]');
+      if (!el) return;
+      e.preventDefault();
+      e.stopPropagation();
+      setOn(cur.current?.el === el ? null : { el, text: el.getAttribute('data-why')!, n: ++n });
+    };
+    document.addEventListener('click', onClick, true);
+    return () => document.removeEventListener('click', onClick, true);
+  }, []);
+  return on && <Info key={on.n} anchor={on.el} onShut={() => setOn((x) => (x === on ? null : x))}>{on.text}</Info>;
 }
 
 /** Info tip with the shared help copy. Each array entry is its own line. A `{ sub }` entry belongs to the line
@@ -1066,7 +1101,7 @@ export function RankOrderSeg() {
 /** The card picker grid. `suits` overrides the saved row order (Settings passes the order of a suit drag in progress).
     With `live` (Settings, Cards), the board moves as the look changes: each card glides to its new place when the suit
     order or the rank order changes, and a new suit colour wipes across its row left to right with a holographic shimmer. */
-export function CardPickerGrid({ disabled, onPick, suits, live }: { disabled: (c: Card) => boolean; onPick: (c: Card) => void; suits?: CardLook['order']; live?: boolean }) {
+export function CardPickerGrid({ disabled, onPick, suits, live, why = 'This card is already used in this hand.' }: { disabled: (c: Card) => boolean; onPick: (c: Card) => void; suits?: CardLook['order']; live?: boolean; why?: string }) {
   const look = useCardLook();
   const [order] = useRankOrder();
   const rows = suits ?? look.order;
@@ -1113,9 +1148,9 @@ export function CardPickerGrid({ disabled, onPick, suits, live }: { disabled: (c
   return (
     <div ref={box} className={`felt-picker ${live ? 'is-live' : ''}`}>
       {rows.flatMap((su) => ranks.map((r, col) => {
-        const c = r + su, colour = lookColor(look, su);
+        const c = r + su, colour = lookColor(look, su), off = disabled(c);
         return (
-          <button key={c} disabled={disabled(c)} onClick={() => onPick(c)} aria-label={c} data-card={c} data-suit={su} data-col={col}>
+          <button key={c} aria-disabled={off} data-why={off ? why : undefined} onClick={() => { if (!off) onPick(c); }} aria-label={c} data-card={c} data-suit={su} data-col={col}>
             <span className="r" style={{ color: colour, ['--c' as string]: colour }}>{r === 'T' ? '10' : r}</span>
             <span className="s" style={{ color: colour, ['--c' as string]: colour }}>{SUIT_SYMBOL[su]}</span>
           </button>

@@ -1,6 +1,64 @@
 # Nightcap: progress
 
-## Latest (6 Dec 2026): 1.15.0
+## Latest (23 Dec 2026): 1.20.0, second review pass
+
+Branch `claude/project-thread-ovnkib` (pull request 3) holds 1.17.0 to 1.20.0 together. Merging it to main makes all of them live.
+- Viewers: `withoutOpenCount` (src/store.ts) hides the cash-outs of an open End game count from the live room and from the Table.
+- Money: `rebuildTransfers` keeps paid payments; `groupSettlement` (src/screens/Group.tsx) nets each currency on its own. Undo on a paid payment works the open ones out again when they cross. The leaderboard image follows the unit on screen.
+- Stack graph: `againstPar` (src/lib/stacks.ts). A rebuy between two hands was in the stack and not in the chips bought.
+- Table: `runBoards` (src/lib/felt.ts) and `.tf-runs` (tablefelt.css) show one row per run, for host and viewers.
+- Test: src/lib/fuzz.test.ts plays random hands (2 to 9 players, all minimum raise rules) and checks that no chip appears or vanishes.
+- Not checked: a real iPhone, two real phones on one live room.
+
+## Earlier (23 Dec 2026): 1.19.0, Learn
+
+Built on 1.18.0 (player reads), because the lessons teach the pre-flop grades corrected there.
+- Owner: "a tutorial, to teach new players (progressively) different available techniques and strategies".
+- Routes: `learn` (list), `learn/<lesson>`, `learn/practice/<drill>`, `learn/words`. A sub page with no tab bar: the four tabs stay as they are. Entry: a row at the end of Home, and a text line on Start, mirrored in the static copy in app/index.html.
+- Content: `src/learn/lessons.ts` (5 levels, 18 lessons), `words.ts`. No lesson is locked; the next one is the main action. Score = right at the first try, best kept, in localStorage `felt-learn`.
+- `src/learn/spots.ts` turns a question into the written log that `critiqueFor` reads. `lessons.test.ts` fails when a lesson grade and the critique grade differ. After a change in critique.ts, run it and change the lesson text.
+- `openFrom` (starting-hand chart) follows the critique (tested by seat). UTG raises 77 and up, A-Q and up, and suited broadways. For the edge of that range (`edgeOf`) a fold from UTG is graded green too. The practice deals skip hands where raise and fold are both fine.
+- Missed questions: localStorage `felt-learn-missed`, keyed by what the question asks (`spotKey`), so a changed question leaves the list. A repeat never changes a lesson score.
+- Player view: Learn to play sits under Flag a wrong update. `openLearn` keeps the game address for the tab (`felt-learn-from`), so Back returns to the game after a reload too.
+- `drills.ts`: random questions graded by the critique; close prices are dealt again.
+- Not checked: a real iPhone.
+
+## Earlier (23 Dec 2026): 1.18.0, player reads
+
+- Owner: "develop more robust insights from player play".
+- `src/report/reads.ts`: every read is a count of chances, never a chip result. All cutoffs sit in `tests()`. Certainty: `sureOf` (Wilson 95%): clear = 15+ chances and the whole range past the cutoff; early = 8+ chances and the range leaves out the solid rate.
+- `reads.test.ts` simulates a solid player: no false clear leak in 1,500 nights of 30, 80 or 200 hands, and a false early sign in about 1 of 10. An 80% range gave 4 of 10, so both rules use 95%.
+- Card reads come from `CritClose.d` (`Decision`, with `miss`), new in critique.ts.
+- Four pre-flop grades corrected in `decidePre` (the tutorial thread found the first three): any suited hand opened from the CO (now `steal`); all-in calls used the price alone (now simulated odds per hand and all-in size, `src/report/allin.ts`; the three all-in ranges are assumptions); UTG opens 77+ and suited broadways, as the commentary says; UTG with 4 players opens like the CO, with 5 like the HJ. `HandView.dealt` holds the players dealt in, because the log leaves out closing folds.
+- On the one real night with cards: 21 of 734 graded actions changed, 4 of them from red to green. Every read kept its verdict; the weak hands counts fell (44 to 29, 37 to 25, 33 to 17), also because close spots (`Decision.close`) no longer count for or against.
+- One read per topic. Card reads replace action reads only with 20+ graded chances over half of the hands.
+- Removed: `notesFor` and `TrialPlayer.notes` (chip-based strengths and weaknesses).
+- App: `src/report/readsApp.ts` pools games, grades one game at a time and keeps the result. UI: `src/components/reads.tsx`.
+- Reads are worked out on the page, so they never sit in the open part of a shared report.
+- The cutoffs are rules of thumb for a home table, not solver figures. Only one real night has cards entered. Not checked: a real phone.
+
+## Earlier (23 Dec 2026): 1.17.0, whole-app review
+
+On branch `claude/project-thread-ozrf9d`. Merging its pull request to main makes it live.
+- Money: `potsAndReturns` (src/lib/hand.ts) counts folded players when it returns unmatched chips. Saved hands keep their payouts. 66 hands in the trial backups: none affected.
+- Time: `runningMs`, `idleSpans` (src/lib/format.ts) and `timePlayed` (src/lib/calc.ts) leave out closed time.
+- Settle Up: `settleGap` (src/lib/calc.ts) and its note in CloseTable.tsx.
+- Greyed controls: `WhyHost` (src/components/ui.tsx) opens the text in `data-why` on a tap. Use `aria-disabled`, never `disabled`.
+- Live link: `database.rules.json` allows 24,000 characters for a player photo. **Publish it by hand** in the Firebase console (docs/FIREBASE-SETUP.md, section 4). Until then a photo over about 1 KB can be refused.
+- Removed: `birdsEye.tsx` with its CSS, and a stray rule in motion.css that broke the CSS around it in a build.
+- Dev server only: the live link row can keep the words Live link off while the link is on (React StrictMode). A production build shows the row correctly.
+- Not checked: a real iPhone, two real phones on one live room.
+
+## Earlier (8 Dec 2026): joint page presentation
+
+- Owner: review and refine the joint report presentation. Rendered on Potato Day test data at 390 px (dark) and changed scripts/trial-report.tsx, scripts/trial-report.css, src/lib/help.ts only. No figure logic changed.
+- Headline: "Folds ahead" and "Bluffs won" (were "Best hand folded" and "Bets behind that won", which wrapped their tips onto a second line); NA with "No folds to read" instead of "0, Of 0 folds to a bet".
+- Rows: "N of M right", None for empty rows, "Won N of the hands bet from behind", 7-2 aggression "7-2 NA, other 37%".
+- Hand list: sub line names the known seats ("Known: Bel, Nat") and shows one dot per graded call or fold, worst first. Action rows: 44 px, repeated odds figure removed.
+- Light theme, 320 and 430 px, and every card known: checked on 23 Dec 2026. Not checked: a real phone.
+- Design rule added to docs/DESIGN-PRINCIPLES.md: a greyed control or error icon explains itself on tap.
+
+## Earlier (6 Dec 2026): 1.15.0
 
 Owner's 10-item list, split across 5 sessions (Felt sidebar section) plus this one.
 - Item 4 (here): stack counts typed during an open hand were charged twice (Saturday cash, 5 Dec). `StackCount.inPot` from the open draft (`openHandPot`, src/lib/openHand.ts); `countBase` adds it back, older counts add wagers on streets closed before the count. Call logic and 7-2 bounty verified clean (1,229 actions, 87 pots, 11 bounty payments). Report: trial/count-investigation-2026-12-05.md (git-ignored). Open: a 10-chip Mike to Clar difference only the table can explain.
@@ -101,7 +159,7 @@ Owner's 10-item list, split across 5 sessions (Felt sidebar section) plus this o
 - Player view (src/screens/Join.tsx): Header icon tabs (Action book, Hands cards, Players person, Game Settings chip, Card Settings spade); Settings split into Game Settings (`Rules`) and Card Settings (`ViewerLookSettings`). Action tip = HELP.viewerAction. Code boxes: caret and selection hidden (styles.css `.felt-boxes-input`). Min raise and 7-2 tips show the selected option only (components/rules.tsx `MinRaiseTip`, `BountyWinTip`, `BountyHandTip`). Pot figure in the Hands rows no longer uses `.sat-num`.
 - NOT SEEN IN A BROWSER: every player-view change above. The synthetic test game was gone from the Browser pane storage, so only `npx tsc -b`, `npx vitest run` and `npm run build` were run (all pass).
 
-## Open (owner list of 13 Nov 2026, not built)
+## Owner list of 13 Nov 2026 (Card Settings, the Players table and the review: done by 23 Dec 2026)
 - Player view > Card Settings: make it the same as host Settings > Cards (card picker order, suit colours). Today it shows the viewer look settings only; check what is missing.
 - Player view > Players: redraw like a table seat (round photo or silhouette, name and stack under it), no action, no dealer button, no second bubble. Current standing chart (src/components/candle.tsx `StandingChart`): drop the Low and High words, put each number at the outer end of its wick. Check every other user of `StandingChart`.
 - Table, top half: put the hole cards above the heads? Recommendation: put the NAME and ACTION above the photo for top-half seats (outside the table, mirroring bottom seats), and keep the cards in front of the photo. Waiting for the owner.
@@ -251,7 +309,6 @@ Owner's 10-item list, split across 5 sessions (Felt sidebar section) plus this o
 - The user must publish database.rules.json again in the Firebase console, or report links fail (docs/FIREBASE-SETUP.md).
 - Not tested: real Firebase, second phone, camera scan on a device, predictive back on Android.
 - Skipped: sheets closing on Back, interruptible sheet animation, leaving the report template out for players (the host needs it offline).
-
 
 ## Done (29 Oct 2026, commit b292e3e on main, pushed)
 - 2-7 bounty: per-game rule (New Game and game settings), on for cash and off for tournaments by default, copied from the last game of the same type. Win conditions: Revealed, Winning, Best hand. Busted payers are exempt, short stacks pay what they have (`Bounty.short`).

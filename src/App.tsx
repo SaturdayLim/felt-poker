@@ -8,7 +8,7 @@ import { installTabSwipe } from './lib/tabSwipe';
 import { flushSync } from 'react-dom';
 import { bounceBack, calm } from './lib/motion';
 import { FEATURES } from './lib/features';
-import { SlidePane, ToastHost } from './components/ui';
+import { SlidePane, ToastHost, WhyHost } from './components/ui';
 import { PlayerHost } from './components/players';
 import { NavRail, NewGameFab, ThemeHost } from './components/navRail';
 import { SearchHost, type SearchPage } from './components/searchHost';
@@ -34,6 +34,7 @@ import { resumeSharing, watchGames } from './live/host';
 import { cleanReports } from './live/reportLink';
 import { WATCH } from './lib/watch';
 import Spectator from './screens/Spectator';
+import Learn from './screens/Learn';
 
 const NAV = [
   { path: '', label: 'Home', icon: 'home' },
@@ -183,6 +184,8 @@ export default function App() {
   else if (a === 'insights') screen = <Players view={b === 'standings' ? 'board' : 'stats'} pid={b === 'standings' ? undefined : b} />;
   else if (a === 'players') screen = <Players view={b === 'board' ? 'board' : b === 'stats' ? 'stats' : 'list'} pid={c} />;
   else if (a === 'group' && b) screen = <Group groupId={b} />;
+  // Learn opens with no Host or Player choice: a new player comes to it from the Start view
+  else if (a === 'learn') { screen = <Learn id={b} sub={c} />; nav = false; }
   else if (a === 'settings') screen = <Settings view={settingsView(b)} />;
   // each time Nightcap opens: Host or Player first; a link to a game skips it
   else if (!role) { screen = <Start onHost={() => pickRole('host')} onPlayer={() => pickRole('player')} />; nav = false; }
@@ -201,6 +204,7 @@ export default function App() {
       <PlayerHost />
       {role && <InstallPopup />}
       <ToastHost />
+      <WhyHost />
     </div>
   );
 }

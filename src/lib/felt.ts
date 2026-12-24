@@ -23,6 +23,8 @@ export interface FeltHand {
   /** Stacks before the hand, where they are known. */
   start: Record<string, number | undefined>;
   board: Card[];
+  /** The rest of the board ran more than once: the common cards, and the cards of each run. */
+  runs?: { common: Card[]; cards: Card[] }[];
   /** Cards shown at the table, by player. */
   shown: Record<string, Card[]>;
   /** Chips paid out at the win step. */
@@ -52,6 +54,17 @@ export function feltSteps(acts: FeltAction[], o: { board: number; show: boolean;
   if (o.show) out.push({ seg: 'end', k: 'show', to: 0, add: 0, allin: false });
   if (o.win) out.push({ seg: 'end', k: 'win', to: 0, add: 0, allin: false });
   return out;
+}
+
+/** The boards on the table once the runs part ways: one row per run, up to the street reached. Null = one board. */
+export function runBoards(h: Pick<FeltHand, 'runs' | 'live'>, boardCount: number): { common: number; cards: Card[] }[] | null {
+  const runs = h.runs;
+  if (!runs || runs.length < 2) return null;
+  const common = runs[0].common.length;
+  // a hand in play sends only the common cards as its board: its runs show as they are entered
+  const upTo = h.live ? 5 : boardCount;
+  if (h.live ? !runs.some((r) => r.cards.length) || boardCount < common : boardCount <= common) return null;
+  return runs.map((r) => ({ common, cards: [...r.common, ...r.cards].slice(0, upTo) }));
 }
 
 export interface FeltPot { amount: number; /** All-in players who can win this pot. Players who can still bet are in every pot. */ who: string[] }

@@ -4,22 +4,24 @@ import { useStore } from '../store';
 import { back, backTo, go } from '../router';
 import { Caption, Delta, Empty, Header, Help, Icon, Sheet, toast, withUndo } from '../components/ui';
 import { openTransfers, round2, suggestTransfers } from '../lib/calc';
-import { dateLabel, gameCaption, money, shortDate } from '../lib/format';
-import { leaderboard } from '../lib/stats';
+import { dateLabel, figureDelta, gameCaption, money, plural, shortDate } from '../lib/format';
+import { leaderboard, summaryFigure } from '../lib/stats';
 import { uid } from '../lib/ids';
 import type { Game, Group as G, ID } from '../types';
 
-/** Net every unpaid payment across the group's closed games into the fewest payments. */
+/** Net every unpaid payment across the group's closed games into the fewest payments. Each currency nets on its own:
+    a debt in one currency never cancels a debt in another. */
 export function groupSettlement(games: Game[]) {
-  const bal: Record<ID, number> = {};
-  let owed = 0;
+  const byCurrency = new Map<string, Record<ID, number>>();
   for (const g of games) for (const t of openTransfers(g)) {
+    const bal = byCurrency.get(g.currency) ?? {};
+    byCurrency.set(g.currency, bal);
     bal[t.from] = round2((bal[t.from] ?? 0) - t.amount);
     bal[t.to] = round2((bal[t.to] ?? 0) + t.amount);
-    owed = round2(owed + t.amount);
   }
-  const transfers = suggestTransfers(Object.entries(bal).map(([playerId, balance]) => ({ playerId, balance })));
-  return { transfers, owed, payments: games.reduce((a, g) => a + openTransfers(g).length, 0) };
+  const transfers = [...byCurrency].flatMap(([currency, bal]) =>
+    suggestTransfers(Object.entries(bal).map(([playerId, balance]) => ({ playerId, balance }))).map((t) => ({ ...t, currency })));
+  return { transfers, payments: games.reduce((a, g) => a + openTransfers(g).length, 0) };
 }
 
 /** The id of the automatic group that holds every game that belongs to no group. */
@@ -47,21 +49,22 @@ export default function Group({ groupId }: { groupId: string }) {
   const grp = isOthers ? others.grp : groups.find((x) => x.id === groupId);
   const settleGroup = useStore((s) => s.settleGroup);
   const [edit, setEdit] = useState(false);
+  const showMoney = useStore((s) => s.settings.showMoney);
   if (!grp) return <div className="felt-page"><Header back={() => back('players')} title="Group" /><Empty title="Group not found">It may have been deleted.</Empty></div>;
 
   const games = isOthers ? others.games : gamesOfGroup(allGames, grp);
   const closed = games.filter((g) => g.status === 'closed');
   const currency = closed[0]?.currency ?? useStore.getState().settings.currency;
   const settle = groupSettlement(closed);
-  const board = leaderboard([...closed].sort((a, b) => a.startedAt - b.startedAt), grp.playerIds);
+  const board = leaderboard([...closed].sort((a, b) => a.startedAt - b.startedAt), grp.playerIds, showMoney);
 
   return (
     <div className="felt-page">
-      <Header back={() => back('players')} title={grp.name} sub={`${grp.playerIds.length} players, ${games.length} games`}
+      <Header back={() => back('players')} title={grp.name} sub={`${plural(grp.playerIds.length, 'player')}, ${plural(games.length, 'game')}`}
         right={isOthers ? undefined : <button className="sat-btn sat-btn--ghost sat-iconbtn" onClick={() => setEdit(true)} aria-label="Edit group"><Icon name="edit" /></button>} />
       <div className="sat-stack">
         <section className="sat-glass sat-card sat-stack" style={{ ['--sat-gap' as string]: 'var(--sat-space-3)' }}>
-          <div className="sat-split"><h2 className="sat-h3">Settle up <Help k="groupPay" /></h2>{settle.transfers.length > 0 && <span className="sat-small sat-muted">{settle.transfers.length} instead of {settle.payments}</span>}</div>
+          <div className="sat-split"><h2 className="sat-h3">Settle up <Help k="groupPay" /></h2>{settle.transfers.length > 0 && settle.transfers.length < settle.payments && <span className="sat-small sat-muted">{settle.transfers.length} instead of {settle.payments}</span>}</div>
           {settle.transfers.length === 0 ? (
             <p className="sat-small sat-muted">All square. No unpaid amounts in this group's games.</p>
           ) : (
@@ -70,7 +73,7 @@ export default function Group({ groupId }: { groupId: string }) {
                 {settle.transfers.map((t, i) => (
                   <div key={i} className="felt-row felt-row--slim">
                     <span className="felt-row-main felt-row-title"><PlayerName id={t.from} /> pays <PlayerName id={t.to} /></span>
-                    <span className="sat-num" style={{ fontWeight: 600 }}>{money(t.amount, currency)}</span>
+                    <span className="sat-num" style={{ fontWeight: 600 }}>{money(t.amount, t.currency)}</span>
                   </div>
                 ))}
               </div>
@@ -86,8 +89,8 @@ export default function Group({ groupId }: { groupId: string }) {
               {board.map((s, i) => (
                 <button key={s.playerId} className="felt-row felt-row--slim" onClick={() => go(`players/stats/${s.playerId}`)}>
                   <span className="sat-mono sat-muted" style={{ width: 16 }}>{i + 1}</span>
-                  <div className="felt-row-main"><div className="felt-row-title"><PlayerName id={s.playerId} /></div><div className="felt-row-sub">{s.games} games</div></div>
-                  <Delta value={s.net} format={(a) => money(a, currency)} />
+                  <div className="felt-row-main"><div className="felt-row-title"><PlayerName id={s.playerId} /></div><div className="felt-row-sub">{plural(s.games, 'game')}</div></div>
+                  <Delta {...figureDelta(summaryFigure(s, currency), showMoney)} />
                 </button>
               ))}
             </div>

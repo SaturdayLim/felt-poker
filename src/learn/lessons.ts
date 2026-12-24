@@ -6,7 +6,7 @@
 import type { Card } from '../types';
 import type { Spot } from './spots';
 
-export type Figure = 'ranks' | 'seats' | 'opens';
+export type Figure = 'walk' | 'ranks' | 'table' | 'seats' | 'opens';
 export interface Lesson {
   id: string; title: string;
   /** The one thing to remember. */
@@ -26,24 +26,38 @@ export const TOPICS: Topic[] = [
     id: 'rules', title: 'Rules', icon: 'book',
     lessons: [
       {
-        id: 'hands', title: 'What beats what', idea: 'The best five cards win, out of your two and the five on the board.',
+        id: 'play', title: 'How to play', idea: 'Win the chips in the middle. Have the best hand at the end, or make all the other players give up.',
         points: [
-          'You can use both of your cards, one of them, or none.',
-          'Same hand on both sides? The highest side card (the kicker) decides.',
-          'If the five cards on the board are the best hand for both players, they split the pot.',
+          'Each player gets two cards. Only you see yours.',
+          'Five shared cards come face up in the middle: three (the flop), then one (the turn), then one (the river). This is the board.',
+          'Players bet before the flop and after each step. All chips bet go into the pot.',
+          'At the end, the players still in show their cards (the showdown). The best five cards win the pot.',
         ],
-        figure: 'ranks',
+        figure: 'walk',
         spots: [
-          { kind: 'showdown', ask: 'Which hand wins?', board: ['9h', '8h', '7c', '2h', 'Kd'], a: ['Jd', 'Tc'], b: ['Ah', '4h'], why: 'Hand 1 has a straight, 7 to J. Hand 2 has five hearts, a flush. A flush beats a straight.' },
-          { kind: 'showdown', ask: 'Both hands have a pair of kings. Which one wins?', board: ['Ks', '9d', '5c', '3h', '2s'], a: ['Kd', 'Qc'], b: ['Kc', 'Td'], why: 'The pairs are equal, so the kicker decides. Hand 1 plays K-K-Q-9-5. Hand 2 plays K-K-10-9-5.' },
-          { kind: 'showdown', ask: 'Which hand wins?', board: ['As', 'Kd', 'Qh', 'Jc', 'Ts'], a: ['9s', '9d'], b: ['4c', '4h'], why: 'The board is a straight up to the ace. Neither pair improves it, so both players play the board and split the pot.' },
+          { kind: 'choice', ask: 'All the other players give up their cards. You have a weak hand. Who wins the pot?', options: [
+            { label: 'You', right: true, why: 'You are the last player in, so you win. You do not have to show your cards.' },
+            { label: 'The player with the best cards', why: 'Cards that a player gave up do not count any more.' },
+            { label: 'Nobody. The chips stay for the next hand', why: 'Each pot has a winner. The last player in takes it.' },
+          ] },
+          { kind: 'choice', ask: 'All five shared cards are out. Which cards make your hand?', options: [
+            { label: 'My two cards only', why: 'The shared cards belong to all players, so you can use them too.' },
+            { label: 'The best five of my two and the five shared cards', right: true, why: 'You have seven cards to choose from. The best five count, and the other two do nothing.' },
+            { label: 'My two cards and three shared cards, always', why: 'You can also use one of your cards, or none.' },
+          ] },
+          { kind: 'choice', ask: 'How many shared cards does the flop bring?', options: [
+            { label: 'One', why: 'The turn and the river bring one card each. The flop is bigger.' },
+            { label: 'Three', right: true, why: 'Three at the same time. Then one more on the turn, and one more on the river.' },
+            { label: 'Five', why: 'Five is the full board, after the river.' },
+          ] },
         ],
-        tryIt: 'At each showdown, name the winning five cards before the table does.',
+        tryIt: 'Watch one hand that you do not play. Name the flop, the turn and the river as they come.',
       },
       {
         id: 'streets', title: 'How a hand runs', idea: 'A hand has four rounds of betting. You can leave at each one.',
         points: [
-          'The SB and the BB put in forced bets before the cards come. Here the SB is 1 chip and the BB is 2 chips.',
+          'Two players put in forced bets before the cards come. The small blind (SB) puts in 1 chip. The big blind (BB) puts in 2.',
+          'These two jobs move one seat to the left after each hand.',
           'Betting rounds: before the flop, the flop (3 cards), the turn (1 card), the river (1 card).',
           'No bet yet: check (stay in for free) or bet.',
           'Facing a bet: call (match it), raise (make it bigger) or fold (give up the hand).',
@@ -67,6 +81,73 @@ export const TOPICS: Topic[] = [
           ] },
         ],
         tryIt: 'Say the price before you act: how many chips to call, and how many are in the pot.',
+      },
+      {
+        id: 'hands', title: 'What beats what', idea: 'The best five cards win, out of your two and the five on the board.',
+        points: [
+          'You can use both of your cards, one of them, or none.',
+          'Same hand on both sides? The highest side card (the kicker) decides.',
+          'If the five cards on the board are the best hand for both players, they split the pot.',
+        ],
+        figure: 'ranks',
+        spots: [
+          { kind: 'showdown', ask: 'Which hand wins?', board: ['9h', '8h', '7c', '2h', 'Kd'], a: ['Jd', 'Tc'], b: ['Ah', '4h'], why: 'Hand 1 has a straight, 7 to J. Hand 2 has five hearts, a flush. A flush beats a straight.' },
+          { kind: 'showdown', ask: 'Both hands have a pair of kings. Which one wins?', board: ['Ks', '9d', '5c', '3h', '2s'], a: ['Kd', 'Qc'], b: ['Kc', 'Td'], why: 'The pairs are equal, so the kicker decides. Hand 1 plays K-K-Q-9-5. Hand 2 plays K-K-10-9-5.' },
+          { kind: 'showdown', ask: 'Which hand wins?', board: ['As', 'Kd', 'Qh', 'Jc', 'Ts'], a: ['9s', '9d'], b: ['4c', '4h'], why: 'The board is a straight up to the ace. Neither pair improves it, so both players play the board and split the pot.' },
+        ],
+        tryIt: 'At each showdown, name the winning five cards before the table does.',
+      },
+      {
+        id: 'names', title: 'Pairs, sets and trips', idea: 'Learn five short names, and you can follow the talk at the table.',
+        points: [
+          'Pocket pair: your own two cards are a pair, such as 8-8.',
+          'Set: three of a kind with a pocket pair. You hold 8-8 and the board has an 8.',
+          'Trips: three of a kind with a pair on the board. You hold one 8 and the board has 8-8.',
+          'Top pair: one of your cards pairs the highest card on the board.',
+          'Draw: you are one card short of a straight or a flush.',
+        ],
+        example: { hole: ['5s', '5h'], board: ['5d', 'Qc', '9s'], text: 'Three 5s, and two of them are in your hand: a set. The other players see only one 5, so a set is hard to see.' },
+        spots: [
+          { kind: 'choice', ask: 'What do you have?', hole: ['Ah', '7c'], board: ['7d', '7s', 'Kc'], options: [
+            { label: 'A set', why: 'For a set, the pair is in your hand. Here the pair is on the board.' },
+            { label: 'Trips', right: true, why: 'The board has two 7s and you hold the third one. The ace is your kicker.' },
+            { label: 'Two pair', why: 'You have three 7s, which beats two pair.' },
+          ] },
+          { kind: 'choice', ask: 'What do you have?', hole: ['9s', '9h'], board: ['9d', 'Qs', '4c'], options: [
+            { label: 'Trips', why: 'For trips, the pair is on the board. Here the pair is in your hand.' },
+            { label: 'A full house', why: 'A full house also needs a pair next to the three 9s.' },
+            { label: 'A set', right: true, why: 'A pocket pair, and a third 9 on the board. This is one of the best hands on this flop.' },
+          ] },
+          { kind: 'choice', ask: 'What do you have?', hole: ['Kd', 'Jd'], board: ['Kc', '8s', '4h'], options: [
+            { label: 'Top pair', right: true, why: 'The K is the highest card on the board, and you hold another one.' },
+            { label: 'A pocket pair', why: 'A pocket pair is in your own two cards. K and J are not a pair.' },
+            { label: 'A draw', why: 'A draw is one card short of a straight or a flush. You have a made pair already.' },
+          ] },
+        ],
+        tryIt: 'After each showdown, give the winning hand its short name.',
+      },
+      {
+        id: 'seats', title: 'The seats', idea: 'Each seat has a name. The name tells you when you act.',
+        points: [
+          'The button (BTN) is the dealer seat. It moves one seat to the left after each hand.',
+          'The two seats to its left are the small blind (SB) and the big blind (BB).',
+          'Under the gun (UTG) is the seat after the BB. It acts first before the flop.',
+          'The cutoff (CO) is just before the button. The hijack (HJ) is just before the CO.',
+        ],
+        figure: 'table',
+        spots: [
+          { kind: 'choice', ask: 'You sit directly to the left of the BB. What is your seat?', options: [
+            { label: 'UTG', right: true, why: 'Under the gun is the first seat after the blinds. You act first before the flop.' },
+            { label: 'CO', why: 'The CO is on the other side of the table, just before the button.' },
+            { label: 'BTN', why: 'The button is two seats before the BB. The SB sits between them.' },
+          ] },
+          { kind: 'choice', ask: 'You have the button in this hand. Which seat do you have in the next hand?', options: [
+            { label: 'The SB', why: 'The button moves away from you to your left. You go the other way through the seats.' },
+            { label: 'The CO', right: true, why: 'The button moves to the player on your left. You are now the seat just before it.' },
+            { label: 'The button again', why: 'The button moves after each hand, so all players pay the blinds equally often.' },
+          ] },
+        ],
+        tryIt: 'Say the name of your seat before each hand, until you know it at once.',
       },
       {
         id: 'position', title: 'Act last', idea: 'The later you act, the more you know. Play more hands from the late seats.',

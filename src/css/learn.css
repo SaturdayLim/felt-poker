@@ -59,6 +59,24 @@ html[data-calm] .felt-start-learn { animation: none; }
 .felt-learn-answer[data-picked] { background: color-mix(in oklab, var(--sat-solid-2), var(--g) 10%); }
 .felt-learn-pick { display: flex; align-items: center; justify-content: space-between; gap: var(--sat-space-3); width: 100%; min-height: 48px; padding: var(--sat-space-2) var(--sat-space-4); border: 0; background: none; color: inherit; font: inherit; font-weight: 600; text-align: left; }
 .felt-learn-tag { flex: none; display: inline-flex; align-items: center; gap: var(--sat-space-1); color: var(--g); font-size: var(--sat-fs-small); animation: felt-start-in 200ms ease-out; }
+.felt-learn-t { display: grid; }
+.felt-learn-t > * { min-width: 0; margin: 0; }
+/* a poker word in a text: it reads as a link, and its touch area is taller than the line */
+.felt-learn-term { position: relative; display: inline; margin: 0; padding: 0; border: 0; background: none; color: var(--sat-accent-text); font: inherit; letter-spacing: inherit; text-align: inherit;
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.felt-learn-term::after { content: ''; position: absolute; inset: -10px -4px; }
+.felt-learn-term[aria-expanded="true"] { text-decoration-thickness: 2px; }
+.felt-learn-mean { display: grid; gap: 4px; margin-top: var(--sat-space-2); padding: var(--sat-space-2) var(--sat-space-4); border-radius: var(--sat-radius-xs); background: var(--sat-well); color: var(--sat-text); font-size: var(--sat-fs-body, 1rem); font-weight: 400; line-height: 1.45; }
+.felt-learn-mean p { margin: 0; }
+.felt-learn-walk { display: grid; gap: var(--sat-space-3); }
+.felt-learn-walk > *, .felt-learn-walk h3 { margin: 0; }
+/* the room of the last step, so the text and the buttons hold still */
+.felt-learn-walk-cards { display: grid; align-content: start; gap: var(--sat-space-3); min-height: 152px; }
+.felt-learn-steps { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sat-space-2); }
+.felt-learn-table { position: relative; height: 208px; }
+.felt-learn-table::before { content: ''; position: absolute; inset: 32px 10%; border-radius: 80px; background: var(--sat-well); }
+.felt-learn-seat { position: absolute; width: 56px; height: 48px; margin: -24px 0 0 -28px; border: 1px solid var(--sat-line-strong, var(--sat-line)); border-radius: var(--sat-radius-md); background: var(--sat-solid-2); color: inherit; font: inherit; font-weight: 600; transition: background-color 200ms var(--sat-ease), color 200ms var(--sat-ease); }
+.felt-learn-seat[aria-pressed="true"] { background: var(--sat-accent-fill); border-color: transparent; color: var(--sat-on-accent); }
 .felt-learn-why { margin: 0; padding: 0 var(--sat-space-4) var(--sat-space-3); line-height: 1.45; }
 
 .felt-learn-ranks { display: grid; gap: var(--sat-space-2); margin: 0; padding: 0; list-style: none; }

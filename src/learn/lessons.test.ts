@@ -3,6 +3,7 @@ import { LESSONS, TOPICS } from './lessons';
 import { RANKS, bestHand, isValidCard } from '../lib/cards';
 import { cardsOf, critiqueOf, edgeOf, handClass, openFrom, optionLabel, seatsOf, streetText, tableOf, type HandSpot, type Spot } from './spots';
 import { streetPots } from '../report/critique';
+import { TERMS, pieces, wordsIn } from './terms';
 
 const all = LESSONS.flatMap((l) => l.spots.map((s, i) => ({ id: `${l.id} ${i + 1}`, s })));
 const hands = all.filter((x): x is { id: string; s: HandSpot } => x.s.kind === 'hand');
@@ -15,6 +16,22 @@ describe('lessons', () => {
     for (const l of LESSONS) { expect(l.spots.length, l.id).toBeGreaterThanOrEqual(2); expect(l.spots.length, l.id).toBeLessThanOrEqual(4); }
     expect(TOPICS.length).toBe(5);
     for (const t of TOPICS) expect(t.lessons.length, t.id).toBeLessThanOrEqual(10);
+  });
+  it('no lesson uses a poker word before the lesson that explains it', () => {
+    const at = (id: string) => LESSONS.findIndex((l) => l.id === id);
+    for (const w of TERMS) if (w.in) expect(at(w.in), w.w).toBeGreaterThanOrEqual(0);
+    const early = LESSONS.flatMap((l, i) => {
+      const spots = l.spots.flatMap((s) => [s.ask, ...(s.kind === 'showdown' ? [s.why] : s.kind === 'choice' ? s.options.flatMap((o) => [o.label, o.why]) : [s.pos, ...s.acts.map((a) => streetText(s, a)), ...s.options.map((o) => o.why)])]);
+      return [l.title, l.idea, ...l.points, l.example?.text ?? '', l.tryIt, ...spots].flatMap((t) => wordsIn(t).filter((w) => w.in && at(w.in) > i).map((w) => `${l.id}: ${w.w} in "${t}"`));
+    });
+    expect(early).toEqual([]);
+  });
+  it('makes each poker word a link once, and leaves the text as it is', () => {
+    const t = 'The BB checks the turn, and a flush draw is not a check-raise. The BB folds.', p = pieces(t);
+    expect(p.map((x) => x.t).join('')).toBe(t);
+    expect(p.filter((x) => x.word).map((x) => [x.t, x.word!.w])).toEqual([['BB', 'BB'], ['the turn', 'Turn'], ['flush draw', 'Draw'], ['check-raise', 'Check-raise']]);
+    expect(pieces('Act in turn. The host sets the rule. Draw to the best.').some((x) => x.word)).toBe(false);
+    expect(pieces('Fold or bet the pot', new Set(), true).filter((x) => x.word)).toHaveLength(3);
   });
   it('use real cards, each one once', () => {
     for (const { id, s } of all) { const c = cardsIn(s); expect(c.every(isValidCard), id).toBe(true); expect(new Set(c).size, id).toBe(c.length); }

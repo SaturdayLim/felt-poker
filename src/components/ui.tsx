@@ -647,6 +647,8 @@ export function Disclose({ open, children }: { open: boolean; children: ReactNod
     const a = physSpring(w, (p) => ({ height: `${from + (to - from) * p}px` }), ACCORDION, { fill: 'none' });
     if (a) a.onfinish = () => { if (open) w.style.height = 'auto'; };
     i.animate({ opacity: open ? [0, 1] : [1, 0] }, { duration: open ? 180 : 140, easing: open ? 'cubic-bezier(0.23, 1, 0.32, 1)' : 'cubic-bezier(0.4, 0, 1, 1)', fill: 'forwards' });
+    // an opening that ends after the next close must not set the height back to auto
+    return () => { if (a) a.onfinish = null; };
   }, [open]);
   return (
     <div ref={wrap} className="felt-disclose" aria-hidden={!open} {...(open ? {} : { inert: '' })}>

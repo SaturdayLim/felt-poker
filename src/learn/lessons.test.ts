@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { LESSONS, LEVELS } from './lessons';
+import { LESSONS, TOPICS } from './lessons';
 import { RANKS, bestHand, isValidCard } from '../lib/cards';
 import { cardsOf, critiqueOf, edgeOf, handClass, openFrom, optionLabel, seatsOf, streetText, tableOf, type HandSpot, type Spot } from './spots';
 import { streetPots } from '../report/critique';
@@ -10,10 +10,11 @@ const cardsIn = (s: Spot) => (s.kind === 'showdown' ? [...s.board, ...s.a, ...s.
 const wins = (a: string[], b: string[]) => { const x = bestHand(a)!.score, y = bestHand(b)!.score; return x === y ? 'split' : x > y ? 'a' : 'b'; };
 
 describe('lessons', () => {
-  it('have one id each, 2 to 4 questions and at most 5 lessons a level', () => {
+  it('have one id each, 2 to 4 questions, in five topics of at most 10', () => {
     expect(new Set(LESSONS.map((l) => l.id)).size).toBe(LESSONS.length);
     for (const l of LESSONS) { expect(l.spots.length, l.id).toBeGreaterThanOrEqual(2); expect(l.spots.length, l.id).toBeLessThanOrEqual(4); }
-    for (const l of LEVELS) expect(l.lessons.length).toBeLessThanOrEqual(5);
+    expect(TOPICS.length).toBe(5);
+    for (const t of TOPICS) expect(t.lessons.length, t.id).toBeLessThanOrEqual(10);
   });
   it('use real cards, each one once', () => {
     for (const { id, s } of all) { const c = cardsIn(s); expect(c.every(isValidCard), id).toBe(true); expect(new Set(c).size, id).toBe(c.length); }

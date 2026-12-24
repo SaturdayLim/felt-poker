@@ -33,6 +33,12 @@ export function spotKey(lesson: string, s: Spot): string {
 }
 export interface Missed { key: string; lesson: Lesson; spot: Spot }
 export const missedFrom = (v: unknown): Missed[] => (Array.isArray(v) ? LESSONS.flatMap((lesson) => lesson.spots.map((spot) => ({ key: spotKey(lesson.id, spot), lesson, spot }))).filter((m) => v.includes(m.key)) : []);
+/** Questions from the finished lessons, in a new order each time. `r` gives numbers from 0 to 1. */
+export function mixedFrom(done: Done, max = 10, r: () => number = Math.random): Missed[] {
+  const all = LESSONS.filter((l) => done[l.id] !== undefined).flatMap((lesson) => lesson.spots.map((spot) => ({ key: spotKey(lesson.id, spot), lesson, spot })));
+  for (let i = all.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [all[i], all[j]] = [all[j], all[i]]; }
+  return all.slice(0, max);
+}
 export const readMissed = (): Missed[] => { try { return missedFrom(JSON.parse(localStorage.getItem(MISS) ?? '[]')); } catch { return []; } };
 /** A right answer takes the question off the list; a wrong one puts it on. Lesson scores do not change here. */
 export function mark(key: string, right: boolean) {

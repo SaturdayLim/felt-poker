@@ -25,7 +25,8 @@ function RateLine({ r }: { r: Read }) {
 }
 
 /** `dayOf` names the game of a hand when the reads cover more than one game: hand 32 exists in each. */
-interface HandLinks { onHand?: (h: HandRef) => void; dayOf?: (h: HandRef) => string }
+/** `lessonOf`: the lesson for a weakness. Only the app gives it: the report has no lessons. */
+interface HandLinks { lessonOf?: (r: Read) => { title: string; open: () => void } | undefined; onHand?: (h: HandRef) => void; dayOf?: (h: HandRef) => string }
 function Hands({ hands, onHand, dayOf }: { hands: HandRef[] } & HandLinks) {
   if (!hands.length || !onHand) return null;
   return (
@@ -39,7 +40,11 @@ function Hands({ hands, onHand, dayOf }: { hands: HandRef[] } & HandLinks) {
 const TrendLine = ({ t }: { t: Trends[Read['key']] | undefined }) => (t
   ? <span className={`sat-small felt-read-trend is-${t.trend}`}>Last game {pct(t.now)}, before {pct(t.was)}: {TREND[t.trend]}</span> : null);
 
-export function ReadList({ focus, leaks, strengths, onHand, dayOf, trends }: { focus: Read | null; leaks: Read[]; strengths: Read[]; trends?: Trends } & HandLinks) {
+function LessonLink({ to }: { to: ReturnType<NonNullable<HandLinks['lessonOf']>> }) {
+  return to ? <button type="button" className="felt-read-hand felt-read-lesson" onClick={to.open}>Lesson: {to.title}</button> : null;
+}
+
+export function ReadList({ focus, leaks, strengths, onHand, dayOf, trends, lessonOf }: { focus: Read | null; leaks: Read[]; strengths: Read[]; trends?: Trends } & HandLinks) {
   const rows = [...leaks, ...strengths];
   return (
     <div className="felt-reads">
@@ -51,6 +56,7 @@ export function ReadList({ focus, leaks, strengths, onHand, dayOf, trends }: { f
           <span>{focus.advice}</span>
           <TrendLine t={trends?.[focus.key]} />
           <Hands hands={focus.hands} onHand={onHand} dayOf={dayOf} />
+          <LessonLink to={lessonOf?.(focus)} />
         </div>
       )}
       {rows.length > 0 && (
@@ -64,6 +70,7 @@ export function ReadList({ focus, leaks, strengths, onHand, dayOf, trends }: { f
                 <span className="sat-small">{r.advice}</span>
                 <TrendLine t={r.kind === 'weakness' ? trends?.[r.key] : undefined} />
                 <Hands hands={r.hands} onHand={onHand} dayOf={dayOf} />
+                <LessonLink to={lessonOf?.(r)} />
               </span>
             </li>
           ))}

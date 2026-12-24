@@ -1,6 +1,16 @@
 # Nightcap: progress
 
-## Latest (24 Dec 2026): 1.23.0, School on one screen
+## Latest (24 Dec 2026): 1.24.0, School from your own hands
+
+Branch `claude/project-thread-f3ss38`. 1.23.0 is on main (pull request 8 merged).
+- Owner, later: "take it as far as you can". Added:
+  - For you: `useFocusRead` (src/learn/forYou.ts) reads all closed games, one at a time, after the page is in. `LESSON_FOR` (src/learn/reads.ts) maps each weakness to a lesson. It stays out of src/report, because the report has no lessons.
+  - Look up (`learn/ranks`, `learn/chart`, `learn/points`, `learn/words`). Mixed questions (`learn/practice/mixed`, `mixedFrom`). A round shows the lesson title only after the answer.
+  - Back from a lesson returns to the page that opened it (School, Stats, One line per lesson).
+- No more lessons or topics planned: the owner wants fewer topics and less scrolling.
+- Checked in a browser at 390 x 844 and 375 x 667 with made-up games. Not checked: a real iPhone.
+
+## Earlier (24 Dec 2026): 1.23.0, School on one screen
 
 Branch `claude/project-thread-f3ss38`. 1.21.0 and 1.22.0 are on main.
 - Owner: takeaways first and the rest as optional expansion; fewer topics with lesson counts; minimal scrolling; keep the main button; a vertical navigation bar that expands on click.
@@ -16,7 +26,7 @@ Branch `claude/project-thread-f3ss38`. It contains 1.21.0 (pull request 6), so m
 - `src/learn/lessons.ts`: 31 lessons in 7 levels (were 18 in 5). New levels: Turn and river (`later`), The whole night (`night`). (Replaced by 5 topics in 1.23.0.)
 - The 18 old lessons, their ids and their questions did not change, so progress on a phone stays.
 - Use a word question where the critique cannot give the grade: folding top pair to a big bet, straddles, two players, and an all-in with 6 to 12 BB (the critique calls it too big).
-- An example must not show the hand of a question in the same lesson (the new lessons follow this; some old ones do not).
+- An example must not show the hand of a question in the same lesson. A test holds this since 1.24.0.
 - Checked in a browser at 390 px. Not checked: a real iPhone.
 
 ## Earlier (24 Dec 2026): 1.21.0, School

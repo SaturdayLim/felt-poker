@@ -293,7 +293,7 @@ export const TOPICS: Topic[] = [
           'Wet board: bet a half to three quarters. Draws must pay.',
           'Only better hands would call? Then check.',
         ],
-        example: { hole: ['As', 'Qd'], board: ['Qh', 'Jh', '5c'], text: 'The pot is 13. Bet 8. A worse queen, a jack and a flush draw all call, and each one is behind you.' },
+        example: { hole: ['Ac', 'Js'], board: ['Jd', '9d', '4c'], text: 'The pot is 13. Bet 8. A worse jack, a 9 and a flush draw can all call, and each one is behind you.' },
         spots: [
           { kind: 'hand', ask: 'The BB checks to you. What do you do?', pos: 'CO', hole: ['Ah', 'Kd'], board: ['Kc', '7d', '2s'], acts: [['UTG folds', 'HJ folds', 'CO raises to 6', 'BTN folds', 'SB folds', 'BB calls'], ['BB checks']], options: [
             { do: 'checks', g: 'blue', why: 'Too passive. A worse king or a pair of 7s calls a bet now.' },
@@ -319,7 +319,7 @@ export const TOPICS: Topic[] = [
           'A-K that misses the flop is only a high card. Fold it to a bet from a crowd.',
           'Do not call because you have put chips in. Look only at the price now and your chance now.',
         ],
-        example: { hole: ['8s', '8d'], board: ['Kc', 'Qh', '5d'], text: 'Before the flop, 8-8 was good. Now every K and every Q beats it, and two cards in the deck can help you. The hand changed, so the plan changes.' },
+        example: { hole: ['9c', '9s'], board: ['Ah', 'Kd', '4s'], text: 'Before the flop, 9-9 was good. Now every A and every K beats it, and only the two other 9s can help you. The hand changed, so the plan changes.' },
         spots: [
           { kind: 'hand', ask: 'The CO bets 10 into a pot of 15. What do you do?', pos: 'BTN', hole: ['8s', '8d'], board: ['Kc', 'Qh', '5d'], acts: [['UTG folds', 'HJ folds', 'CO raises to 6', 'BTN calls', 'SB folds', 'BB folds'], ['CO bets 10']], options: [
             { do: 'folds', g: 'green', why: 'The board fits the hands that raise: A-K, A-Q, K-Q. Only the two other 8s can help you. Save the 10 chips.' },
@@ -346,7 +346,7 @@ export const TOPICS: Topic[] = [
           'The price: your call, divided by the pot after your call. Call 5 to win 25: 5 / 30 = 17%.',
           'Chance about equal to the price, or higher? Call. Much lower? Fold.',
         ],
-        example: { hole: ['8h', '7h'], board: ['Kh', '2h', '4c'], text: '13 hearts in the deck, and you see 4 of them. 9 are left, so you have 9 outs: about 18% on the next card.' },
+        example: { hole: ['6s', '5s'], board: ['Ks', '9s', '3d'], text: '13 spades in the deck, and you see 4 of them. 9 are left, so you have 9 outs: about 18% on the next card.' },
         spots: [
           { kind: 'choice', ask: 'Which cards complete your straight?', hole: ['Jc', 'Ts'], board: ['9d', '8h', '2c'], options: [
             { label: 'Four queens: 4 outs', why: 'A 7 works too: 7-8-9-10-J.' },
@@ -563,7 +563,7 @@ export const TOPICS: Topic[] = [
           'With 4 outs, check when it is free and fold to a big bet.',
           'On the river no card is left to come. A draw that missed is now only a bluff.',
         ],
-        example: { hole: ['9h', '8h'], board: ['Th', '7c', '2h'], text: 'Nine hearts, plus three jacks and three 6s of other suits: 15 outs. You hit on the next card about 1 time in 3.' },
+        example: { hole: ['Jd', 'Td'], board: ['9d', '8s', '3d'], text: 'Nine diamonds, plus three queens and three 7s of other suits: 15 outs. You hit on the next card about 1 time in 3.' },
         spots: [
           { kind: 'choice', ask: 'Why is a bet with a flush draw better than a bet with nothing?', options: [
             { label: 'The other players can see that you have a draw', why: 'They cannot. To them, your bet looks like a made hand.' },
@@ -616,7 +616,7 @@ export const TOPICS: Topic[] = [
           'A check with a strong hand is a trap only when a bet comes. No bet came? Bet the next street yourself.',
           'When a quiet player check-raises you, believe it. One pair is often behind.',
         ],
-        example: { hole: ['8s', '8d'], board: ['Kc', '8h', '3d'], text: 'The CO raised and you called in the BB. Check. The CO bets 5, and you raise to 15. A pair of kings has a hard time folding.' },
+        example: { hole: ['5c', '5d'], board: ['Ac', '5h', '9s'], text: 'The CO raised and you called in the BB. Check. The CO bets 5, and you raise to 15. A pair of aces has a hard time folding.' },
         spots: [
           { kind: 'hand', ask: 'You check three 8s and the CO bets. What do you do?', pos: 'BB', hole: ['8s', '8d'], board: ['Kc', '8h', '3d'], acts: [['UTG folds', 'HJ folds', 'CO raises to 6', 'BTN folds', 'SB folds', 'BB calls'], ['BB checks', 'CO bets 6']], options: [
             { do: 'raises to 18', g: 'green', why: 'The best play. The CO may have a king and will pay. The pot grows for the turn and the river.' },

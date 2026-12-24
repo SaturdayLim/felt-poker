@@ -1,5 +1,11 @@
 /** Version history shown in Settings. Newest first. Add an entry and bump package.json "version" for each release. */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
+  { version: '1.24.0', date: '24 Dec 2026', notes: [
+    'School suggests a lesson from your own hands (For you). Set who you are in Settings first. Players, Stats, How to improve links each weakness to its lesson.',
+    'New row, Look up: all hands in order, the starting hands chart, one line per lesson, and the poker words.',
+    'Practice: mixed questions from the lessons you finished. Try again repeats the questions of a lesson.',
+    'Five lessons have a new example. The old one showed the hand of a question.',
+  ] },
   { version: '1.23.0', date: '24 Dec 2026', notes: [
     'School: the lessons now sit in five topics: Rules, Basic strategy, Math, Advanced strategy, Playing people. Each topic shows its number of lessons and opens on a tap.',
     'Each lesson starts with the points to remember. The chart, the example, the questions and the thing to try at your next game open on a tap.',

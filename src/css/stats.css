@@ -65,3 +65,5 @@ html[data-calm] .felt-filter-slot { transition: none; }
 .felt-read-trend { font-variant-numeric: tabular-nums; }
 .felt-read-trend.is-better { color: var(--sat-pos); }
 .felt-read-trend.is-worse { color: var(--sat-neg); }
+
+.felt-read-lesson { justify-self: start; padding: 0; text-align: left; }

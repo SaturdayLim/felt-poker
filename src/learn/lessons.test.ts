@@ -30,6 +30,12 @@ describe('lessons', () => {
     const off = hands.flatMap(({ id, s }) => s.options.flatMap((o) => { const c = critiqueOf(s, o.do); return c.g === o.g ? [] : [`${id} "${o.do}": lesson ${o.g}, critique ${c.g} (${c.v}: ${c.why})`]; }));
     expect(off).toEqual([]);
   });
+  it('an example does not show the hand of a question in the same lesson', () => {
+    const start = (a: string[] = [], b: string[] = []) => a.slice(0, Math.min(a.length, b.length)).join() === b.slice(0, Math.min(a.length, b.length)).join();
+    // 7-2 is the subject of its own lesson
+    const same = LESSONS.filter((l) => l.id !== 'bounty' && l.example?.hole && l.spots.some((s) => s.kind !== 'showdown' && s.hole?.join() === l.example!.hole!.join() && start(s.board, l.example!.board)));
+    expect(same.map((l) => l.id)).toEqual([]);
+  });
   it('every hand question has a right and a wrong answer', () => {
     for (const { id, s } of hands) { expect(s.options.some((o) => o.g === 'green'), id).toBe(true); expect(s.options.some((o) => o.g !== 'green'), id).toBe(true); }
   });

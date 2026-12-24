@@ -28,6 +28,10 @@ html[data-calm] .felt-start-learn { animation: none; }
 .felt-learn-ic { flex: none; display: grid; place-items: center; width: 24px; color: var(--sat-muted); transition: color 200ms var(--sat-ease); }
 .felt-fold-head[aria-expanded="true"] > .felt-learn-ic { color: var(--sat-accent-text); }
 .felt-learn-link { padding-inline: var(--sat-space-4); border-bottom: 0; }
+/* the line between this row and the topics belongs to the row, so it opens and closes with it */
+.felt-learn-folds > .felt-disclose + * { border-top: 0; }
+.felt-learn-folds .felt-learn-you { border-bottom: 1px solid var(--sat-line); }
+.felt-learn-you > .felt-learn-ic { color: var(--sat-accent-text); }
 .felt-learn-in { background: var(--sat-well); }
 .felt-learn-in > .felt-row:last-child { border-bottom: 0; }
 .felt-learn-part { display: grid; gap: var(--sat-space-4); padding: var(--sat-space-2) var(--sat-space-4) var(--sat-space-4); }
@@ -70,7 +74,7 @@ html[data-calm] .felt-start-learn { animation: none; }
 .felt-learn-grid > span[data-on] { background: var(--sat-accent-fill); color: var(--sat-on-accent); font-weight: 600; }
 .felt-learn-grid > span[data-at] { outline: 2px solid var(--sat-text); outline-offset: 0; z-index: 1; }
 
-.felt-learn-words { display: grid; gap: var(--sat-space-3); margin: 0; padding: var(--sat-space-6); }
+.felt-learn-words { display: grid; gap: var(--sat-space-3); margin: 0; padding: var(--sat-space-2) var(--sat-space-4) var(--sat-space-4); }
 .felt-learn-words > div { display: grid; gap: 2px; }
 .felt-learn-words dt { font-weight: 600; }
 .felt-learn-words dd { margin: 0; color: var(--sat-muted); line-height: 1.45; }

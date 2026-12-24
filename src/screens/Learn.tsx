@@ -399,7 +399,7 @@ function Walk() {
     <div className="felt-learn-walk">
       <div className="sat-split"><h3 className="sat-h3">{s.title}</h3><span className="sat-small sat-muted sat-num">{i + 1} of {WALK.length}</span></div>
       <div className="felt-learn-walk-cards">
-        {s.hole ? <TableCards hole={['Ah', 'Kd']} board={s.board ? WALK_BOARD.slice(0, s.board) : undefined} /> : null}
+        {s.hole ? <TableCards hole={['Ah', 'Kd']} board={s.board ? WALK_BOARD.slice(0, s.board) : undefined} /> : <Piles of={[['SB', 1], ['BB', 2]]} />}
         {s.other && <CardSet label="BB" cards={['Kh', 'Ts']} />}
       </div>
       <div aria-live="polite"><T key={i}>{s.text}</T></div>

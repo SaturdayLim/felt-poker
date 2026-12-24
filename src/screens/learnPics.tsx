@@ -6,7 +6,7 @@ import type { Card } from '../types';
 import { handClass, raiseSeats, seatsNow, tableOf, type Bar, type HandSpot, type Spot } from '../learn/spots';
 import { madeText } from '../learn/drills';
 
-const pct = (v: number) => `${Math.round(v * 100)}%`;
+const pct = (v: number) => (v > 0 && v < 0.01 ? `${(v * 100).toFixed(1)}%` : `${Math.round(v * 100)}%`);
 
 /** The table from above, with you at the bottom: bets in front of the seats, the board and the pot in the middle. */
 export function TablePic({ s }: { s: HandSpot }) {
@@ -19,7 +19,7 @@ export function TablePic({ s }: { s: HandSpot }) {
         return (
           <div key={x.pos} className="felt-learn-at" data-you={you || undefined} data-out={x.out || undefined} style={{ left: `${50 + 40 * Math.cos(a)}%`, top: `${50 + 40 * Math.sin(a)}%` }}>
             <b>{you ? 'You' : x.pos}{x.pos === 'BTN' && <i className="felt-learn-d">D</i>}</b>
-            <span className="sat-num">{x.bet > 0 && !x.out ? <><i className="felt-learn-chip" />{x.bet}</> : x.out ? 'fold' : x.act === 'checks' ? 'check' : ' '}</span>
+            {(x.bet > 0 || x.out || x.act === 'checks') && <span className="sat-num">{x.out ? 'fold' : x.bet > 0 ? <><i className="felt-learn-chip" />{x.bet}</> : 'check'}</span>}
           </div>
         );
       })}
@@ -99,7 +99,7 @@ export function WhyPic({ s }: { s: Spot }) {
   const on = raiseSeats(handClass(s.hole)), raise = s.options.find((o) => o.g === 'green')?.do.startsWith('raises');
   // the chart is for a normal stack and no bounty: where the answer differs from it, it would mislead
   if (first && !s.stacks && !s.bounty && !!raise === on.includes(s.pos)) return <div className="felt-learn-pic"><SeatRow on={on} you={s.pos} text={on.length ? 'Raise this hand from the lit seats' : 'No seat raises this hand'} /></div>;
-  const bars: Bar[] = t.toCall > 0 && !first ? [{ label: 'A call must win', v: t.toCall / (t.pot + t.toCall) }] : [];
+  const bars: Bar[] = t.toCall > 0 && !first ? [{ label: 'How often a call must win', v: t.toCall / (t.pot + t.toCall) }] : [];
   if (s.chance !== undefined) bars.push({ label: 'You hit on the next card', v: s.chance, tone: s.chance >= bars[0].v ? 'good' : 'bad' });
   if (!s.board && !bars.length) return null;
   return <div className="felt-learn-pic">{s.board && <Made who="You have" cards={[...s.hole, ...s.board]} />}{bars.length > 0 && <Bars of={bars} />}</div>;

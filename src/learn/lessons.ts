@@ -36,7 +36,7 @@ export const TOPICS: Topic[] = [
   { id: 'math', title: 'Math', icon: 'sigma', lessons: MATH },
   { id: 'advanced', title: 'Advanced strategy', icon: 'bolt', lessons: ADVANCED },
   { id: 'people', title: 'People', icon: 'person', lessons: PEOPLE },
-  { id: 'exercises', title: 'Exercises', icon: 'target', lessons: EXERCISES },
+  { id: 'exercises', title: 'Exercises', icon: 'flag', lessons: EXERCISES },
 ];
 
 export const LESSONS: Lesson[] = TOPICS.flatMap((t) => t.lessons);

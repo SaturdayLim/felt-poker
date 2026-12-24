@@ -81,11 +81,18 @@ export function seatsNow(s: HandSpot): { pos: string; out: boolean; bet: number;
   const live = new Set(tableOf(s).live);
   return seatsOf(s).map((pos) => ({ pos, out: !live.has(pos), bet: bet[pos] ?? 0, act: act[pos] ?? '' }));
 }
-/** The decision in plain words: the pot, the price, and how many players act after this seat. */
+/** The decision in plain words: the pot, the price, and how many players still act in this round. */
 export function plainSpot(s: HandSpot): string {
-  const t = tableOf(s), seats = seatsOf(s), order = s.acts.length === 1 && seats.length > 2 ? [...seats.slice(2), 'SB', 'BB'] : seats;
-  const after = order.slice(order.indexOf(s.pos) + 1).filter((p) => t.live.includes(p)).length;
-  return `Your seat is the ${s.pos}. There ${t.pot === 1 ? 'is 1 chip' : `are ${t.pot} chips`} in the pot. ${t.toCall ? `It costs you ${t.toCall} to stay in.` : 'It costs you nothing to stay in.'} ${after === 0 ? 'You are the last to act.' : after === 1 ? 'One player acts after you.' : `${after} players act after you.`}`;
+  const t = tableOf(s);
+  let left = new Set(seatsOf(s)), high = s.acts.length === 1 ? BB : 0;
+  for (const a of s.acts[s.acts.length - 1]) {
+    const [who, verb] = split(a), to = verb === 'calls' ? 0 : num(verb);
+    // a bet or a raise gives all the others a new turn
+    if (to > high) { high = to; left = new Set(seatsOf(s)); }
+    left.delete(who);
+  }
+  const after = t.live.filter((p) => left.has(p) && p !== s.pos).length;
+  return `You sit in the ${s.pos} seat. There ${t.pot === 1 ? 'is 1 chip' : `are ${t.pot} chips`} in the pot. ${t.toCall ? `It costs you ${t.toCall} to stay in.` : 'It costs you nothing to stay in.'} ${after === 0 ? 'You are the last to act in this round.' : after === 1 ? 'One player still acts after you.' : `${after} players still act after you.`}`;
 }
 /** The seats that raise this hand when no player has entered. */
 export function raiseSeats(hand: string): string[] {

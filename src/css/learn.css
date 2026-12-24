@@ -105,7 +105,7 @@ html[data-calm] .felt-learn-answer, html[data-calm] .felt-learn-grid > span { tr
 .felt-learn-at > span { display: inline-flex; align-items: center; gap: 4px; min-height: 1.2em; }
 .felt-learn-at[data-you] { background: var(--sat-accent-fill); border-color: transparent; color: var(--sat-on-accent); }
 .felt-learn-at[data-out] { opacity: .45; }
-.felt-learn-chip { width: 12px; height: 12px; border-radius: 50%; border: 3px dashed var(--sat-accent-text); }
+.felt-learn-chip { width: 12px; height: 12px; border-radius: 50%; border: 3px solid var(--sat-accent-text); }
 .felt-learn-at[data-you] .felt-learn-chip { border-color: currentColor; }
 .felt-learn-d { position: absolute; left: calc(100% + 1px); top: -14px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--sat-text); color: var(--sat-solid-2); font-size: 0.75rem; font-style: normal; }
 .felt-learn-mid { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: var(--sat-space-1); pointer-events: none; }

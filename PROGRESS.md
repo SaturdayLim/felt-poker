@@ -26,7 +26,7 @@ Branch `claude/project-thread-f3ss38`. It contains 1.21.0 (pull request 6), so m
 - `src/learn/lessons.ts`: 31 lessons in 7 levels (were 18 in 5). New levels: Turn and river (`later`), The whole night (`night`). (Replaced by 5 topics in 1.23.0.)
 - The 18 old lessons, their ids and their questions did not change, so progress on a phone stays.
 - Use a word question where the critique cannot give the grade: folding top pair to a big bet, straddles, two players, and an all-in with 6 to 12 BB (the critique calls it too big).
-- An example must not show the hand of a question in the same lesson (the new lessons follow this; some old ones do not).
+- An example must not show the hand of a question in the same lesson. A test holds this since 1.24.0.
 - Checked in a browser at 390 px. Not checked: a real iPhone.
 
 ## Earlier (24 Dec 2026): 1.21.0, School

@@ -74,7 +74,7 @@ html[data-calm] .felt-start-learn { animation: none; }
 .felt-learn-walk-cards { display: grid; align-content: start; gap: var(--sat-space-3); min-height: 152px; }
 .felt-learn-steps { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sat-space-2); }
 .felt-learn-table { position: relative; height: 208px; }
-.felt-learn-table::before { content: ''; position: absolute; inset: 32px 10%; border-radius: 80px; background: var(--sat-well); }
+.felt-learn-table::before { content: ''; position: absolute; inset: 32px 10%; border-radius: 80px; border: 1px solid var(--sat-line-strong, var(--sat-line)); background: var(--sat-well); }
 .felt-learn-seat { position: absolute; width: 56px; height: 48px; margin: -24px 0 0 -28px; border: 1px solid var(--sat-line-strong, var(--sat-line)); border-radius: var(--sat-radius-md); background: var(--sat-solid-2); color: inherit; font: inherit; font-weight: 600; transition: background-color 200ms var(--sat-ease), color 200ms var(--sat-ease); }
 .felt-learn-seat[aria-pressed="true"] { background: var(--sat-accent-fill); border-color: transparent; color: var(--sat-on-accent); }
 .felt-learn-why { margin: 0; padding: 0 var(--sat-space-4) var(--sat-space-3); line-height: 1.45; }

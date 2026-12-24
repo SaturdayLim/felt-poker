@@ -9,7 +9,7 @@ Branch `claude/project-thread-f3ss38`. 1.24.0 is on main (pull request 9 merged)
 - Practice and Exercises: 8 generators in `src/learn/drills.ts`. Answers are worked out from the cards. `shareOf` counts every run-out after the flop and samples 400 boards before it.
 - Math figures are held by a test ("the Math figures are right").
 - Lesson ids and old questions did not change, so progress stays.
-- Checked in a browser at 390 x 844, 375 x 667 and 320 px wide, light theme. Not checked: a real iPhone.
+- Checked in a browser at 390 x 844, 375 x 667 and 320 px wide, light and dark theme. Not checked: a real iPhone.
 
 ## Earlier (24 Dec 2026): 1.24.0, School from your own hands
 

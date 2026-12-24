@@ -2,8 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { DRILLS, drill } from './drills';
 import { critiqueOf } from './spots';
 import { bestHand } from '../lib/cards';
-import { READ, cleanDone, missedFrom, nextLesson, spotKey } from './progress';
+import { READ, cleanDone, missedFrom, mixedFrom, nextLesson, spotKey } from './progress';
 import { LESSONS } from './lessons';
+import { LESSON_FOR, lessonFor } from './reads';
 
 /** Repeatable random numbers. */
 const seeded = (n: number) => () => { n = (n * 1664525 + 1013904223) % 4294967296; return n / 4294967296; };
@@ -62,6 +63,17 @@ describe('progress', () => {
     expect(new Set(keys).size).toBe(keys.length);
     expect(missedFrom([keys[4], 'old:abc']).map((m) => m.key)).toEqual([keys[4]]);
     expect(missedFrom({})).toEqual([]);
+  });
+  it('mixes questions from finished lessons only, each one once', () => {
+    expect(mixedFrom({})).toEqual([]);
+    const done = { hands: 1, price: READ, bluff: 0, value: 2, open: 1 }, m = mixedFrom(done, 10, seeded(9));
+    expect(m).toHaveLength(10);
+    expect(new Set(m.map((x) => x.key)).size).toBe(10);
+    for (const x of m) expect(Object.keys(done)).toContain(x.lesson.id);
+  });
+  it('has a lesson for each weakness, and none for a strength', () => {
+    for (const key of Object.keys(LESSON_FOR) as (keyof typeof LESSON_FOR)[]) expect(lessonFor({ key, kind: 'weakness' }), key).toBeDefined();
+    expect(lessonFor({ key: 'cbet', kind: 'strength' })).toBeUndefined();
   });
   it('goes on with the first lesson not finished', () => {
     expect(nextLesson({})?.id).toBe(LESSONS[0].id);

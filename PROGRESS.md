@@ -1,6 +1,16 @@
 # Nightcap: progress
 
-## Latest (24 Dec 2026): 1.23.0, School on one screen
+## Latest (24 Dec 2026): 1.24.0, School from your own hands
+
+Branch `claude/project-thread-f3ss38`. 1.23.0 is on main (pull request 8 merged).
+- Owner, later: "take it as far as you can". Added:
+  - For you: `useFocusRead` (src/learn/forYou.ts) reads all closed games, one at a time, after the page is in. `LESSON_FOR` (src/learn/reads.ts) maps each weakness to a lesson. It stays out of src/report, because the report has no lessons.
+  - Look up (`learn/ranks`, `learn/chart`, `learn/points`, `learn/words`). Mixed questions (`learn/practice/mixed`, `mixedFrom`). A round shows the lesson title only after the answer.
+  - Back from a lesson returns to the page that opened it (School, Stats, One line per lesson).
+- No more lessons or topics planned: the owner wants fewer topics and less scrolling.
+- Checked in a browser at 390 x 844 and 375 x 667 with made-up games. Not checked: a real iPhone.
+
+## Earlier (24 Dec 2026): 1.23.0, School on one screen
 
 Branch `claude/project-thread-f3ss38`. 1.21.0 and 1.22.0 are on main.
 - Owner: takeaways first and the rest as optional expansion; fewer topics with lesson counts; minimal scrolling; keep the main button; a vertical navigation bar that expands on click.

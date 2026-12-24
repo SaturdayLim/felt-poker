@@ -5,6 +5,7 @@ import { go } from '../router';
 import { Avatar, Caption, Cards, Delta, Disclose, Empty, Header, Help, Icon, toast, TabPill } from '../components/ui';
 import { Headline, StatRows } from '../components/statRows';
 import { ReadList, RivalRead } from '../components/reads';
+import { lessonFor } from '../learn/reads';
 import { gameDecisions, playerReads, ungraded } from '../report/readsApp';
 import { myHands } from '../lib/style';
 import { BackToBack, CountBars, LineChart, SERIES_COLORS } from '../components/charts';
@@ -373,7 +374,7 @@ function Reads({ games, p, who }: { games: Game[]; p: ID; who: string }) {
     <section className="sat-glass sat-card sat-stack" style={gap(3)}>
       <div className="sat-split"><h2 className="sat-h2">{own ? 'How to improve' : `Playing against ${who}`}</h2><Help k={own ? 'readsOwn' : 'readsRival'} /></div>
       {!r ? <p className="sat-small sat-muted" aria-live="polite">Reading your hands: {plural(left.length, 'game')} to go.</p>
-        : own ? <ReadList {...r.top} trends={r.trends} onHand={open}
+        : own ? <ReadList {...r.top} trends={r.trends} onHand={open} lessonOf={(x) => { const l = lessonFor(x); return l && { title: l.title, open: () => go(`learn/${l.id}`) }; }}
           dayOf={games.length > 1 ? (h) => shortDate(games.find((g) => g.id === h.g)?.startedAt ?? 0) : undefined} /> : <RivalRead plan={r.plan} habits={[...(r.top.focus ? [r.top.focus] : []), ...r.top.leaks, ...r.top.strengths]} />}
     </section>
   );

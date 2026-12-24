@@ -1,6 +1,19 @@
 # Nightcap: progress
 
-## Latest (24 Dec 2026): 1.25.0, School in seven sections, with pictures
+## Latest (24 Dec 2026): 1.26.0, School closes the loop
+
+Branch `claude/project-thread-ltx34f`. 1.25.0 is on main (pull request 10 merged).
+- Owner: "Drive the academy project further". No new lessons: the work is on what happens around the 58 lessons.
+- `nextStep` (src/learn/progress.ts): the main card shows the next lesson, or the section quiz when its lessons are done. A quiz never calls back a player who is in a later section.
+- Section quiz (`learn/quiz/<section>`): 6 questions from 6 lessons, 5 to pass. A pass offers the next section and marks the unread lessons as read (`READ`), so scores stay.
+- Review (`src/learn/review.ts`): `felt-learn-review` holds `{ n, due }` for each missed question. Right on three days (WAIT = 1, 3) takes it off. The old list `felt-learn-missed` is read once and left in place.
+- Practice misses are kept by kind (`drill:odds.ev`), not by cards, so they come back with new cards. `DRILL_LESSON` and `ODDS` name the lesson for each kind.
+- `held` (src/screens/Learn.tsx): Back from a lesson returns to the same answered question.
+- Fixed: `nutsDrill` said "possible" for hands the board cannot give (62 of 120 test boards).
+- Tests for one part only: `npx vitest run src/learn/drills.test.ts -t "<practice id>"`.
+- Checked in a browser at 390, 375 and 320 px wide, light and dark. Not checked: a real iPhone.
+
+## Earlier (24 Dec 2026): 1.25.0, School in seven sections, with pictures
 
 Branch `claude/project-thread-f3ss38`. 1.24.0 is on main (pull request 9 merged).
 - Owner: seven sections (Rules, Basic strategy, Math, Advanced strategy, People, Practice, Exercises). Rules starts from zero. Poker words are links that open their meaning. Questions and explanations have pictures and plain sentences. Jargon such as EV is fine once a lesson has taught it.

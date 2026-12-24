@@ -131,3 +131,6 @@ html[data-calm] .felt-learn-answer, html[data-calm] .felt-learn-grid > span { tr
 .felt-learn-seatrow li[data-on] { background: var(--sat-accent-fill); color: var(--sat-on-accent); }
 .felt-learn-folds .felt-row--slim { min-height: 48px; }
 .felt-learn-parts > * + * { border-top: 1px solid var(--sat-line); }
+
+.felt-learn-again { display: grid; gap: var(--sat-space-2); }
+.felt-learn-again > h3 { margin: 0; }

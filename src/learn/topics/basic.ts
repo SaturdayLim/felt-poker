@@ -124,7 +124,7 @@ export const BASIC: Lesson[] = [
         { do: 'calls', g: 'green', why: 'You act last and the price is fair. No third 6 and a high flop? Let the hand go.' },
       ] },
       { kind: 'hand', ask: 'The BTN makes a small raise. What do you do?', pos: 'BB', hole: ['Td', '8d'], acts: [['UTG folds', 'HJ folds', 'CO folds', 'BTN raises to 5', 'SB folds']], options: [
-        { do: 'calls', g: 'green', why: 'You add 3 chips for a pot of 8. A raise from the button is often a medium hand, and yours can make a straight or a flush.' },
+        { do: 'calls', g: 'green', why: 'You pay 3 for a pot of 11 after your call: 27%. A raise from the button is often a medium hand, and yours can make a straight or a flush.' },
         { do: 'folds', g: 'blue', why: 'Too careful. Your 2 chips are in already, so the price is low.' },
       ] },
     ],

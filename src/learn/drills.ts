@@ -16,6 +16,18 @@ export const DRILLS: { id: DrillId; at: 'practice' | 'exercises'; title: string;
   { id: 'nuts', at: 'exercises', title: 'Best possible hand', sub: 'What can this board give?' },
   { id: 'pot', at: 'exercises', title: 'Count the pot', sub: 'Follow the bets' },
 ];
+/** The questions of the odds quiz by kind, each with the lesson that explains it and how often it comes. */
+export const ODDS = { next: ['price', 4], river: ['twofour', 4], call: ['price', 4], bluff: ['foldmath', 3], odds: ['chance', 2], ev: ['average', 3] } as const satisfies Record<string, readonly [string, number]>;
+export type OddsKind = keyof typeof ODDS;
+const ODDS_ALL = Object.keys(ODDS) as OddsKind[];
+/** The lesson that explains each practice. The odds quiz has one for each kind of question. */
+export const DRILL_LESSON: Record<Exclude<DrillId, 'odds'>, string> = { open: 'starting', price: 'price', showdown: 'hands', better: 'matchups', name: 'made', nuts: 'board', pot: 'streets' };
+/** The practice that repeats a lesson with new cards. */
+export const DRILL_FOR: Record<string, DrillId> = {
+  hands: 'showdown', names: 'name', starting: 'open', position: 'open', board: 'nuts', chance: 'odds', price: 'price', twofour: 'odds', matchups: 'better', foldmath: 'odds', average: 'odds', second: 'pot', made: 'name', mental: 'pot',
+};
+/** The practice that a section quiz offers at its end. */
+export const TOPIC_DRILL: Record<string, DrillId> = { rules: 'showdown', basic: 'open', math: 'odds' };
 type Rnd = () => number;
 const pick = <T,>(xs: readonly T[], r: Rnd) => xs[Math.floor(r() * xs.length)];
 function deal(n: number, r: Rnd): Card[] {
@@ -158,29 +170,29 @@ function numbers(right: number, wrong: [number, string][], why: string, show: (v
   if (new Set(labels).size !== labels.length) return null;
   return all.map((x, i) => ({ label: labels[i], ...(x.right ? { right: true } : {}), why: x.why }));
 }
-function oddsDrill(r: Rnd, want: number): ChoiceSpot | null {
+function oddsDrill(r: Rnd, kind: OddsKind): ChoiceSpot | null {
   const make = (q: Omit<ChoiceSpot, 'kind' | 'options'>, options: ChoiceSpot['options'] | null): ChoiceSpot | null => options && { kind: 'choice', ...q, options };
   const pot = pick([10, 12, 15, 20, 24, 30, 40, 60], r), bet = Math.round(pot * pick([1 / 4, 1 / 3, 1 / 2, 2 / 3, 1], r));
-  if (want < 0.4) {
+  if (kind === 'next' || kind === 'river') {
     const s = priceDrill(r, r() < 0.5);
-    if (!s || (want >= 0.2 && s.board!.length !== 3)) return null;
+    if (!s || (kind === 'river' && s.board!.length !== 3)) return null;
     const hit = s.chance!, two = 1 - ((47 - s.outs) * (46 - s.outs)) / (47 * 46), outs = `${s.parts}. That is ${s.outs} outs.`;
-    if (want < 0.2) return make({ ask: 'You have a draw. How often does the next card complete it?', hole: s.hole, board: s.board, bars: [{ label: 'You hit', v: hit, tone: 'good' }, { label: 'You miss', v: 1 - hit }] },
-      numbers(hit, [[hit / 2, `${outs} Each out is worth about 2%, not 1%.`], [Math.min(0.9, hit * 2), `${outs} This is about the chance with two cards to come.`]], `${outs} Outs x 2 is about ${s.outs * 2}%.`, (v) => `About ${pct(v)}`));
+    if (kind === 'next') return make({ ask: 'You have a draw. How often does the next card complete it?', hole: s.hole, board: s.board, bars: [{ label: 'You hit', v: hit, tone: 'good' }, { label: 'You miss', v: 1 - hit }] },
+      numbers(hit, [[hit / 2, `${outs} Each out is worth about 2%, not 1%.`], [Math.min(0.9, hit * 2), `${outs} ${s.board!.length === 3 ? 'This is about the chance with two cards to come.' : 'One card is still to come, so each out counts once: about 2%.'}`]], `${outs} Outs x 2 is about ${s.outs * 2}%.`, (v) => `About ${pct(v)}`));
     return make({ ask: 'You have a draw on the flop, and all chips are in. How often do you hit by the river?', hole: s.hole, board: s.board, bars: [{ label: 'You hit', v: two, tone: 'good' }, { label: 'You miss', v: 1 - two }] },
       numbers(two, [[hit, `${outs} This is the chance for one card. Two cards come.`], [Math.min(0.95, two + 0.25), `${outs} Outs x 4 is about ${s.outs * 4}%.`]], `${outs} With two cards to come, outs x 4 is about ${s.outs * 4}%. The exact figure is ${pct(two)}.`, (v) => `About ${pct(v)}`));
   }
-  if (want < 0.6) {
+  if (kind === 'call') {
     const need = bet / (pot + 2 * bet);
     return make({ ask: `The pot is ${pot}, and a player bets ${bet}. How often must a call win to pay for itself?`, chips: { pot, bet, call: true }, bars: [{ label: 'You must win', v: need, tone: 'good' }] },
       numbers(need, [[bet / pot, `You divided ${bet} by the ${pot} chips in the pot. Add the bet and your call first.`], [bet / (pot + bet), `You left out your own call. The pot after it is ${pot + 2 * bet}.`]], `The pot after your call is ${pot} + ${bet} + ${bet} = ${pot + 2 * bet}. ${bet} / ${pot + 2 * bet} = ${pct(need)}.`, (v) => `${pct(v)} of the time`));
   }
-  if (want < 0.75) {
+  if (kind === 'bluff') {
     const need = bet / (pot + bet);
     return make({ ask: `The pot is ${pot}, and you bluff ${bet}. How often must all other players fold, to pay for the bluff?`, chips: { pot, bet }, bars: [{ label: 'They must fold', v: need, tone: 'good' }] },
       numbers(need, [[bet / pot, `You divided by the pot before your bet. Add your ${bet} first.`], [bet / (pot + 2 * bet), 'This is the figure for the player who calls you.']], `You risk ${bet} to win ${pot}. ${bet} / (${pot} + ${bet}) = ${pct(need)}.`, (v) => `${pct(v)} of the time`));
   }
-  if (want < 0.85) {
+  if (kind === 'odds') {
     const n = pick([2, 3, 4, 5, 6, 7, 9], r), v = 1 / (n + 1);
     return make({ ask: `The odds are ${n} to 1 against you. How often do you win?`, bars: [{ label: 'You win', v, tone: 'good' }, { label: 'You lose', v: 1 - v }] },
       numbers(v, [[1 / n, `Add both numbers first: ${n} + 1 = ${n + 1}.`], [n / (n + 1), 'This is how often you lose.']], `You lose ${n} times for each win. That is 1 in ${n + 1}, or ${pct(v)}.`, pct));
@@ -246,8 +258,11 @@ function nameDrill(r: Rnd, want: number): ChoiceSpot | null {
 function nutsDrill(r: Rnd): ChoiceSpot | null {
   const board = deal(pick([3, 4, 5], r), r), seen = new Set(board), deck = DECK.filter((c) => !seen.has(c));
   let best = bestHand([...board, deck[0], deck[1]])!, hold: [Card, Card] = [deck[0], deck[1]];
+  // the kinds of hand that a player can end with on this board
+  const can = new Set<number>();
   for (let i = 0; i < deck.length; i++) for (let j = i + 1; j < deck.length; j++) {
     const h = bestHand([...board, deck[i], deck[j]])!;
+    can.add(h.category);
     if (h.score > best.score) { best = h; hold = [deck[i], deck[j]]; }
   }
   const at = best.category;
@@ -255,7 +270,7 @@ function nutsDrill(r: Rnd): ChoiceSpot | null {
   if (at < 3 || (at <= 4 && r() < 0.5)) return null;
   const near = [3, 4, 5, 6, 7, 8].filter((x) => x !== at).sort((x, y) => Math.abs(x - at) - Math.abs(y - at) || x - y).slice(0, 3);
   const why = `A player with ${cardText(hold[0])} ${cardText(hold[1])} has ${madeText(best)}. No two cards do better on this board.`;
-  return { kind: 'choice', ask: 'What is the best hand that a player can have on this board?', board, five: best.cards, options: [...near, at].sort((a, b) => a - b).map((x) => ({ label: KIND[x], ...(x === at ? { right: true } : {}), why: x === at ? why : x > at ? 'This board cannot give it with two more cards.' : 'It is possible, but a stronger hand is too.' })) };
+  return { kind: 'choice', ask: 'What is the best hand that a player can have on this board?', board, five: best.cards, options: [...near, at].sort((a, b) => a - b).map((x) => ({ label: KIND[x], ...(x === at ? { right: true } : {}), why: x === at ? why : can.has(x) ? 'It is possible, but a stronger hand is too.' : 'No two cards give a player this hand on this board.' })) };
 }
 function potDrill(r: Rnd): ChoiceSpot | null {
   const open = pick([6, 7, 8], r), callers = pick([1, 2], r), bet = pick([5, 6, 8, 10, 12, 15], r), who = callers === 1 ? 'The BTN calls' : 'The BTN and the BB call', blinds = callers === 1 ? 3 : 1;
@@ -265,12 +280,30 @@ function potDrill(r: Rnd): ChoiceSpot | null {
   return options && { kind: 'choice', ask: `The CO raises to ${open}. ${who}, and the others fold. On the flop the CO bets ${bet}, and only the BTN calls. How big is the pot?`, sum: [['Before the flop', pre], ['The flop bet', bet], ['The call', bet]], options };
 }
 
-/** One new question. `r` gives numbers from 0 to 1 (a test passes its own). */
-export function drill(id: DrillId, r: Rnd = Math.random): Spot {
+/** One new question. `r` gives numbers from 0 to 1 (a test passes its own). `kind` fixes the kind of an odds question. */
+export function drill(id: DrillId, r: Rnd = Math.random, kind: OddsKind = 'next'): Spot {
   const w = r(), want = w < 0.5;
   const make: Record<DrillId, () => Spot | null> = {
     open: () => openDrill(r), price: () => priceDrill(r, want), showdown: () => showdownDrill(r, w), better: () => betterDrill(r, w),
-    odds: () => oddsDrill(r, w), name: () => nameDrill(r, w), nuts: () => nutsDrill(r), pot: () => potDrill(r),
+    odds: () => oddsDrill(r, kind), name: () => nameDrill(r, w), nuts: () => nutsDrill(r), pot: () => potDrill(r),
   };
   for (;;) { const s = make[id](); if (s) return s; }
+}
+/** The kinds of odds question from finished lessons. All of them when none of those lessons is done. */
+export function oddsKinds(done: Record<string, number>): OddsKind[] {
+  const known = ODDS_ALL.filter((k) => done[ODDS[k][0]] !== undefined);
+  return known.length ? known : ODDS_ALL;
+}
+/** A new question with its key for the review list and the lesson that explains it. The key names the kind of question and not
+    the cards, so a miss comes back later with new cards. */
+export function deal1(id: DrillId, kinds: OddsKind[] = ODDS_ALL, r: Rnd = Math.random): { key: string; lesson: string; spot: Spot } {
+  if (id !== 'odds') return { key: `drill:${id}`, lesson: DRILL_LESSON[id], spot: drill(id, r) };
+  const kind = pick(kinds.flatMap((k) => Array<OddsKind>(ODDS[k][1]).fill(k)), r);
+  return { key: `drill:odds.${kind}`, lesson: ODDS[kind][0], spot: drill('odds', r, kind) };
+}
+/** The practice and the kind that a review key names, or null when it names none. */
+export function drillOf(key: string): { id: DrillId; kinds?: OddsKind[] } | null {
+  const [, id, kind] = /^drill:(\w+)(?:\.(\w+))?$/.exec(key) ?? [];
+  if (id === 'odds') return ODDS_ALL.includes(kind as OddsKind) ? { id, kinds: [kind as OddsKind] } : null;
+  return !kind && DRILLS.some((d) => d.id === id) ? { id: id as DrillId } : null;
 }

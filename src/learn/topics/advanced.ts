@@ -386,7 +386,7 @@ export const ADVANCED: Lesson[] = [
       { kind: 'hand', ask: 'The same hand in a game with no bounty. What do you do?', pos: 'CO', hole: ['7h', '2c'], acts: [['UTG folds', 'HJ folds']], options: [
         { do: 'raises to 6', g: 'red', why: 'With no prize, 7-2 is the worst start in poker.' },
         { do: 'calls', g: 'blue', why: 'Two low cards, far apart, of two suits. Most flops give you nothing.' },
-        { do: 'folds', g: 'green', why: 'No straight, no flush, and a pair of 7s at best.' },
+        { do: 'folds', g: 'green', why: 'The cards are too far apart for a straight, of two suits, and low. A pair of 7s seldom wins.' },
       ] },
     ],
     tryIt: 'Ask the host for the bounty rule before the first hand.',

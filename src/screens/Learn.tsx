@@ -1,12 +1,13 @@
-import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Fragment, createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { back, backTo, go, learnFrom } from '../router';
 import { Cards, Disclose, Empty, Header, Icon } from '../components/ui';
 import { SPRING, calm, spring } from '../lib/motion';
 import { RANKS, bestHand } from '../lib/cards';
 import type { Card } from '../types';
 import { LESSONS, TOPICS, nextAfter, topicOf, type Figure, type Lesson } from '../learn/lessons';
-import { STREETS, openFrom, optionLabel, streetText, tableOf, type Grade, type HandSpot, type Spot } from '../learn/spots';
+import { STREETS, openFrom, optionLabel, streetText, plainSpot, type Grade, type HandSpot, type Spot } from '../learn/spots';
 import { DRILLS, drill, type DrillId } from '../learn/drills';
+import { Often, Piles, Sizes, TablePic, WhyPic } from './learnPics';
 import { WORDS, type Word } from '../learn/words';
 import { TERMS, pieces } from '../learn/terms';
 import { lessonFor } from '../learn/reads';
@@ -25,6 +26,8 @@ export default function Learn({ id, sub, tab = false }: { id?: string; sub?: str
   if (id === 'words') return <Words />;
   if (id === 'points') return <Points />;
   if (id === 'ranks') return <Look title={FIGURE_TITLE.ranks}><Ranks /></Look>;
+  if (id === 'often') return <Look title={FIGURE_TITLE.often}><Often /></Look>;
+  if (id === 'sizes') return <Look title={FIGURE_TITLE.sizes}><Sizes /></Look>;
   if (id === 'chart') return <Look title={FIGURE_TITLE.opens}><Opens /></Look>;
   const lesson = LESSONS.find((l) => l.id === id);
   if (lesson) return <LessonPage key={lesson.id} lesson={lesson} />;
@@ -66,7 +69,7 @@ function Fold({ icon, title, sub, open, step, toggle, children }: { icon?: strin
 }
 
 /** The topic left open, so Back from a lesson returns to the same list. Every topic is closed when Felt starts. */
-let openTopic: string | null = null;
+let openTopic: string | null = null, openPart: string | null = null;
 const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 function LearnList({ tab }: { tab: boolean }) {
@@ -77,6 +80,42 @@ function LearnList({ tab }: { tab: boolean }) {
   const n = LESSONS.filter((l) => done[l.id] !== undefined).length;
   const [open, setOpen] = useState(openTopic);
   const toggle = (k: string) => { openTopic = open === k ? null : k; setOpen(openTopic); };
+  const [part, setPart] = useState(openPart);
+  const drills = (at: 'practice' | 'exercises') => DRILLS.filter((d) => d.at === at).map((d) => (
+    <button key={d.id} type="button" className="felt-row felt-row--slim" onClick={() => go(`learn/practice/${d.id}`)}>
+      <span className="felt-row-main"><span className="felt-row-title">{d.title}</span><span className="felt-row-sub">{d.sub}</span></span>
+    </button>
+  ));
+  const rows = (of: Lesson[]) => of.map((x, i) => {
+    const score = done[x.id];
+    return (
+      <button key={x.id} type="button" className="felt-row felt-row--slim" onClick={() => go(`learn/${x.id}`)}>
+        <span className="felt-learn-mark" data-done={score !== undefined} aria-hidden="true">{score !== undefined ? <Icon name="check" size={16} stroke={2.6} /> : i + 1}</span>
+        <span className="felt-row-main felt-row-title">{x.title}</span>
+        {score !== undefined && (score === READ
+          ? <span className="sat-small sat-muted">Read</span>
+          : <span className="sat-small sat-muted sat-num" aria-label={`${score} of ${x.spots.length} right at the first try`}>{score} of {x.spots.length}</span>)}
+      </button>
+    );
+  });
+  const practice = (
+    <Fold icon="shuffle" title="Practice" sub={missed.length > 0 ? `${missed.length} missed` : '5 kinds'} open={open === 'practice'} toggle={() => toggle('practice')}>
+      <div className="felt-list felt-learn-in">
+        {missed.length > 0 && (
+          <button type="button" className="felt-row felt-row--slim" onClick={() => go('learn/practice/missed')}>
+            <span className="felt-row-main"><span className="felt-row-title">Questions you missed</span><span className="felt-row-sub">{missed.length} to answer again</span></span>
+          </button>
+        )}
+        {n > 0 && (
+          <button type="button" className="felt-row felt-row--slim" onClick={() => go('learn/practice/mixed')}>
+            <span className="felt-row-main"><span className="felt-row-title">Mixed questions</span><span className="felt-row-sub">From the lessons you finished</span></span>
+          </button>
+        )}
+        {drills('practice')}
+      </div>
+    </Fold>
+  );
+  const doneText = (of: Lesson[]) => { const d = of.filter((l) => done[l.id] !== undefined).length; return d === 0 ? count(of.length, 'lesson') : `${d} of ${of.length} done`; };
   return (
     <div className="felt-page">
       {tab ? <Header banner="School" /> : <Header back={() => back(learnFrom())} title="School" />}
@@ -100,45 +139,24 @@ function LearnList({ tab }: { tab: boolean }) {
             )}
           </Disclose>
           {TOPICS.map((t) => {
-            const of = t.lessons.length, d = t.lessons.filter((l) => done[l.id] !== undefined).length;
+            const parts = [...new Set(t.lessons.map((l) => l.part))];
             return (
-              <Fold key={t.id} icon={t.icon} title={t.title} sub={d === 0 ? count(of, 'lesson') : `${d} of ${of} done`} open={open === t.id} toggle={() => toggle(t.id)}>
-                <div className="felt-list felt-learn-in">
-                  {t.lessons.map((x, i) => {
-                    const score = done[x.id];
-                    return (
-                      <button key={x.id} type="button" className="felt-row felt-row--slim" onClick={() => go(`learn/${x.id}`)}>
-                        <span className="felt-learn-mark" data-done={score !== undefined} aria-hidden="true">{score !== undefined ? <Icon name="check" size={16} stroke={2.6} /> : i + 1}</span>
-                        <span className="felt-row-main felt-row-title">{x.title}</span>
-                        {score !== undefined && (score === READ
-                          ? <span className="sat-small sat-muted">Read</span>
-                          : <span className="sat-small sat-muted sat-num" aria-label={`${score} of ${x.spots.length} right at the first try`}>{score} of {x.spots.length}</span>)}
-                      </button>
-                    );
-                  })}
-                </div>
-              </Fold>
+              <Fragment key={t.id}>
+                {t.id === 'exercises' && practice}
+                <Fold icon={t.icon} title={t.title} sub={doneText(t.lessons)} open={open === t.id} toggle={() => toggle(t.id)}>
+                  {/* a topic with many lessons opens into its parts */}
+                  {parts.length > 1 ? (
+                    <div className="felt-learn-in felt-learn-parts">
+                      {parts.map((p) => {
+                        const of = t.lessons.filter((l) => l.part === p), k = `${t.id} ${p}`;
+                        return <Fold key={k} title={p!} sub={doneText(of)} open={part === k} toggle={() => { openPart = part === k ? null : k; setPart(openPart); }}><div className="felt-list felt-learn-in">{rows(of)}</div></Fold>;
+                      })}
+                    </div>
+                  ) : <div className="felt-list felt-learn-in">{rows(t.lessons)}{t.id === 'exercises' && drills('exercises')}</div>}
+                </Fold>
+              </Fragment>
             );
           })}
-          <Fold icon="shuffle" title="Practice" sub={missed.length > 0 ? `${missed.length} missed` : 'New hands, no end'} open={open === 'practice'} toggle={() => toggle('practice')}>
-            <div className="felt-list felt-learn-in">
-              {missed.length > 0 && (
-                <button type="button" className="felt-row felt-row--slim" onClick={() => go('learn/practice/missed')}>
-                  <span className="felt-row-main"><span className="felt-row-title">Questions you missed</span><span className="felt-row-sub">{missed.length} to answer again</span></span>
-                </button>
-              )}
-              {n > 0 && (
-                <button type="button" className="felt-row felt-row--slim" onClick={() => go('learn/practice/mixed')}>
-                  <span className="felt-row-main"><span className="felt-row-title">Mixed questions</span><span className="felt-row-sub">From the lessons you finished</span></span>
-                </button>
-              )}
-              {DRILLS.map((d) => (
-                <button key={d.id} type="button" className="felt-row felt-row--slim" onClick={() => go(`learn/practice/${d.id}`)}>
-                  <span className="felt-row-main"><span className="felt-row-title">{d.title}</span><span className="felt-row-sub">{d.sub}</span></span>
-                </button>
-              ))}
-            </div>
-          </Fold>
           <Fold icon="search" title="Look up" sub="Hands and words" open={open === 'lookup'} toggle={() => toggle('lookup')}>
             <div className="felt-list felt-learn-in">
               {LOOK_UP.map(([path, title]) => (
@@ -154,8 +172,8 @@ function LearnList({ tab }: { tab: boolean }) {
 
 /* ------------------------------- a lesson ------------------------------- */
 
-const FIGURE_TITLE: Record<Figure, string> = { walk: 'See one hand, step by step', ranks: 'All hands in order', table: 'The table', seats: 'Who acts when', opens: 'Starting hands chart' };
-const LOOK_UP = [['ranks', FIGURE_TITLE.ranks], ['chart', FIGURE_TITLE.opens], ['points', 'One line per lesson'], ['words', 'Poker words']];
+const FIGURE_TITLE: Record<Figure, string> = { walk: 'See one hand, step by step', ranks: 'All hands in order', table: 'The table', seats: 'Who acts when', opens: 'Starting hands chart', often: 'How often, side by side', sizes: 'Bet sizes and their price' };
+const LOOK_UP = [['ranks', FIGURE_TITLE.ranks], ['chart', FIGURE_TITLE.opens], ['often', FIGURE_TITLE.often], ['sizes', FIGURE_TITLE.sizes], ['points', 'One line per lesson'], ['words', 'Poker words']];
 type Part = 'figure' | 'example' | 'quiz' | 'try';
 
 /** The points to remember, then the optional parts as closed rows. One part is open at a time. */
@@ -259,6 +277,7 @@ const HAND_TAG: Record<Grade, string> = { green: 'Good', blue: 'Think again', re
 function answersOf(s: Spot): Answer[] {
   if (s.kind === 'hand') return s.options.map((o) => ({ label: optionLabel(s, o), g: o.g, tag: HAND_TAG[o.g], why: o.why }));
   if (s.kind === 'choice') return s.options.map((o) => ({ label: o.label, g: o.right ? 'green' : 'red', tag: o.right ? 'Right' : 'No', why: o.why }));
+  if (s.kind === 'better') return ['Hand 1', 'Hand 2'].map((label, i) => ({ label, g: (s.share > 0.5) === (i === 0) ? 'green' : 'red', tag: (s.share > 0.5) === (i === 0) ? 'Right' : 'No', why: s.why }));
   const a = bestHand([...s.board, ...s.a])!.score, b = bestHand([...s.board, ...s.b])!.score;
   const win = a === b ? 2 : a > b ? 0 : 1;
   return ['Hand 1', 'Hand 2', 'Split the pot'].map((label, i) => ({ label, g: i === win ? 'green' : 'red', tag: i === win ? 'Right' : 'No', why: s.why }));
@@ -283,9 +302,10 @@ function Question({ spot, label, from, onAnswer, next }: { spot: Spot; label?: s
       {label && <span className="sat-small sat-muted">{label}</span>}
       {spot.kind === 'hand' && <HandTable s={spot} />}
       {spot.kind === 'choice' && (spot.hole || spot.board) && <TableCards hole={spot.hole} board={spot.board} />}
-      {spot.kind === 'showdown' && (
+      {spot.kind === 'choice' && spot.chips && <Piles of={[['In the pot', spot.chips.pot], [spot.chips.call ? 'Their bet' : 'Your bet', spot.chips.bet], ...(spot.chips.call ? [['Your call', spot.chips.bet] as [string, number]] : [])]} />}
+      {(spot.kind === 'showdown' || spot.kind === 'better') && (
         <>
-          <TableCards board={spot.board} />
+          {spot.board.length > 0 && <TableCards board={spot.board} />}
           <div className="felt-learn-cards"><CardSet label="Hand 1" cards={spot.a} /><CardSet label="Hand 2" cards={spot.b} /></div>
         </>
       )}
@@ -303,6 +323,7 @@ function Question({ spot, label, from, onAnswer, next }: { spot: Spot; label?: s
       </div>
       <div role="status">
         {shared && <Disclose open={picked !== null}><T>{answers[0].why}</T></Disclose>}
+        <Disclose open={picked !== null}>{picked !== null && <WhyPic s={spot} />}</Disclose>
         {from && <Disclose open={picked !== null}><p className="sat-small sat-muted">From the lesson: {from}</p></Disclose>}
       </div>
       {next && <Disclose open={picked !== null}><button type="button" className="sat-btn sat-btn--primary sat-btn--lg sat-btn--block" onClick={next.run}>{next.label}</button></Disclose>}
@@ -310,15 +331,16 @@ function Question({ spot, label, from, onAnswer, next }: { spot: Spot; label?: s
   );
 }
 
-/** The hand before the decision: your cards and seat, the board, the action so far, the pot and the price. */
+/** The hand before the decision: the table with the bets, your cards, what happened before, and the choice in plain words. */
 function HandTable({ s }: { s: HandSpot }) {
-  const t = tableOf(s);
-  const lines = s.acts.map((a, i) => ({ street: STREETS[i], text: streetText(s, a) })).filter((x) => x.text);
+  const last = s.acts.length - 1;
+  // the picture shows this street, unless you acted on it before
+  const lines = s.acts.map((a, i) => ({ street: STREETS[i], text: i < last || a.some((x) => x.startsWith(`${s.pos} `)) ? streetText(s, a) : '' })).filter((x) => x.text);
   return (
     <div className="felt-learn-hand">
-      <TableCards hole={s.hole} board={s.board} seat={s.pos} />
+      <TablePic s={s} />
       {lines.length > 0 && <dl className="felt-learn-log">{lines.map((x) => <div key={x.street}><dt>{x.street}</dt><dd><T>{x.text}</T></dd></div>)}</dl>}
-      <p className="sat-num"><b>{t.pot}</b> in the pot{t.toCall > 0 ? <>, <b>{t.toCall}</b> to call</> : ', nothing to call'}</p>
+      <div className="felt-learn-now"><Cards cards={s.hole} /><T>{plainSpot(s)}</T></div>
     </div>
   );
 }
@@ -326,11 +348,11 @@ function HandTable({ s }: { s: HandSpot }) {
 function CardSet({ label, cards }: { label: string; cards: Card[] }) {
   return <div className="felt-learn-set"><T as="span" className="sat-small sat-muted">{label}</T><Cards cards={cards} /></div>;
 }
-function TableCards({ hole, board, seat }: { hole?: Card[]; board?: Card[]; seat?: string }) {
+function TableCards({ hole, board }: { hole?: Card[]; board?: Card[] }) {
   if (!hole && !board) return null;
   return (
     <div className="felt-learn-cards">
-      {hole && <CardSet label={seat ? `You, ${seat}` : 'You'} cards={hole} />}
+      {hole && <CardSet label="You" cards={hole} />}
       {board && <CardSet label="Board" cards={board} />}
     </div>
   );
@@ -338,7 +360,7 @@ function TableCards({ hole, board, seat }: { hole?: Card[]; board?: Card[]; seat
 
 /* ------------------------------- figures ------------------------------- */
 
-const FigureBody = ({ kind }: { kind: Figure }) => (kind === 'walk' ? <Walk /> : kind === 'table' ? <Table /> : kind === 'ranks' ? <Ranks /> : kind === 'seats' ? <Seats /> : <Opens />);
+const FigureBody = ({ kind }: { kind: Figure }) => (kind === 'walk' ? <Walk /> : kind === 'table' ? <Table /> : kind === 'ranks' ? <Ranks /> : kind === 'seats' ? <Seats /> : kind === 'often' ? <Often /> : kind === 'sizes' ? <Sizes /> : <Opens />);
 
 const RANK_ROWS: [string, Card[]][] = [
   ['Straight flush', ['9h', '8h', '7h', '6h', '5h']],
@@ -473,11 +495,11 @@ function Practice({ id, title }: { id: DrillId; title: string }) {
   const [count, setCount] = useState({ right: 0, of: 0, row: 0 });
   return (
     <div className="felt-page">
-      <Header back={() => backTo('learn')} title={title} sub={count.of === 0 ? 'New hands, no end' : `${count.right} of ${count.of} right, ${count.row} in a row`} />
+      <Header back={() => backTo('learn')} title={title} sub={count.of === 0 ? 'New questions, no end' : `${count.right} of ${count.of} right, ${count.row} in a row`} />
       <div className="sat-stack">
         <Swap key={q.n} first={q.n === 0}>
           <Question spot={q.spot} onAnswer={(ok) => setCount((c) => ({ right: c.right + (ok ? 1 : 0), of: c.of + 1, row: ok ? c.row + 1 : 0 }))}
-            next={{ label: 'Next hand', run: () => { setQ({ n: q.n + 1, spot: drill(id) }); window.scrollTo(0, 0); } }} />
+            next={{ label: 'Next question', run: () => { setQ({ n: q.n + 1, spot: drill(id) }); window.scrollTo(0, 0); } }} />
         </Swap>
       </div>
     </div>

@@ -39,7 +39,7 @@ export const ADVANCED: Lesson[] = [
     ],
     example: { hole: ['Ts', '8s'], text: 'You are on the BTN and all players fold to you. Raise to 6. If a blind calls, you act last and your cards can make a straight or a flush.' },
     spots: [
-      { kind: 'choice', ask: 'You raise to 6 to win the 3 chips in the blinds. How often must both players fold for the raise to pay for itself?', options: [
+      { kind: 'choice', ask: 'You raise to 6 to win the 3 chips in the blinds. How often must both players fold for the raise to pay for itself?', chips: { pot: 3, bet: 6 }, bars: [{ label: 'Both must fold', v: 0.67, tone: 'good' }], options: [
         { label: '1 time in 3', why: 'You risk 6 to win 3. You risk more than you win, so you need folds more than half of the time.' },
         { label: '2 times in 3', right: true, why: '6 / (6 + 3) = 67%. A hand that can win after a call needs fewer folds, so choose your steals well.' },
         { label: 'Every time', why: 'Some raises can fail. Two wins of 3 chips pay for one loss of 6.' },
@@ -146,7 +146,7 @@ export const ADVANCED: Lesson[] = [
     ],
     example: { hole: ['Ah', 'Qd'], board: ['Qc', '7h', '3d', '2s'], text: 'You bet the flop and the BB called. The 2 changes little. You still have top pair, so bet again.' },
     spots: [
-      { kind: 'choice', ask: 'The pot is 13 on the flop. You bet 5 and one player calls. How big is the pot on the turn?', options: [
+      { kind: 'choice', ask: 'The pot is 13 on the flop. You bet 5 and one player calls. How big is the pot on the turn?', sum: [['The pot', 13], ['Your bet', 5], ['The call', 5]], options: [
         { label: '18', why: 'Your 5 chips are in the pot, and the call adds 5 more.' },
         { label: '23', right: true, why: '13 + 5 + 5 = 23. A bet of 5 is now small, so half of the pot is about 12.' },
         { label: '26', why: 'The pot does not double. It grows by your bet and by the call.' },
@@ -174,7 +174,7 @@ export const ADVANCED: Lesson[] = [
     ],
     example: { hole: ['Js', 'Ts'], board: ['Ac', 'Jd', '5h'], text: 'A pair of jacks beats draws and small pairs, and loses to each ace. Play for one or two small bets, not for all your chips.' },
     spots: [
-      { kind: 'choice', ask: 'The pot is 10. A player bets the full pot on the flop, the turn and the river, and you call each time. How big is the pot at the end?', options: [
+      { kind: 'choice', ask: 'The pot is 10. A player bets the full pot on the flop, the turn and the river, and you call each time. How big is the pot at the end?', sum: [['Start', 10], ['Flop', 30], ['Turn', 90], ['River', 270]], options: [
         { label: '40', why: 'Each bet is as big as the new pot, so the bets grow: 10, then 30, then 90.' },
         { label: '90', why: 'This is the pot after two streets. The river bet is still to come.' },
         { label: '270', right: true, why: 'Each street makes the pot 3 times as big: 10, 30, 90, 270. One street with no bet stops it at 90.' },
@@ -279,7 +279,7 @@ export const ADVANCED: Lesson[] = [
         { label: 'The ace of spades', right: true, why: 'Nobody can have the best flush. Each flush that they hold is afraid of yours.' },
         { label: 'The 2 of spades', why: 'It takes away only a few small flushes.' },
       ] },
-      { kind: 'choice', ask: 'You hold A-K. How many ways are left for another player to hold A-A?', hole: ['Ah', 'Kc'], options: [
+      { kind: 'choice', ask: 'You hold A-K. How many ways are left for another player to hold A-A?', sum: [['Without your ace', 6], ['With your ace', 3]], hole: ['Ah', 'Kc'], options: [
         { label: '3', right: true, why: 'Three aces are left, and they make 3 pairs.' },
         { label: '6', why: 'This is before you count your own ace.' },
         { label: '1', why: 'For that, two aces must be gone.' },
@@ -333,7 +333,7 @@ export const ADVANCED: Lesson[] = [
         { do: 'calls', g: 'green', why: 'You pay 4 for a pot of 13 after your call: 31%. The BTN raises many hands here, and yours can make a good pair or a straight.' },
         { do: 'folds', g: 'blue', why: 'Too careful. With few players you are in the BB often, and each fold costs 2 chips.' },
       ] },
-      { kind: 'choice', ask: 'Two players are left at the table. Who acts first on the flop?', options: [
+      { kind: 'choice', ask: 'Two players are left at the table. Who acts first on the flop?', seats: ['BB'], options: [
         { label: 'The BTN', why: 'The BTN acts first before the flop only. After the flop it acts last, as always.' },
         { label: 'The BB', right: true, why: 'After the flop the BTN acts last. So the BTN is the better seat, also with two players.' },
       ] },
@@ -350,12 +350,12 @@ export const ADVANCED: Lesson[] = [
     ],
     example: { hole: ['As', 'Tc'], text: 'UTG straddles to 4 and all players fold to you on the BTN. Raise to 12. You are ahead of most random hands, and 7 chips are in the pot already.' },
     spots: [
-      { kind: 'choice', ask: 'UTG straddles to 4. You are next and have no chips in. What does a call cost?', options: [
+      { kind: 'choice', ask: 'UTG straddles to 4. You are next and have no chips in. What does a call cost?', sum: [['The straddle', 4], ['Your call', 4]], options: [
         { label: '2 chips', why: 'The BB is 2, but the straddle is a raise on top of it.' },
         { label: '4 chips', right: true, why: 'The straddle is the bet to match now. The flop costs twice as much as in a usual hand.' },
         { label: '6 chips', why: 'You match the highest bet. You do not add the BB to it.' },
       ] },
-      { kind: 'choice', ask: 'UTG straddles to 4 and you have A-K. What is a good first raise?', options: [
+      { kind: 'choice', ask: 'UTG straddles to 4 and you have A-K. What is a good first raise?', sum: [['The straddle', 4], ['Your raise', 12]], options: [
         { label: 'Raise to 6', why: 'The usual 6 is only 2 more than the straddle. All players get a good price to call.' },
         { label: 'Raise to 12', right: true, why: '3 times the straddle is the same rule as 3 times the BB.' },
         { label: 'Call 4', why: 'A call lets the other players in, and the straddler can check for free.' },

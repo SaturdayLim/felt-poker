@@ -11,12 +11,12 @@ export const MATH: Lesson[] = [
       'Learn four: 1 to 1 is 50%, 2 to 1 is 33%, 3 to 1 is 25%, 4 to 1 is 20%.',
     ],
     spots: [
-      { kind: 'choice', ask: 'The odds are 3 to 1 against you. How often do you win?', options: [
+      { kind: 'choice', ask: 'The odds are 3 to 1 against you. How often do you win?', bars: [{ label: 'You win', v: 0.25, tone: 'good' }, { label: 'You lose', v: 0.75 }], options: [
         { label: '25%', right: true, why: '3 + 1 = 4, and 1 / 4 = 25%.' },
         { label: '33%', why: 'This is 1 in 3. Add both numbers first: 3 + 1 = 4.' },
         { label: '75%', why: 'This is how often you lose.' },
       ] },
-      { kind: 'choice', ask: 'You win 20% of the time. What are the odds against you?', options: [
+      { kind: 'choice', ask: 'You win 20% of the time. What are the odds against you?', bars: [{ label: 'You win', v: 0.2, tone: 'good' }, { label: 'You lose', v: 0.8 }], options: [
         { label: '5 to 1', why: 'This is 1 in 6, about 17%.' },
         { label: '4 to 1', right: true, why: '20% is 1 in 5: 4 misses for each hit.' },
         { label: '2 to 1', why: 'This is 1 in 3, or 33%.' },
@@ -34,12 +34,12 @@ export const MATH: Lesson[] = [
     ],
     figure: 'often',
     spots: [
-      { kind: 'choice', ask: 'You hold A-K. How often does the flop bring an ace or a king?', options: [
+      { kind: 'choice', ask: 'You hold A-K. How often does the flop bring an ace or a king?', bars: [{ label: 'An ace or a king comes', v: 0.32, tone: 'good' }, { label: 'It misses', v: 0.68 }], options: [
         { label: 'About 1 time in 2', why: 'It feels like that, but the flop misses you more often.' },
         { label: 'About 1 time in 3', right: true, why: '32%. So A-K misses 2 flops in 3. Have a plan for that.' },
         { label: 'About 1 time in 10', why: 'Six cards in the deck help you, and three cards come.' },
       ] },
-      { kind: 'choice', ask: 'You hold 6-6. How often does a third 6 come on the flop?', options: [
+      { kind: 'choice', ask: 'You hold 6-6. How often does a third 6 come on the flop?', bars: [{ label: 'A third 6 comes', v: 0.12, tone: 'good' }, { label: 'It does not', v: 0.88 }], options: [
         { label: 'About 1 time in 8', right: true, why: '12%. In the other cases you hold a small pair. Often you must let it go.' },
         { label: 'About 1 time in 3', why: 'This is the chance to pair one of two different cards.' },
         { label: 'About 1 time in 20', why: 'Two 6s are left and three cards come. It is more often than that.' },
@@ -83,12 +83,12 @@ export const MATH: Lesson[] = [
       'With 12 outs or more, x 4 says too much. 15 outs hit 54% of the time, not 60%.',
     ],
     spots: [
-      { kind: 'choice', ask: 'You have a flush draw on the flop and call an all-in. How often do you hit by the river?', options: [
+      { kind: 'choice', ask: 'You have a flush draw on the flop and call an all-in. How often do you hit by the river?', bars: [{ label: 'You hit', v: 0.35, tone: 'good' }, { label: 'You miss', v: 0.65 }], options: [
         { label: 'About 18%', why: 'This is the chance for one card. You see two.' },
         { label: 'About 35%', right: true, why: '9 outs x 4 = 36%, and the exact figure is 35%.' },
         { label: 'About 50%', why: 'You need about 14 outs for that.' },
       ] },
-      { kind: 'choice', ask: 'You have 8 outs on the flop. A player bets and has many chips left. Which rule fits?', options: [
+      { kind: 'choice', ask: 'You have 8 outs on the flop. A player bets and has many chips left. Which rule fits?', bars: [{ label: 'The next card (x 2)', v: 0.17, tone: 'good' }, { label: 'Both cards (x 4)', v: 0.315 }], options: [
         { label: 'Outs x 2', right: true, why: 'You may have to pay again on the turn. So this call buys one card.' },
         { label: 'Outs x 4', why: 'This is for two cards at one price. Here a second bet can come.' },
       ] },
@@ -104,12 +104,12 @@ export const MATH: Lesson[] = [
       'Two higher cards against two lower ones, such as A-K against J-10: about 60 to 40.',
     ],
     spots: [
-      { kind: 'choice', ask: '8-8 against A-K, and both are all-in before the flop. Which hand wins more often?', options: [
+      { kind: 'choice', ask: '8-8 against A-K, and both are all-in before the flop. Which hand wins more often?', bars: [{ label: '8-8 wins', v: 0.55, tone: 'good' }, { label: 'A-K wins', v: 0.45 }], options: [
         { label: '8-8, by a little', right: true, why: 'About 55%. A-K must pair, and it does that a little less than half of the time.' },
         { label: 'A-K, by a lot', why: 'A-K looks better, but it is only a high card now.' },
         { label: '8-8, by a lot', why: 'Six cards help A-K, and five cards come. It is close.' },
       ] },
-      { kind: 'choice', ask: 'You hold A-Q. Which hand do you want to meet least?', options: [
+      { kind: 'choice', ask: 'You hold A-Q. Which hand do you want to meet least?', bars: [{ label: 'Against J-J', v: 0.45 }, { label: 'Against K-J', v: 0.6 }, { label: 'Against A-K', v: 0.26, tone: 'bad' }], options: [
         { label: 'J-J', why: 'You win about 45% against it. That is close.' },
         { label: 'K-J', why: 'You are ahead of it, with about 60%.' },
         { label: 'A-K', right: true, why: 'You win only about 1 time in 4. An ace on the flop helps both of you, and A-K more.' },
@@ -127,12 +127,12 @@ export const MATH: Lesson[] = [
       'It also works against you. A small flush or a low straight can lose a big pot.',
     ],
     spots: [
-      { kind: 'choice', ask: 'You hold 5-5 and a player raises to 6. You both have 200 chips. What makes the call good?', options: [
+      { kind: 'choice', ask: 'You hold 5-5 and a player raises to 6. You both have 200 chips. What makes the call good?', bars: [{ label: 'A third 5 on the flop', v: 0.12, tone: 'good' }], options: [
         { label: '5-5 is ahead of most raises', why: 'You do not know it on most flops, because higher cards come.' },
         { label: 'The price alone is good enough', why: 'You hit 1 time in 8, and the pot now does not pay for that.' },
         { label: 'A set can win a big part of 200 chips', right: true, why: 'You pay 6 to win a big pot 1 time in 8. The chips behind make the call good.' },
       ] },
-      { kind: 'choice', ask: 'The same 5-5, but the raiser has only 20 chips. What changes?', options: [
+      { kind: 'choice', ask: 'The same 5-5, but the raiser has only 20 chips. What changes?', sum: [['Your call', 6], ['Their chips left', 14]], options: [
         { label: 'There is too little to win after a set', right: true, why: 'You pay 6 to win about 20 more, 1 time in 8. That does not pay.' },
         { label: 'Nothing', why: 'Your cards are the same, but the prize is ten times smaller.' },
         { label: 'The call gets better', why: 'A small stack is good to go all-in against, not to draw against.' },
@@ -149,7 +149,7 @@ export const MATH: Lesson[] = [
       'Few chips all-in: the player is short and takes more chances, so you can call with more hands.',
     ],
     spots: [
-      { kind: 'choice', ask: 'You have 20 chips and go all-in. A player with 300 chips calls. How many chips can you lose?', options: [
+      { kind: 'choice', ask: 'You have 20 chips and go all-in. A player with 300 chips calls. How many chips can you lose?', sum: [['You can lose', 20], ['Their chips', 300]], options: [
         { label: '300', why: 'The other player can match only your 20.' },
         { label: '20', right: true, why: 'Your stack is the limit for both of you. The rest of the 300 stays with the other player.' },
       ] },
@@ -174,7 +174,7 @@ export const MATH: Lesson[] = [
     ],
     example: { hole: ['6h', '6d'], text: 'You are on the BTN with 8 chips, which is 4 BB, and all players fold to you. An all-in now can win the blinds, and it leaves you no hard choice on the flop.' },
     spots: [
-      { kind: 'choice', ask: 'You have 200 chips. The only other player in the hand has 30. What is the most you can lose?', options: [
+      { kind: 'choice', ask: 'You have 200 chips. The only other player in the hand has 30. What is the most you can lose?', sum: [['You can lose', 30], ['You keep', 170]], options: [
         { label: '200', why: 'The other player can match only 30 of your chips.' },
         { label: '30', right: true, why: 'The smaller stack sets the limit. Play this hand as if you both have 30 chips, which is 15 BB.' },
         { label: '230', why: 'You cannot lose more than you have, and here the limit is lower still.' },
@@ -201,12 +201,12 @@ export const MATH: Lesson[] = [
     ],
     figure: 'sizes',
     spots: [
-      { kind: 'choice', ask: 'You bluff 20 into a pot of 20. How often must it work to pay for itself?', options: [
+      { kind: 'choice', ask: 'You bluff 20 into a pot of 20. How often must it work to pay for itself?', chips: { pot: 20, bet: 20 }, bars: [{ label: 'It must work', v: 0.5, tone: 'good' }], options: [
         { label: '33%', why: 'This is for a bet of half the pot.' },
         { label: '50%', right: true, why: '20 / 40 = 50%. You risk 20 to win 20.' },
         { label: '100%', why: 'It can fail half of the time and still cost nothing on average.' },
       ] },
-      { kind: 'choice', ask: 'You bluff 10 into a pot of 30. How often must it work?', options: [
+      { kind: 'choice', ask: 'You bluff 10 into a pot of 30. How often must it work?', chips: { pot: 30, bet: 10 }, bars: [{ label: 'It must work', v: 0.25, tone: 'good' }], options: [
         { label: '25%', right: true, why: 'Add your bet first: 10 / 40 = 25%.' },
         { label: '33%', why: 'You divided by the pot before your bet. Add the 10 chips first.' },
         { label: '10%', why: 'You risk 10 to win 30. 1 time in 10 is not enough.' },
@@ -223,7 +223,7 @@ export const MATH: Lesson[] = [
       'A good choice can lose tonight. Over many nights the EV shows.',
     ],
     spots: [
-      { kind: 'choice', ask: 'You call 20 to win 60, and you win 1 time in 4. What is the EV of the call?', options: [
+      { kind: 'choice', ask: 'You call 20 to win 60, and you win 1 time in 4. What is the EV of the call?', bars: [{ label: 'You win 60', v: 0.25, tone: 'good' }, { label: 'You lose 20', v: 0.75, tone: 'bad' }], options: [
         { label: '40 chips', why: 'You counted only the wins.' },
         { label: '0 chips', right: true, why: '0.25 x 60 = 15, minus 0.75 x 20 = 15. A call and a fold are equal.' },
         { label: 'Minus 20 chips', why: 'This is the result when you lose, not the average.' },
@@ -245,7 +245,7 @@ export const MATH: Lesson[] = [
     ],
     example: { board: ['Qh', 'Td', '6h', '5c', '2s'], text: 'The hearts on the flop did not become a flush. A player with two hearts has nothing now, and can win only with a bet.' },
     spots: [
-      { kind: 'choice', ask: 'The pot is 20 and a player bets 10 on the river. How often must you win for a call to pay for itself?', options: [
+      { kind: 'choice', ask: 'The pot is 20 and a player bets 10 on the river. How often must you win for a call to pay for itself?', chips: { pot: 20, bet: 10, call: true }, bars: [{ label: 'You must win', v: 0.25, tone: 'good' }], options: [
         { label: '1 time in 2', why: 'You pay 10 to win 30, so you can lose more often than you win.' },
         { label: '1 time in 3', why: 'Count your own call too: 10 / (20 + 10 + 10).' },
         { label: '1 time in 4', right: true, why: 'You pay 10 for a pot of 40 after your call: 25%. Lose three times and win once, and you are level.' },
@@ -271,12 +271,12 @@ export const MATH: Lesson[] = [
       'Your own cards count too. When you hold an ace, fewer players hold one.',
     ],
     spots: [
-      { kind: 'choice', ask: 'How many ways are there to hold J-J?', options: [
+      { kind: 'choice', ask: 'How many ways are there to hold J-J?', sum: [['J-J', 6], ['A-K', 16]], options: [
         { label: '4', why: 'There are four jacks. Two of them make a pair in 6 ways.' },
         { label: '6', right: true, why: 'Four jacks give six different pairs.' },
         { label: '12', why: 'This is for two pairs, for example J-J and 10-10 together.' },
       ] },
-      { kind: 'choice', ask: 'The board is K-7-2. How many ways are left to hold K-K?', board: ['Kc', '7d', '2s'], options: [
+      { kind: 'choice', ask: 'The board is K-7-2. How many ways are left to hold K-K?', sum: [['Before the flop', 6], ['Now', 3]], board: ['Kc', '7d', '2s'], options: [
         { label: '3', right: true, why: 'Three kings are left, and they make 3 pairs.' },
         { label: '6', why: 'This is before the flop. One king is on the board now.' },
         { label: '1', why: 'For that, two kings must be out of the deck.' },
@@ -299,7 +299,7 @@ export const MATH: Lesson[] = [
         { label: 'Good pairs, A-K, A-Q and a few more', right: true, why: 'A small, strong group. Any one hand in it is only a guess.' },
         { label: 'Any two cards', why: 'A careful player folds most hands from the first seat.' },
       ] },
-      { kind: 'choice', ask: 'You hold Q-Q. A player has A-A, K-K or A-K, and all chips go in before the flop. How often do you win?', options: [
+      { kind: 'choice', ask: 'You hold Q-Q. A player has A-A, K-K or A-K, and all chips go in before the flop. How often do you win?', bars: [{ label: 'Against A-K (16 ways)', v: 0.55 }, { label: 'Against A-A, K-K (12 ways)', v: 0.19 }, { label: 'Together', v: 0.4, tone: 'good' }], options: [
         { label: 'About 20%', why: 'This is against the two pairs alone. A-K comes more often than both of them together.' },
         { label: 'About 40%', right: true, why: 'You win 55% against A-K (16 ways) and 20% against the pairs (12 ways). Together: about 40%.' },
         { label: 'About 80%', why: 'This is against a smaller pair. No smaller pair is in this group.' },
@@ -340,12 +340,12 @@ export const MATH: Lesson[] = [
       'Find these figures in Players, Stats.',
     ],
     spots: [
-      { kind: 'choice', ask: 'A player has a VPIP of 60 and a PFR of 4. Which plan fits?', options: [
+      { kind: 'choice', ask: 'A player has a VPIP of 60 and a PFR of 4. Which plan fits?', bars: [{ label: 'Plays (VPIP)', v: 0.6 }, { label: 'Raises (PFR)', v: 0.04, tone: 'bad' }], options: [
         { label: 'Bluff often', why: 'This player calls with most hands. A bluff needs folds.' },
         { label: 'Bet good hands bigger, and do not bluff', right: true, why: 'Worse hands pay you. That is where your chips come from.' },
         { label: 'Fold more to their calls', why: 'Their calls are wide and weak. A raise from them is the thing to fear.' },
       ] },
-      { kind: 'choice', ask: 'A player has a VPIP of 12 and raises before the flop. You hold K-10. What do you do?', options: [
+      { kind: 'choice', ask: 'A player has a VPIP of 12 and raises before the flop. You hold K-10. What do you do?', bars: [{ label: 'Plays', v: 0.12 }, { label: 'Folds', v: 0.88 }], options: [
         { label: 'Fold', right: true, why: 'Only strong hands are in this range, and many of them have a better king.' },
         { label: 'Call, to see the flop', why: 'You hit a king and still lose to A-K and K-Q.' },
       ] },
@@ -365,7 +365,7 @@ export const MATH: Lesson[] = [
         { label: 'This player always folds', why: 'Three folds in a row happen to every player.' },
         { label: 'Very little yet', right: true, why: '3 chances are too few. Bluff a little more, and keep counting.' },
       ] },
-      { kind: 'choice', ask: 'You are an 80% favourite in three all-ins. How often do you win all three?', options: [
+      { kind: 'choice', ask: 'You are an 80% favourite in three all-ins. How often do you win all three?', bars: [{ label: 'You win one', v: 0.8 }, { label: 'You win two', v: 0.64 }, { label: 'You win three', v: 0.51, tone: 'good' }], options: [
         { label: 'About half of the time', right: true, why: '0.8 x 0.8 x 0.8 = 51%.' },
         { label: 'About 80% of the time', why: 'This is for one all-in. Three in a row are harder.' },
         { label: 'Almost always', why: 'You lose at least one of them about half of the time.' },

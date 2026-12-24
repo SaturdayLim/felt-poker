@@ -34,7 +34,7 @@ export const BASIC: Lesson[] = [
     ],
     figure: 'seats',
     spots: [
-      { kind: 'choice', ask: 'Which seat acts last on the river?', options: [
+      { kind: 'choice', ask: 'Which seat acts last on the river?', seats: ['BTN'], options: [
         { label: 'UTG', why: 'UTG acts third after the flop, after the SB and the BB.' },
         { label: 'BB', why: 'The BB acts last before the flop. After the flop it acts second.' },
         { label: 'BTN', right: true, why: 'The button sees what every other player does before it acts.' },

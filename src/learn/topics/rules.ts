@@ -51,7 +51,7 @@ export const RULES: Lesson[] = [
         { label: 'Call, raise or fold', right: true, why: 'A bet takes the free check away. Match it, raise it or fold.' },
         { label: 'Call or fold', why: 'You can also raise, if you have the chips.' },
       ] },
-      { kind: 'choice', ask: 'You are in the SB. No player raised. What does a call cost?', options: [
+      { kind: 'choice', ask: 'You are in the SB. No player raised. What does a call cost?', sum: [['Your SB', 1], ['You add', 1]], options: [
         { label: '2 chips', why: 'Your forced bet of 1 chip counts. You pay only the difference.' },
         { label: '1 chip', right: true, why: 'The BB is 2 and you have 1 in already, so you add 1.' },
         { label: 'Nothing', why: 'You have 1 chip in and the bet is 2. You still owe 1.' },
@@ -113,12 +113,12 @@ export const RULES: Lesson[] = [
     ],
     figure: 'table',
     spots: [
-      { kind: 'choice', ask: 'You sit directly to the left of the BB. What is your seat?', options: [
+      { kind: 'choice', ask: 'You sit directly to the left of the BB. What is your seat?', seats: ['UTG'], options: [
         { label: 'UTG', right: true, why: 'Under the gun is the first seat after the blinds. You act first before the flop.' },
         { label: 'CO', why: 'The CO is on the other side of the table, just before the button.' },
         { label: 'BTN', why: 'The button is two seats before the BB. The SB sits between them.' },
       ] },
-      { kind: 'choice', ask: 'You have the button in this hand. Which seat do you have in the next hand?', options: [
+      { kind: 'choice', ask: 'You have the button in this hand. Which seat do you have in the next hand?', seats: ['CO'], options: [
         { label: 'The SB', why: 'The button moves away from you to your left. You go the other way through the seats.' },
         { label: 'The CO', right: true, why: 'The button moves to the player on your left. You are now the seat just before it.' },
         { label: 'The button again', why: 'The button moves after each hand, so all players pay the blinds equally often.' },
@@ -135,12 +135,12 @@ export const RULES: Lesson[] = [
       'After an all-in you make no more choices. Your cards stay in to the showdown.',
     ],
     spots: [
-      { kind: 'choice', ask: 'You have 30 chips. A player bets 50. What can you do?', options: [
+      { kind: 'choice', ask: 'You have 30 chips. A player bets 50. What can you do?', sum: [['You can win', 30], ['They get back', 20]], options: [
         { label: 'Call with my 30, or fold', right: true, why: 'Your 30 chips play for the main pot. The other player gets the 20 that you cannot match back, if nobody else calls.' },
         { label: 'Only fold', why: 'A big bet cannot push you out. You can always call with what you have.' },
         { label: 'Take 20 more chips from my pocket', why: 'You play only with the chips on the table. Buy more after the hand.' },
       ] },
-      { kind: 'choice', ask: 'You are all-in for 20. Two other players put in 60 each. How many chips can you win, your own included?', options: [
+      { kind: 'choice', ask: 'You are all-in for 20. Two other players put in 60 each. How many chips can you win, your own included?', sum: [['Main pot', 60], ['Side pot', 80]], options: [
         { label: '140', why: 'This is the whole pot. You did not pay for all of it.' },
         { label: '60', right: true, why: 'Three times 20 is the main pot. The other 80 chips are a side pot between the two players.' },
         { label: '40', why: 'You also get your own 20 back: 3 x 20 = 60.' },
@@ -181,7 +181,7 @@ export const RULES: Lesson[] = [
       'Not sure? Ask before you act. The host decides.',
     ],
     spots: [
-      { kind: 'choice', ask: 'A player bets 10. What is the smallest raise under the standard rule?', options: [
+      { kind: 'choice', ask: 'A player bets 10. What is the smallest raise under the standard rule?', sum: [['The bet', 10], ['You add', 10], ['Your raise', 20]], options: [
         { label: 'Raise to 11', why: 'A raise adds at least the size of the last bet, not one chip.' },
         { label: 'Raise to 15', why: 'This adds only 5. The bet was 10.' },
         { label: 'Raise to 20', right: true, why: 'The bet is 10, so you add at least 10 more.' },

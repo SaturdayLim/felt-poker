@@ -80,7 +80,7 @@ export const PEOPLE: Lesson[] = [
       'Set your limit for the night before the first hand, and keep it.',
     ],
     spots: [
-      { kind: 'choice', ask: 'You go all-in with A-A. A player calls with K-K and hits a king. What was your mistake?', options: [
+      { kind: 'choice', ask: 'You go all-in with A-A. A player calls with K-K and hits a king. What was your mistake?', bars: [{ label: 'A-A wins', v: 0.82, tone: 'good' }, { label: 'K-K wins', v: 0.18 }], options: [
         { label: 'I went all-in too early', why: 'You want all the chips in with A-A. No starting hand is better.' },
         { label: 'Nothing', right: true, why: 'You win this about 4 times in 5. Play it the same way next time.' },
         { label: 'I did not see that K-K was lucky tonight', why: 'The cards do not remember the last hand. Each deal is new.' },

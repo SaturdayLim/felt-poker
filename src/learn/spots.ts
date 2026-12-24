@@ -36,9 +36,9 @@ export interface ShowdownSpot { kind: 'showdown'; ask: string; board: Card[]; a:
 export interface BetterSpot { kind: 'better'; ask: string; board: Card[]; a: [Card, Card]; b: [Card, Card]; share: number; why: string }
 /** One line of a picture: a share from 0 to 1. */
 export interface Bar { label: string; v: number; tone?: 'good' | 'bad' }
-/** A question about words, seats or numbers. Pictures: `chips` shows the pot and the bet with the question; `bars` and
-    `seats` (seats to light up at the table) come with the answer. */
-export interface ChoiceSpot { kind: 'choice'; ask: string; hole?: [Card, Card]; board?: Card[]; chips?: { pot: number; bet: number; call?: true }; bars?: Bar[]; seats?: string[]; options: { label: string; right?: boolean; why: string }[] }
+/** A question about words, seats or numbers. Pictures: `chips` shows the pot and the bet with the question. With the answer
+    come `bars`, `seats` (the seats to light), `sum` (piles that add up) and `five` (the five cards of the best hand). */
+export interface ChoiceSpot { kind: 'choice'; ask: string; hole?: [Card, Card]; board?: Card[]; chips?: { pot: number; bet: number; call?: true }; bars?: Bar[]; seats?: string[]; sum?: [string, number][]; five?: Card[]; options: { label: string; right?: boolean; why: string }[] }
 export type Spot = HandSpot | ShowdownSpot | BetterSpot | ChoiceSpot;
 
 export const seatsOf = (s: HandSpot) => positionsFor(s.seats ?? 6);
@@ -85,7 +85,7 @@ export function seatsNow(s: HandSpot): { pos: string; out: boolean; bet: number;
 export function plainSpot(s: HandSpot): string {
   const t = tableOf(s), seats = seatsOf(s), order = s.acts.length === 1 && seats.length > 2 ? [...seats.slice(2), 'SB', 'BB'] : seats;
   const after = order.slice(order.indexOf(s.pos) + 1).filter((p) => t.live.includes(p)).length;
-  return `There ${t.pot === 1 ? 'is 1 chip' : `are ${t.pot} chips`} in the pot. ${t.toCall ? `It costs you ${t.toCall} to stay in.` : 'It costs you nothing to stay in.'} ${after === 0 ? 'You are the last to act.' : after === 1 ? 'One player acts after you.' : `${after} players act after you.`}`;
+  return `Your seat is the ${s.pos}. There ${t.pot === 1 ? 'is 1 chip' : `are ${t.pot} chips`} in the pot. ${t.toCall ? `It costs you ${t.toCall} to stay in.` : 'It costs you nothing to stay in.'} ${after === 0 ? 'You are the last to act.' : after === 1 ? 'One player acts after you.' : `${after} players act after you.`}`;
 }
 /** The seats that raise this hand when no player has entered. */
 export function raiseSeats(hand: string): string[] {

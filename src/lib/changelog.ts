@@ -5,7 +5,7 @@ export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
     'New level, Turn and river: when to bet again, how to keep the pot small, scary cards, and the last call.',
     'New level, The whole night: few chips or many, fewer players, and how to keep a clear head.',
     'More in the other levels: good table habits, the blinds, a re-raise, stealing the blinds, a crowd, and the straddle.',
-    'Your finished lessons stay finished. Next lesson opens the first new one.',
+    'Your finished lessons stay finished. Next lesson opens the first lesson you have not done.',
     'Poker words: 7 new words, for example Steal, Straddle and Effective stack.',
   ] },
   { version: '1.21.0', date: '24 Dec 2026', notes: [

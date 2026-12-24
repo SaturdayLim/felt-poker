@@ -243,7 +243,7 @@ export const LEVELS: Level[] = [
             { do: 'folds', g: 'green', why: 'A good raise and a good fold. You lose 6 chips and keep the rest for a better hand.' },
           ] },
           { kind: 'hand', ask: 'The same re-raise, with a big pair. What do you do?', pos: 'CO', hole: ['Qs', 'Qh'], acts: [['UTG folds', 'HJ folds', 'CO raises to 6', 'BTN raises to 18', 'SB folds', 'BB folds']], options: [
-            { do: 'raises to 26', g: 'blue', why: 'A raise is right, but 8 chips more makes no hand fold. About 2.5 times the re-raise is a good size.' },
+            { do: 'raises to 30', g: 'blue', why: 'A raise is right, but this is the minimum, and few hands fold to 12 chips more. About 2.5 times the re-raise is a good size.' },
             { do: 'raises to 45', g: 'green', why: 'The best play. Only K-K and A-A are ahead of you, and smaller pairs and A-Q can still pay.' },
             { do: 'calls', g: 'green', why: 'A call is fine and keeps the pot smaller. Take care when an ace or a king comes.' },
             { do: 'folds', g: 'blue', why: 'Too careful. Of all starting hands, only A-A and K-K are ahead of you.' },

@@ -136,6 +136,12 @@ export function go(path: string, replace = false) {
   else window.location.hash = h;
 }
 
+/** Opens `path` at its top, also when it is the screen before this one: the trail then reads the change as a step Back. */
+export function goTop(path: string) {
+  scrollAt.delete(path);
+  go(path);
+}
+
 /** Changes the address of the screen in view, with no page change: no transition, no new step in the history.
     A view inside a screen (the Hands tab of a game) uses it, so Back from a page opened there comes back to that view. */
 export function setPath(path: string) {

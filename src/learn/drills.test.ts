@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { DRILLS, drill, nameAt, shareOf } from './drills';
+import { DRILLS, ODDS, drill, nameAt, shareOf, type OddsKind } from './drills';
 import { critiqueOf } from './spots';
 import { bestHand } from '../lib/cards';
 import type { Card } from '../types';
-import { READ, cleanDone, missedFrom, mixedFrom, nextLesson, spotKey } from './progress';
+import { READ, cleanDone, mixedFrom, nextStep, spotKey } from './progress';
+import { cleanList } from './review';
 import { LESSONS } from './lessons';
 import { LESSON_FOR, lessonFor } from './reads';
 
@@ -11,19 +12,22 @@ import { LESSON_FOR, lessonFor } from './reads';
 const seeded = (n: number) => () => { n = (n * 1664525 + 1013904223) % 4294967296; return n / 4294967296; };
 
 describe('practice', () => {
-  it('deals clear questions, graded as the critique grades them', () => {
-    for (const { id } of DRILLS) {
-      const r = seeded(7);
-      for (let i = 0; i < 60; i++) {
-        const s = drill(id, r);
-        const cards = s.kind === 'showdown' || s.kind === 'better' ? [...s.board, ...s.a, ...s.b] : [...(s.hole ?? []), ...(s.board ?? [])];
-        expect(new Set(cards).size).toBe(cards.length);
-        if (s.kind === 'choice') { expect(s.options.filter((o) => o.right), s.ask).toHaveLength(1); expect(new Set(s.options.map((o) => o.label)).size).toBe(s.options.length); }
-        if (s.kind !== 'hand') continue;
-        expect(s.options.filter((o) => o.g === 'green')).toHaveLength(1);
-        for (const o of s.options) expect(critiqueOf(s, o.do).g).toBe(o.g);
-      }
+  // one test for each practice, so a run can split them (vitest -t)
+  it.each(DRILLS.map((d) => d.id))('deals clear questions, graded as the critique grades them: %s', (id) => {
+    const r = seeded(7);
+    for (let i = 0; i < 60; i++) {
+      const s = drill(id, r);
+      const cards = s.kind === 'showdown' || s.kind === 'better' ? [...s.board, ...s.a, ...s.b] : [...(s.hole ?? []), ...(s.board ?? [])];
+      expect(new Set(cards).size).toBe(cards.length);
+      if (s.kind === 'choice') { expect(s.options.filter((o) => o.right), s.ask).toHaveLength(1); expect(new Set(s.options.map((o) => o.label)).size).toBe(s.options.length); }
+      if (s.kind !== 'hand') continue;
+      expect(s.options.filter((o) => o.g === 'green')).toHaveLength(1);
+      for (const o of s.options) expect(critiqueOf(s, o.do).g).toBe(o.g);
     }
+  });
+  it.each(Object.keys(ODDS) as OddsKind[])('deals clear odds questions: %s', (kind) => {
+    const r = seeded(9);
+    for (let i = 0; i < 25; i++) { const s = drill('odds', r, kind); if (s.kind === 'choice') { expect(s.options.filter((o) => o.right), s.ask).toHaveLength(1); expect(new Set(s.options.map((o) => o.label)).size).toBe(s.options.length); } }
   });
   it('mixes the answers', () => {
     for (const id of ['open', 'price'] as const) {
@@ -78,6 +82,8 @@ describe('practice', () => {
   });
 });
 
+const next = (d: Record<string, number>, quiz = {}) => { const s = nextStep(d, quiz); return s?.kind === 'lesson' ? s.lesson.id : s && `${s.topic.id} quiz`; };
+
 describe('progress', () => {
   it('ignores what it does not know', () => {
     expect(cleanDone({ hands: 3, old: 2, streets: 'x' })).toEqual({ hands: 3 });
@@ -85,13 +91,13 @@ describe('progress', () => {
   });
   it('counts a lesson read with no questions as done', () => {
     expect(READ).toBeLessThan(0);
-    expect(nextLesson({ [LESSONS[0].id]: READ })?.id).toBe(LESSONS[1].id);
+    expect(next({ [LESSONS[0].id]: READ })).toBe(LESSONS[1].id);
   });
   it('knows each question by what it asks', () => {
     const keys = LESSONS.flatMap((l) => l.spots.map((s) => spotKey(l.id, s)));
     expect(new Set(keys).size).toBe(keys.length);
-    expect(missedFrom([keys[4], 'old:abc']).map((m) => m.key)).toEqual([keys[4]]);
-    expect(missedFrom({})).toEqual([]);
+    expect(Object.keys(cleanList([keys[4], 'old:abc']))).toEqual([keys[4]]);
+    expect(cleanList({})).toEqual({});
   });
   it('mixes questions from finished lessons only, each one once', () => {
     expect(mixedFrom({})).toEqual([]);
@@ -105,8 +111,8 @@ describe('progress', () => {
     expect(lessonFor({ key: 'cbet', kind: 'strength' })).toBeUndefined();
   });
   it('goes on with the first lesson not finished', () => {
-    expect(nextLesson({})?.id).toBe(LESSONS[0].id);
-    expect(nextLesson({ [LESSONS[0].id]: 0, [LESSONS[2].id]: 3 })?.id).toBe(LESSONS[1].id);
-    expect(nextLesson(Object.fromEntries(LESSONS.map((l) => [l.id, 1])))).toBeUndefined();
+    expect(next({})).toBe(LESSONS[0].id);
+    expect(next({ [LESSONS[0].id]: 0, [LESSONS[2].id]: 3 })).toBe(LESSONS[1].id);
+    expect(next(Object.fromEntries(LESSONS.map((l) => [l.id, 1])))).toBeUndefined();
   });
 });

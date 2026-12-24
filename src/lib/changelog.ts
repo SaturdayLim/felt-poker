@@ -1,5 +1,14 @@
 /** Version history shown in Settings. Newest first. Add an entry and bump package.json "version" for each release. */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
+  { version: '1.26.0', date: '24 Dec 2026', notes: [
+    'School: a quiz for each section except Exercises, 6 questions. 5 right is a pass. A player who knows the rules can start with the Rules quiz and go straight to Basic strategy.',
+    'Review: a question you miss, in a lesson, a quiz or Practice, comes back the same day, the next day and 3 days later. Practice questions come back with new cards.',
+    'A wrong answer in Practice, a quiz or a review opens its lesson with one tap. Back returns to the same question.',
+    'The main card shows your progress in the section you are in, and the questions to review today.',
+    'Practice shows how many of your last 20 answers were right. The odds quiz asks only what your finished lessons explain.',
+    'Fixed: Best possible hand called some hands possible that the board cannot give. Two lesson answers are corrected.',
+    'Your finished lessons, scores and missed questions stay.',
+  ] },
   { version: '1.25.0', date: '24 Dec 2026', notes: [
     'School now has seven sections: Rules, Basic strategy, Math, Advanced strategy, People, Practice and Exercises. It has 58 lessons, 27 of them new since 1.22.0.',
     'Rules starts from zero: how to play, one hand step by step, the names of the hands, the seats, side pots, table rules and house rules.',

@@ -1,6 +1,6 @@
 /* The lessons of Learn (owner, 23 Dec 2026: teach new players techniques and strategies step by step). Each lesson has one
-   idea, a few points, one example, practice questions and one thing to try at the next game. The levels build on each
-   other, but no lesson is locked. Blinds are 1 and 2 chips all through.
+   idea and a few points to remember. The page shows those first; the chart, the example, the questions and the thing to try
+   at the next game open on a tap. No lesson is locked. Blinds are 1 and 2 chips all through.
    Hand answers carry the grade that the gameplay critique gives (src/learn/lessons.test.ts holds them together), so Learn
    and the report never disagree. Copy: CLAUDE.md, UI copy (short sentences, SB and BB, no contractions). */
 import type { Card } from '../types';
@@ -18,11 +18,12 @@ export interface Lesson {
   /** One habit to practise at the table. */
   tryIt: string;
 }
-export interface Level { id: string; title: string; goal: string; lessons: Lesson[] }
+export interface Topic { id: string; title: string; icon: string; lessons: Lesson[] }
 
-export const LEVELS: Level[] = [
+/** The five topics (owner, 24 Dec 2026). The order is the order to learn in: a lesson uses only what the ones before it teach. */
+export const TOPICS: Topic[] = [
   {
-    id: 'basics', title: 'The game', goal: 'Follow a hand from the deal to the showdown.',
+    id: 'rules', title: 'Rules', icon: 'book',
     lessons: [
       {
         id: 'hands', title: 'What beats what', idea: 'The best five cards win, out of your two and the five on the board.',
@@ -122,7 +123,7 @@ export const LEVELS: Level[] = [
     ],
   },
   {
-    id: 'preflop', title: 'Before the flop', goal: 'Choose good hands and enter with a raise.',
+    id: 'basic', title: 'Basic strategy', icon: 'cards',
     lessons: [
       {
         id: 'starting', title: 'Hands to play', idea: 'Most hands are folds. Your seat decides how many you can play.',
@@ -229,38 +230,6 @@ export const LEVELS: Level[] = [
         tryIt: 'In each blind, say how many more chips the call costs you. Then look at your cards.',
       },
       {
-        id: 'reraised', title: 'When they raise back', idea: 'You raise and a player raises again. Now only your best hands go on.',
-        points: [
-          'A re-raise shows a stronger hand than a first raise. At most home tables it is seldom a bluff.',
-          'With Q-Q, K-K, A-A and A-K, raise again or call.',
-          'Fold A-10 and K-J of two suits. They were good for a first raise, not for this price.',
-          'The 6 chips you put in are part of the pot now. They are not a reason to call.',
-        ],
-        example: { hole: ['Kh', 'Jd'], text: 'You raise to 6 and the BTN raises to 18. The BTN often holds A-K, A-Q or a big pair. A king on the flop can cost you more chips. Fold.' },
-        spots: [
-          { kind: 'hand', ask: 'You raise and the BTN raises again. What do you do?', pos: 'CO', hole: ['As', 'Td'], acts: [['UTG folds', 'HJ folds', 'CO raises to 6', 'BTN raises to 18', 'SB folds', 'BB folds']], options: [
-            { do: 'calls', g: 'red', why: 'You pay 12 for a pot of 39 after your call: 31%. The better aces are ahead of you, and the BTN acts after you.' },
-            { do: 'folds', g: 'green', why: 'A good raise and a good fold. You lose 6 chips and keep the rest for a better hand.' },
-          ] },
-          { kind: 'hand', ask: 'The same re-raise, with a big pair. What do you do?', pos: 'CO', hole: ['Qs', 'Qh'], acts: [['UTG folds', 'HJ folds', 'CO raises to 6', 'BTN raises to 18', 'SB folds', 'BB folds']], options: [
-            { do: 'raises to 30', g: 'blue', why: 'A raise is right, but this is the minimum, and few hands fold to 12 chips more. About 2.5 times the re-raise is a good size.' },
-            { do: 'raises to 45', g: 'green', why: 'The best play. Only K-K and A-A are ahead of you, and smaller pairs and A-Q can still pay.' },
-            { do: 'calls', g: 'green', why: 'A call is fine and keeps the pot smaller. Take care when an ace or a king comes.' },
-            { do: 'folds', g: 'blue', why: 'Too careful. Of all starting hands, only A-A and K-K are ahead of you.' },
-          ] },
-          { kind: 'hand', ask: 'UTG raises and the HJ raises again. What do you do?', pos: 'BTN', hole: ['Ah', 'Jc'], acts: [['UTG raises to 6', 'HJ raises to 18', 'CO folds']], options: [
-            { do: 'calls', g: 'red', why: 'Two players show strong hands, and UTG can raise once more. A-J is behind A-K, A-Q and every big pair.' },
-            { do: 'folds', g: 'green', why: 'One raise is a warning and two are an alarm. You have no chips in, so the fold is free.' },
-          ] },
-        ],
-        tryIt: 'Before you raise, decide what you do when a player raises back.',
-      },
-    ],
-  },
-  {
-    id: 'postflop', title: 'After the flop', goal: 'Know where you stand, then bet, call or let go.',
-    lessons: [
-      {
         id: 'made', title: 'Name your hand', idea: 'After the flop, say what you have: strong, medium, a draw, or nothing.',
         points: [
           'Strong: two pair or better. Build a big pot.',
@@ -344,6 +313,32 @@ export const LEVELS: Level[] = [
         tryIt: 'Before each bet, name one worse hand that calls. No answer? Check.',
       },
       {
+        id: 'letgo', title: 'Let it go', idea: 'A fold saves chips. The chips in the pot are not yours any more.',
+        points: [
+          'A weak pair against a big bet: fold. It beats only bluffs.',
+          'A-K that misses the flop is only a high card. Fold it to a bet from a crowd.',
+          'Do not call because you have put chips in. Look only at the price now and your chance now.',
+        ],
+        example: { hole: ['8s', '8d'], board: ['Kc', 'Qh', '5d'], text: 'Before the flop, 8-8 was good. Now every K and every Q beats it, and two cards in the deck can help you. The hand changed, so the plan changes.' },
+        spots: [
+          { kind: 'hand', ask: 'The CO bets 10 into a pot of 15. What do you do?', pos: 'BTN', hole: ['8s', '8d'], board: ['Kc', 'Qh', '5d'], acts: [['UTG folds', 'HJ folds', 'CO raises to 6', 'BTN calls', 'SB folds', 'BB folds'], ['CO bets 10']], options: [
+            { do: 'folds', g: 'green', why: 'The board fits the hands that raise: A-K, A-Q, K-Q. Only the two other 8s can help you. Save the 10 chips.' },
+            { do: 'calls', g: 'red', why: 'You beat only a bluff, and a second bet may come on the turn.' },
+            { do: 'raises to 30', g: 'blue', why: 'A raise makes the bluffs fold and gets calls from the hands that beat you.' },
+          ] },
+          { kind: 'hand', ask: 'Four players see the flop and the HJ bets. What do you do?', pos: 'CO', hole: ['Ah', 'Kc'], board: ['9d', '8s', '6d'], acts: [['UTG calls', 'HJ calls', 'CO raises to 10', 'BTN folds', 'SB folds', 'BB calls', 'UTG calls', 'HJ calls'], ['BB checks', 'UTG checks', 'HJ bets 25']], options: [
+            { do: 'calls', g: 'red', why: 'You have no pair and no draw. The board fits the hands that called you: pairs, straights and draws.' },
+            { do: 'folds', g: 'green', why: 'A-K missed, and three players are in. A strong start does not mean a strong hand now.' },
+          ] },
+        ],
+        tryIt: 'Make one good fold at your next game, and be happy with it.',
+      },
+    ],
+  },
+  {
+    id: 'math', title: 'Math', icon: 'sigma',
+    lessons: [
+      {
         id: 'price', title: 'Count your outs', idea: 'Compare your chance to hit with the price of the call.',
         points: [
           'Outs are the cards that complete your hand. A flush draw has 9. A straight draw open on both ends has 8.',
@@ -370,31 +365,170 @@ export const LEVELS: Level[] = [
         tryIt: 'When you have a draw, say the outs and double them before you call.',
       },
       {
-        id: 'letgo', title: 'Let it go', idea: 'A fold saves chips. The chips in the pot are not yours any more.',
+        id: 'allin', title: 'All-in', idea: 'All-in ends the choices. Call one with a hand that is ahead, not with a hope.',
         points: [
-          'A weak pair against a big bet: fold. It beats only bluffs.',
-          'A-K that misses the flop is only a high card. Fold it to a bet from a crowd.',
-          'Do not call because you have put chips in. Look only at the price now and your chance now.',
+          'You can lose only as many chips as you have. With 20 chips you play for 20 from each other player.',
+          'Chips you cannot match go to a side pot between the other players.',
+          'Many chips all-in before the flop: most often a big pair or A-K.',
+          'Few chips all-in: the player is short and takes more chances, so you can call with more hands.',
         ],
-        example: { hole: ['8s', '8d'], board: ['Kc', 'Qh', '5d'], text: 'Before the flop, 8-8 was good. Now every K and every Q beats it, and two cards in the deck can help you. The hand changed, so the plan changes.' },
         spots: [
-          { kind: 'hand', ask: 'The CO bets 10 into a pot of 15. What do you do?', pos: 'BTN', hole: ['8s', '8d'], board: ['Kc', 'Qh', '5d'], acts: [['UTG folds', 'HJ folds', 'CO raises to 6', 'BTN calls', 'SB folds', 'BB folds'], ['CO bets 10']], options: [
-            { do: 'folds', g: 'green', why: 'The board fits the hands that raise: A-K, A-Q, K-Q. You have 2 outs. Save the 10 chips.' },
-            { do: 'calls', g: 'red', why: 'You beat only a bluff, and a second bet may come on the turn.' },
-            { do: 'raises to 30', g: 'blue', why: 'A raise makes the bluffs fold and gets calls from the hands that beat you.' },
+          { kind: 'choice', ask: 'You have 20 chips and go all-in. A player with 300 chips calls. How many chips can you lose?', options: [
+            { label: '300', why: 'The other player can match only your 20.' },
+            { label: '20', right: true, why: 'Your stack is the limit for both of you. The rest of the 300 stays with the other player.' },
           ] },
-          { kind: 'hand', ask: 'Four players see the flop and the HJ bets. What do you do?', pos: 'CO', hole: ['Ah', 'Kc'], board: ['9d', '8s', '6d'], acts: [['UTG calls', 'HJ calls', 'CO raises to 10', 'BTN folds', 'SB folds', 'BB calls', 'UTG calls', 'HJ calls'], ['BB checks', 'UTG checks', 'HJ bets 25']], options: [
-            { do: 'calls', g: 'red', why: 'You have no pair and no draw. The board fits the hands that called you: pairs, straights and draws.' },
-            { do: 'folds', g: 'green', why: 'A-K missed, and three players are in. A strong start does not mean a strong hand now.' },
+          { kind: 'hand', ask: 'UTG is all-in for 80 chips. What do you do?', pos: 'BTN', hole: ['Kd', 'Qs'], acts: [['UTG is all-in for 80', 'HJ folds', 'CO folds']], stacks: { UTG: 80, BTN: 200 }, options: [
+            { do: 'calls', g: 'red', why: 'A-A, K-K, Q-Q, A-K and A-Q are all ahead of you, and it costs 80 chips.' },
+            { do: 'folds', g: 'green', why: 'K-Q is good for a first raise and poor for a call of 80. Wait for a hand that is ahead.' },
+          ] },
+          { kind: 'hand', ask: 'A short player is all-in for 12. What do you do?', pos: 'BB', hole: ['Js', 'Jd'], acts: [['UTG folds', 'HJ folds', 'CO is all-in for 12', 'BTN folds', 'SB folds']], stacks: { CO: 12, BB: 200 }, options: [
+            { do: 'folds', g: 'blue', why: 'Too careful. A player with 12 chips goes all-in with many worse hands.' },
+            { do: 'calls', g: 'green', why: 'You add 10 for a pot of 25 after your call. J-J is ahead of most hands that a short player plays.' },
           ] },
         ],
-        tryIt: 'Make one good fold at your next game, and be happy with it.',
+        tryIt: 'Before you call an all-in, name two hands you beat that would play this way.',
+      },
+      {
+        id: 'stacks', title: 'Few chips or many', idea: 'Count your stack in BB. It tells you which hands to play and how.',
+        points: [
+          'Stack in BB: your chips divided by the BB. 40 chips is 20 BB.',
+          'You can win or lose only the smaller of two stacks. This is the effective stack.',
+          'About 5 BB or less: go all-in or fold. After a raise to 6, you have too little left to fold.',
+          'Many chips on both sides: pairs and suited cards gain, because one big hand can win a whole stack.',
+        ],
+        example: { hole: ['6h', '6d'], text: 'You are on the BTN with 8 chips, which is 4 BB, and all players fold to you. An all-in now can win the blinds, and it leaves you no hard choice on the flop.' },
+        spots: [
+          { kind: 'choice', ask: 'You have 200 chips. The only other player in the hand has 30. What is the most you can lose?', options: [
+            { label: '200', why: 'The other player can match only 30 of your chips.' },
+            { label: '30', right: true, why: 'The smaller stack sets the limit. Play this hand as if you both have 30 chips, which is 15 BB.' },
+            { label: '230', why: 'You cannot lose more than you have, and here the limit is lower still.' },
+          ] },
+          { kind: 'hand', ask: 'You have 8 chips left. All players before you fold. What do you do?', pos: 'CO', hole: ['Ah', 'Td'], acts: [['UTG folds', 'HJ folds']], stacks: { CO: 8, BTN: 200, SB: 200, BB: 200 }, options: [
+            { do: 'is all-in for 8', g: 'green', why: 'Strong enough for 4 BB. You win 3 chips when they fold, and you see all five cards when they call.' },
+            { do: 'calls', g: 'blue', why: 'A limp costs a quarter of your stack and cannot win the blinds.' },
+            { do: 'folds', g: 'blue', why: 'Too careful. The blinds take 3 chips each round, and A-10 is better than most hands you will see.' },
+          ] },
+          { kind: 'hand', ask: 'You have 8 chips left. All players before you fold. What do you do with this hand?', pos: 'CO', hole: ['Jh', '4d'], acts: [['UTG folds', 'HJ folds']], stacks: { CO: 8, BTN: 200, SB: 200, BB: 200 }, options: [
+            { do: 'is all-in for 8', g: 'red', why: 'Few chips do not make a weak hand good. A player who calls is most often ahead of J-4.' },
+            { do: 'folds', g: 'green', why: 'You can wait a few hands for an ace, a pair or two high cards.' },
+          ] },
+        ],
+        tryIt: 'At the start of each hour, count your stack in BB.',
+      },
+      {
+        id: 'straddle', title: 'When a player straddles', idea: 'A straddle doubles the price of the hand. Your chips are now worth half as many bets.',
+        points: [
+          'A straddle is a raise made blind, before the cards. With a BB of 2, the usual straddle is 4.',
+          'To call now costs 4, and your first raise is 3 times the straddle: 12.',
+          'The player who straddles acts again later, and has not seen the cards. That hand is random.',
+          'Play fewer weak hands. Each mistake costs twice as much.',
+        ],
+        example: { hole: ['As', 'Tc'], text: 'UTG straddles to 4 and all players fold to you on the BTN. Raise to 12. You are ahead of most random hands, and 7 chips are in the pot already.' },
+        spots: [
+          { kind: 'choice', ask: 'UTG straddles to 4. You are next and have no chips in. What does a call cost?', options: [
+            { label: '2 chips', why: 'The BB is 2, but the straddle is a raise on top of it.' },
+            { label: '4 chips', right: true, why: 'The straddle is the bet to match now. The flop costs twice as much as in a usual hand.' },
+            { label: '6 chips', why: 'You match the highest bet. You do not add the BB to it.' },
+          ] },
+          { kind: 'choice', ask: 'UTG straddles to 4 and you have A-K. What is a good first raise?', options: [
+            { label: 'Raise to 6', why: 'The usual 6 is only 2 more than the straddle. All players get a good price to call.' },
+            { label: 'Raise to 12', right: true, why: '3 times the straddle is the same rule as 3 times the BB.' },
+            { label: 'Call 4', why: 'A call lets the other players in, and the straddler can check for free.' },
+          ] },
+          { kind: 'choice', ask: 'You have 100 chips. With a BB of 2, that is 50 BB. How many straddles of 4 is it?', options: [
+            { label: '50', why: 'Your chips did not change, but the price of a hand did.' },
+            { label: '25', right: true, why: '100 / 4 = 25. You now play with a shorter stack, so big pairs and high cards gain.' },
+            { label: '100', why: 'This is your stack in chips. Divide it by the straddle: 100 / 4.' },
+          ] },
+        ],
+        tryIt: 'When a player straddles, say the new raise size to yourself: 3 times the straddle.',
+      },
+      {
+        id: 'lastcall', title: 'The last call', idea: 'On the river no card is left to come. Call when you win often enough for the price.',
+        points: [
+          'A bet of a quarter of the pot: you must win 1 time in 6. Half of the pot: 1 time in 4. The full pot: 1 time in 3.',
+          'A medium pair beats a bluff and little more. Ask if this player has a hand that missed.',
+          'Look for draws that missed. If there are none, a bluff is less likely.',
+          'Small bet: call with a pair. Big bet: fold a medium pair at most home tables, where big river bets are seldom bluffs.',
+        ],
+        example: { board: ['Qh', 'Td', '6h', '5c', '2s'], text: 'The hearts on the flop did not become a flush. A player with two hearts has nothing now, and can win only with a bet.' },
+        spots: [
+          { kind: 'choice', ask: 'The pot is 20 and a player bets 10 on the river. How often must you win for a call to pay for itself?', options: [
+            { label: '1 time in 2', why: 'You pay 10 to win 30, so you can lose more often than you win.' },
+            { label: '1 time in 3', why: 'Count your own call too: 10 / (20 + 10 + 10).' },
+            { label: '1 time in 4', right: true, why: 'You pay 10 for a pot of 40 after your call: 25%. Lose three times and win once, and you are level.' },
+          ] },
+          { kind: 'hand', ask: 'It is the river, and the BB makes a small bet. What do you do?', pos: 'BTN', hole: ['Ts', '9s'], board: ['Qh', 'Td', '6h', '5c', '2s'], acts: [['UTG folds', 'HJ folds', 'CO folds', 'BTN raises to 6', 'SB folds', 'BB calls'], ['BB checks', 'BTN checks'], ['BB checks', 'BTN checks'], ['BB bets 4']], options: [
+            { do: 'calls', g: 'green', why: 'You pay 4 for a pot of 21 after your call: 19%. The hearts missed, so a bluff is possible.' },
+            { do: 'raises to 12', g: 'blue', why: 'A bluff folds and a queen calls. A raise wins nothing more from the hands you beat.' },
+            { do: 'folds', g: 'blue', why: 'Too careful. You need to win only about 1 time in 5.' },
+          ] },
+          { kind: 'hand', ask: 'The same hand, but the BB bets the size of the pot. What do you do?', pos: 'BTN', hole: ['Ts', '9s'], board: ['Qh', 'Td', '6h', '5c', '2s'], acts: [['UTG folds', 'HJ folds', 'CO folds', 'BTN raises to 6', 'SB folds', 'BB calls'], ['BB checks', 'BTN checks'], ['BB checks', 'BTN checks'], ['BB bets 13']], options: [
+            { do: 'calls', g: 'red', why: 'You pay 13 for a pot of 39 after your call: 33%. A big bet shows a queen or better more often than a missed draw.' },
+            { do: 'folds', g: 'green', why: 'The cards are the same, but the price is not. A pair of 10s beats only a bluff here.' },
+          ] },
+        ],
+        tryIt: 'On the river, say "1 time in 3" or "1 time in 4" before you call.',
       },
     ],
   },
   {
-    id: 'techniques', title: 'Techniques', goal: 'Win pots without the best hand, and win more with it.',
+    id: 'advanced', title: 'Advanced strategy', icon: 'bolt',
     lessons: [
+      {
+        id: 'reraised', title: 'When they raise back', idea: 'You raise and a player raises again. Now only your best hands go on.',
+        points: [
+          'A re-raise shows a stronger hand than a first raise. At most home tables it is seldom a bluff.',
+          'With Q-Q, K-K, A-A and A-K, raise again or call.',
+          'Fold A-10 and K-J of two suits. They were good for a first raise, not for this price.',
+          'The 6 chips you put in are part of the pot now. They are not a reason to call.',
+        ],
+        example: { hole: ['Kh', 'Jd'], text: 'You raise to 6 and the BTN raises to 18. The BTN often holds A-K, A-Q or a big pair. A king on the flop can cost you more chips. Fold.' },
+        spots: [
+          { kind: 'hand', ask: 'You raise and the BTN raises again. What do you do?', pos: 'CO', hole: ['As', 'Td'], acts: [['UTG folds', 'HJ folds', 'CO raises to 6', 'BTN raises to 18', 'SB folds', 'BB folds']], options: [
+            { do: 'calls', g: 'red', why: 'You pay 12 for a pot of 39 after your call: 31%. The better aces are ahead of you, and the BTN acts after you.' },
+            { do: 'folds', g: 'green', why: 'A good raise and a good fold. You lose 6 chips and keep the rest for a better hand.' },
+          ] },
+          { kind: 'hand', ask: 'The same re-raise, with a big pair. What do you do?', pos: 'CO', hole: ['Qs', 'Qh'], acts: [['UTG folds', 'HJ folds', 'CO raises to 6', 'BTN raises to 18', 'SB folds', 'BB folds']], options: [
+            { do: 'raises to 30', g: 'blue', why: 'A raise is right, but this is the minimum, and few hands fold to 12 chips more. About 2.5 times the re-raise is a good size.' },
+            { do: 'raises to 45', g: 'green', why: 'The best play. Only K-K and A-A are ahead of you, and smaller pairs and A-Q can still pay.' },
+            { do: 'calls', g: 'green', why: 'A call is fine and keeps the pot smaller. Take care when an ace or a king comes.' },
+            { do: 'folds', g: 'blue', why: 'Too careful. Of all starting hands, only A-A and K-K are ahead of you.' },
+          ] },
+          { kind: 'hand', ask: 'UTG raises and the HJ raises again. What do you do?', pos: 'BTN', hole: ['Ah', 'Jc'], acts: [['UTG raises to 6', 'HJ raises to 18', 'CO folds']], options: [
+            { do: 'calls', g: 'red', why: 'Two players show strong hands, and UTG can raise once more. A-J is behind A-K, A-Q and every big pair.' },
+            { do: 'folds', g: 'green', why: 'One raise is a warning and two are an alarm. You have no chips in, so the fold is free.' },
+          ] },
+        ],
+        tryIt: 'Before you raise, decide what you do when a player raises back.',
+      },
+      {
+        id: 'steal', title: 'Steal the blinds', idea: 'When all players fold to you in a late seat, a raise can win 3 chips with no flop.',
+        points: [
+          'Steal from the CO, the BTN or the SB. Few players are left who can hold a strong hand.',
+          'Use your usual raise, 3 BB. A different size gives the steal away.',
+          'Pick hands that can still win after a call: an ace, a king with a card of its suit, cards close together.',
+          'Do not steal from a player in the blinds who calls everything.',
+        ],
+        example: { hole: ['Ts', '8s'], text: 'You are on the BTN and all players fold to you. Raise to 6. If a blind calls, you act last and your cards can make a straight or a flush.' },
+        spots: [
+          { kind: 'choice', ask: 'You raise to 6 to win the 3 chips in the blinds. How often must both players fold for the raise to pay for itself?', options: [
+            { label: '1 time in 3', why: 'You risk 6 to win 3. You risk more than you win, so you need folds more than half of the time.' },
+            { label: '2 times in 3', right: true, why: '6 / (6 + 3) = 67%. A hand that can win after a call needs fewer folds, so choose your steals well.' },
+            { label: 'Every time', why: 'Some raises can fail. Two wins of 3 chips pay for one loss of 6.' },
+          ] },
+          { kind: 'hand', ask: 'All players before you fold. What do you do?', pos: 'BTN', hole: ['Kh', '9h'], acts: [['UTG folds', 'HJ folds', 'CO folds']], options: [
+            { do: 'calls', g: 'blue', why: 'A limp cannot win the blinds, and the BB sees the flop for free.' },
+            { do: 'raises to 6', g: 'green', why: 'A good steal. Two players are left, you act last after the flop, and K-9 of one suit can still win.' },
+            { do: 'folds', g: 'blue', why: 'Too careful for the best seat at the table.' },
+          ] },
+          { kind: 'hand', ask: 'The same seat, and all players fold again. What do you do?', pos: 'BTN', hole: ['9h', '5c'], acts: [['UTG folds', 'HJ folds', 'CO folds']], options: [
+            { do: 'raises to 6', g: 'red', why: 'When a blind calls, you have two low cards far apart. The seat is good, but the hand gives no help.' },
+            { do: 'folds', g: 'green', why: 'A good seat does not make every hand good. The next steal comes soon.' },
+          ] },
+        ],
+        tryIt: 'On the BTN, when all players fold to you, look for a reason to raise first.',
+      },
       {
         id: 'cbet', title: 'Keep the lead', idea: 'You raised before the flop, so the table expects a bet. A small one often wins.',
         points: [
@@ -502,38 +636,6 @@ export const LEVELS: Level[] = [
         tryIt: 'Hold two pair or better, with the raiser behind you? Check, and raise the bet.',
       },
       {
-        id: 'steal', title: 'Steal the blinds', idea: 'When all players fold to you in a late seat, a raise can win 3 chips with no flop.',
-        points: [
-          'Steal from the CO, the BTN or the SB. Few players are left who can hold a strong hand.',
-          'Use your usual raise, 3 BB. A different size gives the steal away.',
-          'Pick hands that can still win after a call: an ace, a king with a card of its suit, cards close together.',
-          'Do not steal from a player in the blinds who calls everything.',
-        ],
-        example: { hole: ['Ts', '8s'], text: 'You are on the BTN and all players fold to you. Raise to 6. If a blind calls, you act last and your cards can make a straight or a flush.' },
-        spots: [
-          { kind: 'choice', ask: 'You raise to 6 to win the 3 chips in the blinds. How often must both players fold for the raise to pay for itself?', options: [
-            { label: '1 time in 3', why: 'You risk 6 to win 3. You risk more than you win, so you need folds more than half of the time.' },
-            { label: '2 times in 3', right: true, why: '6 / (6 + 3) = 67%. A hand that can win after a call needs fewer folds, so choose your steals well.' },
-            { label: 'Every time', why: 'Some raises can fail. Two wins of 3 chips pay for one loss of 6.' },
-          ] },
-          { kind: 'hand', ask: 'All players before you fold. What do you do?', pos: 'BTN', hole: ['Kh', '9h'], acts: [['UTG folds', 'HJ folds', 'CO folds']], options: [
-            { do: 'calls', g: 'blue', why: 'A limp cannot win the blinds, and the BB sees the flop for free.' },
-            { do: 'raises to 6', g: 'green', why: 'A good steal. Two players are left, you act last after the flop, and K-9 of one suit can still win.' },
-            { do: 'folds', g: 'blue', why: 'Too careful for the best seat at the table.' },
-          ] },
-          { kind: 'hand', ask: 'The same seat, and all players fold again. What do you do?', pos: 'BTN', hole: ['9h', '5c'], acts: [['UTG folds', 'HJ folds', 'CO folds']], options: [
-            { do: 'raises to 6', g: 'red', why: 'When a blind calls, you have two low cards far apart. The seat is good, but the hand gives no help.' },
-            { do: 'folds', g: 'green', why: 'A good seat does not make every hand good. The next steal comes soon.' },
-          ] },
-        ],
-        tryIt: 'On the BTN, when all players fold to you, look for a reason to raise first.',
-      },
-    ],
-  },
-  {
-    id: 'later', title: 'Turn and river', goal: 'Plan the last two cards, when the bets are biggest.',
-    lessons: [
-      {
         id: 'second', title: 'Bet again or stop', idea: 'A call on the flop is not the end. Decide on the turn: a second bet, or a check.',
         points: [
           'Each called bet makes the pot grow fast. Count the pot again before you bet the turn.',
@@ -616,36 +718,32 @@ export const LEVELS: Level[] = [
         tryIt: 'When the turn card comes, name one hand that it helps before you act.',
       },
       {
-        id: 'lastcall', title: 'The last call', idea: 'On the river no card is left to come. Call when you win often enough for the price.',
+        id: 'bounty', title: 'The 7-2 bounty', idea: '7-2 is the worst hand. With the bounty on, a win with it pays extra.',
         points: [
-          'A bet of a quarter of the pot: you must win 1 time in 6. Half of the pot: 1 time in 4. The full pot: 1 time in 3.',
-          'A medium pair beats a bluff and little more. Ask if this player has a hand that missed.',
-          'Look for draws that missed. If there are none, a bluff is less likely.',
-          'Small bet: call with a pair. Big bet: fold a medium pair at most home tables, where big river bets are seldom bluffs.',
+          'Each other player dealt in pays the bounty. With 6 players and 10 chips each, that is 50 chips.',
+          'Under the Winning rule, 7-2 must win chips from the pot. So 7-2 plays as a bluff.',
+          'Under the Revealed rule, the bounty pays when 7-2 is shown, win or lose. So go to the showdown for a low price.',
+          'The other side: with the bounty on, a sudden raise can be 7-2. Call a little more often.',
+          'No bounty in the game? Fold 7-2 in every seat.',
         ],
-        example: { board: ['Qh', 'Td', '6h', '5c', '2s'], text: 'The hearts on the flop did not become a flush. A player with two hearts has nothing now, and can win only with a bet.' },
+        example: { hole: ['7h', '2c'], text: 'Check the rule before the first hand. The host sets the win rule, the suits and the chips for each game.' },
         spots: [
-          { kind: 'choice', ask: 'The pot is 20 and a player bets 10 on the river. How often must you win for a call to pay for itself?', options: [
-            { label: '1 time in 2', why: 'You pay 10 to win 30, so you can lose more often than you win.' },
-            { label: '1 time in 3', why: 'Count your own call too: 10 / (20 + 10 + 10).' },
-            { label: '1 time in 4', right: true, why: 'You pay 10 for a pot of 40 after your call: 25%. Lose three times and win once, and you are level.' },
+          { kind: 'hand', ask: 'The bounty is on: 10 chips from each player when 7-2 wins the pot. All players before you fold. What do you do?', pos: 'CO', hole: ['7h', '2c'], bounty: { win: 'won', suited: false, amount: 10 }, acts: [['UTG folds', 'HJ folds']], options: [
+            { do: 'raises to 6', g: 'green', why: 'You risk 6 to win 3 from the blinds and 50 from the bounty. Three folds are enough.' },
+            { do: 'folds', g: 'blue', why: 'Safe, but the prize is 50 chips and only three players are left.' },
           ] },
-          { kind: 'hand', ask: 'It is the river, and the BB makes a small bet. What do you do?', pos: 'BTN', hole: ['Ts', '9s'], board: ['Qh', 'Td', '6h', '5c', '2s'], acts: [['UTG folds', 'HJ folds', 'CO folds', 'BTN raises to 6', 'SB folds', 'BB calls'], ['BB checks', 'BTN checks'], ['BB checks', 'BTN checks'], ['BB bets 4']], options: [
-            { do: 'calls', g: 'green', why: 'You pay 4 for a pot of 21 after your call: 19%. The hearts missed, so a bluff is possible.' },
-            { do: 'raises to 12', g: 'blue', why: 'A bluff folds and a queen calls. A raise wins nothing more from the hands you beat.' },
-            { do: 'folds', g: 'blue', why: 'Too careful. You need to win only about 1 time in 5.' },
-          ] },
-          { kind: 'hand', ask: 'The same hand, but the BB bets the size of the pot. What do you do?', pos: 'BTN', hole: ['Ts', '9s'], board: ['Qh', 'Td', '6h', '5c', '2s'], acts: [['UTG folds', 'HJ folds', 'CO folds', 'BTN raises to 6', 'SB folds', 'BB calls'], ['BB checks', 'BTN checks'], ['BB checks', 'BTN checks'], ['BB bets 13']], options: [
-            { do: 'calls', g: 'red', why: 'You pay 13 for a pot of 39 after your call: 33%. A big bet shows a queen or better more often than a missed draw.' },
-            { do: 'folds', g: 'green', why: 'The cards are the same, but the price is not. A pair of 10s beats only a bluff here.' },
+          { kind: 'hand', ask: 'The same hand in a game with no bounty. What do you do?', pos: 'CO', hole: ['7h', '2c'], acts: [['UTG folds', 'HJ folds']], options: [
+            { do: 'raises to 6', g: 'red', why: 'With no prize, 7-2 is the worst start in poker.' },
+            { do: 'calls', g: 'blue', why: 'Two low cards, far apart, of two suits. Most flops give you nothing.' },
+            { do: 'folds', g: 'green', why: 'No straight, no flush, and a pair of 7s at best.' },
           ] },
         ],
-        tryIt: 'On the river, say "1 time in 3" or "1 time in 4" before you call.',
+        tryIt: 'Ask the host for the bounty rule before the first hand.',
       },
     ],
   },
   {
-    id: 'table', title: 'Your table', goal: 'Change your play for the people and the rules in the room.',
+    id: 'people', title: 'Playing people', icon: 'person',
     lessons: [
       {
         id: 'players', title: 'Read the players', idea: 'Watch what a player does with most hands. Then do what that player handles worst.',
@@ -674,53 +772,6 @@ export const LEVELS: Level[] = [
         tryIt: 'Pick one player. After ten hands, say in three words how that player plays.',
       },
       {
-        id: 'allin', title: 'All-in', idea: 'All-in ends the choices. Call one with a hand that is ahead, not with a hope.',
-        points: [
-          'You can lose only as many chips as you have. With 20 chips you play for 20 from each other player.',
-          'Chips you cannot match go to a side pot between the other players.',
-          'Many chips all-in before the flop: most often a big pair or A-K.',
-          'Few chips all-in: the player is short and takes more chances, so you can call with more hands.',
-        ],
-        spots: [
-          { kind: 'choice', ask: 'You have 20 chips and go all-in. A player with 300 chips calls. How many chips can you lose?', options: [
-            { label: '300', why: 'The other player can match only your 20.' },
-            { label: '20', right: true, why: 'Your stack is the limit for both of you. The rest of the 300 stays with the other player.' },
-          ] },
-          { kind: 'hand', ask: 'UTG is all-in for 80 chips. What do you do?', pos: 'BTN', hole: ['Kd', 'Qs'], acts: [['UTG is all-in for 80', 'HJ folds', 'CO folds']], stacks: { UTG: 80, BTN: 200 }, options: [
-            { do: 'calls', g: 'red', why: 'A-A, K-K, Q-Q, A-K and A-Q are all ahead of you, and it costs 80 chips.' },
-            { do: 'folds', g: 'green', why: 'K-Q is good for a first raise and poor for a call of 80. Wait for a hand that is ahead.' },
-          ] },
-          { kind: 'hand', ask: 'A short player is all-in for 12. What do you do?', pos: 'BB', hole: ['Js', 'Jd'], acts: [['UTG folds', 'HJ folds', 'CO is all-in for 12', 'BTN folds', 'SB folds']], stacks: { CO: 12, BB: 200 }, options: [
-            { do: 'folds', g: 'blue', why: 'Too careful. A player with 12 chips goes all-in with many worse hands.' },
-            { do: 'calls', g: 'green', why: 'You add 10 for a pot of 25 after your call. J-J is ahead of most hands that a short player plays.' },
-          ] },
-        ],
-        tryIt: 'Before you call an all-in, name two hands you beat that would play this way.',
-      },
-      {
-        id: 'bounty', title: 'The 7-2 bounty', idea: '7-2 is the worst hand. With the bounty on, a win with it pays extra.',
-        points: [
-          'Each other player dealt in pays the bounty. With 6 players and 10 chips each, that is 50 chips.',
-          'Under the Winning rule, 7-2 must win chips from the pot. So 7-2 plays as a bluff.',
-          'Under the Revealed rule, the bounty pays when 7-2 is shown, win or lose. So go to the showdown for a low price.',
-          'The other side: with the bounty on, a sudden raise can be 7-2. Call a little more often.',
-          'No bounty in the game? Fold 7-2 in every seat.',
-        ],
-        example: { hole: ['7h', '2c'], text: 'Check the rule before the first hand. The host sets the win rule, the suits and the chips for each game.' },
-        spots: [
-          { kind: 'hand', ask: 'The bounty is on: 10 chips from each player when 7-2 wins the pot. All players before you fold. What do you do?', pos: 'CO', hole: ['7h', '2c'], bounty: { win: 'won', suited: false, amount: 10 }, acts: [['UTG folds', 'HJ folds']], options: [
-            { do: 'raises to 6', g: 'green', why: 'You risk 6 to win 3 from the blinds and 50 from the bounty. Three folds are enough.' },
-            { do: 'folds', g: 'blue', why: 'Safe, but the prize is 50 chips and only three players are left.' },
-          ] },
-          { kind: 'hand', ask: 'The same hand in a game with no bounty. What do you do?', pos: 'CO', hole: ['7h', '2c'], acts: [['UTG folds', 'HJ folds']], options: [
-            { do: 'raises to 6', g: 'red', why: 'With no prize, 7-2 is the worst start in poker.' },
-            { do: 'calls', g: 'blue', why: 'Two low cards, far apart, of two suits. Most flops give you nothing.' },
-            { do: 'folds', g: 'green', why: 'No straight, no flush, and a pair of 7s at best.' },
-          ] },
-        ],
-        tryIt: 'Ask the host for the bounty rule before the first hand.',
-      },
-      {
         id: 'crowd', title: 'Play a crowd', idea: 'With four or more players in, the best hand at the end is stronger. Bluff less and draw to the best.',
         points: [
           'Home games often have big pots with many players. One pair wins less often there.',
@@ -746,66 +797,6 @@ export const LEVELS: Level[] = [
           ] },
         ],
         tryIt: 'On each flop, count the players still in. Four or more? Do not bluff.',
-      },
-      {
-        id: 'straddle', title: 'When a player straddles', idea: 'A straddle doubles the price of the hand. Your chips are now worth half as many bets.',
-        points: [
-          'A straddle is a raise made blind, before the cards. With a BB of 2, the usual straddle is 4.',
-          'To call now costs 4, and your first raise is 3 times the straddle: 12.',
-          'The player who straddles acts again later, and has not seen the cards. That hand is random.',
-          'Play fewer weak hands. Each mistake costs twice as much.',
-        ],
-        example: { hole: ['As', 'Tc'], text: 'UTG straddles to 4 and all players fold to you on the BTN. Raise to 12. You are ahead of most random hands, and 7 chips are in the pot already.' },
-        spots: [
-          { kind: 'choice', ask: 'UTG straddles to 4. You are next and have no chips in. What does a call cost?', options: [
-            { label: '2 chips', why: 'The BB is 2, but the straddle is a raise on top of it.' },
-            { label: '4 chips', right: true, why: 'The straddle is the bet to match now. The flop costs twice as much as in a usual hand.' },
-            { label: '6 chips', why: 'You match the highest bet. You do not add the BB to it.' },
-          ] },
-          { kind: 'choice', ask: 'UTG straddles to 4 and you have A-K. What is a good first raise?', options: [
-            { label: 'Raise to 6', why: 'The usual 6 is only 2 more than the straddle. All players get a good price to call.' },
-            { label: 'Raise to 12', right: true, why: '3 times the straddle is the same rule as 3 times the BB.' },
-            { label: 'Call 4', why: 'A call lets the other players in, and the straddler can check for free.' },
-          ] },
-          { kind: 'choice', ask: 'You have 100 chips. With a BB of 2, that is 50 BB. How many straddles of 4 is it?', options: [
-            { label: '50', why: 'Your chips did not change, but the price of a hand did.' },
-            { label: '25', right: true, why: '100 / 4 = 25. You now play with a shorter stack, so big pairs and high cards gain.' },
-            { label: '100', why: 'This is your stack in chips. Divide it by the straddle: 100 / 4.' },
-          ] },
-        ],
-        tryIt: 'When a player straddles, say the new raise size to yourself: 3 times the straddle.',
-      },
-    ],
-  },
-  {
-    id: 'night', title: 'The whole night', goal: 'Look after your chips and your head, from the first hand to the last.',
-    lessons: [
-      {
-        id: 'stacks', title: 'Few chips or many', idea: 'Count your stack in BB. It tells you which hands to play and how.',
-        points: [
-          'Stack in BB: your chips divided by the BB. 40 chips is 20 BB.',
-          'You can win or lose only the smaller of two stacks. This is the effective stack.',
-          'About 5 BB or less: go all-in or fold. After a raise to 6, you have too little left to fold.',
-          'Many chips on both sides: pairs and suited cards gain, because one big hand can win a whole stack.',
-        ],
-        example: { hole: ['6h', '6d'], text: 'You are on the BTN with 8 chips, which is 4 BB, and all players fold to you. An all-in now can win the blinds, and it leaves you no hard choice on the flop.' },
-        spots: [
-          { kind: 'choice', ask: 'You have 200 chips. The only other player in the hand has 30. What is the most you can lose?', options: [
-            { label: '200', why: 'The other player can match only 30 of your chips.' },
-            { label: '30', right: true, why: 'The smaller stack sets the limit. Play this hand as if you both have 30 chips, which is 15 BB.' },
-            { label: '230', why: 'You cannot lose more than you have, and here the limit is lower still.' },
-          ] },
-          { kind: 'hand', ask: 'You have 8 chips left. All players before you fold. What do you do?', pos: 'CO', hole: ['Ah', 'Td'], acts: [['UTG folds', 'HJ folds']], stacks: { CO: 8, BTN: 200, SB: 200, BB: 200 }, options: [
-            { do: 'is all-in for 8', g: 'green', why: 'Strong enough for 4 BB. You win 3 chips when they fold, and you see all five cards when they call.' },
-            { do: 'calls', g: 'blue', why: 'A limp costs a quarter of your stack and cannot win the blinds.' },
-            { do: 'folds', g: 'blue', why: 'Too careful. The blinds take 3 chips each round, and A-10 is better than most hands you will see.' },
-          ] },
-          { kind: 'hand', ask: 'You have 8 chips left. All players before you fold. What do you do with this hand?', pos: 'CO', hole: ['Jh', '4d'], acts: [['UTG folds', 'HJ folds']], stacks: { CO: 8, BTN: 200, SB: 200, BB: 200 }, options: [
-            { do: 'is all-in for 8', g: 'red', why: 'Few chips do not make a weak hand good. A player who calls is most often ahead of J-4.' },
-            { do: 'folds', g: 'green', why: 'You can wait a few hands for an ace, a pair or two high cards.' },
-          ] },
-        ],
-        tryIt: 'At the start of each hour, count your stack in BB.',
       },
       {
         id: 'fewer', title: 'Fewer players', idea: 'With fewer players, fewer strong hands are out. Play more hands and raise more.',
@@ -864,6 +855,6 @@ export const LEVELS: Level[] = [
   },
 ];
 
-export const LESSONS: Lesson[] = LEVELS.flatMap((l) => l.lessons);
-export const levelOf = (id: string) => LEVELS.find((l) => l.lessons.some((x) => x.id === id));
+export const LESSONS: Lesson[] = TOPICS.flatMap((t) => t.lessons);
+export const topicOf = (id: string) => TOPICS.find((t) => t.lessons.some((l) => l.id === id));
 export const nextAfter = (id: string): Lesson | undefined => LESSONS[LESSONS.findIndex((l) => l.id === id) + 1];

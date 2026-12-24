@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { DRILLS, drill } from './drills';
 import { critiqueOf } from './spots';
 import { bestHand } from '../lib/cards';
-import { cleanDone, missedFrom, nextLesson, spotKey } from './progress';
+import { READ, cleanDone, missedFrom, nextLesson, spotKey } from './progress';
 import { LESSONS } from './lessons';
 
 /** Repeatable random numbers. */
@@ -52,6 +52,10 @@ describe('progress', () => {
   it('ignores what it does not know', () => {
     expect(cleanDone({ hands: 3, old: 2, streets: 'x' })).toEqual({ hands: 3 });
     expect(cleanDone(null)).toEqual({});
+  });
+  it('counts a lesson read with no questions as done', () => {
+    expect(READ).toBeLessThan(0);
+    expect(nextLesson({ [LESSONS[0].id]: READ })?.id).toBe(LESSONS[1].id);
   });
   it('knows each question by what it asks', () => {
     const keys = LESSONS.flatMap((l) => l.spots.map((s) => spotKey(l.id, s)));

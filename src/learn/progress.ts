@@ -6,6 +6,8 @@ import type { Spot } from './spots';
 
 const KEY = 'felt-learn', EVENT = 'felt-learn';
 export type Done = Record<string, number>;
+/** The score of a lesson read to the end with no questions answered. It counts as done; any real score replaces it. */
+export const READ = -1;
 export function cleanDone(v: unknown): Done {
   if (!v || typeof v !== 'object') return {};
   return Object.fromEntries(Object.entries(v as Record<string, unknown>).filter(([k, n]) => typeof n === 'number' && LESSONS.some((l) => l.id === k))) as Done;
@@ -14,7 +16,7 @@ export const readDone = (): Done => { try { return cleanDone(JSON.parse(localSto
 /** Keeps the best score of a lesson. */
 export function finish(id: string, right: number) {
   const d = readDone();
-  try { localStorage.setItem(KEY, JSON.stringify({ ...d, [id]: Math.max(d[id] ?? 0, right) })); } catch { /* private mode */ }
+  try { localStorage.setItem(KEY, JSON.stringify({ ...d, [id]: Math.max(d[id] ?? READ, right) })); } catch { /* private mode */ }
   window.dispatchEvent(new Event(EVENT));
 }
 /** The first lesson not finished yet, in order. Undefined when all are done. */

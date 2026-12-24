@@ -6,6 +6,8 @@
 html[data-calm] .felt-start-learn { animation: none; }
 
 .felt-learn-next, .felt-learn-read, .felt-learn-q { display: grid; gap: var(--sat-space-4); padding: var(--sat-space-6); }
+.felt-learn-next { gap: var(--sat-space-3); }
+.felt-learn-take { gap: var(--sat-space-3); }
 .felt-learn-next > *, .felt-learn-read > *, .felt-learn-q > * { min-width: 0; margin: 0; }
 .felt-learn-next .sat-small { text-align: center; }
 .felt-learn-bar { height: 8px; border-radius: 4px; background: var(--sat-well); overflow: hidden; }
@@ -18,8 +20,21 @@ html[data-calm] .felt-start-learn { animation: none; }
 .felt-learn-points > li { position: relative; padding-left: var(--sat-space-4); }
 .felt-learn-points > li::before { content: ''; position: absolute; left: 0; top: .6em; width: 4px; height: 4px; border-radius: 50%; background: var(--sat-muted); }
 
-/* a part that opens lands under the sticky header */
-.felt-learn-enter { scroll-margin-top: calc(var(--felt-safe-top, 0px) + 88px); }
+/* closed rows in one list: the topics of School, the optional parts of a lesson */
+.felt-learn-folds { padding: 0; overflow: hidden; }
+.felt-learn-fold { scroll-margin-top: calc(var(--felt-safe-top, 0px) + 72px); }
+.felt-learn-folds > * + * { border-top: 1px solid var(--sat-line); }
+.felt-learn-folds .felt-fold-head { border-bottom: 0; }
+.felt-learn-ic { flex: none; display: grid; place-items: center; width: 24px; color: var(--sat-muted); transition: color 200ms var(--sat-ease); }
+.felt-fold-head[aria-expanded="true"] > .felt-learn-ic { color: var(--sat-accent-text); }
+.felt-learn-link { padding-inline: var(--sat-space-4); border-bottom: 0; }
+.felt-learn-in { background: var(--sat-well); }
+.felt-learn-in > .felt-row:last-child { border-bottom: 0; }
+.felt-learn-part { display: grid; gap: var(--sat-space-4); padding: var(--sat-space-2) var(--sat-space-4) var(--sat-space-4); }
+.felt-learn-part > * { min-width: 0; margin: 0; }
+.felt-learn-part p { line-height: 1.45; }
+/* a question inside a part is not a panel in a panel */
+.felt-page .felt-learn-fold .felt-learn-q.sat-card { padding: var(--sat-space-2) var(--sat-space-4) var(--sat-space-4); background: none; border: 0; box-shadow: none; border-radius: 0; }
 
 .felt-learn-cards { display: flex; flex-wrap: wrap; gap: var(--sat-space-3) var(--sat-space-6); }
 .felt-learn-set { display: grid; gap: var(--sat-space-1); justify-items: start; }

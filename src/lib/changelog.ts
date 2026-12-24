@@ -1,5 +1,11 @@
 /** Version history shown in Settings. Newest first. Add an entry and bump package.json "version" for each release. */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
+  { version: '1.23.0', date: '24 Dec 2026', notes: [
+    'School: the lessons now sit in five topics: Rules, Basic strategy, Math, Advanced strategy, Playing people. Each topic shows its number of lessons and opens on a tap.',
+    'Each lesson starts with the points to remember. The chart, the example, the questions and the thing to try at your next game open on a tap.',
+    'The questions are optional and show one at a time. The Next button marks a lesson as read.',
+    'Your finished lessons and scores stay.',
+  ] },
   { version: '1.22.0', date: '24 Dec 2026', notes: [
     'School: 13 new lessons. The course now has 31 lessons in 7 levels, in the same format.',
     'New level, Turn and river: when to bet again, how to keep the pot small, scary cards, and the last call.',

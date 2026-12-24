@@ -4,15 +4,16 @@ import { Cards, Disclose, Empty, Header, Icon } from '../components/ui';
 import { SPRING, calm, spring } from '../lib/motion';
 import { RANKS, bestHand } from '../lib/cards';
 import type { Card } from '../types';
-import { LESSONS, LEVELS, nextAfter, type Figure, type Lesson } from '../learn/lessons';
+import { LESSONS, TOPICS, nextAfter, topicOf, type Figure, type Lesson } from '../learn/lessons';
 import { STREETS, openFrom, optionLabel, streetText, tableOf, type Grade, type HandSpot, type Spot } from '../learn/spots';
 import { DRILLS, drill, type DrillId } from '../learn/drills';
 import { WORDS } from '../learn/words';
-import { finish, mark, nextLesson, readMissed, spotKey, useDone, useMissed } from '../learn/progress';
+import { READ, finish, mark, nextLesson, readMissed, spotKey, useDone, useMissed } from '../learn/progress';
 
-/* School: a course for new players. A main tab, and a page with Back when it is opened from Start or from a game (host or player). The list shows the levels in order with the next
-   lesson as the main action; no lesson is locked. A lesson is one idea, an example and a few questions. Practice deals new
-   questions without end. The content and its grades live in src/learn. */
+/* School: a course for new players. A main tab, and a page with Back when it is opened from Start or from a game (host or player). The list shows the next lesson
+   as the main action, then the topics as closed rows with their lesson counts. A lesson shows the points to remember; the rest
+   opens on a tap, one part at a time. So both pages fit a phone with little scrolling (owner, 24 Dec 2026). No lesson is
+   locked. Practice deals new questions without end. The content and its grades live in src/learn. */
 
 export default function Learn({ id, sub, tab = false }: { id?: string; sub?: string; tab?: boolean }) {
   if (id === 'practice') { const d = DRILLS.find((x) => x.id === sub); if (d) return <Practice key={d.id} id={d.id} title={d.title} />; }
@@ -26,72 +27,101 @@ export default function Learn({ id, sub, tab = false }: { id?: string; sub?: str
 
 /* ------------------------------- the list ------------------------------- */
 
+/** A row that opens and closes the part under it. A part that opens moves its row into view when it is out of it. */
+function Fold({ icon, title, sub, open, step, toggle, children }: { icon?: string; title: string; sub?: string; open: boolean; /** Changes when the part shows something new: its row then comes back into view. */ step?: number; toggle: () => void; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) { first.current = false; return; }
+    if (!open) return;
+    // after the parts have opened and closed: another part that closed above can take this row off the screen
+    const t = setTimeout(() => {
+      const el = ref.current;
+      if (!el) return;
+      const r = el.getBoundingClientRect(), top = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+      if (r.top >= top && r.bottom <= innerHeight - 96) return;
+      const off = calm() || document.documentElement.hasAttribute('data-motion-off');
+      el.scrollIntoView({ block: 'start', behavior: off ? 'auto' : 'smooth' });
+    }, calm() ? 0 : 420);
+    return () => clearTimeout(t);
+  }, [open, step]);
+  return (
+    <div ref={ref} className="felt-learn-fold felt-fold">
+      <button type="button" className="felt-row felt-row--slim felt-fold-head" aria-expanded={open} onClick={toggle}>
+        {icon && <span className="felt-learn-ic" aria-hidden="true"><Icon name={icon} size={20} /></span>}
+        <span className="felt-row-main felt-row-title">{title}</span>
+        {sub && <span className="sat-small sat-muted sat-num">{sub}</span>}
+        <span className="felt-fold-chev" aria-hidden="true"><Icon name="chevron" size={18} /></span>
+      </button>
+      <Disclose open={open}>{children}</Disclose>
+    </div>
+  );
+}
+
+/** The topic left open, so Back from a lesson returns to the same list. Every topic is closed when Felt starts. */
+let openTopic: string | null = null;
+const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+
 function LearnList({ tab }: { tab: boolean }) {
   const done = useDone();
   const missed = useMissed();
   const next = nextLesson(done);
   const n = LESSONS.filter((l) => done[l.id] !== undefined).length;
+  const [open, setOpen] = useState(openTopic);
+  const toggle = (k: string) => { openTopic = open === k ? null : k; setOpen(openTopic); };
   return (
     <div className="felt-page">
       {tab ? <Header banner="School" /> : <Header back={() => back(learnFrom())} title="School" />}
       <div className="sat-stack">
         <section className="sat-glass sat-card felt-learn-next">
-          {next ? (
-            <>
-              <h2 className="sat-h2">{next.title}</h2>
-              <p>{next.idea}</p>
-              <span className="felt-learn-bar" role="img" aria-label={`${n} of ${LESSONS.length} lessons done`}><i style={{ width: `${(n / LESSONS.length) * 100}%` }} /></span>
-              <button type="button" className="sat-btn sat-btn--primary sat-btn--lg sat-btn--block" onClick={() => go(`learn/${next.id}`)}>{n === 0 ? 'Start' : 'Next lesson'}</button>
-              <span className="sat-small sat-muted">About 3 minutes, {n} of {LESSONS.length} lessons done</span>
-            </>
-          ) : (
-            <>
-              <h2 className="sat-h2">All lessons done</h2>
-              <p>Keep sharp with new hands.</p>
-              <button type="button" className="sat-btn sat-btn--primary sat-btn--lg sat-btn--block" onClick={() => go('learn/practice/open')}>Practise</button>
-            </>
-          )}
+          <h2 className="sat-h2">{next ? next.title : 'All lessons done'}</h2>
+          <button type="button" className="sat-btn sat-btn--primary sat-btn--lg sat-btn--block" onClick={() => go(next ? `learn/${next.id}` : 'learn/practice/open')}>{!next ? 'Practise' : n === 0 ? 'Start' : 'Next lesson'}</button>
+          <span className="felt-learn-bar" aria-hidden="true"><i style={{ width: `${(n / LESSONS.length) * 100}%` }} /></span>
+          <span className="sat-small sat-muted">{n} of {LESSONS.length} lessons done</span>
         </section>
 
-        {LEVELS.map((l) => (
-          <section key={l.id} className="felt-section">
-            <div>
-              <h2 className="sat-h3">{l.title}</h2>
-              <p className="sat-small sat-muted">{l.goal}</p>
+        {/* the vertical version of the view tabs on the other pages: one icon for each part, and the open one opens out */}
+        <nav className="sat-glass-2 felt-learn-folds" aria-label="Topics">
+          {TOPICS.map((t) => {
+            const of = t.lessons.length, d = t.lessons.filter((l) => done[l.id] !== undefined).length;
+            return (
+              <Fold key={t.id} icon={t.icon} title={t.title} sub={d === 0 ? count(of, 'lesson') : `${d} of ${of} done`} open={open === t.id} toggle={() => toggle(t.id)}>
+                <div className="felt-list felt-learn-in">
+                  {t.lessons.map((x, i) => {
+                    const score = done[x.id];
+                    return (
+                      <button key={x.id} type="button" className="felt-row felt-row--slim" onClick={() => go(`learn/${x.id}`)}>
+                        <span className="felt-learn-mark" data-done={score !== undefined} aria-hidden="true">{score !== undefined ? <Icon name="check" size={16} stroke={2.6} /> : i + 1}</span>
+                        <span className="felt-row-main felt-row-title">{x.title}</span>
+                        {score !== undefined && (score === READ
+                          ? <span className="sat-small sat-muted">Read</span>
+                          : <span className="sat-small sat-muted sat-num" aria-label={`${score} of ${x.spots.length} right at the first try`}>{score} of {x.spots.length}</span>)}
+                      </button>
+                    );
+                  })}
+                </div>
+              </Fold>
+            );
+          })}
+          <Fold icon="shuffle" title="Practice" sub={missed.length > 0 ? `${missed.length} missed` : 'New hands, no end'} open={open === 'practice'} toggle={() => toggle('practice')}>
+            <div className="felt-list felt-learn-in">
+              {missed.length > 0 && (
+                <button type="button" className="felt-row felt-row--slim" onClick={() => go('learn/practice/missed')}>
+                  <span className="felt-row-main"><span className="felt-row-title">Questions you missed</span><span className="felt-row-sub">{missed.length} to answer again</span></span>
+                </button>
+              )}
+              {DRILLS.map((d) => (
+                <button key={d.id} type="button" className="felt-row felt-row--slim" onClick={() => go(`learn/practice/${d.id}`)}>
+                  <span className="felt-row-main"><span className="felt-row-title">{d.title}</span><span className="felt-row-sub">{d.sub}</span></span>
+                </button>
+              ))}
             </div>
-            <div className="sat-glass-2 felt-list">
-              {l.lessons.map((x) => {
-                const score = done[x.id];
-                return (
-                  <button key={x.id} type="button" className="felt-row felt-row--slim" onClick={() => go(`learn/${x.id}`)}>
-                    <span className="felt-learn-mark" data-done={score !== undefined} aria-hidden="true">{score !== undefined ? <Icon name="check" size={16} stroke={2.6} /> : LESSONS.indexOf(x) + 1}</span>
-                    <span className="felt-row-main felt-row-title">{x.title}</span>
-                    {score !== undefined && <span className="sat-small sat-muted sat-num" aria-label={`${score} of ${x.spots.length} right at the first try`}>{score} of {x.spots.length}</span>}
-                  </button>
-                );
-              })}
-            </div>
-          </section>
-        ))}
-
-        <section className="felt-section">
-          <h2 className="sat-h3">Practice</h2>
-          <div className="sat-glass-2 felt-list">
-            {missed.length > 0 && (
-              <button type="button" className="felt-row felt-row--slim" onClick={() => go('learn/practice/missed')}>
-                <span className="felt-row-main"><span className="felt-row-title">Questions you missed</span><span className="felt-row-sub">{missed.length} to answer again</span></span>
-              </button>
-            )}
-            {DRILLS.map((d) => (
-              <button key={d.id} type="button" className="felt-row felt-row--slim" onClick={() => go(`learn/practice/${d.id}`)}>
-                <span className="felt-row-main"><span className="felt-row-title">{d.title}</span><span className="felt-row-sub">{d.sub}</span></span>
-              </button>
-            ))}
-            <button type="button" className="felt-row felt-row--slim" onClick={() => go('learn/words')}>
-              <span className="felt-row-main"><span className="felt-row-title">Poker words</span><span className="felt-row-sub">Short meanings, from BTN to showdown</span></span>
-            </button>
-          </div>
-        </section>
+          </Fold>
+          <button type="button" className="felt-row felt-row--slim felt-learn-link" onClick={() => go('learn/words')}>
+            <span className="felt-learn-ic" aria-hidden="true"><Icon name="lines" size={20} /></span>
+            <span className="felt-row-main felt-row-title">Poker words</span>
+          </button>
+        </nav>
       </div>
     </div>
   );
@@ -99,76 +129,68 @@ function LearnList({ tab }: { tab: boolean }) {
 
 /* ------------------------------- a lesson ------------------------------- */
 
+const FIGURE_TITLE: Record<Figure, string> = { ranks: 'All hands in order', seats: 'Who acts when', opens: 'Starting hands chart' };
+type Part = 'figure' | 'example' | 'quiz' | 'try';
+
+/** The points to remember, then the optional parts as closed rows. One part is open at a time. */
 function LessonPage({ lesson }: { lesson: Lesson }) {
   const n = lesson.spots.length;
-  // how many questions are open, and which ones were right at the first try
+  const [open, setOpen] = useState<Part | null>(null);
+  const toggle = (p: Part) => setOpen((o) => (o === p ? null : p));
+  // the question on the page (n = the result), and which ones were right at the first try
   const [at, setAt] = useState(0);
   const [right, setRight] = useState<boolean[]>([]);
-  const [ended, setEnded] = useState(false);
   const score = right.filter(Boolean).length;
   const next = nextAfter(lesson.id);
+  const topic = topicOf(lesson.id)!;
   const answer = (ok: boolean) => {
     const all = [...right, ok];
     setRight(all);
     mark(spotKey(lesson.id, lesson.spots[all.length - 1]), ok);
-    // the last answer finishes the lesson, also when the player leaves before the end card
+    // the last answer finishes the lesson, also when the player leaves before the result
     if (all.length === n) finish(lesson.id, all.filter(Boolean).length);
   };
+  // the questions are optional: going on marks the lesson as read, and never lowers a score
+  const goOn = () => { finish(lesson.id, READ); go(next ? `learn/${next.id}` : 'learn/practice/open', true); };
+  const fold = (p: Part) => ({ open: open === p, toggle: () => toggle(p) });
   return (
     <div className="felt-page">
-      <Header back={() => backTo('learn')} title={lesson.title} sub={`Lesson ${LESSONS.indexOf(lesson) + 1} of ${LESSONS.length}`} />
+      <Header back={() => backTo('learn')} title={lesson.title} sub={`${topic.title}, lesson ${topic.lessons.indexOf(lesson) + 1} of ${topic.lessons.length}`} />
       <div className="sat-stack">
-        <section className="sat-glass sat-card felt-learn-read">
+        <section className="sat-glass sat-card felt-learn-read felt-learn-take">
+          <h2 className="sat-h3">Remember</h2>
           <p className="felt-learn-idea">{lesson.idea}</p>
           <ul className="felt-learn-points">{lesson.points.map((p) => <li key={p}>{p}</li>)}</ul>
         </section>
-        {lesson.figure && <FigureCard kind={lesson.figure} />}
-        {lesson.example && (
-          <section className="sat-glass-2 sat-card felt-learn-read">
-            <h2 className="sat-h3">Example</h2>
-            <TableCards hole={lesson.example.hole} board={lesson.example.board} />
-            <p>{lesson.example.text}</p>
-          </section>
-        )}
-        {lesson.spots.slice(0, at + 1).map((s, i) => (
-          <Enter key={i} still={i === 0}>
-            <Question spot={s} label={`Question ${i + 1} of ${n}`} onAnswer={answer}
-              next={i === at && !ended ? { label: i + 1 < n ? 'Next question' : 'Finish', run: () => (i + 1 < n ? setAt(i + 1) : setEnded(true)) } : undefined} />
-          </Enter>
-        ))}
-        {ended && (
-          <Enter>
-            <section className="sat-glass sat-card felt-learn-read" role="status">
-              <h2 className="sat-h2">{score} of {n} right</h2>
-              <div>
-                <h3 className="sat-h3">Try this at your next game</h3>
-                <p>{lesson.tryIt}</p>
+        <div className="sat-glass-2 felt-learn-folds">
+          {lesson.figure && <Fold title={FIGURE_TITLE[lesson.figure]} {...fold('figure')}><div className="felt-learn-part"><FigureBody kind={lesson.figure} /></div></Fold>}
+          {lesson.example && (
+            <Fold title="Example" {...fold('example')}>
+              <div className="felt-learn-part">
+                <TableCards hole={lesson.example.hole} board={lesson.example.board} />
+                <p>{lesson.example.text}</p>
               </div>
-              {next
-                ? <button type="button" className="sat-btn sat-btn--primary sat-btn--lg sat-btn--block" onClick={() => go(`learn/${next.id}`, true)}>Next: {next.title}</button>
-                : <button type="button" className="sat-btn sat-btn--primary sat-btn--lg sat-btn--block" onClick={() => go('learn/practice/open', true)}>Practise with new hands</button>}
-              <button type="button" className="sat-btn sat-btn--ghost sat-btn--block" onClick={() => backTo('learn')}>All lessons</button>
-            </section>
-          </Enter>
-        )}
+            </Fold>
+          )}
+          <Fold title="Test yourself" sub={right.length === n ? `${score} of ${n} right` : right.length ? `${right.length} of ${n} answered` : count(n, 'question')} step={at} {...fold('quiz')}>
+            <Swap key={at} first={at === 0}>
+              {at < n ? (
+                <Question spot={lesson.spots[at]} label={`Question ${at + 1} of ${n}`} onAnswer={answer}
+                  next={{ label: at + 1 < n ? 'Next question' : 'See result', run: () => setAt(at + 1) }} />
+              ) : (
+                <div className="felt-learn-part" role="status"><h3 className="sat-h2">{score} of {n} right</h3></div>
+              )}
+            </Swap>
+          </Fold>
+          <Fold title="Try at your next game" {...fold('try')}><div className="felt-learn-part"><p>{lesson.tryIt}</p></div></Fold>
+        </div>
+        {/* one primary button at a time: an open question has its own */}
+        <Disclose open={open !== 'quiz' || at === n}>
+          <button type="button" className="sat-btn sat-btn--primary sat-btn--lg sat-btn--block" onClick={goOn}>{next ? `Next: ${next.title}` : 'Practise with new hands'}</button>
+        </Disclose>
       </div>
     </div>
   );
-}
-
-/** A part that opens under the last one: it rises in, and the page moves to it. */
-function Enter({ still, children }: { still?: boolean; children: ReactNode }) {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || still) return;
-    if (calm()) el.animate({ opacity: [0, 1] }, { duration: 150 });
-    else spring(el, (p) => ({ opacity: Math.min(1, p), transform: `translateY(${16 * (1 - p)}px)` }), SPRING.dock, { fill: 'none' });
-    const off = calm() || document.documentElement.hasAttribute('data-motion-off');
-    el.scrollIntoView({ block: 'start', behavior: off ? 'auto' : 'smooth' });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-  return <div ref={ref} className="felt-learn-enter">{children}</div>;
 }
 
 /* ------------------------------- a question ------------------------------- */
@@ -257,9 +279,7 @@ function TableCards({ hole, board, seat }: { hole?: Card[]; board?: Card[]; seat
 
 /* ------------------------------- figures ------------------------------- */
 
-function FigureCard({ kind }: { kind: Figure }) {
-  return <section className="sat-glass-2 sat-card felt-learn-read">{kind === 'ranks' ? <Ranks /> : kind === 'seats' ? <Seats /> : <Opens />}</section>;
-}
+const FigureBody = ({ kind }: { kind: Figure }) => (kind === 'ranks' ? <Ranks /> : kind === 'seats' ? <Seats /> : <Opens />);
 
 const RANK_ROWS: [string, Card[]][] = [
   ['Straight flush', ['9h', '8h', '7h', '6h', '5h']],

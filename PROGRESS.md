@@ -1,10 +1,19 @@
 # Nightcap: progress
 
-## Latest (24 Dec 2026): 1.22.0, more lessons
+## Latest (24 Dec 2026): 1.23.0, School on one screen
+
+Branch `claude/project-thread-f3ss38`. 1.21.0 and 1.22.0 are on main.
+- Owner: takeaways first and the rest as optional expansion; fewer topics with lesson counts; minimal scrolling; keep the main button; a vertical navigation bar that expands on click.
+- `TOPICS` (src/learn/lessons.ts) replaces `LEVELS`: 5 topics, 4, 8, 5, 10 and 4 lessons. Lesson ids and questions did not change, so progress stays. Order: a lesson uses only what earlier ones teach.
+- `Fold` (src/screens/Learn.tsx) is the row that opens, for topics and lesson parts. The open topic is kept until Felt closes.
+- `READ` (-1, src/learn/progress.ts): done with no questions answered.
+- Checked in a browser at 390 x 844. Not checked: a real iPhone.
+
+## Earlier (24 Dec 2026): 1.22.0, more lessons
 
 Branch `claude/project-thread-f3ss38`. It contains 1.21.0 (pull request 6), so merging it makes both live.
 - Owner: "add more lessons and keep this format".
-- `src/learn/lessons.ts`: 31 lessons in 7 levels (were 18 in 5). New levels: Turn and river (`later`), The whole night (`night`). A level holds 5 at most (tested): before the flop, after the flop, techniques and your table are full.
+- `src/learn/lessons.ts`: 31 lessons in 7 levels (were 18 in 5). New levels: Turn and river (`later`), The whole night (`night`). (Replaced by 5 topics in 1.23.0.)
 - The 18 old lessons, their ids and their questions did not change, so progress on a phone stays.
 - Use a word question where the critique cannot give the grade: folding top pair to a big bet, straddles, two players, and an all-in with 6 to 12 BB (the critique calls it too big).
 - An example must not show the hand of a question in the same lesson (the new lessons follow this; some old ones do not).

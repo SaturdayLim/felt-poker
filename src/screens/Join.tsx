@@ -2,7 +2,7 @@
    settings, read every closed hand street by street, add their own cards (with their code) and flag a wrong update.
    Nothing else: no reports, no awards, no settings. A signed-in player sees only their own hidden cards, never anyone else's. */
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { CardPair, PlayingCard, useCardLook, Empty, Header, Help, Icon, NewItemsPill, NumericText, Sheet, SlidePane, TabPill, toast, WordButton } from '../components/ui';
+import { CardPair, PlayingCard, useCardLook, Empty, Header, Help, Icon, NewItemsPill, NumericText, SchoolButton, Sheet, SlidePane, TabPill, toast, WordButton } from '../components/ui';
 import { calm } from '../lib/motion';
 import { isRangeStack } from '../lib/stacks';
 import { CardEntrySheet } from '../components/cardEntry';
@@ -20,7 +20,7 @@ import { pickDriver } from '../live/host';
 import { viewText, type HandView, type NowSnapshot, type PubSnapshot, type StackLine, type ViewStreet } from '../live/snapshot';
 import type { HelpKey } from '../lib/help';
 import type { Card, PlayerLook } from '../types';
-import { go, openLearn } from '../router';
+import { go } from '../router';
 import { SHOWDOWN_LOCK } from '../components/cardEntry';
 import { bountyFromRules, critiqueFor, type CritClose } from '../report/critique';
 import type { HandView as LogView } from '../report/model';
@@ -88,7 +88,9 @@ export default function Join({ room, keyFromLink }: { room: string; keyFromLink?
   const [ident, setIdent] = useState<Record<string, LockBox>>({});
   const [me, setMe] = useState<Me | null>(null);
   const [code, setCode] = useState<string | null>(ss.get(`felt-join-code:${room}`));
-  const [tab, setTab] = useState<Tab>('action');
+  const [tab, setTab] = useState<Tab>(() => (ss.get(`felt-join-tab:${room}`) as Tab | null) ?? 'action');
+  // the open view stays for this visit, so Back from School returns to it
+  useEffect(() => ss.set(`felt-join-tab:${room}`, tab), [room, tab]);
   const [sheet, setSheet] = useState<null | 'code' | 'cards' | 'flag'>(null);
   const [openHand, setOpenHand] = useState<number | null>(null);
   const [cardsHand, setCardsHand] = useState<number | null>(null);
@@ -218,7 +220,7 @@ export default function Join({ room, keyFromLink }: { room: string; keyFromLink?
 
   return (
     <div className={`felt-page ${big}`}>
-      <Header banner={pub.game.name} sub={me ? me.name : `Live, ${pub.hands.length} ${pub.hands.length === 1 ? 'hand' : 'hands'}`}
+      <Header banner={pub.game.name} sub={me ? me.name : `Live, ${pub.hands.length} ${pub.hands.length === 1 ? 'hand' : 'hands'}`} slot={false} right={<SchoolButton word />}
         tabs={TABS.map((t) => ({ label: t.label, icon: t.icon, on: tab === t.k, go: () => (tab === t.k ? window.scrollTo({ top: 0, behavior: calm() ? 'auto' : 'smooth' }) : setTab(t.k)) }))} />
 
       <SlidePane k={tab} i={TABS.findIndex((t) => t.k === tab)}>
@@ -389,7 +391,6 @@ function ActionLog({ pub, me, stacks, now: sent, hands, blinds, onFlag, tablePub
         return <HandFrame key={h.n} n={h.n} view={h.view} blinds={blinds} talk={hc?.close && h.log ? <Talk log={h.log} close={hc.close} /> : undefined} />;
       })}
       <button className="sat-btn sat-btn--ghost" onClick={onFlag}><Icon name="flag" size={18} /> Flag a wrong update</button>
-      <button className="sat-btn sat-btn--ghost" onClick={openLearn}><Icon name="book" size={18} /> Learn to play</button>
     </>
   );
 }

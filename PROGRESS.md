@@ -1,6 +1,27 @@
 # Nightcap: progress
 
-## Latest (23 Dec 2026): 1.20.0, second review pass
+## Latest (24 Dec 2026): 1.22.0, more lessons
+
+Branch `claude/project-thread-f3ss38`. It contains 1.21.0 (pull request 6), so merging it makes both live.
+- Owner: "add more lessons and keep this format".
+- `src/learn/lessons.ts`: 31 lessons in 7 levels (were 18 in 5). New levels: Turn and river (`later`), The whole night (`night`). A level holds 5 at most (tested): before the flop, after the flop, techniques and your table are full.
+- The 18 old lessons, their ids and their questions did not change, so progress on a phone stays.
+- Use a word question where the critique cannot give the grade: folding top pair to a big bet, straddles, two players, and an all-in with 6 to 12 BB (the critique calls it too big).
+- An example must not show the hand of a question in the same lesson (the new lessons follow this; some old ones do not).
+- Checked in a browser at 390 px. Not checked: a real iPhone.
+
+## Earlier (24 Dec 2026): 1.21.0, School
+
+Branch `claude/project-thread-unrfp6`. 1.17.0 to 1.20.0 are on main (pull request 3 merged).
+- Owner: "a single-click SCHOOL option, housed with Home, Games, Players, Settings", also in the middle of a game, for host and player.
+- Learn is now School, the fourth tab. The route (`learn`) and the storage keys did not change.
+- `schoolIsTab` (src/router.ts) decides between the tab and the page with Back. `learnFrom` holds the game screen it was opened from; `goTab('learn')` clears it.
+- `tabPos('learn', sub)` is -1 for a lesson, so lessons keep the page transition and the tab swipe cannot leave them.
+- Hidden cards of an open hand are now in the recorder draft (`Draft.priv`). Before, leaving the hand lost them.
+- The Learn row on Home and the Learn to play line in the Action view are gone: the tab and the button replace them.
+- Checked in Chrome at 320, 375 and 390 px. Not checked: a real iPhone.
+
+## Earlier (23 Dec 2026): 1.20.0, second review pass
 
 Branch `claude/project-thread-ovnkib` (pull request 3) holds 1.17.0 to 1.20.0 together. Merging it to main makes all of them live.
 - Viewers: `withoutOpenCount` (src/store.ts) hides the cash-outs of an open End game count from the live room and from the Table.

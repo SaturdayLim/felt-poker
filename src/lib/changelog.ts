@@ -1,5 +1,19 @@
 /** Version history shown in Settings. Newest first. Add an entry and bump package.json "version" for each release. */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
+  { version: '1.22.0', date: '24 Dec 2026', notes: [
+    'School: 13 new lessons. The course now has 31 lessons in 7 levels, in the same format.',
+    'New level, Turn and river: when to bet again, how to keep the pot small, scary cards, and the last call.',
+    'New level, The whole night: few chips or many, fewer players, and how to keep a clear head.',
+    'More in the other levels: good table habits, the blinds, a re-raise, stealing the blinds, a crowd, and the straddle.',
+    'Your finished lessons stay finished. Next lesson opens the first lesson you have not done.',
+    'Poker words: 7 new words, for example Steal, Straddle and Effective stack.',
+  ] },
+  { version: '1.21.0', date: '24 Dec 2026', notes: [
+    'New: School, a main tab beside Home, Games, Players and Settings. It holds the lessons, the practice hands and the poker words. Before, it was Learn at the end of Home.',
+    'School opens with one tap during a game: from the game page, an open hand, the Table and the player view. Back returns to the same screen.',
+    'A swipe between the main tabs now goes through School.',
+    'Hidden cards that the host enters during a hand stay when the host leaves that hand and comes back.',
+  ] },
   { version: '1.20.0', date: '23 Dec 2026', notes: [
     'Fixed: viewers see the real stacks while the host fills in the final count. Before, every stack dropped to 0.',
     'Fixed: a payment marked paid stays when an expense or a count changes later. Settle Up asks only for the rest.',

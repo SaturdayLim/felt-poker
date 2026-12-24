@@ -2,7 +2,7 @@ import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from '
 import { useGame, useStore, usePlayerName, undoCountOpen } from '../store';
 import { back, backTo, go, setPath } from '../router';
 import { useDragList } from '../components/dragList';
-import { Caption, Cards, Empty, Header, Help, Icon, Sheet, StatusLight, num, toast, useTick, type Light, withUndo, TabPill, SlidePane, WordButton, NumericText } from '../components/ui';
+import { Caption, Cards, Empty, Header, Help, Icon, Sheet, StatusLight, num, toast, useTick, type Light, withUndo, TabPill, SlidePane, WordButton, NumericText, SchoolButton } from '../components/ui';
 import { shrinkAway } from '../lib/motion';
 import { SwipeDelete } from './Games';
 import { rememberLogButton } from '../lib/swipeBack';
@@ -97,7 +97,7 @@ export default function GameLive({ gameId, initialTab = 'players' }: { gameId: s
     <div className="felt-page">
       <Header back={() => back(closed ? 'games' : '')} share="game" banner={g.name} onRename={(n) => st.updateGame(g.id, (x) => { x.name = n; })} sub={`${gameCaptionNarrow(g)}, ${g.type === 'cash' ? `${g.sb}/${g.bb} Cash` : 'Tournament'}`}
         tabs={[{ label: `Players ${closed ? ordered.length : inPlayers.length}`, on: tab === 'players', go: () => setTab('players') }, { label: `Hands ${g.hands.length}`, on: tab === 'hands', go: () => setTab('hands') }, { label: 'Table', on: false, go: () => go(`game/${g.id}/table`) }]}
-        right={<button className="sat-btn sat-btn--ghost sat-iconbtn" onClick={() => setSheet({ k: 'edit' })} aria-label="Game settings"><Icon name="more" /></button>} />
+        right={<span className="felt-banner-btns">{!closed && <SchoolButton />}<button className="sat-btn sat-btn--ghost sat-iconbtn" onClick={() => setSheet({ k: 'edit' })} aria-label="Game settings"><Icon name="more" /></button></span>} />
 
       <SlidePane k={tab} i={tab === 'players' ? 0 : 1}>
       <div className="sat-stack" style={{ ['--sat-gap' as string]: 'var(--sat-space-3)' }}>

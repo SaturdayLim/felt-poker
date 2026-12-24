@@ -53,7 +53,7 @@ export function swipeCommits(dx: number, v: number, width: number): boolean {
 /* The banner shows both names while the finger drags: the title of the open tab fades out as the name of the tab beside it fades in.
    The band, the theme toggle and the tab bar do not move (the pages carry only their content). The ghost is a copy of the title
    placed where the title sits; a committed change takes it into the copy of the old page, which fades it out. */
-const NAMES: Record<string, string> = { '': 'Nightcap', games: 'Games', players: 'Players', settings: 'Settings' };
+const NAMES: Record<string, string> = { '': 'Nightcap', games: 'Games', players: 'Players', learn: 'School', settings: 'Settings' };
 interface Ghost { el: HTMLElement; title: HTMLElement; name: string }
 let ghost: Ghost | null = null;
 const titleOf = (page: HTMLElement) => page.querySelector<HTMLElement>('.felt-header .felt-banner-brand, .felt-header .felt-banner-stack, .felt-header .felt-banner-title');

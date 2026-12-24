@@ -10,6 +10,8 @@ export const WORDS: { group: string; words: [string, string][] }[] = [
   { group: 'Actions', words: [
     ['Open', 'The first raise before the flop.'],
     ['Limp', 'To call only the BB before the flop.'],
+    ['Steal', 'A raise from a late seat to win the blinds.'],
+    ['Straddle', 'A raise made blind, before the cards.'],
     ['3-bet', 'A raise after a raise before the flop.'],
     ['C-bet', 'A flop bet from the player who raised before the flop.'],
     ['Barrel', 'A second or third bet in a row on later streets.'],
@@ -17,6 +19,8 @@ export const WORDS: { group: string; words: [string, string][] }[] = [
     ['Check-raise', 'To check, then raise when a player bets.'],
     ['Value bet', 'A bet that worse hands call.'],
     ['Semi-bluff', 'A bet with a draw. It wins when they fold, or when you hit.'],
+    ['Pot control', 'To check or call with a medium hand, so the pot stays small.'],
+    ['String raise', 'To put in a call and then add more chips. Most tables count it as a call.'],
   ] },
   { group: 'Hands', words: [
     ['Kicker', 'The side card that decides between equal pairs.'],
@@ -34,6 +38,9 @@ export const WORDS: { group: string; words: [string, string][] }[] = [
     ['Price', 'Your call, divided by the pot after your call.'],
     ['Calling station', 'A player who calls almost all bets.'],
     ['Side pot', 'Chips that an all-in player cannot match. The other players play for them.'],
+    ['Effective stack', 'The smaller of two stacks. It is the most that each player can win or lose.'],
+    ['Heads-up', 'Two players only.'],
+    ['Tilt', 'To play worse because you are angry or tired.'],
     ['Showdown', 'The players still in show their cards.'],
   ] },
 ];

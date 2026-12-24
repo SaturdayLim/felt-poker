@@ -4,10 +4,12 @@ import { calm } from './lib/motion';
 
 const hashPath = (h: string) => h.replace(/^[^#]*#?\/?/, '');
 /** The main tabs in bar order: a change between two of them slides in that direction. */
-export const NAV_TABS = ['', 'games', 'players', 'settings'];
+export const NAV_TABS = ['', 'games', 'players', 'learn', 'settings'];
 /** Where a screen sits along the slide: the main tabs in bar order, and a group page just after Players, so opening one pushes in
-    from the right and Back slides it away again. -1 means the screen has no place (a game, the hand recorder). */
-export const tabPos = (top: string): number => {
+    from the right and Back slides it away again. -1 means the screen has no place (a game, the hand recorder).
+    School (`learn`) has a place only as a main tab: a lesson, or School opened from a game or from Start, has none. */
+export const tabPos = (top: string, sub?: string): number => {
+  if (top === 'learn' && (sub || !schoolIsTab())) return -1;
   const k = top === 'insights' ? 'players' : top;
   return k === 'group' ? NAV_TABS.indexOf('players') + 0.5 : NAV_TABS.indexOf(k);
 };
@@ -77,8 +79,8 @@ export function useRoute(): string[] {
   useEffect(() => {
     const on = (e: HashChangeEvent) => {
       if (isGuardEvent(e)) return;
-      const top = (u?: string) => hashPath(u ?? '').split('/')[0];
-      const a = tabPos(top(e.oldURL)), b = tabPos(top(e.newURL));
+      const at = (u?: string) => { const [top, sub] = hashPath(u ?? '').split('/'); return tabPos(top, sub); };
+      const a = at(e.oldURL), b = at(e.newURL);
       // between main tabs the screen slides (SlidePane in App.tsx)
       if (a >= 0 && b >= 0 && a !== b) { plainNext = false; const y = scrollFor(); flushSync(() => setParts(read())); window.scrollTo(0, y); return; }
       // a view inside the same tab (Players, Leaderboard, Stats, Settings views) slides inside the tab and opens at the top; a step Back returns to the old place
@@ -89,7 +91,9 @@ export function useRoute(): string[] {
       if (document.startViewTransition) {
         // the Log hand morph runs in steps, and the order depends on the way: into the hand page, or back out of it
         const hand = (u?: string) => /(^|\/)hand(\/|$)/.test(hashPath(u ?? ''));
-        const way = hand(e.newURL) && !hand(e.oldURL) ? 'open' : hand(e.oldURL) && !hand(e.newURL) ? 'close' : '';
+        // School opened from the recorder is a plain page change: it has no Log hand button to grow from or close into
+        const school = (u?: string) => /^learn(\/|$)/.test(hashPath(u ?? ''));
+        const way = school(e.newURL) || school(e.oldURL) ? '' : hand(e.newURL) && !hand(e.oldURL) ? 'open' : hand(e.oldURL) && !hand(e.newURL) ? 'close' : '';
         const root = document.documentElement;
         // a game's name in a list and the title of its page are one element: the row carries the shared name while the page changes
         const gid = (u?: string) => /^game\/([^/]+)/.exec(hashPath(u ?? ''))?.[1];
@@ -115,7 +119,11 @@ export function useRoute(): string[] {
 
 /** Open a main tab (or a view of one) from the bar or a swipe. It replaces the screen in view: tabs do not pile up in the history,
     so a swipe back from the first screen never lands on an empty one. */
-export const goTab = (path: string) => go(path, true);
+export const goTab = (path: string) => {
+  // School from the bar is a main tab: an earlier visit from a game must not give it a way back to that game
+  if (path === 'learn') try { sessionStorage.removeItem(LEARN_FROM); } catch { /* private mode */ }
+  go(path, true);
+};
 
 export function go(path: string, replace = false) {
   const h = '#/' + path.replace(/^\/+/, '');
@@ -148,9 +156,11 @@ export function backPlain(fallback = '') {
 export const backWay = (trailLength: number): 'history' | 'parent' => (trailLength > 0 ? 'history' : 'parent');
 
 const LEARN_FROM = 'felt-learn-from';
-/** The live game a player opened Learn from (its address), or '' for Home or Start. Kept for this tab, so Back finds the game after a reload too. */
-export const learnFrom = (): string => { try { const h = sessionStorage.getItem(LEARN_FROM) ?? ''; return /^join\/./.test(h) ? h : ''; } catch { return ''; } };
-/** Opens Learn, and keeps the live game in view as the way back. */
+/** The game screen School was opened from (its address, host or player), or '' for the tab bar or Start. Kept for this tab, so Back finds the game after a reload too. */
+export const learnFrom = (): string => { try { const h = sessionStorage.getItem(LEARN_FROM) ?? ''; return /^(join|game)\/./.test(h) ? h : ''; } catch { return ''; } };
+/** School shows as a main tab (tab bar, no Back) once Host or Player is chosen, unless it was opened from a game. */
+export const schoolIsTab = (): boolean => { try { return !!sessionStorage.getItem('felt-role') && !learnFrom(); } catch { return true; } };
+/** Opens School from Start or from a game, and keeps the game screen in view as the way back. */
 export function openLearn() {
   try { sessionStorage.setItem(LEARN_FROM, hashPath(window.location.hash)); } catch { /* private mode: Back still works through the history */ }
   go('learn');

@@ -1,5 +1,5 @@
 import { Fragment, createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { back, backTo, go, learnFrom, previous } from '../router';
+import { back, backTo, go, goTop, learnFrom } from '../router';
 import { Cards, Disclose, Empty, Header, Icon } from '../components/ui';
 import { SPRING, calm, spring } from '../lib/motion';
 import { RANKS, bestHand } from '../lib/cards';
@@ -77,6 +77,8 @@ const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 function LearnList({ tab }: { tab: boolean }) {
   const done = useDone();
+  // on the list no question waits for its player
+  useEffect(() => held.clear(), []);
   const quiz = useQuiz(), kept = useDrills(), { due, later } = useReview();
   const step = nextStep(done, quiz);
   const focus = useFocusRead(), forYou = focus ? lessonFor(focus) : undefined;
@@ -209,7 +211,7 @@ function LessonPage({ lesson }: { lesson: Lesson }) {
   const topic = topicOf(lesson.id)!;
   const quiz = useQuiz(), ends = topic.lessons[topic.lessons.length - 1] === lesson && hasQuiz(topic) && quiz[topic.id] === undefined;
   // opened from a question: the main button returns to it
-  const [asked] = useState(() => /^learn\/(practice|quiz)\//.test(previous() ?? ''));
+  const [asked] = useState(() => held.size > 0);
   const more = DRILLS.find((d) => d.id === DRILL_FOR[lesson.id]);
   const answer = (ok: boolean) => {
     const all = [...right, ok];
@@ -528,12 +530,12 @@ function Opens() {
 
 /* ------------------------------- practice ------------------------------- */
 
-/** The questions left to read a lesson, so Back returns to the same one with its answer. */
-let held: { k: string; q: unknown } | null = null;
+/** The questions left to read a lesson, by practice or quiz, so Back returns to the same one with its answer. */
+const held = new Map<string, unknown>();
 function useHeld<T>(k: string, make: () => T): [T, (q: T) => void, (lesson: string) => void] {
-  const [q, setQ] = useState<T>(() => (held?.k === k ? held.q as T : make()));
-  useEffect(() => { held = null; }, []);
-  return [q, setQ, (lesson) => { held = { k, q }; go(`learn/${lesson}`); }];
+  const [q, setQ] = useState<T>(() => (held.has(k) ? held.get(k) as T : make()));
+  useEffect(() => { held.delete(k); }, [k]);
+  return [q, setQ, (lesson) => { held.set(k, q); goTop(`learn/${lesson}`); }];
 }
 
 function Practice({ id, title }: { id: DrillId; title: string }) {

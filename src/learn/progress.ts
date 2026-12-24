@@ -58,12 +58,14 @@ export function finishQuiz(topic: string, right: number) {
   window.dispatchEvent(new Event(EVENT));
 }
 
-/** What to do next: the first lesson not finished, or the quiz of a section with all its lessons done. A quiz never calls a
+/** What to do next: the first lesson not finished, or the quiz of a section with all its lessons done. A section
+    with a passed quiz is done, also when its lessons are not. A quiz never calls a
     player back who is in a later section already. Undefined when all is done. */
 export type Step = { kind: 'lesson'; lesson: Lesson; topic: Topic } | { kind: 'quiz'; topic: Topic };
 export function nextStep(done: Done, quiz: Done): Step | undefined {
   const on = (t: Topic) => t.lessons.some((l) => done[l.id] !== undefined);
   for (const [i, topic] of TOPICS.entries()) {
+    if (quiz[topic.id] >= QUIZ_PASS) continue;
     const lesson = topic.lessons.find((l) => done[l.id] === undefined);
     if (lesson) return { kind: 'lesson', lesson, topic };
     if (hasQuiz(topic) && quiz[topic.id] === undefined && !TOPICS.slice(i + 1).some(on)) return { kind: 'quiz', topic };

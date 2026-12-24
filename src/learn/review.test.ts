@@ -58,6 +58,10 @@ describe('the next step', () => {
     expect(step(all('rules'))).toBe('quiz rules');
     expect(step(all('rules'), { rules: 2 })).toBe('lesson mistakes');
   });
+  it('goes past a section with a passed quiz', () => {
+    expect(step({}, { rules: 5 })).toBe('lesson mistakes');
+    expect(step({}, { rules: 4 })).toBe('lesson play');
+  });
   it('does not call back a player who is in a later section', () => expect(step({ ...all('rules'), mistakes: 1 })).toBe('lesson position'));
   it('a quiz asks one question from each of six lessons of its section', () => {
     for (const t of TOPICS.filter(hasQuiz)) {

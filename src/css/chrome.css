@@ -17,6 +17,7 @@
 .felt-banner-title { flex: 1; min-width: 0; margin: 0; font-family: var(--sat-font-ui); font-size: 1.75rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; color: var(--sat-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .felt-banner-brand { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--sat-space-2); }
 .felt-banner-brand .sat-wordmark { font-size: 1.75rem; }
+.felt-banner-btns { display: flex; align-items: center; gap: 8px; }
 .felt-banner-right { display: flex; align-items: center; margin-left: auto; flex: none; }
 
 /* Info tips: even padding all round, and a little air between lines */

@@ -3,7 +3,7 @@ import { SPLASH_KEY, useStore } from './store';
 import { applyTheme, useResolvedTheme } from './theme';
 import { cleanLook, lookBg } from './lib/cards';
 import { applyPalette, cleanPalette } from './lib/palette';
-import { NAV_TABS, back, go, goTab, guardHistory, parentOf, tabPos, useRoute } from './router';
+import { NAV_TABS, back, go, goTab, guardHistory, parentOf, schoolIsTab, tabPos, useRoute } from './router';
 import { installTabSwipe } from './lib/tabSwipe';
 import { flushSync } from 'react-dom';
 import { bounceBack, calm } from './lib/motion';
@@ -40,6 +40,7 @@ const NAV = [
   { path: '', label: 'Home', icon: 'home' },
   { path: 'games', label: 'Games', icon: 'games' },
   { path: 'players', label: 'Players', icon: 'users' },
+  { path: 'learn', label: 'School', icon: 'school' },
   { path: 'settings', label: 'Settings', icon: 'settings' },
 ];
 
@@ -184,8 +185,8 @@ export default function App() {
   else if (a === 'insights') screen = <Players view={b === 'standings' ? 'board' : 'stats'} pid={b === 'standings' ? undefined : b} />;
   else if (a === 'players') screen = <Players view={b === 'board' ? 'board' : b === 'stats' ? 'stats' : 'list'} pid={c} />;
   else if (a === 'group' && b) screen = <Group groupId={b} />;
-  // Learn opens with no Host or Player choice: a new player comes to it from the Start view
-  else if (a === 'learn') { screen = <Learn id={b} sub={c} />; nav = false; }
+  // School is a main tab. From Start or from a game it is a page with a way back; a lesson has no tab bar, so a swipe cannot lose the answers
+  else if (a === 'learn') { nav = !b && !!role && schoolIsTab(); screen = <Learn id={b} sub={c} tab={nav} />; }
   else if (a === 'settings') screen = <Settings view={settingsView(b)} />;
   // each time Nightcap opens: Host or Player first; a link to a game skips it
   else if (!role) { screen = <Start onHost={() => pickRole('host')} onPlayer={() => pickRole('player')} />; nav = false; }
@@ -196,7 +197,7 @@ export default function App() {
   const active = a === 'game' || a === 'new' ? 'games' : a === 'group' || a === 'insights' ? 'players' : a ?? '';
   return (
     <div className="felt-app felt-enter">
-      <SlidePane k={a === 'insights' ? 'players' : a ?? ''} i={tabPos(a ?? '')}>{screen}</SlidePane>
+      <SlidePane k={a === 'insights' ? 'players' : a ?? ''} i={tabPos(a ?? '', b)}>{screen}</SlidePane>
       {nav && <NavRail tabs={NAV} active={active} />}
       <ThemeHost show={nav && !!role && Number.isInteger(tabPos(a ?? ''))} />
       <SearchHost page={searchPage} />

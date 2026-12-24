@@ -10,6 +10,7 @@ import { CardBack, Icon, PlayingCard } from './ui';
 import { calm, motionOff } from '../lib/motion';
 import { haptic } from '../lib/haptics';
 import { useBigPips } from './viewerLook';
+import { openLearn } from '../router';
 import { FELT_HUES, chipCols, chipSvg, feltAt, feltFig, runBoards, seatSpots, type FeltHand, type FeltSeg, type Pt } from '../lib/felt';
 import type { Card } from '../types';
 
@@ -340,6 +341,7 @@ export function TablePage({ hands, live, idle, canLive, onBack, corner, me }: { 
           <button type="button" className="tfp-round" aria-label="Back one action" aria-disabled={k <= 0} data-why="This is the start of the hand." onClick={() => { if (k > 0) moveTo(k - 1); }}><Arrow /></button>
           <button type="button" className="tfp-round" aria-label="Forward one action" aria-disabled={k >= last} data-why="This is the latest action in the hand." onClick={() => { if (k < last) moveTo(k + 1); }}><Arrow flip /></button>
         </>}
+        {canLive && onBack && <button type="button" className="tfp-round" aria-label="School" title="School" onClick={openLearn}><Icon name="school" /></button>}
         {typeof corner === 'function' ? corner(hand) : corner}
       </div>
     </div>,

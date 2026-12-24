@@ -1,5 +1,5 @@
 import { useStore, usePlayerName } from '../store';
-import { go, openLearn } from '../router';
+import { go } from '../router';
 import { PlayerName, openPlayer } from '../components/players';
 import { Delta, Empty, Header, Icon, useTick } from '../components/ui';
 import { gameResults, playerStatus } from '../lib/calc';
@@ -7,8 +7,6 @@ import { figureDelta, gameCaptionNarrow, runningLabel, runningMs } from '../lib/
 import { filterGames, leaderboard, summaryFigure } from '../lib/stats';
 import { gameFigure } from '../lib/calc';
 import { FEATURES } from '../lib/features';
-import { LESSONS } from '../learn/lessons';
-import { nextLesson, useDone } from '../learn/progress';
 
 /* Home: what is happening now (live games), how to start one, and a short look back.
    Payments live with each game and each group, not here. */
@@ -20,7 +18,6 @@ export default function Home() {
   const currency = useStore((s) => s.settings.currency);
   const showMoney = useStore((s) => s.settings.showMoney);
   const name = usePlayerName();
-  const learned = useDone(), lesson = nextLesson(learned);
   const live = games.filter((g) => g.status === 'live');
   const closed = games.filter((g) => g.status === 'closed').sort((a, b) => b.startedAt - a.startedAt);
   const allClosed = filterGames(games, 'all', 'all');
@@ -82,18 +79,6 @@ export default function Home() {
               })}
             </div>
           )}
-        </section>
-
-        <section className="felt-section">
-          <h2 className="sat-h3">Learn</h2>
-          <div className="sat-glass-2 felt-list">
-            <button type="button" className="felt-row felt-row--slim" onClick={openLearn}>
-              <span className="felt-row-main">
-                <span className="felt-row-title">{lesson ? lesson.title : 'Practice hands'}</span>
-                <span className="felt-row-sub">{lesson ? `Lesson ${LESSONS.indexOf(lesson) + 1} of ${LESSONS.length}` : 'All lessons done'}</span>
-              </span>
-            </button>
-          </div>
         </section>
       </div>
     </div>

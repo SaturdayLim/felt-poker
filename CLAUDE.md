@@ -27,7 +27,7 @@ Standing instructions from the user. They apply to every screen, report and tip.
 - The banner theme switch may be larger (60 px) than the content switches (52 px) (owner, 13 Nov 2026).
 - Elevation: three shadow depths only (`--felt-elev-1/2/3`). Each is stacked soft layers, blur = 2 x offset. Details in the felt-ui skill.
 - Made for a poker table, not a generic app: the tab bar is a chip tray (a straight rail with a pocket per tab; a poker chip in the Main colour rolls along the rail to the open tab, and the rail bends away under it like a soft surface, never touching it). The bar keeps one height and hides while a text field has the keyboard. The header is the tab of a notebook page (a light outlined paper tab on a line across the screen). A page with views (Players, Leaderboard, Stats; Game list, Stats) shows the views as the notebook tabs, with no page-name tab and no segmented control. Home has no tab: the Felt mark sits plain on the page.
-- Main tabs (Home, Games, Players, Settings) open with a banner: the page name (Home: the full Felt mark with its chip edge marks, and the word Felt) left, the theme toggle right. Views sit under it as notebook tabs. Banner and tabs are one sticky band in the page colour, covered above and ending in a soft fade, so nothing shows above it.
+- Main tabs (Home, Games, Players, School, Settings) open with a banner: the page name (Home: the full Felt mark with its chip edge marks, and the word Felt) left, the theme toggle right. Views sit under it as notebook tabs. Banner and tabs are one sticky band in the page colour, covered above and ending in a soft fade, so nothing shows above it.
 - Tab change: the content swipes under still bars (header and tab bar stay), and the swipe and the chip roll share one 600 ms ease-in-out (NAV_MS). The chip rolls without slipping (turn = distance over radius) in a wide, deep dip.
 - Tab bar: the chip rolls with no bounce; the line bends away in a wide soft trough; the tabs not open are at half strength.
 - Theme: a 2-part icon switch (sun, moon) in the banner, no labels (owner, 11 Nov 2026: keep two parts). It starts as the phone setting.
@@ -101,7 +101,7 @@ Standing instructions from the user. They apply to every screen, report and tip.
 - Preflop with blinds posted, the action table opens with two columns: the SB and BB act again after the button.
 - Player view: the card button signs in. Sign out sits in its sheet.
 - Partly recorded follows the log: filling in every skipped box makes the hand whole again.
-- Keypad open: everything else is greyed out; a tap outside only closes the keypad. Scrolling leaves it open.
+- Keypad open: everything else is greyed out; a tap outside only closes the keypad. Scrolling leaves it open. Exception: School stays lit and opens at the first tap (24 Dec 2026).
 - The close-street button names the outcome ("Eve wins 9") and offers Undo when empty boxes took the default.
 - Tap a stack: the count sheet, with Rebuy (chips, default the game buy-in) and Add chips under it (cash).
 - Drag to reorder seats: a press and hold on the grip or on any blank part of a player card lifts it. A long press never selects text on a card.
@@ -125,7 +125,7 @@ Standing instructions from the user. They apply to every screen, report and tip.
 - Shared report (trial): Game Summary and Compare are open; each player page is encrypted with that player's code. Lock text: "Enter player code to access player stats."
 - Awards come from a fixed list, each with a minimum to count (src/report/model.ts, AWARD_LIST). A tie shares an award.
 - Oldest phones: Felt needs iOS 16.2 or Chrome 111. `app/index.html` shows a warning below that. Do not add workarounds for older phones.
-- Tabs: Home, Games, Players, Settings. Players holds Players, Leaderboard and Stats (old #/insights links still open there). Games holds Games and Stats (table-level figures across closed games).
+- Tabs: Home, Games, Players, School, Settings (owner, 24 Dec 2026). Players holds Players, Leaderboard and Stats (old #/insights links still open there). Games holds Games and Stats (table-level figures across closed games).
 - Players list: Everyone and each group open and close with one tap on the head (kept on this phone); the arrow turns over and the rows slide in. An open group shows every player as a chip; a tap adds or takes out that player. No per-player hide eye; Show hidden players lists players hidden from new games.
 - Stats filters: Cash and Tournaments are two on/off chips (both on = all; one is always on; hidden while tournaments are parked). Periods: All, CYTD, L30D, across the full width. Charts carry axis labels and titles.
 - Swipe a closed game left to show Delete; a long swipe deletes at once. Undo puts it back.
@@ -219,6 +219,6 @@ Run these on every screen change, and again in any UI review. An Opus agent runs
 - Viewers never see the cash-outs of an open End game count (`withoutOpenCount`, src/store.ts).
 - A result against par uses `againstPar` (src/lib/stacks.ts): the stack and the chips bought must stop at the same moment.
 - Back on a sub page goes to its parent (`parentOf` in src/router.ts), also after a reload.
-- **Learn (23 Dec 2026):** the course for new players sits on its own page (`learn`), opened from Home, from Start and from the Action view of a live game (Back returns there), with no tab. No lesson is locked. A lesson has one idea, a few points, 2 to 4 questions and one thing to try at the next game. Each hand answer keeps the grade of the gameplay critique (`src/learn/lessons.test.ts`). Grade words: Good, Think again, Avoid. Progress belongs to the phone.
+- **School (owner, 24 Dec 2026; was Learn):** the course for new players is a main tab (route `learn`). During a live game one tap opens it: the game page, an open new hand, the Table and the player view (`SchoolButton`). There, and from Start, it is a page with Back and no tab bar. Back returns to the same screen. There is no swipe to School inside a game: sideways drags there delete hands, scroll the action table and go back. End game has no School button, because leaving it undoes the count. A lesson has no tab bar, so a swipe cannot lose the answers. No lesson is locked. A lesson has one idea, a few points, 2 to 4 questions and one thing to try at the next game. Each hand answer keeps the grade of the gameplay critique (`src/learn/lessons.test.ts`). Grade words: Good, Think again, Avoid. Progress belongs to the phone.
 - **Messages (Settings):** a new message replaces the one on screen (default) or stacks above it (3 at most). Kept on this phone. Replace and Stack are one icon switch (circle over a dotted circle, three lines) with the active option's tip; the example button says Sample.
 - **Player card:** one list of the player's games opens out under the three figures (a tap on any blank part of the card), with each night's net.

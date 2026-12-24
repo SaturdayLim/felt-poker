@@ -9,6 +9,7 @@ import type { Card, CardLook } from '../types';
 import { LiquidToggle, ThemeToggle } from './liquidToggle';
 import { useStore } from '../store';
 import { takeCarry } from '../lib/tabSwipe';
+import { openLearn } from '../router';
 
 /* ------------------------------- icons ------------------------------- */
 
@@ -71,6 +72,7 @@ export const paths: Record<string, ReactNode> = {
   phone: <><rect x="6" y="2.5" width="12" height="19" rx="2.5" /><path d="M11 18.5h2" /></>,
   person: <><circle cx="12" cy="8" r="4" /><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0" /></>,
   book: <><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z" /><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5" /></>,
+  school: <><path d="M12 4.5 1.8 9.5 12 14.5l10.2-5z" /><path d="M6 11.8V16c0 1.7 2.7 3.2 6 3.2s6-1.5 6-3.2v-4.2" /><path d="M22.2 9.5v5.5" /></>,
   dollar: <><path d="M12 2.5v19" /><path d="M16.5 6.5c-.8-1.3-2.5-2-4.5-2-2.6 0-4.5 1.3-4.5 3.4 0 4.6 9.5 2.4 9.5 7.5 0 2-1.9 3.6-5 3.6-2.2 0-4-.8-4.8-2.4" /></>,
   /* Messages, Replace: a circle with a dotted circle behind it (the message it takes the place of) */
   replace: <><circle cx="14.5" cy="9.5" r="6" strokeDasharray="1.6 2.4" /><circle cx="9.5" cy="14.5" r="6" /></>,
@@ -169,12 +171,14 @@ function BannerTitle({ banner, share, onRename }: { banner: string; share?: 'gam
 
 /** Sticky header, drawn as the tab of a notebook page: the title (and Back) sit in a tab that stands up from the
     page edge, a line across the screen. Actions sit on the edge to the right of the tab. */
-export function Header({ title, sub, back, right, brand, banner, children, tabs, share, onRename }: {
+export function Header({ title, sub, back, right, brand, banner, children, tabs, share, onRename, slot }: {
   title?: string; sub?: string; back?: () => void; right?: ReactNode; brand?: boolean; children?: ReactNode;
   /** Views of the page as a row of notebook tabs (for example Players, Leaderboard, Stats). They take the place of the title tab. */
   tabs?: { label: string; on: boolean; go: () => void; icon?: string }[];
   /** A main tab: a banner row above the page. It holds the page name (or the brand with `brand`) left and the theme toggle right. */
   banner?: string;
+  /** false: a banner with no back button that is not a main tab (the player view), so it keeps no room for the theme toggle. */
+  slot?: boolean;
   /** The title is shared with the page it came from (a game's name in a list): the two morph on a page change. */
   share?: 'game';
   /** The banner name turns into a text field on a tap (a game's name). Enter or leaving the field saves the trimmed name; an empty name is refused. */
@@ -204,7 +208,7 @@ export function Header({ title, sub, back, right, brand, banner, children, tabs,
               ? <div className="felt-banner-stack"><BannerTitle banner={banner} share={share} onRename={onRename} /><small className="felt-banner-sub">{sub}</small></div>
               : <BannerTitle banner={banner} share={share} onRename={onRename} />}
           {/* a main tab: the theme toggle is one shared control in App (ThemeHost), so this banner keeps only a slot for it */}
-          <div className="felt-banner-right">{back ? right ?? <ThemeToggle /> : <>{right}<span className="felt-toggle-slot" aria-hidden="true" /></>}</div>
+          <div className="felt-banner-right">{back || slot === false ? right ?? <ThemeToggle /> : <>{right}<span className="felt-toggle-slot" aria-hidden="true" /></>}</div>
         </div>
         {tabRow}
         {children}
@@ -252,6 +256,12 @@ export function Header({ title, sub, back, right, brand, banner, children, tabs,
     </header>
   );
 }
+
+/** School from inside a game, for the host and for players. The game stays as it is, and Back returns to this screen.
+    `word`: the name shows beside the icon where the header has room (the recorder, the player view). */
+export const SchoolButton = ({ word = false }: { word?: boolean }) => (
+  <button type="button" className={`sat-btn sat-btn--ghost felt-schoolbtn ${word ? '' : 'sat-iconbtn'}`} onClick={openLearn} aria-label="School" title="School"><Icon name="school" size={20} />{word && ' School'}</button>
+);
 
 /* ------------------------------- sheet ------------------------------- */
 

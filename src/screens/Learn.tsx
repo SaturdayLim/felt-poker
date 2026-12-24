@@ -4,37 +4,36 @@ import { Cards, Disclose, Empty, Header, Icon } from '../components/ui';
 import { SPRING, calm, spring } from '../lib/motion';
 import { RANKS, bestHand } from '../lib/cards';
 import type { Card } from '../types';
-import { LESSONS, LEVELS, levelOf, nextAfter, type Figure, type Lesson } from '../learn/lessons';
+import { LESSONS, LEVELS, nextAfter, type Figure, type Lesson } from '../learn/lessons';
 import { STREETS, openFrom, optionLabel, streetText, tableOf, type Grade, type HandSpot, type Spot } from '../learn/spots';
 import { DRILLS, drill, type DrillId } from '../learn/drills';
 import { WORDS } from '../learn/words';
 import { finish, mark, nextLesson, readMissed, spotKey, useDone, useMissed } from '../learn/progress';
 
-/* Learn: a course for new players, from Home and from the Start view. The list shows the levels in order with the next
+/* School: a course for new players. A main tab, and a page with Back when it is opened from Start or from a game (host or player). The list shows the levels in order with the next
    lesson as the main action; no lesson is locked. A lesson is one idea, an example and a few questions. Practice deals new
    questions without end. The content and its grades live in src/learn. */
 
-export default function Learn({ id, sub }: { id?: string; sub?: string }) {
+export default function Learn({ id, sub, tab = false }: { id?: string; sub?: string; tab?: boolean }) {
   if (id === 'practice') { const d = DRILLS.find((x) => x.id === sub); if (d) return <Practice key={d.id} id={d.id} title={d.title} />; }
   if (id === 'practice' && sub === 'missed') return <MissedPractice />;
   if (id === 'words') return <Words />;
   const lesson = LESSONS.find((l) => l.id === id);
   if (lesson) return <LessonPage key={lesson.id} lesson={lesson} />;
-  if (id) return <div className="felt-page"><Header back={() => backTo('learn')} title="Learn" /><Empty title="Lesson not found">Open Learn to see all lessons.</Empty></div>;
-  return <LearnList />;
+  if (id) return <div className="felt-page"><Header back={() => backTo('learn')} title="School" /><Empty title="Lesson not found">Open School to see all lessons.</Empty></div>;
+  return <LearnList tab={tab} />;
 }
 
 /* ------------------------------- the list ------------------------------- */
 
-function LearnList() {
+function LearnList({ tab }: { tab: boolean }) {
   const done = useDone();
   const missed = useMissed();
   const next = nextLesson(done);
   const n = LESSONS.filter((l) => done[l.id] !== undefined).length;
-  const level = next && levelOf(next.id);
   return (
     <div className="felt-page">
-      <Header back={() => back(learnFrom())} title="Learn" sub={`${n} of ${LESSONS.length} lessons done`} />
+      {tab ? <Header banner="School" /> : <Header back={() => back(learnFrom())} title="School" />}
       <div className="sat-stack">
         <section className="sat-glass sat-card felt-learn-next">
           {next ? (
@@ -43,7 +42,7 @@ function LearnList() {
               <p>{next.idea}</p>
               <span className="felt-learn-bar" role="img" aria-label={`${n} of ${LESSONS.length} lessons done`}><i style={{ width: `${(n / LESSONS.length) * 100}%` }} /></span>
               <button type="button" className="sat-btn sat-btn--primary sat-btn--lg sat-btn--block" onClick={() => go(`learn/${next.id}`)}>{n === 0 ? 'Start' : 'Next lesson'}</button>
-              <span className="sat-small sat-muted">{level?.title}, about 3 minutes</span>
+              <span className="sat-small sat-muted">About 3 minutes, {n} of {LESSONS.length} lessons done</span>
             </>
           ) : (
             <>

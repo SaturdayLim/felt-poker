@@ -1,5 +1,11 @@
 /** Version history shown in Settings. Newest first. Add an entry and bump package.json "version" for each release. */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
+  { version: '1.21.0', date: '24 Dec 2026', notes: [
+    'New: School, a main tab beside Home, Games, Players and Settings. It holds the lessons, the practice hands and the poker words. Before, it was Learn at the end of Home.',
+    'School opens with one tap during a game: from the game page, an open hand, the Table and the player view. Back returns to the same screen.',
+    'A swipe between the main tabs now goes through School.',
+    'Hidden cards that the host enters during a hand stay when the host leaves that hand and comes back.',
+  ] },
   { version: '1.20.0', date: '23 Dec 2026', notes: [
     'Fixed: viewers see the real stacks while the host fills in the final count. Before, every stack dropped to 0.',
     'Fixed: a payment marked paid stays when an expense or a count changes later. Settle Up asks only for the rest.',

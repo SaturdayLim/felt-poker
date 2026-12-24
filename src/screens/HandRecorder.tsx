@@ -9,7 +9,7 @@ import { HandLogSheet } from '../components/handLogSheet';
 import { useRebuyOffer } from '../components/rebuy';
 import { dropInbox, inboxFor, liveStatus, publishNow } from '../live/host';
 import { buildNow } from '../live/snapshot';
-import { CardPickerGrid, Caption, Empty, Header, Help, Icon, PlayingCard, Toggle, num, toast, withUndo, TabPill, useDockPush, useSwipeDown, SlidePane, DockPanel, WordButton, NumericText } from '../components/ui';
+import { CardPickerGrid, Caption, Empty, Header, Help, Icon, PlayingCard, Toggle, num, toast, withUndo, TabPill, useDockPush, useSwipeDown, SlidePane, DockPanel, WordButton, NumericText, SchoolButton } from '../components/ui';
 import { SPRING, calm, spring } from '../lib/motion';
 import { bestHand, cardText } from '../lib/cards';
 import { playerStatus, round2 } from '../lib/calc';
@@ -97,7 +97,9 @@ function buttonFor(g: Game, dealt: ID[], n: number): ID | undefined {
 
 /** A hand in progress is saved on the phone as it is logged, so a reload, a locked screen or a trip
     back to the game page picks it up again. Saving the hand clears it. */
-interface Draft { v: 1; st: RState; dealt: ID[]; button?: ID; sb: string; bb: string }
+interface Draft { v: 1; st: RState; dealt: ID[]; button?: ID; sb: string; bb: string;
+  /** Hidden cards entered before the hand is saved, so a trip to School or the game page keeps them. Only this recorder reads them. */
+  priv?: PrivDraft | null }
 /** Where a hand picked up again opens: the newest street, or the showdown once the hand has ended. */
 function resumeTab(st: RState): Tab {
   if (st.ended) return 'showdown';
@@ -233,7 +235,7 @@ export default function HandRecorder({ gameId, handId }: { gameId: string; handI
   }, [ready, readOnly]);
   /** Cards entered through Player cards before the hand is saved. They join the hand when it saves. The new-hand
       recorder stays on screen for the next hand, so the entry is tied to its hand id and never carries over. */
-  const [privDraft, setPrivDraft] = useState<PrivDraft | null>(null);
+  const [privDraft, setPrivDraft] = useState<PrivDraft | null>(draft?.priv ?? null);
   // load the private cards already saved for that player in this hand
   useEffect(() => {
     if (!existing || !cardsFor) return;
@@ -286,8 +288,8 @@ export default function HandRecorder({ gameId, handId }: { gameId: string; handI
 
   useEffect(() => {
     if (existing || !st) return;
-    try { localStorage.setItem(draftKey(gameId), JSON.stringify({ v: 1, st, dealt, button, sb, bb } satisfies Draft)); } catch { /* storage full or private mode */ }
-  }, [st, dealt, button, sb, bb, existing, gameId]);
+    try { localStorage.setItem(draftKey(gameId), JSON.stringify({ v: 1, st, dealt, button, sb, bb, priv: privDraft } satisfies Draft)); } catch { /* storage full or private mode */ }
+  }, [st, dealt, button, sb, bb, privDraft, existing, gameId]);
 
   // Live link: send the hand in progress to viewers after each change (public information only)
   useEffect(() => {
@@ -299,12 +301,12 @@ export default function HandRecorder({ gameId, handId }: { gameId: string; handI
   }, [g, st, readOnly]);
 
   // While the keypad is open the rest of the screen is greyed out: a tap anywhere outside the keypad and
-  // the action boxes only puts the keypad away (that tap does nothing else). Scrolling leaves it open.
+  // the action boxes only puts the keypad away (that tap does nothing else). School opens at the first tap: the hand stays as it is. Scrolling leaves it open.
   const keypadOpen = useRef(false);
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
       const t = e.target as HTMLElement | null;
-      if (!keypadOpen.current || !t || t.closest('.felt-keypad, .felt-box, .felt-acts-bar, .sat-tip, .sat-tip-body, .felt-mine, .felt-rec-board')) return;
+      if (!keypadOpen.current || !t || t.closest('.felt-keypad, .felt-box, .felt-acts-bar, .sat-tip, .sat-tip-body, .felt-mine, .felt-rec-board, .felt-schoolbtn')) return;
       e.preventDefault();
       e.stopPropagation();
       setSel(null); setTyped(''); setDark(false); setRaiseErr(null);
@@ -757,7 +759,7 @@ export default function HandRecorder({ gameId, handId }: { gameId: string; handI
               </button>
             )}
           </span>
-        ) : undefined}>
+        ) : <SchoolButton word />}>
         <div className="felt-rec-bar sat-glass">
           <div className="felt-tabs" role="tablist" aria-label="Hand stage">
             <TabPill />

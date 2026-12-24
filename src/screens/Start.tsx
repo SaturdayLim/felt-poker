@@ -20,7 +20,7 @@ export default function Start({ onHost, onPlayer }: { onHost: () => void; onPlay
         </button>
       </div>
       {/* the static copy in app/index.html has the same line, so the mark does not jump at the hand-over */}
-      <button type="button" className="felt-start-learn" data-press="none" onClick={openLearn}>New to poker? Learn to play</button>
+      <button type="button" className="felt-start-learn" data-press="none" onClick={openLearn}>New to poker? Go to School</button>
     </div>
   );
 }

@@ -676,7 +676,7 @@ html[data-calm] .felt-toasts { transition-duration: 150ms; transition-timing-fun
 html[data-motion-off] .felt-toasts { transition: none; }
 .felt-toast-act { border: 0; background: none; font: inherit; font-weight: 700; color: var(--sat-accent-text); padding: 4px 2px; cursor: pointer; }
 /* keypad open: everything but the keypad and the action boxes is greyed out; a tap there closes the keypad */
-.felt-recorder.has-keypad .felt-rec-status, .felt-recorder.has-keypad .felt-fab, .felt-recorder.has-keypad .felt-rec-bar, .felt-recorder.has-keypad .felt-dock-actions, .felt-recorder.has-keypad .sat-header-bar,
+.felt-recorder.has-keypad .felt-rec-status, .felt-recorder.has-keypad .felt-fab, .felt-recorder.has-keypad .felt-rec-bar, .felt-recorder.has-keypad .felt-dock-actions, .felt-recorder.has-keypad .sat-header-bar > :not(.felt-ntab-right:has(.felt-schoolbtn)),
 .felt-recorder.has-keypad .felt-acts-titles, .felt-recorder.has-keypad .felt-acts-name, .felt-recorder.has-keypad .felt-acts-head { opacity: 0.45; transition: opacity var(--sat-dur-fast) var(--sat-ease); }
 .felt-stat-btn { border: 0; background: none; font: inherit; color: inherit; min-height: 36px; padding: 0 6px; margin: -8px -6px; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
 @media (pointer: coarse) { .felt-stat-btn { min-height: 40px; } }

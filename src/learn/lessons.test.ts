@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { LESSONS, TOPICS } from './lessons';
-import { RANKS, bestHand, isValidCard } from '../lib/cards';
+import { DECK, RANKS, bestHand, isValidCard } from '../lib/cards';
+import type { Card } from '../types';
 import { cardsOf, critiqueOf, edgeOf, handClass, openFrom, optionLabel, seatsOf, streetText, tableOf, type HandSpot, type Spot } from './spots';
 import { streetPots } from '../report/critique';
 import { TERMS, pieces, wordsIn } from './terms';
@@ -54,7 +55,15 @@ describe('lessons', () => {
   });
   it('the showdowns end as the text says', () => {
     const got = all.flatMap(({ s }) => (s.kind === 'showdown' ? [wins([...s.board, ...s.a], [...s.board, ...s.b])] : []));
-    expect(got).toEqual(['b', 'a', 'split']);
+    expect(got).toEqual(['b', 'a', 'split', 'b', 'a', 'split']);
+  });
+  it('the nuts and the gutshot of the slang lesson are what it says', () => {
+    const [nuts, gut] = LESSONS.find((l) => l.id === 'slang')!.spots as Extract<Spot, { kind: 'choice' }>[];
+    const mine = bestHand([...nuts.hole!, ...nuts.board!])!.score, left = DECK.filter((c) => !cardsIn(nuts).includes(c));
+    for (const a of left) for (const b of left) if (a !== b) expect(bestHand([...nuts.board!, a, b])!.score).toBeLessThan(mine);
+    const helps = (s: Card[]) => new Set(DECK.filter((c) => !s.includes(c) && bestHand([...s, c])!.category === 4).map((c) => c[0]));
+    expect([...helps(cardsIn(gut))]).toEqual(['9']);
+    expect([...helps(['9h', '8d', 'Qs', 'Jd', '3c'])]).toEqual(['T']);
   });
   it('every hand answer has the grade of the gameplay critique', () => {
     const off = hands.flatMap(({ id, s }) => s.options.flatMap((o) => { const c = critiqueOf(s, o.do); return c.g === o.g ? [] : [`${id} "${o.do}": lesson ${o.g}, critique ${c.g} (${c.v}: ${c.why})`]; }));

@@ -1,6 +1,21 @@
 # Nightcap: progress
 
-## Latest (24 Dec 2026): 1.26.0, School closes the loop
+## Latest (25 Dec 2026): 1.27.0, five new Rules lessons (stopped early, usage limit)
+
+Branch `claude/project-thread-w1e3kh`. 1.26.0 is on main (pull request 11 merged).
+- Owner: "create more lessons and exercises", then "wrap up at the next check point". Done: 5 lessons in Rules (`five`, `slang`, `raises`, `showdown`, `wrong`), 63 lessons in all. No new exercises yet.
+- `since` on a lesson marks one that came with an update. `nextStep` does not call back a player who is in a later section for it, and offers it at the end. The list says New.
+- Basic strategy has 10 lessons, the most for one heading. Give its lessons a `part` (Before the flop, After the flop) before adding one. Exercises must stay under 6 lessons, or it gets a quiz.
+
+Next, planned and not started:
+- Basic: kicker trouble, bet sizes, small pairs after the flop, when you only called, plan the whole hand.
+- Math: what flops look like, outs that do not help, equity, stack against pot (SPR), how often to call back, the EV of a bet with a draw, count bluffs against good hands, swings.
+- Advanced: raise the limper, raise after a raise and a call, paired and one-suit flops, thin value, pots after a re-raise, big and small bets, hard to read, run it two times.
+- People: play with friends, winning or tired, tricks of your own mind, learn from your own hands.
+- Endless exercises with worked-out answers: facing a raise, bet or check, side pots, who acts first, count the outs, count the ways, size your bet. The Practice row says "5 kinds" in the code (src/screens/Learn.tsx).
+- Test each new figure, and ask the critique for a grade before writing the text of a hand question.
+
+## Earlier (24 Dec 2026): 1.26.0, School closes the loop
 
 Branch `claude/project-thread-ltx34f`. 1.25.0 is on main (pull request 10 merged).
 - Owner: "Drive the academy project further". No new lessons: the work is on what happens around the 58 lessons.

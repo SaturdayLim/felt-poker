@@ -1,5 +1,12 @@
 /** Version history shown in Settings. Newest first. Add an entry and bump package.json "version" for each release. */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
+  { version: '1.27.0', date: '25 Dec 2026', notes: [
+    'School: 5 new lessons in Rules. Find the best five, Words you will hear, How big can a raise be, Who shows first, and When something goes wrong.',
+    'Rules now opens into two parts: The game, and The table.',
+    'Poker words: 7 new words, for example Muck, Gutshot and The nuts.',
+    'A new lesson says New in the list. It does not take you back when you are in a later section.',
+    'Your finished lessons, scores and missed questions stay.',
+  ] },
   { version: '1.26.0', date: '24 Dec 2026', notes: [
     'School: a quiz for each section except Exercises, 6 questions. 5 right is a pass. A player who knows the rules can start with the Rules quiz and go straight to Basic strategy.',
     'Review: a question you miss, in a lesson, a quiz or Practice, comes back the same day, the next day and 3 days later. Practice questions come back with new cards.',

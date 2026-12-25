@@ -63,6 +63,14 @@ describe('the next step', () => {
     expect(step({}, { rules: 4 })).toBe('lesson play');
   });
   it('does not call back a player who is in a later section', () => expect(step({ ...all('rules'), mistakes: 1 })).toBe('lesson position'));
+  it('a lesson from an update never calls back a player in a later section, and comes at the end', () => {
+    const old = (d: Record<string, number>) => Object.fromEntries(Object.entries(d).filter(([k]) => !LESSONS.find((l) => l.id === k)!.since));
+    expect(step({ ...old(all('rules')), mistakes: 1 })).toBe('lesson position');
+    expect(step(old(all('rules')))).toBe('lesson five');
+    const every = Object.fromEntries(LESSONS.map((l) => [l.id, READ]));
+    expect(step(old(every), { rules: 5, basic: 5, math: 5, advanced: 5, people: 5 })).toBe('lesson five');
+    expect(step(every, { rules: 5 })).toBeUndefined();
+  });
   it('a quiz asks one question from each of six lessons of its section', () => {
     for (const t of TOPICS.filter(hasQuiz)) {
       const q = quizFrom(t, seeded(3));

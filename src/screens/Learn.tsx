@@ -101,6 +101,7 @@ function LearnList({ tab }: { tab: boolean }) {
       <button key={x.id} type="button" className="felt-row felt-row--slim" onClick={() => go(`learn/${x.id}`)}>
         <span className="felt-learn-mark" data-done={score !== undefined} aria-hidden="true">{score !== undefined ? <Icon name="check" size={16} stroke={2.6} /> : i + 1}</span>
         <span className="felt-row-main felt-row-title">{x.title}</span>
+        {score === undefined && x.since && n > 0 && <span className="sat-small sat-muted">New</span>}
         {score !== undefined && (score === READ
           ? <span className="sat-small sat-muted">Read</span>
           : <Score right={score} of={x.spots.length} say="right at the first try" />)}

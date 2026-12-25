@@ -17,6 +17,8 @@ export interface Lesson {
   id: string; title: string;
   /** The heading it sits under, in a topic with many lessons. */
   part?: string;
+  /** The version that added it to a School with players in it. It never calls back a player who is in a later section. */
+  since?: string;
   /** The one thing to remember. */
   idea: string;
   points: string[];

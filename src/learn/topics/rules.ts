@@ -3,7 +3,7 @@ import type { Lesson } from '../lessons';
 
 export const RULES: Lesson[] = [
   {
-    id: 'play', title: 'How to play', idea: 'Win the chips in the middle. Have the best hand at the end, or make all the other players give up.',
+    id: 'play', part: 'The game', title: 'How to play', idea: 'Win the chips in the middle. Have the best hand at the end, or make all the other players give up.',
     points: [
       'Each player gets two cards. Only you see yours.',
       'Five shared cards come face up in the middle: three (the flop), then one (the turn), then one (the river). This is the board.',
@@ -31,7 +31,7 @@ export const RULES: Lesson[] = [
     tryIt: 'Watch one hand that you do not play. Name the flop, the turn and the river as they come.',
   },
   {
-    id: 'streets', title: 'How a hand runs', idea: 'A hand has four rounds of betting. You can leave at each one.',
+    id: 'streets', part: 'The game', title: 'How a hand runs', idea: 'A hand has four rounds of betting. You can leave at each one.',
     points: [
       'Two players put in forced bets before the cards come. The small blind (SB) puts in 1 chip. The big blind (BB) puts in 2.',
       'These two jobs move one seat to the left after each hand.',
@@ -60,7 +60,7 @@ export const RULES: Lesson[] = [
     tryIt: 'Say the price before you act: how many chips to call, and how many are in the pot.',
   },
   {
-    id: 'hands', title: 'What beats what', idea: 'The best five cards win, out of your two and the five on the board.',
+    id: 'hands', part: 'The game', title: 'What beats what', idea: 'The best five cards win, out of your two and the five on the board.',
     points: [
       'You can use both of your cards, one of them, or none.',
       'Same hand on both sides? The highest side card (the kicker) decides.',
@@ -75,7 +75,24 @@ export const RULES: Lesson[] = [
     tryIt: 'At each showdown, name the winning five cards before the table does.',
   },
   {
-    id: 'names', title: 'Pairs, sets and trips', idea: 'Learn five short names, and you can follow the talk at the table.',
+    id: 'five', part: 'The game', since: '1.27.0', title: 'Find the best five', idea: 'You have seven cards, and only five count. The other two never break a tie.',
+    points: [
+      'Three pairs? Only the best two count. The fifth card is the highest card left.',
+      'The ace is high or low in a straight: 10-J-Q-K-A, or A-2-3-4-5. It cannot sit in the middle: Q-K-A-2-3 is nothing.',
+      'All suits are equal. A flush in spades does not beat a flush in hearts.',
+      'Two flushes? Compare the highest card, then the next one, down to the fifth.',
+      'The same five values on both sides is a split pot.',
+    ],
+    example: { hole: ['6s', '6d'], board: ['Qh', 'Qc', '9d', '9s', 'Ah'], text: 'You have three pairs: queens, 9s and 6s. The best five are Q-Q-9-9-A. Your 6s do not count, so you play the board.' },
+    spots: [
+      { kind: 'showdown', ask: 'Which hand wins?', board: ['Ks', 'Kd', '8h', '8c', '4s'], a: ['5h', '5d'], b: ['Qc', '2d'], why: 'Hand 1 has three pairs, but only two count: K-K-8-8 with a 5. Hand 2 has the same two pair with a queen, and the queen is higher.' },
+      { kind: 'showdown', ask: 'Which hand wins?', board: ['5d', '4s', '3c', 'Kh', '9s'], a: ['Ah', '2h'], b: ['Kd', 'Kc'], why: 'The ace counts as 1 here: Hand 1 has A-2-3-4-5, the lowest straight. Each straight beats three kings.' },
+      { kind: 'showdown', ask: 'Which hand wins?', board: ['Ac', 'Ad', 'Qs', 'Jh', '9c'], a: ['Kh', '4s'], b: ['Kd', '7s'], why: 'Both players have A-A-K-Q-J. The 4 and the 7 are the sixth and seventh cards, so they do not count.' },
+    ],
+    tryIt: 'At a close showdown, point at the five cards that count on each side.',
+  },
+  {
+    id: 'names', part: 'The game', title: 'Pairs, sets and trips', idea: 'Learn five short names, and you can follow the talk at the table.',
     points: [
       'Pocket pair: your own two cards are a pair, such as 8-8.',
       'Set: three of a kind with a pocket pair. You hold 8-8 and the board has an 8.',
@@ -104,7 +121,7 @@ export const RULES: Lesson[] = [
     tryIt: 'After each showdown, give the winning hand its short name.',
   },
   {
-    id: 'seats', title: 'The seats', idea: 'Each seat has a name. The name tells you when you act.',
+    id: 'seats', part: 'The game', title: 'The seats', idea: 'Each seat has a name. The name tells you when you act.',
     points: [
       'The button (BTN) is the dealer seat. It moves one seat to the left after each hand.',
       'The two seats to its left are the small blind (SB) and the big blind (BB).',
@@ -127,7 +144,37 @@ export const RULES: Lesson[] = [
     tryIt: 'Say the name of your seat before each hand, until you know it at once.',
   },
   {
-    id: 'sidepots', title: 'All-in and side pots', idea: 'You can always play for the chips you have. No bet is too big for you to stay in.',
+    id: 'slang', part: 'The game', since: '1.27.0', title: 'Words you will hear', idea: 'Players use short words for common things. Learn six, and you can follow the table.',
+    points: [
+      'The nuts: the best hand that is possible on this board.',
+      'Gutshot: a straight draw with one gap in the middle. Only one value completes it.',
+      'Overcard: a card higher than your pair, or higher than each card on the board.',
+      'Muck: to give your cards back face down. They are then out of the hand.',
+      'Bad beat: a hand that was far ahead loses to a lucky card.',
+      'Cooler: two very strong hands meet, and the loser made no mistake.',
+    ],
+    example: { hole: ['9h', '8d'], board: ['Qs', 'Jd', '3c'], text: 'You have a gutshot. Only a 10 gives you a straight: 8-9-10-J-Q.' },
+    spots: [
+      { kind: 'choice', ask: 'What do you have?', hole: ['Ac', 'Jc'], board: ['Kc', '9c', '4c', '7d', '2s'], options: [
+        { label: 'A gutshot', why: 'A gutshot is a draw. All five shared cards are out, so no draw is left.' },
+        { label: 'The nuts', right: true, why: 'You have a flush with the ace. This board has no pair and no straight flush, so no hand beats it.' },
+        { label: 'A cooler', why: 'A cooler is two very strong hands that meet. It is not the name of one hand.' },
+      ] },
+      { kind: 'choice', ask: 'Which card completes your gutshot?', hole: ['7s', '6d'], board: ['Th', '8c', '2d'], options: [
+        { label: 'A 9', right: true, why: 'It fills the gap: 6-7-8-9-10. The four 9s are the only cards that do this.' },
+        { label: 'A 5', why: 'This gives 5-6-7-8. That is four in a row, and you need five.' },
+        { label: 'A jack', why: '10 and J are together then, but the 9 is still missing.' },
+      ] },
+      { kind: 'choice', ask: 'You bet all your chips with A-A, and a player calls with 7-7. A third 7 comes on the river. What do players call this?', bars: [{ label: 'A-A wins', v: 0.8, tone: 'good' }, { label: '7-7 wins', v: 0.2, tone: 'bad' }], options: [
+        { label: 'A cooler', why: 'In a cooler both hands are very strong. Here 7-7 was far behind and got lucky.' },
+        { label: 'A bad beat', right: true, why: 'You were far ahead, and one card changed it. It happens about 1 time in 5.' },
+        { label: 'The nuts', why: 'The nuts is the best possible hand on a board.' },
+      ] },
+    ],
+    tryIt: 'After each river card, name the nuts to yourself.',
+  },
+  {
+    id: 'sidepots', part: 'The table', title: 'All-in and side pots', idea: 'You can always play for the chips you have. No bet is too big for you to stay in.',
     points: [
       'Not enough chips to call? Put in all you have and stay in. This is all-in.',
       'You can win from each player only as many chips as you put in.',
@@ -149,7 +196,56 @@ export const RULES: Lesson[] = [
     tryIt: 'When a player is all-in, say who plays for which pot.',
   },
   {
-    id: 'tablerules', title: 'Chips and the table', idea: 'Chips stay on the table until you leave the game. What you can see is what you can lose.',
+    id: 'raises', part: 'The table', since: '1.27.0', title: 'How big can a raise be?', idea: 'The most you can bet is all your chips. The least you can raise is the size of the last raise.',
+    points: [
+      'Most home games are no-limit: you can go all-in at any time in your turn.',
+      'The first bet on a street is at least the BB, 2 chips here.',
+      'A raise adds at least as much as the last bet or raise added. A bet of 10 and a raise to 30 adds 20, so the next raise is to 50 or more.',
+      'Too few chips for the smallest raise? You can still go all-in.',
+      'Some hosts use another rule, for example at least double the bet. Ask before the first hand.',
+    ],
+    spots: [
+      { kind: 'choice', ask: 'The BB is 2, and a player raises to 6. What is the smallest raise now, under the standard rule?', sum: [['The raise', 6], ['You add', 4], ['Your raise', 10]], options: [
+        { label: 'Raise to 8', why: 'This adds 2. The last raise added 4, from 2 to 6.' },
+        { label: 'Raise to 10', right: true, why: 'The raise went from 2 to 6, so it added 4. You add at least 4 more: 6 + 4 = 10.' },
+        { label: 'Raise to 12', why: 'You can do this, but it is not the smallest. Some hosts ask for double the bet, and then it is.' },
+      ] },
+      { kind: 'choice', ask: 'A player bets 10. You have 15 chips and want to raise. What can you do?', sum: [['The bet', 10], ['Your all-in', 15]], options: [
+        { label: 'Only call or fold', why: 'You can always bet all your chips, also when it is less than a full raise.' },
+        { label: 'Go all-in for 15', right: true, why: 'A full raise is 20, and you do not have that. All-in for 15 is allowed.' },
+        { label: 'Say "raise to 20" and owe 5', why: 'You play only with the chips in front of you.' },
+      ] },
+    ],
+    tryIt: 'When a player raises, say to yourself how much the raise added.',
+  },
+  {
+    id: 'showdown', part: 'The table', since: '1.27.0', title: 'Who shows first?', idea: 'At the end the cards speak. Put both cards face up, and let the table read them.',
+    points: [
+      'The player who made the last bet or raise on the river shows first.',
+      'No bet on the river? The first player still in to the left of the button shows first.',
+      'The next players can show a better hand, or muck.',
+      'You said the wrong name for your hand? The cards count, not your words.',
+      'All other players folded? You win, and you do not have to show.',
+    ],
+    spots: [
+      { kind: 'choice', ask: 'You bet on the river, and one player calls. Who shows first?', options: [
+        { label: 'I do', right: true, why: 'Your bet was the last one, and the other player paid to see your cards.' },
+        { label: 'The player who called', why: 'The caller paid to see your hand. You show first.' },
+        { label: 'The player with the better hand', why: 'Nobody knows who that is yet.' },
+      ] },
+      { kind: 'choice', ask: 'You say "two pair" and put your cards face up. A friend sees that you have a flush. What counts?', options: [
+        { label: 'Two pair, because I said it', why: 'Words bind you when you bet, not when you show.' },
+        { label: 'The flush', right: true, why: 'The cards speak. Any person at the table can read them out.' },
+      ] },
+      { kind: 'choice', ask: 'The other player shows a pair of kings, and you think that you lost. What is the safe thing to do?', options: [
+        { label: 'Muck at once', why: 'If you read your hand wrong, a mucked hand cannot win any more.' },
+        { label: 'Look once more, or put both cards face up', right: true, why: 'New players miss straights and flushes. Face up, the table reads the hand for you.' },
+      ] },
+    ],
+    tryIt: 'At each showdown that you reach, put both cards face up before you say a word.',
+  },
+  {
+    id: 'tablerules', part: 'The table', title: 'Chips and the table', idea: 'Chips stay on the table until you leave the game. What you can see is what you can lose.',
     points: [
       'You play only with the chips in front of you when the hand starts.',
       'Do not take chips off the table to keep a win. The other players must have a chance to win them back.',
@@ -172,7 +268,7 @@ export const RULES: Lesson[] = [
     tryIt: 'Before each hand, look at the stacks of the players near you.',
   },
   {
-    id: 'house', title: 'Standard rules and house rules', idea: 'Some rules are the same at each table. Others belong to the host. Ask before the first hand.',
+    id: 'house', part: 'The table', title: 'Standard rules and house rules', idea: 'Some rules are the same at each table. Others belong to the host. Ask before the first hand.',
     points: [
       'Standard: which hand beats which, the order of the seats, and chips that stay on the table.',
       'Standard: a raise adds at least as much as the last bet or raise.',
@@ -195,7 +291,7 @@ export const RULES: Lesson[] = [
     tryIt: 'Ask the host three things before the first hand: the blinds, the buy-in and the extras.',
   },
   {
-    id: 'manners', title: 'Good table habits', idea: 'Act in turn and say your amount out loud. A clear game is a fair game.',
+    id: 'manners', part: 'The table', title: 'Good table habits', idea: 'Act in turn and say your amount out loud. A clear game is a fair game.',
     points: [
       'Wait for your turn. An early fold or call tells the players before you something for free.',
       'Say the action and the total before your chips move: "Raise to 12".',
@@ -218,5 +314,33 @@ export const RULES: Lesson[] = [
       ] },
     ],
     tryIt: 'Say each bet and raise as a total, before you touch your chips.',
+  },
+  {
+    id: 'wrong', part: 'The table', since: '1.27.0', title: 'When something goes wrong', idea: 'Mistakes happen at each home table. Stop the hand, say it at once, and let the host decide.',
+    points: [
+      'The dealer puts one card away face down before the flop, the turn and the river. This is the burn card.',
+      'One card shows during the deal? Most tables replace it. Two or more show? Deal the hand again.',
+      'A player acts too early? Stop, and go back to the player whose turn it is.',
+      'Put a chip on your cards. Cards that go into the folded cards by accident are most often lost.',
+      'The pot looks wrong? Count it before the next card comes, not after.',
+    ],
+    spots: [
+      { kind: 'choice', ask: 'Why does the dealer put one card away before the flop?', options: [
+        { label: 'So that a card that somebody saw or marked helps nobody', right: true, why: 'The top card lies open to view between the bets. The burn card takes it out of the game.' },
+        { label: 'To make the deck shorter', why: 'The number of cards does not matter here.' },
+        { label: 'To change the luck', why: 'The next card is as random as the one before it.' },
+      ] },
+      { kind: 'choice', ask: 'It is your turn. The player after you bets before you act. What do you do?', options: [
+        { label: 'Say that it is your turn, then play as you planned', right: true, why: 'You keep your turn. The host then decides if the early bet stands.' },
+        { label: 'Fold, because the bet is there', why: 'It is still your turn. You can check, bet or raise.' },
+        { label: 'Say nothing, and wait', why: 'The hand goes on in the wrong order, and nobody can fix it later.' },
+      ] },
+      { kind: 'choice', ask: 'The dealer takes your cards by accident, and they are now in the folded cards. What happens at most tables?', options: [
+        { label: 'You take two new cards', why: 'New cards in the middle of a hand are not fair to the other players.' },
+        { label: 'Your hand is over', right: true, why: 'Nobody can prove which cards were yours. Next time, put a chip on them.' },
+        { label: 'You search for your cards', why: 'You then see cards that other players folded.' },
+      ] },
+    ],
+    tryIt: 'Put one chip on your cards in each hand that you play.',
   },
 ];

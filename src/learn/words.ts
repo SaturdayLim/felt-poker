@@ -19,6 +19,8 @@ export const WORDS: { group: string; words: Word[] }[] = [
     { w: 'Showdown', t: 'The end of a hand. The players still in show their cards, and the best hand wins.', m: 'showdowns?', in: 'play' },
     { w: 'Street', t: 'One round of betting: before the flop, the flop, the turn or the river.', m: 'streets?' },
     { w: 'Blinds', t: 'Bets that two players must put in before the cards come. Here they are 1 chip and 2 chips.', m: 'blinds?', in: 'streets' },
+    { w: 'Muck', t: 'To give your cards back face down. They are then out of the hand.', m: 'muck(?:s|ed)?', in: 'slang' },
+    { w: 'Burn card', t: 'The card that the dealer puts away face down before the flop, the turn and the river.', m: 'burn card', in: 'wrong' },
     { w: 'Side pot', t: 'Chips that an all-in player cannot match. The other players play for them.', m: 'side pots?', in: 'sidepots' },
   ] },
   { group: 'Seats', words: [
@@ -64,6 +66,9 @@ export const WORDS: { group: string; words: Word[] }[] = [
     { w: 'Overpair', t: 'A pocket pair higher than each card on the board.', m: 'overpairs?' },
     { w: 'Draw', t: 'A hand one card short of a straight or a flush.', m: '(?:flush |straight |heart )?draws?(?! to\\b)', in: 'names' },
     { w: 'Suited, offsuit', t: 'Two cards of one suit, or of two suits.', m: 'suited|offsuit' },
+    { w: 'Gutshot', t: 'A straight draw with one gap in the middle, such as 6-7-8 and 10. Only one value completes it.', m: 'gutshots?', in: 'slang' },
+    { w: 'Overcard', t: 'A card higher than your pair, or higher than each card on the board.', m: 'overcards?', in: 'slang' },
+    { w: 'The nuts', t: 'The best hand that is possible on this board.', m: 'the nuts', in: 'slang' },
     { w: 'Outs', t: 'The cards left in the deck that complete your hand.', m: 'outs' },
     { w: 'Blocker', t: 'A card in your hand that another player cannot have.', m: 'blockers?', in: 'blockers' },
     { w: 'Range', t: 'All the hands a player can have here.', m: 'ranges?' },
@@ -77,6 +82,8 @@ export const WORDS: { group: string; words: Word[] }[] = [
     { w: 'VPIP', t: 'The share of hands where a player puts chips in by choice before the flop.', m: 'VPIP', in: 'stats' },
     { w: 'PFR', t: 'The share of hands where a player raises before the flop.', m: 'PFR', in: 'stats' },
     { w: 'Heads-up', t: 'Two players only.', m: 'heads-up' },
+    { w: 'Bad beat', t: 'A hand that was far ahead loses to a lucky card.', m: 'bad beats?', in: 'slang' },
+    { w: 'Cooler', t: 'Two very strong hands meet, and the loser made no mistake.', m: 'coolers?', in: 'slang' },
     { w: 'Tilt', t: 'To play worse because you are angry or tired.', m: 'tilt' },
   ] },
 ];

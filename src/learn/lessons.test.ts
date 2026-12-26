@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { LESSONS, TOPICS } from './lessons';
 import { DECK, RANKS, bestHand, isValidCard } from '../lib/cards';
 import type { Card } from '../types';
-import { cardsOf, critiqueOf, edgeOf, handClass, openFrom, optionLabel, seatsOf, streetText, tableOf, type HandSpot, type Spot } from './spots';
+import { cardsOf, critiqueOf, edgeOf, handClass, openFrom, optionLabel, seatsOf, streetLines, tableOf, type HandSpot, type Spot } from './spots';
 import { streetPots } from '../report/critique';
 import { TERMS, pieces, wordsIn } from './terms';
 
@@ -22,8 +22,8 @@ describe('lessons', () => {
     const at = (id: string) => LESSONS.findIndex((l) => l.id === id);
     for (const w of TERMS) if (w.in) expect(at(w.in), w.w).toBeGreaterThanOrEqual(0);
     const early = LESSONS.flatMap((l, i) => {
-      const spots = l.spots.flatMap((s) => [s.ask, ...(s.kind === 'showdown' || s.kind === 'better' ? [s.why] : s.kind === 'choice' ? s.options.flatMap((o) => [o.label, o.why]) : [s.pos, ...s.acts.map((a) => streetText(s, a)), ...s.options.map((o) => o.why)])]);
-      return [l.title, l.idea, ...l.points, l.example?.text ?? '', l.tryIt, ...spots].flatMap((t) => wordsIn(t).filter((w) => w.in && at(w.in) > i).map((w) => `${l.id}: ${w.w} in "${t}"`));
+      const spots = l.spots.flatMap((s) => [s.ask, ...(s.kind === 'showdown' || s.kind === 'better' ? [s.why] : s.kind === 'choice' ? [...(s.steps ?? []), ...s.options.flatMap((o) => [o.label, o.why])] : [s.pos, ...s.acts.flatMap((a) => streetLines(s, a)), ...s.options.map((o) => o.why)])]);
+      return [l.title, l.idea, ...l.points, l.example?.text ?? '', ...(l.example?.hand?.acts.flatMap((a) => streetLines(l.example!.hand!, a)) ?? []), l.tryIt, ...spots].flatMap((t) => wordsIn(t).filter((w) => w.in && at(w.in) > i).map((w) => `${l.id}: ${w.w} in "${t}"`));
     });
     expect(early).toEqual([]);
   });
@@ -79,7 +79,9 @@ describe('lessons', () => {
     for (const { id, s } of hands) { expect(s.options.some((o) => o.g === 'green'), id).toBe(true); expect(s.options.some((o) => o.g !== 'green'), id).toBe(true); }
   });
   it('the action before each decision is complete and in turn', () => {
-    for (const { id, s } of hands) {
+    const examples = LESSONS.flatMap((l) => (l.example?.hand && l.example.hole ? [{ id: `${l.id} example`, s: { ...l.example.hand, hole: l.example.hole, board: l.example.board } }] : []));
+    expect(examples.length).toBeGreaterThan(10);
+    for (const { id, s } of [...hands, ...examples]) {
       const seats = seatsOf(s), out = new Set<string>(), pre = [...seats.slice(2), 'SB', 'BB'];
       expect((s.board ?? []).length, id).toBe([0, 3, 4, 5][s.acts.length - 1]);
       s.acts.forEach((street, i) => {
@@ -104,7 +106,7 @@ describe('spots', () => {
   it('works out the pot and the price', () => {
     expect(tableOf(s)).toMatchObject({ pot: 26, toCall: 5 });
     expect(optionLabel(s, { do: 'calls' })).toBe('Call 5');
-    expect(streetText(s, s.acts[0])).toBe('UTG folds. HJ calls. CO raises to 6. You call. SB and BB fold. HJ calls.');
+    expect(streetLines(s, s.acts[0])).toEqual(['UTG folds.', 'HJ calls.', 'CO raises to 6.', 'You call.', 'SB and BB fold.', 'HJ calls.']);
   });
   it('agrees with the pots of the critique', () => {
     for (const { id, s: h } of hands.filter((x) => x.s.acts.length > 1)) {

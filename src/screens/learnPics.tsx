@@ -9,7 +9,7 @@ import { madeText } from '../learn/drills';
 const pct = (v: number) => (v > 0 && v < 0.01 ? `${(v * 100).toFixed(1)}%` : `${Math.round(v * 100)}%`);
 
 /** The table from above, with you at the bottom: bets in front of the seats, the board and the pot in the middle. */
-export function TablePic({ s }: { s: HandSpot }) {
+export function TablePic({ s }: { s: Omit<HandSpot, 'kind' | 'ask' | 'options'> }) {
   const all = seatsNow(s), me = all.findIndex((x) => x.pos === s.pos), n = all.length, pot = tableOf(s).pot;
   const say = all.filter((x) => x.pos !== s.pos).map((x) => `${x.pos} ${x.out ? 'folded' : x.bet ? `has ${x.bet} in` : x.act || 'is still to act'}`).join(', ');
   return (

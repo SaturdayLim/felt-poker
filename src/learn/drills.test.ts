@@ -4,6 +4,7 @@ import { critiqueOf } from './spots';
 import { bestHand } from '../lib/cards';
 import type { Card } from '../types';
 import { READ, cleanDone, mixedFrom, nextStep, spotKey } from './progress';
+import { KEPT } from './kept';
 import { cleanList } from './review';
 import { LESSONS } from './lessons';
 import { LESSON_FOR, lessonFor } from './reads';
@@ -98,6 +99,10 @@ describe('progress', () => {
     expect(new Set(keys).size).toBe(keys.length);
     expect(Object.keys(cleanList([keys[4], 'old:abc']))).toEqual([keys[4]]);
     expect(cleanList({})).toEqual({});
+  });
+  it('keeps a reworded question in Review', () => {
+    const keys = LESSONS.flatMap((l) => l.spots.map((s) => spotKey(l.id, s)));
+    for (const [now, was] of Object.entries(KEPT)) { expect(keys, was).toContain(was); expect(keys, now).not.toContain(now); }
   });
   it('mixes questions from finished lessons only, each one once', () => {
     expect(mixedFrom({})).toEqual([]);

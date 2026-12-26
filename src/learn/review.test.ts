@@ -95,7 +95,7 @@ describe('explanations', () => {
   });
   it('each price in a lesson answer is the price on the table', () => {
     let n = 0;
-    for (const l of LESSONS) for (const s of l.spots) if (s.kind === 'hand') for (const o of s.options) for (const m of o.why.matchAll(/(?:pay|add) (\d+)(?: chips)? for a pot of (\d+) after your call(?:: (\d+)%)?/g)) {
+    for (const l of LESSONS) for (const s of l.spots) if (s.kind === 'hand') for (const o of s.options) for (const m of o.why.matchAll(/(?:pay|add) (\d+)(?: chips)? into a pot that becomes (\d+)(?:,[^.]*?(\d+)%)?/g)) {
       const t = tableOf(s), pot = t.pot + t.toCall;
       expect([Number(m[1]), Number(m[2]), Number(m[3] ?? Math.round((t.toCall / pot) * 100))], l.id).toEqual([t.toCall, pot, Math.round((t.toCall / pot) * 100)]);
       n++;

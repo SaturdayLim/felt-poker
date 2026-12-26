@@ -11,17 +11,17 @@ export interface Word {
 }
 export const WORDS: { group: string; words: Word[] }[] = [
   { group: 'A hand', words: [
-    { w: 'Pot', t: 'All the chips bet in this hand. The winner takes them.', m: 'pots?', in: 'play', basic: true },
-    { w: 'Board', t: 'The shared cards in the middle, up to five. All players can use them.', m: 'board', in: 'play', basic: true },
-    { w: 'Flop', t: 'The first three shared cards. They come at the same time.', m: 'flops?', in: 'play' },
+    { w: 'Pot', t: 'All the chips bet in this hand, which go to the winner.', m: 'pots?', in: 'play', basic: true },
+    { w: 'Board', t: 'The shared cards in the middle, up to five, which all players can use.', m: 'board', in: 'play', basic: true },
+    { w: 'Flop', t: 'The first three shared cards, which come at the same time.', m: 'flops?', in: 'play' },
     { w: 'Turn', t: 'The fourth shared card.', m: 'the turn|turn card', in: 'play' },
     { w: 'River', t: 'The fifth and last shared card.', m: 'river', in: 'play' },
-    { w: 'Showdown', t: 'The end of a hand. The players still in show their cards, and the best hand wins.', m: 'showdowns?', in: 'play' },
+    { w: 'Showdown', t: 'The end of a hand, when the players still in show their cards and the best hand wins.', m: 'showdowns?', in: 'play' },
     { w: 'Street', t: 'One round of betting: before the flop, the flop, the turn or the river.', m: 'streets?' },
     { w: 'Blinds', t: 'Bets that two players must put in before the cards come. Here they are 1 chip and 2 chips.', m: 'blinds?', in: 'streets' },
-    { w: 'Muck', t: 'To give your cards back face down. They are then out of the hand.', m: 'muck(?:s|ed)?', in: 'slang' },
+    { w: 'Muck', t: 'To give your cards back face down, which takes them out of the hand.', m: 'muck(?:s|ed)?', in: 'slang' },
     { w: 'Burn card', t: 'The card that the dealer puts away face down before the flop, the turn and the river.', m: 'burn card', in: 'wrong' },
-    { w: 'Side pot', t: 'Chips that an all-in player cannot match. The other players play for them.', m: 'side pots?', in: 'sidepots' },
+    { w: 'Side pot', t: 'Chips that an all-in player cannot match, so only the other players play for them.', m: 'side pots?', in: 'sidepots' },
   ] },
   { group: 'Seats', words: [
     { w: 'SB', t: 'The small blind (SB). This seat puts in 1 chip before the cards come.', m: 'small blind \\(SB\\)|SB', in: 'streets' },
@@ -34,11 +34,11 @@ export const WORDS: { group: string; words: Word[] }[] = [
   ] },
   { group: 'Actions', words: [
     { w: 'Check', t: 'To stay in without a bet. You can check only when there is nothing to call.', m: 'checks?|checked', in: 'streets', basic: true },
-    { w: 'Bet', t: 'To put the first chips into a round. The other players must match them or leave.', m: 'bets?', in: 'play', basic: true },
+    { w: 'Bet', t: 'To put the first chips into a round, so the other players must match them or leave.', m: 'bets?', in: 'play', basic: true },
     { w: 'Call', t: 'To match the bet and stay in.', m: 'calls?|called', in: 'streets', basic: true },
-    { w: 'Raise', t: 'To make the bet bigger. The other players must match the new total or leave.', m: 'raises?|raised', in: 'streets', basic: true },
-    { w: 'Fold', t: 'To give up your cards. The chips you put in stay in the pot.', m: 'folds?|folded', in: 'streets', basic: true },
-    { w: 'All-in', t: 'To bet all the chips you have. You make no more choices in this hand.', m: 'all-ins?', in: 'sidepots' },
+    { w: 'Raise', t: 'To make the bet bigger, so the other players must match the new total or leave.', m: 'raises?|raised', in: 'streets', basic: true },
+    { w: 'Fold', t: 'To give up your cards. You also give up the chips that you put in the pot.', m: 'folds?|folded', in: 'streets', basic: true },
+    { w: 'All-in', t: 'To bet all the chips you have, after which you have no more choices to make in this hand.', m: 'all-ins?', in: 'sidepots' },
     { w: 'Open', t: 'The first raise before the flop.' },
     { w: 'Limp', t: 'To call only the BB before the flop.', m: 'limp(?:s|ers?)?', in: 'open' },
     { w: 'Steal', t: 'A raise from a late seat to win the blinds.', m: 'steals?|stealing', in: 'steal' },
@@ -52,7 +52,7 @@ export const WORDS: { group: string; words: Word[] }[] = [
     { w: 'Bluff', t: 'A bet with a weak hand, to make better hands fold.', m: 'bluff(?:s|ed|ing)?' },
     { w: 'Semi-bluff', t: 'A bet with a draw. It wins when they fold, or when you hit.', m: 'semi-bluffs?' },
     { w: 'Pot control', t: 'To check or call with a medium hand, so the pot stays small.', m: 'pot control' },
-    { w: 'String raise', t: 'To put in a call and then add more chips. Most tables count it as a call.', m: 'string raise' },
+    { w: 'String raise', t: 'To put in a call and then add more chips, which most tables count as a call.', m: 'string raise' },
   ] },
   { group: 'Hands', words: [
     { w: 'Pocket pair', t: 'Your own two cards are a pair, such as 8-8.', m: 'pocket pairs?', in: 'names' },

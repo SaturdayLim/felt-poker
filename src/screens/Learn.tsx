@@ -5,7 +5,7 @@ import { SPRING, calm, spring } from '../lib/motion';
 import { RANKS, bestHand } from '../lib/cards';
 import type { Card } from '../types';
 import { LESSONS, TOPICS, nextAfter, topicOf, type Figure, type Lesson, type Topic } from '../learn/lessons';
-import { STREETS, openFrom, optionLabel, streetText, plainSpot, type Grade, type HandSpot, type Spot } from '../learn/spots';
+import { STREETS, openFrom, optionLabel, streetLines, plainSpot, type Grade, type HandSpot, type Spot } from '../learn/spots';
 import { DRILLS, DRILL_FOR, TOPIC_DRILL, deal1, oddsKinds, type DrillId } from '../learn/drills';
 import { Often, Piles, Sizes, TablePic, WhyPic } from './learnPics';
 import { WORDS, type Word } from '../learn/words';
@@ -242,7 +242,7 @@ function LessonPage({ lesson }: { lesson: Lesson }) {
           {lesson.example && (
             <Fold title="Example" {...fold('example')}>
               <div className="felt-learn-part">
-                <TableCards hole={lesson.example.hole} board={lesson.example.board} />
+                {lesson.example.hand && lesson.example.hole ? <Scene s={{ ...lesson.example.hand, hole: lesson.example.hole, board: lesson.example.board }} /> : <TableCards hole={lesson.example.hole} board={lesson.example.board} />}
                 <T>{lesson.example.text}</T>
               </div>
             </Fold>
@@ -348,6 +348,7 @@ function Question({ spot, label, lesson, was, onLesson, onAnswer, next }: {
           <div className="felt-learn-cards"><CardSet label="Hand 1" cards={spot.a} /><CardSet label="Hand 2" cards={spot.b} /></div>
         </>
       )}
+      {spot.kind === 'choice' && spot.steps && <Lines of={spot.steps} />}
       <T as="h2" className="sat-h3">{spot.ask}</T>
       <div className="felt-learn-answers">
         {answers.map((a, i) => (
@@ -372,16 +373,17 @@ function Question({ spot, label, lesson, was, onLesson, onAnswer, next }: {
   );
 }
 
-/** The hand before the decision: the table with the bets, your cards, what happened before, and the choice in plain words. */
-function HandTable({ s }: { s: HandSpot }) {
-  const last = s.acts.length - 1;
-  // the picture shows this street, unless you acted on it before
-  const lines = s.acts.map((a, i) => ({ street: STREETS[i], text: i < last || a.some((x) => x.startsWith(`${s.pos} `)) ? streetText(s, a) : '' })).filter((x) => x.text);
+/** Steps of a hand, one line each (owner, 26 Dec 2026). */
+const Lines = ({ of }: { of: string[] }) => <ol className="felt-learn-lines">{of.map((x, i) => <li key={i}><T>{x}</T></li>)}</ol>;
+/** The hand before the decision: the table with the bets, what happened on each street, your cards and the choice in plain words. */
+const HandTable = ({ s }: { s: HandSpot }) => <Scene s={s} say={plainSpot(s)} />;
+function Scene({ s, say }: { s: Omit<HandSpot, 'kind' | 'ask' | 'options'>; say?: string[] }) {
+  const log = s.acts.map((a, i) => ({ street: STREETS[i], lines: streetLines(s, a) })).filter((x) => x.lines.length);
   return (
     <div className="felt-learn-hand">
       <TablePic s={s} />
-      {lines.length > 0 && <dl className="felt-learn-log">{lines.map((x) => <div key={x.street}><dt>{x.street}</dt><dd><T>{x.text}</T></dd></div>)}</dl>}
-      <div className="felt-learn-now"><Cards cards={s.hole} /><T>{plainSpot(s)}</T></div>
+      {log.length > 0 && <dl className="felt-learn-log">{log.map((x) => <div key={x.street}><dt>{x.street}</dt><dd><Lines of={x.lines} /></dd></div>)}</dl>}
+      {say ? <div className="felt-learn-now"><Cards cards={s.hole} /><Lines of={say} /></div> : <CardSet label="You" cards={s.hole} />}
     </div>
   );
 }
@@ -423,14 +425,14 @@ function Ranks() {
   );
 }
 
-const WALK: { title: string; text: string; pot: number; board: number; hole?: true; other?: true }[] = [
-  { title: 'The forced bets', text: 'Four players sit at the table. Two of them must put in chips before the cards come: the SB puts in 1 and the BB puts in 2.', pot: 3, board: 0 },
-  { title: 'Your cards', text: 'Each player gets two cards. You look at yours. Nobody else sees them.', pot: 3, board: 0, hole: true },
-  { title: 'Before the flop', text: 'You can match the 2 chips (call), make it more (raise) or give up (fold). You raise to 6. The BB calls. The others fold.', pot: 13, board: 0, hole: true },
-  { title: 'The flop', text: 'Three shared cards come. You have a pair of kings. The BB does not bet (check). You bet 5, and the BB calls.', pot: 23, board: 3, hole: true },
-  { title: 'The turn', text: 'One more card. It does not help you, but your kings are still good. The BB checks. You bet 12, and the BB calls.', pot: 47, board: 4, hole: true },
-  { title: 'The river', text: 'The last card. The BB checks, and you check too. The pot stays the same.', pot: 47, board: 5, hole: true },
-  { title: 'The showdown', text: 'Both players show. The BB has a pair of kings too. Your next card is an ace, and the ace beats the 10. You win 47 chips.', pot: 47, board: 5, hole: true, other: true },
+const WALK: { title: string; text: string[]; pot: number; board: number; hole?: true; other?: true }[] = [
+  { title: 'The forced bets', text: ['Four players sit at the table.', 'Two of them must put in chips before the cards come.', 'The SB puts in 1.', 'The BB puts in 2.'], pot: 3, board: 0 },
+  { title: 'Your cards', text: ['Each player gets two cards.', 'You look at yours, and nobody else sees them.'], pot: 3, board: 0, hole: true },
+  { title: 'Before the flop', text: ['You can match the 2 chips (call), make it more (raise) or give up (fold).', 'You raise to 6.', 'The BB calls, and the others fold.'], pot: 13, board: 0, hole: true },
+  { title: 'The flop', text: ['Three shared cards come, and you now have a pair of kings.', 'The BB does not bet (check).', 'You bet 5.', 'The BB calls.'], pot: 23, board: 3, hole: true },
+  { title: 'The turn', text: ['One more card comes. It does not help you, but your kings are still good.', 'The BB checks.', 'You bet 12.', 'The BB calls.'], pot: 47, board: 4, hole: true },
+  { title: 'The river', text: ['The last card comes.', 'The BB checks.', 'You check too, so the pot stays the same.'], pot: 47, board: 5, hole: true },
+  { title: 'The showdown', text: ['Both players show their cards.', 'The BB has a pair of kings too, but your ace beats the 10 beside it.', 'You win 47 chips.'], pot: 47, board: 5, hole: true, other: true },
 ];
 const WALK_BOARD: Card[] = ['Kc', '7d', '2s', '9h', '4c'];
 /** One hand from the forced bets to the showdown, one step at a time. */
@@ -443,7 +445,7 @@ function Walk() {
         {s.hole ? <TableCards hole={['Ah', 'Kd']} board={s.board ? WALK_BOARD.slice(0, s.board) : undefined} /> : <Piles of={[['SB', 1], ['BB', 2]]} />}
         {s.other && <CardSet label="BB" cards={['Kh', 'Ts']} />}
       </div>
-      <div aria-live="polite"><T key={i}>{s.text}</T></div>
+      <div aria-live="polite"><Lines key={i} of={s.text} /></div>
       <p className="sat-num"><b>{s.pot}</b> chips in the pot</p>
       <div className="felt-learn-steps">
         <button type="button" className="sat-btn" aria-disabled={i === 0 || undefined} data-why={i === 0 ? 'This is the first step.' : undefined} onClick={() => i > 0 && setI(i - 1)}>Back</button>

@@ -1,6 +1,15 @@
 # Nightcap: progress
 
-## Latest (25 Dec 2026): 1.27.0, five new Rules lessons (stopped early, usage limit)
+## Latest (26 Dec 2026): 1.28.0, School reads like a person wrote it
+
+Branch `claude/project-thread-w1e3kh`. 1.27.0 is on main (pull request 12 merged).
+- Owner: the lessons sound "absolutely claude-written, with short sentences and no connectors"; show the diagram, and break the action into single lines.
+- Cause: the ASD-STE100 rule. School is now an exception (CLAUDE.md, UI copy). Text of all 63 lessons, the practice answers and part of the word list rewritten with `stop-slop` and `humanizer`. Grades, cards, figures and option labels did not change.
+- `steps` on a choice question: the action, one line per step. `example.hand`: the action of an example, drawn as a table with `Scene` (src/screens/Learn.tsx).
+- `src/learn/kept.ts`: a question with new wording keeps its old key, so Review lists stay. When an `ask` or `steps` changes again, add the new key there.
+- The planned lessons and exercises below are still open.
+
+## Earlier (25 Dec 2026): 1.27.0, five new Rules lessons (stopped early, usage limit)
 
 Branch `claude/project-thread-w1e3kh`. 1.26.0 is on main (pull request 11 merged).
 - Owner: "create more lessons and exercises", then "wrap up at the next check point". Done: 5 lessons in Rules (`five`, `slang`, `raises`, `showdown`, `wrong`), 63 lessons in all. No new exercises yet.

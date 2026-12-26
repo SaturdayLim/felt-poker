@@ -2,6 +2,7 @@
    it is not in the store, in a backup or in Erase all data. */
 import { useEffect, useState } from 'react';
 import { LESSONS, TOPICS, type Lesson, type Topic } from './lessons';
+import { KEPT } from './kept';
 import type { Spot } from './spots';
 
 const KEY = 'felt-learn';
@@ -23,10 +24,11 @@ export function finish(id: string, right: number) {
 
 /** A question is known by what it asks, not by its place: a question that changes in a later version leaves the list. */
 export function spotKey(lesson: string, s: Spot): string {
-  const what = JSON.stringify(s.kind === 'hand' ? [s.ask, s.pos, s.hole, s.board, s.acts, s.stacks] : s.kind === 'showdown' || s.kind === 'better' ? [s.ask, s.board, s.a, s.b] : [s.ask, s.hole, s.board]);
+  const what = JSON.stringify(s.kind === 'hand' ? [s.ask, s.pos, s.hole, s.board, s.acts, s.stacks] : s.kind === 'showdown' || s.kind === 'better' ? [s.ask, s.board, s.a, s.b] : s.steps ? [s.ask, s.steps, s.board] : [s.ask, s.hole, s.board]);
   let h = 5381;
   for (let i = 0; i < what.length; i++) h = ((h * 33) ^ what.charCodeAt(i)) >>> 0;
-  return `${lesson}:${h.toString(36)}`;
+  const key = `${lesson}:${h.toString(36)}`;
+  return KEPT[key] ?? key;
 }
 /** A question on its way to the page, with the lesson that explains it. */
 export interface Asked { key: string; lesson: Lesson; spot: Spot }

@@ -2,9 +2,9 @@
    idea and a few points to remember. The page shows those first; the chart, the example, the questions and the thing to try
    at the next game open on a tap. No lesson is locked. Blinds are 1 and 2 chips all through.
    Hand answers carry the grade that the gameplay critique gives (src/learn/lessons.test.ts holds them together), so Learn
-   and the report never disagree. Copy: CLAUDE.md, UI copy (short sentences, SB and BB, no contractions). */
+   and the report never disagree. Copy: CLAUDE.md, School (explanations flow, and only the action of a hand goes line by line). */
 import type { Card } from '../types';
-import type { Spot } from './spots';
+import type { HandSpot, Spot } from './spots';
 import { RULES } from './topics/rules';
 import { BASIC } from './topics/basic';
 import { MATH } from './topics/math';
@@ -23,7 +23,8 @@ export interface Lesson {
   idea: string;
   points: string[];
   figure?: Figure;
-  example?: { hole?: [Card, Card]; board?: Card[]; text: string };
+  /** `hand`: the seat and the action so far. The page then draws the table, with the action one line per step. */
+  example?: { hole?: [Card, Card]; board?: Card[]; hand?: Pick<HandSpot, 'pos' | 'acts' | 'seats' | 'stacks'>; text: string };
   spots: Spot[];
   /** One habit to practise at the table. */
   tryIt: string;

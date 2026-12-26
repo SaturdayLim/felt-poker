@@ -48,6 +48,7 @@ html[data-calm] .felt-start-learn { animation: none; }
 .felt-learn-log > div { display: grid; grid-template-columns: 4.25rem minmax(0, 1fr); gap: var(--sat-space-2); }
 .felt-learn-log dt { color: var(--sat-muted); }
 .felt-learn-log dd { margin: 0; }
+.felt-learn-lines { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; line-height: 1.45; }
 
 .felt-learn-answers { display: grid; gap: var(--sat-space-2); }
 .felt-learn-answer { --g: var(--sat-line-strong, var(--sat-line)); border: 1px solid var(--g); border-radius: var(--sat-radius-md); background: var(--sat-solid-2); overflow: hidden; transition: border-color 200ms var(--sat-ease), background-color 200ms var(--sat-ease); }

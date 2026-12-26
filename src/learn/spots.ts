@@ -38,15 +38,17 @@ export interface BetterSpot { kind: 'better'; ask: string; board: Card[]; a: [Ca
 export interface Bar { label: string; v: number; tone?: 'good' | 'bad' }
 /** A question about words, seats or numbers. Pictures: `chips` shows the pot and the bet with the question. With the answer
     come `bars`, `seats` (the seats to light), `sum` (piles that add up) and `five` (the five cards of the best hand). */
-export interface ChoiceSpot { kind: 'choice'; ask: string; hole?: [Card, Card]; board?: Card[]; chips?: { pot: number; bet: number; call?: true }; bars?: Bar[]; seats?: string[]; sum?: [string, number][]; five?: Card[]; options: { label: string; right?: boolean; why: string }[] }
+export interface ChoiceSpot { kind: 'choice'; ask: string; /** What happened before the question, one line per step. */ steps?: string[]; hole?: [Card, Card]; board?: Card[]; chips?: { pot: number; bet: number; call?: true }; bars?: Bar[]; seats?: string[]; sum?: [string, number][]; five?: Card[]; options: { label: string; right?: boolean; why: string }[] }
 export type Spot = HandSpot | ShowdownSpot | BetterSpot | ChoiceSpot;
 
-export const seatsOf = (s: HandSpot) => positionsFor(s.seats ?? 6);
+/** What the table picture needs of a hand. */
+export type Scene = Pick<HandSpot, 'pos' | 'seats' | 'acts'>;
+export const seatsOf = (s: Pick<HandSpot, 'seats'>) => positionsFor(s.seats ?? 6);
 const split = (a: string): [string, string] => { const i = a.indexOf(' '); return [a.slice(0, i), a.slice(i + 1)]; };
 const num = (verb: string) => Number(/(\d+)/.exec(verb)?.[1] ?? 0);
 
 /** The pot, the price and who is still in, just before the decision. */
-export function tableOf(s: HandSpot): { pot: number; toCall: number; put: number; live: string[] } {
+export function tableOf(s: Scene): { pot: number; toCall: number; put: number; live: string[] } {
   const out = new Set<string>();
   let pot = 0, high = 0, put: Record<string, number> = {};
   s.acts.forEach((street, i) => {
@@ -67,7 +69,7 @@ export function tableOf(s: HandSpot): { pot: number; toCall: number; put: number
 }
 
 /** The table in the picture: each seat in order, with what it did on this street. `act` is empty for a seat still to act. */
-export function seatsNow(s: HandSpot): { pos: string; out: boolean; bet: number; act: string }[] {
+export function seatsNow(s: Scene): { pos: string; out: boolean; bet: number; act: string }[] {
   const street = s.acts[s.acts.length - 1], pre = s.acts.length === 1;
   const bet: Record<string, number> = pre ? { SB, BB } : {}, act: Record<string, string> = {};
   let high = pre ? BB : 0;
@@ -81,8 +83,8 @@ export function seatsNow(s: HandSpot): { pos: string; out: boolean; bet: number;
   const live = new Set(tableOf(s).live);
   return seatsOf(s).map((pos) => ({ pos, out: !live.has(pos), bet: bet[pos] ?? 0, act: act[pos] ?? '' }));
 }
-/** The decision in plain words: the pot, the price, and how many players still act in this round. */
-export function plainSpot(s: HandSpot): string {
+/** The decision in plain words, one line each: the pot, the price, and how many players still act in this round. */
+export function plainSpot(s: HandSpot): string[] {
   const t = tableOf(s);
   let left = new Set(seatsOf(s)), high = s.acts.length === 1 ? BB : 0;
   for (const a of s.acts[s.acts.length - 1]) {
@@ -92,7 +94,8 @@ export function plainSpot(s: HandSpot): string {
     left.delete(who);
   }
   const after = t.live.filter((p) => left.has(p) && p !== s.pos).length;
-  return `You sit in the ${s.pos} seat. There ${t.pot === 1 ? 'is 1 chip' : `are ${t.pot} chips`} in the pot. ${t.toCall ? `It costs you ${t.toCall} to stay in.` : 'It costs you nothing to stay in.'} ${after === 0 ? 'You are the last to act in this round.' : after === 1 ? 'One player still acts after you.' : `${after} players still act after you.`}`;
+  return [`You sit in the ${s.pos} seat.`, `There ${t.pot === 1 ? 'is 1 chip' : `are ${t.pot} chips`} in the pot.`, t.toCall ? `It costs you ${t.toCall} to stay in.` : 'It costs you nothing to stay in.',
+    after === 0 ? 'You are the last to act in this round.' : after === 1 ? 'One player still acts after you.' : `${after} players still act after you.`];
 }
 /** The seats that raise this hand when no player has entered. */
 export function raiseSeats(hand: string): string[] {
@@ -109,8 +112,8 @@ export function optionLabel(s: HandSpot, o: { do: string }): string {
 }
 
 const join = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
-/** One street as short sentences. Neighbouring players with the same action share one: "UTG and HJ fold." */
-export function streetText(s: HandSpot, acts: string[]): string {
+/** One street, one line per step. Neighbouring players with the same action share one: "UTG and HJ fold." */
+export function streetLines(s: Pick<HandSpot, 'pos'>, acts: string[]): string[] {
   const base = (v: string) => (v.startsWith('is ') ? `are ${v.slice(3)}` : v.replace(/^(\w+)s\b/, '$1'));
   const groups: { who: string[]; verb: string }[] = [];
   for (const a of acts) {
@@ -120,7 +123,7 @@ export function streetText(s: HandSpot, acts: string[]): string {
   return groups.map(({ who, verb }) => {
     const names = who.map((w) => (w === s.pos ? 'You' : w)).sort((a, b) => Number(b === 'You') - Number(a === 'You'));
     return `${join(names)} ${names.length > 1 || names[0] === 'You' ? base(verb) : verb}.`;
-  }).join(' ');
+  });
 }
 
 /* ------------------------------- the critique's grade ------------------------------- */

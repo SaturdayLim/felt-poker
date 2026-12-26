@@ -1,5 +1,12 @@
 /** Version history shown in Settings. Newest first. Add an entry and bump package.json "version" for each release. */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
+  { version: '1.28.0', date: '26 Dec 2026', notes: [
+    'School: all 63 lessons are written again in connected sentences, so they read like a person who explains the game.',
+    'The action of a hand is a list now, one line for each step, next to the table.',
+    'Examples with action show the table with the seats, the bets and the pot.',
+    'Practice answers are written again in the same way. Count the pot shows the bets line by line.',
+    'Your finished lessons, scores and missed questions stay.',
+  ] },
   { version: '1.27.0', date: '25 Dec 2026', notes: [
     'School: 5 new lessons in Rules. Find the best five, Words you will hear, How big can a raise be, Who shows first, and When something goes wrong.',
     'Rules now opens into two parts: The game, and The table.',

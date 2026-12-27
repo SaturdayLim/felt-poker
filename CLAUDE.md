@@ -135,7 +135,7 @@ Standing instructions from the user. They apply to every screen, report and tip.
 - End game count starts filled: each player's own count if they sent one from the player view (My final chip count), else an exact estimate. The host edits any of them.
 - Load screen: two whole grey chips (six bands each) drop one after the other and fade back to 22%, then the gold S draws around them and glows. The mark carries over to the Start view as a shared element (view-transition-name felt-logo), where browsers support it.
 - Start view (Host or Player): two equal buttons with one-line captions (Host: Run the game and log hands on this phone. Player: Scan the QR code to follow the action and log your hands.), no movement on press, a soft fade in.
-- Tournaments are parked (src/lib/features.ts, FEATURES.tournaments = false): no Tournament buttons, filter chip or tournament defaults in Settings. The code stays; old tournament games still open.
+- Tournaments are parked until the next tournament night (owner, 9 Nov 2026; src/lib/features.ts, FEATURES.tournaments = false): no tournament route, button, filter chip or default in Settings. The code stays; old tournament games still open.
 - Each time Felt opens, the first view asks Host or Player (a game link skips it). Host opens Home. Player opens the camera scanner, which has a Back button top left. A scanned or pasted game link opens that game. Host a game instead leads to Home.
 - Settings, Hands, You: enter your player code to make this phone yours (Not me undoes it). Your own hidden cards then open on this phone.
 - Tap a closed game on Home or the Game list: it opens for viewing (Settle Up). It does not reopen; Reopen sits on that page.
@@ -157,7 +157,6 @@ Standing instructions from the user. They apply to every screen, report and tip.
 - Hands in a live game swipe left to delete, with Undo.
 - Interior.dev behaviours in use: loading button, hold to confirm, expanding search, new items pill, accordion, slider detents, tabs spring, icon morph, inline validation, OTP input, reorder list (docs/MOTION-LIST.md).
 - Card picker order: Settings, Card picker order (also in the player's own settings): High to Low (ace left, default) or Low to High (2 left). Kept on the phone.
-- Tournaments are paused until the next tournament night (owner, 9 Nov 2026): no tournament route, button, chip or default shows. The code stays.
 - Settings, General opens with Display (a section title like Colours) holding Units, Animation speed and Messages. Units (was Show money) is an icon switch, chip or $, with only the chosen option's tip beside the switch. Every content switch is one size.
 - Players and Games share one search bar, drawn once outside the sliding pages (`searchHost.tsx`). It is the same on both pages: the mode icon (person, book, calendar), the ghost text (Player Name, Game Name, Date), the mode and the typed text all carry over, and nothing in it changes when the page changes. On Players, the game name and date modes list the players of the games that match (owner, 13 Nov 2026).
 - A press and hold on a box (list rows, cards, game rows, a swiping row) contracts the whole box like a button press. No sharp highlight rectangle.

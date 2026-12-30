@@ -2,9 +2,11 @@ import { useState } from 'react';
 import { PlayerName } from '../components/players';
 import { useGame, useStore, usePlayerName, suggestPayouts } from '../store';
 import { back, backTo, go } from '../router';
-import { Avatar, Caption, Delta, Empty, Header, Help, Icon, Sheet, num, toast, withUndo } from '../components/ui';
+import { Avatar, Caption, Delta, Empty, Header, Help, Icon, Sheet, WordButton, num, toast, withUndo } from '../components/ui';
 import { chipDiscrepancy, gameFigure, gameResults, payoutDiscrepancy, playerStatus, round2, settleGap, tournamentPlace, totalPotMoney } from '../lib/calc';
 import { figureDelta, gameTitle, runningLabel, money, units } from '../lib/format';
+import { settleText } from '../lib/settleText';
+import { saveBackup } from '../report/backup';
 import { uid } from '../lib/ids';
 import type { Expense, Game, ID } from '../types';
 
@@ -31,13 +33,16 @@ export default function CloseTable({ gameId, view = 'results' }: { gameId: strin
   const payers = [...new Set(g.transfers.map((t) => t.from))];
   const fmt = (a: number) => money(a, g.currency);
 
+  const copySummary = () => (navigator.clipboard ? navigator.clipboard.writeText(settleText(g, name)) : Promise.reject(new Error('no clipboard')))
+    .then(() => true, () => { toast('Copy was blocked.'); return false; });
+
   const mutateExpenses = (fn: (x: Game) => void) => {
     st.updateGame(g.id, fn);
     if (closed) st.refreshTransfers(g.id);
   };
 
   return (
-    <div className="felt-page">
+    <div className={`felt-page ${closed && settle ? 'has-settle-bar' : ''}`}>
       <Header back={() => (closed ? backTo(view === 'settle' ? `game/${g.id}/close` : `game/${g.id}/hands`) : back(`game/${g.id}`))} title={closed ? (view === 'settle' ? 'Settle Up' : 'Results') : g.type === 'cash' ? 'End Game' : 'End Tournament'}
         sub={`${gameTitle(g)}, ${g.type === 'cash' ? `${g.sb}/${g.bb} Cash` : 'Tournament'}`}
         right={closed ? undefined : <button className="sat-btn sat-btn--ghost sat-iconbtn" onClick={() => go(`game/${g.id}`)} aria-label="Open the game"><Icon name="cards" /></button>} />
@@ -58,12 +63,12 @@ export default function CloseTable({ gameId, view = 'results' }: { gameId: strin
             <section className="sat-grid" style={{ ['--sat-min' as string]: '140px', ...gap(3) }} aria-label="Payments">
               <div className="sat-glass sat-stat">
                 <Caption q={g.currency}>Paid</Caption>
-                <span className="sat-kpi">{money(paidSum, '')}</span>
+                <span className="sat-kpi felt-settle-total">{money(paidSum, '')}</span>
                 <span className="sat-note">{paid.length} of {g.transfers.length} payments</span>
               </div>
               <div className="sat-glass sat-stat">
                 <Caption q={g.currency} tip="payments">Still owed</Caption>
-                <span className="sat-kpi">{money(openSum, '')}</span>
+                <span className="sat-kpi felt-settle-total">{money(openSum, '')}</span>
                 <span className="sat-note">{open.length ? `${open.length} to go` : 'All paid'}</span>
               </div>
             </section>
@@ -165,6 +170,14 @@ export default function CloseTable({ gameId, view = 'results' }: { gameId: strin
         <div className="sat-bottombar sat-glass-2">
           <button className="sat-btn sat-btn--lg" onClick={() => backTo(`game/${g.id}/hands`)}><Icon name="cards" /> Hands ({g.hands.filter((h) => !h.missed).length})</button>
           <button className="sat-btn sat-btn--primary sat-btn--lg" onClick={() => go(`game/${g.id}/report`)}><Icon name="share" /> Export</button>
+        </div>
+      )}
+
+      {closed && settle && (
+        <div className="sat-bottombar sat-glass-2 felt-settle-bar">
+          <span className="felt-settle-keep"><button type="button" className="sat-chip" onClick={() => { void saveBackup(); }}><Icon name="floppy" size={16} /> Save Backup</button><Help k="settleBackup" /></span>
+          <button type="button" className="sat-btn sat-btn--lg" onClick={() => go(`game/${g.id}/report`)}><Icon name="share" /> Export</button>
+          <WordButton instant word="Copied" className="sat-btn sat-btn--primary sat-btn--lg" run={copySummary}><Icon name="copy" size={18} /> Copy Summary</WordButton>
         </div>
       )}
 

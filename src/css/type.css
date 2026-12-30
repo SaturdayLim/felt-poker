@@ -12,4 +12,4 @@
 .sat-num, .sat-kpi, .felt-keypad-digits button, .tfp-behind, .tf-tag small, .tf-amt, .felt-pseat-tag .sat-num {
   font-family: var(--sat-font-mono); font-variant-numeric: tabular-nums lining-nums; }
 .sat-kpi { letter-spacing: -0.03em; }
-.felt-settle-total.sat-num { font-family: var(--sat-font-wordmark); }
+.felt-settle-total.sat-kpi { font-family: var(--sat-font-wordmark); font-weight: 400; letter-spacing: 0; }

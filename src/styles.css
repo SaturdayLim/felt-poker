@@ -1102,3 +1102,11 @@ html[data-calm] [data-share] { view-transition-name: none; }
 .felt-talk-row.is-red b { color: var(--sat-neg); }
 .felt-livetalk { animation: felt-liverow-in 240ms var(--sat-ease) both; }
 html[data-calm] .felt-livetalk { animation-duration: 150ms; }
+
+/* Settle Up: Save Backup on its own line, away from what goes to the group, then Export and Copy Summary */
+.felt-app .felt-settle-bar { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; }
+.felt-settle-keep { grid-column: 1 / -1; display: flex; align-items: center; gap: 16px; }
+.felt-app .felt-settle-bar > .felt-settle-keep { padding: 0; }
+.felt-settle-keep > .sat-chip { min-height: 48px; padding: 0 16px; gap: 8px; display: inline-flex; align-items: center; }
+.felt-app .felt-settle-bar > .sat-btn { min-height: 48px; }
+.felt-page.has-settle-bar { padding-bottom: calc(var(--felt-safe-bottom) + 160px); }

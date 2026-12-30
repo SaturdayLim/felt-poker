@@ -458,7 +458,7 @@ export function useSwipeDown(ref: RefObject<HTMLElement>, onClose: () => void, o
     (copy, share and download need the press itself). If not `ready`, it runs at once with no faces: `run` then says what
     is missing. */
 const PENDING_MS = 520, WORD_MS = 700, RUN_AFTER = 240;
-export function WordButton({ word, run, ready = true, instant, pending = 'Saving', children, className, ...rest }: { word: string; run: () => void; ready?: boolean; instant?: boolean; pending?: string } & Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'onClick'>) {
+export function WordButton({ word, run, ready = true, instant, pending = 'Saving', children, className, ...rest }: { word: string; /** With `instant`: a promise of false (the copy was blocked) shows no check. */ run: () => void | Promise<boolean>; ready?: boolean; instant?: boolean; pending?: string } & Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'onClick'>) {
   const [phase, setPhase] = useState<'idle' | 'pending' | 'done'>('idle');
   const busy = useRef(false);
   const timers = useRef<number[]>([]);
@@ -468,7 +468,14 @@ export function WordButton({ word, run, ready = true, instant, pending = 'Saving
     if (!ready || calm()) { run(); return; }
     if (busy.current) return;
     busy.current = true;
-    if (instant) { run(); setPhase('done'); later(() => { busy.current = false; setPhase('idle'); }, 900); return; }
+    if (instant) {
+      void Promise.resolve(run()).then((ok) => {
+        if (ok === false) { busy.current = false; return; }
+        setPhase('done');
+        later(() => { busy.current = false; setPhase('idle'); }, 900);
+      });
+      return;
+    }
     setPhase('pending');
     later(() => setPhase('done'), PENDING_MS);
     later(run, PENDING_MS + RUN_AFTER);

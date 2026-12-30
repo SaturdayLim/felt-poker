@@ -1,5 +1,11 @@
 /** Version history shown in Settings. Newest first. Add an entry and bump package.json "version" for each release. */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
+  { version: '1.30.0', date: '31 Dec 2026', notes: [
+    'School: seven new kinds of endless practice, so there are 15 now. Many of the hands have three or more players.',
+    'Practice: Facing a raise, Bet or check, and Size your bet.',
+    'Exercises: Whose turn is it, Split the side pots, Count the outs, and Count the ways.',
+    'More lessons offer a practice with new cards on their last card.',
+  ] },
   { version: '1.29.0', date: '30 Dec 2026', notes: [
     'School: a lesson is a row of cards now, with a bar at the top that shows how far you are. Swipe, or press the button at the bottom.',
     'Each lesson opens on a felt table with cards or chips. In How to play and Bet your big draws, two tabs play the two ways to win the pot.',

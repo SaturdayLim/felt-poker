@@ -2,6 +2,7 @@
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   { version: '1.29.0', date: '30 Dec 2026', notes: [
     'School: a lesson is a row of cards now, with a bar at the top that shows how far you are. Swipe, or press the button at the bottom.',
+    'Each lesson opens on a felt table with cards or chips. In How to play and Bet your big draws, two tabs play the two ways to win the pot.',
     'Example hands play one action at a time: chips go into the pot, players fold and the cards come.',
     'Each question has its own card, and the lesson ends with the key takeaways and one thing to try at your next game.',
     'A press on a poker word opens its meaning at the bottom of the screen, with a picture.',

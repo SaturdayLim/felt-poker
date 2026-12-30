@@ -5,6 +5,7 @@
 Branch `claude/project-thread-xd47dv`, not on main yet. 1.28.0 is on main (pull request 13 merged).
 - Owner: 20 new lessons from what pros teach (people, math, ranges, sizing, blockers), one agent per lesson. School has 83 lessons: 3 new in Basic strategy, 4 in Math, 9 in Advanced strategy, 4 in People.
 - Owner (30 Dec 2026): a lesson is a card flow, not a long page. `src/learn/flow.ts` holds the steps, the frames of a played hand and the reducer (tested for all lessons); `src/screens/LessonFlow.tsx` draws the cards; `src/screens/learnParts.tsx` holds what lessons, practice and quizzes share. The words sheet is `Meanings`. His dark colours (#121417, #1E2229, #1A73E8) apply to a lesson in the dark theme only, not to the rest of the app.
+- Owner (30 Dec 2026): the cards were too flat, with dead space at the top. Now: felt stage, two-tab table (`TWO_WAYS`, `src/learn/stage.ts`), tag, card edge, button glow. Text starts at the top of every card.
 - The 56 lessons without a longer explanation make their two middle cards from the points, so they repeat in the takeaways. In full for Math, Advanced strategy, People and Exercises fixes that.
 - The lesson `often` was unreachable, because the Look up page had the same address. That page is `learn/chances` now, and a test holds the two apart.
 - A word question can carry a played hand (`hand` in `ChoiceSpot`): the page then draws the table and one line per action. 38 of the 62 new questions have it.

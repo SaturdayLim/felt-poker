@@ -3,7 +3,7 @@
    arrow key turns a card too. The steps and the state are in src/learn/flow.ts; this file draws them. */
 import { useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { back, go } from '../router';
-import { Cards, Icon } from '../components/ui';
+import { CardBack, Cards, Icon, PlayingCard } from '../components/ui';
 import { SPRING, calm, spring } from '../lib/motion';
 import { swipeCommits } from '../lib/tabSwipe';
 import { haptic } from '../lib/haptics';
@@ -13,9 +13,11 @@ import { START, canTurn, flow, progressOf, screensOf, stepsOf, type Act, type Fl
 import { DRILLS, DRILL_FOR } from '../learn/drills';
 import { READ, finish, hasQuiz, spotKey, useQuiz } from '../learn/progress';
 import { mark } from '../learn/review';
+import type { Card } from '../types';
 import { TERMS, pieces } from '../learn/terms';
+import { TWO_WAYS, pictureOf, tagOf, type Picture, type TwoWays } from '../learn/stage';
 import { Piles, TablePic } from './learnPics';
-import { Basic, FIGURE_TITLE, FigureBody, Lines, Meanings, Question, Scene, Swap, T, TableCards, WALK_STEPS, Walk, answersOf } from './learnParts';
+import { Basic, FIGURE_TITLE, FigureBody, Lines, Meanings, Question, Swap, T, WALK_STEPS, Walk, answersOf } from './learnParts';
 
 /** Lessons left before the end, so a player who comes back goes on at the same card. */
 const kept = new Map<string, Flow>();
@@ -68,7 +70,7 @@ export default function LessonFlow({ lesson, asked: opened }: { lesson: Lesson; 
                   <article key={`${s.q === undefined ? '' : f.round}-${i}`} className="felt-flow-card" data-on={on || undefined} aria-hidden={!on || undefined} {...(on ? {} : { inert: '' })} style={{ '--i': Math.sign(i - f.at) } as CSSProperties}>
                     {s.q !== undefined
                       ? <Ask lesson={lesson} q={s.q} was={f.picks[s.q]} onSkip={f.picks[s.q] === undefined && !f.skipped[s.q] ? () => act({ do: 'skip' }) : undefined} onAnswer={(ok, k) => pick(s.q!, ok, k)} />
-                      : <Body step={step} lesson={lesson} icon={topic.icon} moment={f.frame[i] ?? 0}
+                      : <Body step={step} lesson={lesson} topic={topic.id} on={on} moment={f.frame[i] ?? 0}
                           recap={step.k === 'recap' ? <Recap lesson={lesson} score={score} again={() => act({ do: 'again' })} hold={() => kept.set(lesson.id, f)} /> : null} />}
                   </article>
                 );
@@ -146,30 +148,70 @@ function useCards(f: Flow, act: (a: Act) => void, can: (by: 1 | -1) => boolean) 
 
 /* ------------------------------- the cards ------------------------------- */
 
-function Body({ step, lesson, icon, moment, recap }: { step: Step; lesson: Lesson; icon: string; moment: number; recap: ReactNode }) {
+function Body({ step, lesson, topic, on, moment, recap }: { step: Step; lesson: Lesson; topic: string; on: boolean; moment: number; recap: ReactNode }) {
   switch (step.k) {
-    case 'hook': return <Hook lesson={lesson} icon={icon} />;
+    case 'hook': return <Hook lesson={lesson} topic={topic} on={on} />;
     case 'part': return <Part m={step.more} />;
-    case 'points': return <div className="felt-flow-in" data-mid=""><h2 className="felt-flow-title">{step.head}</h2><ul className="felt-learn-points felt-flow-say">{step.points.map((p) => <li key={p}><T as="span">{p}</T></li>)}</ul></div>;
-    case 'figure': return <div className="felt-flow-in" data-mid=""><h2 className="sat-h2">{FIGURE_TITLE[step.kind]}</h2>{step.kind !== 'walk' && <FigureBody kind={step.kind} />}</div>;
+    case 'points': return <div className="felt-flow-in"><h2 className="felt-flow-title">{step.head}</h2><ul className="felt-learn-points felt-flow-say">{step.points.map((p) => <li key={p}><T as="span">{p}</T></li>)}</ul></div>;
+    case 'figure': return <div className="felt-flow-in"><h2 className="sat-h2">{FIGURE_TITLE[step.kind]}</h2>{step.kind !== 'walk' && <FigureBody kind={step.kind} />}</div>;
     case 'tour': return <div className="felt-flow-in"><Walk i={moment} /></div>;
     case 'play': return <Play head={step.head} frames={step.frames} at={moment} />;
     default: return recap;
   }
 }
 
-/** The idea of the lesson: a picture, the title and two sentences at most. A word that this lesson explains is not a link here. */
-function Hook({ lesson, icon }: { lesson: Lesson; icon: string }) {
-  const rules = topicOf(lesson.id)?.id === 'rules', more = MORE[lesson.id], ex = lesson.example;
-  const idea = useMemo(() => pieces(lesson.idea, new Set(TERMS.filter((w) => w.in === lesson.id).map((w) => w.w)), rules), [lesson, rules]);
-  const sum = more?.find((m) => m.sum)?.sum, seat = ex?.hand ?? more?.find((m) => m.hand)?.hand, cards = ex ?? more?.find((m) => m.hole || m.board);
+/** The felt at the top of a card, where the picture stands. */
+const Stage = ({ children, half }: { children: ReactNode; /** Takes the top half of the card. */ half?: boolean }) => <div className="felt-stage" data-half={half || undefined}>{children}</div>;
+
+/** Real cards or chips on the cloth. */
+function OnFelt({ p }: { p: Picture }) {
+  const set = (label: string, cards: Card[], k: number) => (
+    <div key={k} className="felt-stage-set" data-many={cards.length > 2 || undefined}>
+      <span className="felt-cards">{cards.length ? cards.map((c) => <PlayingCard key={c} card={c} />) : <><CardBack /><CardBack /></>}</span>{label && <span className="sat-small">{label}</span>}
+    </div>
+  );
   return (
-    <div className="felt-flow-in" data-mid="">
-      <div className="felt-flow-art">
-        {seat ? <><TablePic s={{ ...seat, acts: [[]] }} />{ex?.hole && <Cards cards={ex.hole} />}</>
-          : cards ? <TableCards hole={cards.hole} board={cards.board} />
-            : sum ? <Piles of={sum} /> : <span className="felt-flow-sign" aria-hidden="true"><Icon name={icon} size={48} /></span>}
+    <div className="felt-stage-cloth" data-column={(p.sets?.[0][1].length ?? 0) > 2 || undefined}>
+      {p.sum && <Piles of={p.sum} />}
+      {p.board && <div className="felt-stage-board"><Cards cards={p.board} /></div>}
+      {(p.sets || p.hole) && <div className="felt-stage-sets">{p.sets?.map(([label, cards], k) => set(label, cards, k))}{p.hole && set(p.board ? 'Your cards' : '', p.hole, 9)}</div>}
+    </div>
+  );
+}
+
+const BEAT = 1000;
+/** Two ways the same hand can end. A press on a tab plays that ending once; the pot goes to you at the end. */
+function Endings({ of, on }: { of: TwoWays; on: boolean }) {
+  const [tab, setTab] = useState(0), [run, setRun] = useState(0), end = of.ways[tab].beats.length - 1;
+  const still = () => calm() || document.documentElement.hasAttribute('data-motion-off');
+  const [beat, setBeat] = useState(() => (still() ? end : 0));
+  // it plays while the card is open, and waits when the card is not
+  useEffect(() => {
+    if (!on || beat >= end) return;
+    const t = setTimeout(() => setBeat(beat + 1), BEAT);
+    return () => clearTimeout(t);
+  }, [on, beat, end, run]);
+  const play = (k: number) => { setTab(k); setRun(run + 1); setBeat(still() ? of.ways[k].beats.length - 1 : 0); };
+  const b = of.ways[tab].beats[beat];
+  return (
+    <Stage half>
+      <div className="felt-stage-tabs" role="group" aria-label="How the pot is won" style={{ '--at': tab } as CSSProperties}>
+        {of.ways.map((w, k) => <button key={w.tab} type="button" aria-pressed={k === tab} onClick={() => play(k)}>{w.tab}</button>)}
       </div>
+      <Swap key={tab} first={run === 0}><TablePic key={run} stage s={{ ...b.hand, board: b.board }} names={of.names} hole={of.hole} show={b.show} win={b.win} /></Swap>
+      <p className="felt-stage-say" aria-live="polite">{b.say}</p>
+    </Stage>
+  );
+}
+
+/** The idea of the lesson: the stage, a tag, the title and two sentences at most. A word that this lesson explains is not a link here. */
+function Hook({ lesson, topic, on }: { lesson: Lesson; topic: string; on: boolean }) {
+  const idea = useMemo(() => pieces(lesson.idea, new Set(TERMS.filter((w) => w.in === lesson.id).map((w) => w.w)), topic === 'rules'), [lesson, topic]);
+  const p = pictureOf(lesson), two = TWO_WAYS[lesson.id];
+  return (
+    <div className="felt-flow-in">
+      {two ? <Endings of={two} on={on} /> : p && <Stage half>{p.hand ? <TablePic stage s={{ ...p.hand, board: p.board }} hole={p.hole} /> : <OnFelt p={p} />}</Stage>}
+      <span className="felt-flow-tag">{tagOf(lesson.id, topic)}</span>
       <h2 className="felt-flow-title">{lesson.title}</h2>
       <T className="felt-flow-say" pieces={idea}>{lesson.idea}</T>
     </div>
@@ -179,12 +221,11 @@ function Hook({ lesson, icon }: { lesson: Lesson; icon: string }) {
 /** One part of the explanation, with its picture above the words. */
 function Part({ m }: { m: More }) {
   return (
-    <div className="felt-flow-in" data-mid="">
-      {m.hand ? <Scene s={{ ...m.hand, hole: m.hole, board: m.board }} /> : <TableCards hole={m.hole} board={m.board} />}
-      {m.sum && <Piles of={m.sum} />}
+    <div className="felt-flow-in">
+      {m.hand ? <Stage><TablePic stage s={{ ...m.hand, board: m.board }} hole={m.hole} /></Stage> : (m.hole || m.board || m.sum) && <Stage><OnFelt p={m} /></Stage>}
       <h2 className="sat-h2">{m.head}</h2>
       {m.steps && <Lines of={m.steps} />}
-      <T className={m.hand || m.steps ? undefined : 'felt-flow-say'}>{m.text}</T>
+      <T className={m.steps ? undefined : 'felt-flow-say'}>{m.text}</T>
     </div>
   );
 }
@@ -194,9 +235,8 @@ function Play({ head, frames, at }: { head: string; frames: Frame[]; at: number 
   const s = frames[at];
   return (
     <div className="felt-flow-in">
+      <Stage>{s.hand ? <TablePic stage s={{ ...s.hand, board: s.board }} hot={s.hot} hole={s.hole} /> : <OnFelt p={s} />}</Stage>
       <div className="felt-flow-hand"><h2 className="sat-h2">{head}</h2><span className="sat-small sat-muted sat-num">{at + 1} of {frames.length}</span></div>
-      {s.hand ? <TablePic s={{ ...s.hand, board: s.board }} hot={s.hot} /> : <TableCards hole={s.hole} board={s.board} />}
-      {s.hand && s.hole && <div className="felt-flow-you"><span className="sat-small sat-muted">Your cards</span><Cards cards={s.hole} /></div>}
       <div className="felt-flow-now" aria-live="polite"><Swap key={at} first={at === 0}><T className="felt-flow-say">{s.say}</T></Swap></div>
     </div>
   );

@@ -16,27 +16,30 @@ const placeOf = (i: number, me: number, n: number) => { const a = ((90 + ((i - m
 
 /** The table from above, with you at the bottom: bets in front of the seats, the board and the pot in the middle. When the hand
     goes on, chips slide from the seat into the pot, a folded hand slides away and its seat dims, and new cards are dealt.
-    `hot` lights the seats that act now. */
-export function TablePic({ s, hot = [] }: { s: Table; hot?: string[] }) {
+    `hot` lights the seats that act now. On the stage of a lesson the table also holds your cards (`hole`) and the face-down
+    cards of the others, `show` turns the cards of one seat up, and `win` sends the pot to you. */
+export function TablePic({ s, hot = [], stage, hole, show, win, names }: { s: Table; hot?: string[]; stage?: boolean; hole?: Card[]; show?: { pos: string; cards: Card[] }; win?: boolean; names?: Record<string, string> }) {
   const all = seatsNow(s), me = all.findIndex((x) => x.pos === s.pos), n = all.length, pot = tableOf(s).pot;
-  const box = useRef<HTMLDivElement>(null), was = useRef({ all, pot, board: s.board?.length ?? 0, streets: s.acts.length });
+  const box = useRef<HTMLDivElement>(null), was = useRef({ all, pot, board: s.board?.length ?? 0, streets: s.acts.length, win });
   const say = all.filter((x) => x.pos !== s.pos).map((x) => `${x.pos} ${x.out ? 'folded' : x.bet ? `has ${x.bet} in` : x.act || 'is still to act'}`).join(', ');
   useLayoutEffect(() => {
     const old = was.current, el = box.current;
-    was.current = { all, pot, board: s.board?.length ?? 0, streets: s.acts.length };
+    was.current = { all, pot, board: s.board?.length ?? 0, streets: s.acts.length, win };
     // only a step forward plays; a step back shows the earlier table
     if (!el?.animate || calm() || pot < old.pot || s.acts.length < old.streets) return;
-    const fly = (kind: 'chip' | 'card', i: number, k: number) => {
+    const fly = (kind: 'chip' | 'card', i: number, k: number, back = false) => {
       const { x, y } = placeOf(i, me, n), f = document.createElement('i');
       f.className = `felt-learn-fly felt-learn-fly--${kind}`;
       f.style.left = `${x}%`; f.style.top = `${y}%`;
       el.appendChild(f);
       const dx = ((50 - x) / 100) * el.offsetWidth, dy = ((50 - y) / 100) * el.offsetHeight, far = kind === 'chip' ? 0.8 : 0.45;
-      const a = f.animate({ transform: ['translate(0, 0)', `translate(${dx * far}px, ${dy * far}px)`], opacity: [1, 1, 0] }, { duration: 300, delay: k * 50, easing: DRAWER, fill: 'both' });
+      const a = f.animate({ transform: ['translate(0, 0)', `translate(${dx * far}px, ${dy * far}px)`], opacity: [1, 1, 0] }, { duration: back ? 380 : 300, direction: back ? 'reverse' : 'normal', delay: k * 50, easing: DRAWER, fill: 'both' });
       a.onfinish = a.oncancel = () => f.remove();
     };
     let k = 0;
     const street = s.acts.length > old.streets;
+    // the pot goes to the winner, a few chips after each other
+    if (win && !old.win) for (let c = 0; c < 5; c++) fly('chip', me, c, true);
     all.forEach((x, i) => {
       const b = old.all.find((o) => o.pos === x.pos);
       if (x.out && b && !b.out) fly('card', i, k++);
@@ -45,16 +48,19 @@ export function TablePic({ s, hot = [] }: { s: Table; hot?: string[] }) {
     [...el.querySelectorAll('.felt-learn-mid .felt-card')].slice(old.board).forEach((c, i) => spring(c, (p) => ({ opacity: Math.min(1, p), transform: `translateY(${-24 * (1 - p)}px)` }), SPRING.deal, { delay: i * 60 }));
   });
   return (
-    <div ref={box} className="felt-learn-table felt-learn-spot" role="img" aria-label={`The table. You sit in the ${s.pos}. ${say}. ${pot} chips are in the pot.`}>
+    <div ref={box} className="felt-learn-table felt-learn-spot" data-stage={stage || undefined} role="img" aria-label={names ? `The table, with ${pot} chips in the pot.` : `The table. You sit in the ${s.pos}. ${say}. ${pot} chips are in the pot.`}>
+      {stage && all.map((x, i) => { const at = placeOf(i, me, n); return i !== me && !x.out && show?.pos !== x.pos && <span key={`b${x.pos}`} className="felt-stage-backs" style={{ left: `${at.x}%`, top: `${at.y}%` }}><i /><i /></span>; })}
       {all.map((x, i) => {
         const at = placeOf(i, me, n), you = i === me;
         return (
-          <div key={x.pos} className="felt-learn-at" data-you={you || undefined} data-out={x.out || undefined} data-hot={hot.includes(x.pos) || undefined} style={{ left: `${at.x}%`, top: `${at.y}%` }}>
-            <b>{you ? 'You' : x.pos}{x.pos === 'BTN' && <i className="felt-learn-d">D</i>}</b>
+          <div key={x.pos} className="felt-learn-at" data-you={you || undefined} data-out={x.out || undefined} data-hot={hot.includes(x.pos) || undefined} data-win={(you && win) || undefined} style={{ left: `${at.x}%`, top: `${at.y}%` }}>
+            <b>{you ? 'You' : names?.[x.pos] ?? x.pos}{x.pos === 'BTN' && !names && <i className="felt-learn-d">D</i>}</b>
             {(x.bet > 0 || x.out || x.act === 'checks') && <span className="sat-num">{x.out ? 'fold' : x.bet > 0 ? <><i className="felt-learn-chip" />{x.bet}</> : 'check'}</span>}
           </div>
         );
       })}
+      {show && (() => { const p = placeOf(all.findIndex((x) => x.pos === show.pos), me, n); return <div key={show.pos} className="felt-stage-show" style={{ left: `${p.x}%`, top: `${p.y}%` }}><Cards cards={show.cards} size="sm" /></div>; })()}
+      {stage && hole && <div className="felt-stage-hole"><Cards cards={hole} /></div>}
       <div className="felt-learn-mid">
         {s.board && <Cards cards={s.board} size="sm" />}
         <span className="sat-num">Pot <b><NumericText value={pot} /></b></span>

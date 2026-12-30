@@ -63,8 +63,6 @@ html[data-calm] .felt-start-learn { animation: none; }
 .felt-learn-sign { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--sat-accent-fill); color: var(--sat-on-accent); }
 .felt-learn-walk { display: grid; gap: var(--sat-space-3); }
 .felt-learn-walk > *, .felt-learn-walk h3 { margin: 0; }
-/* the room of the last step, so the text and the buttons hold still */
-.felt-learn-walk-cards { display: grid; align-content: start; gap: var(--sat-space-3); min-height: 152px; }
 .felt-learn-table { position: relative; height: 208px; }
 .felt-learn-table::before { content: ''; position: absolute; inset: 32px 10%; border-radius: 80px; border: 1px solid var(--sat-line-strong, var(--sat-line)); background: var(--sat-well); }
 .felt-learn-seat { position: absolute; width: 56px; height: 48px; margin: -24px 0 0 -28px; border: 1px solid var(--sat-line-strong, var(--sat-line)); border-radius: var(--sat-radius-md); background: var(--sat-solid-2); color: inherit; font: inherit; font-weight: 600; transition: background-color 200ms var(--sat-ease), color 200ms var(--sat-ease); }
@@ -136,7 +134,7 @@ html[data-calm] .felt-learn-answer, html[data-calm] .felt-learn-grid > span { tr
 /* ---- a lesson as a row of cards (src/screens/LessonFlow.tsx, owner, 30 Dec 2026) */
 /* it fills the screen under still bars, so the main button is always under the thumb. The room behind it keeps the page as tall as the screen while the page slides in */
 .felt-flow-room { min-height: 100dvh; }
-.felt-flow { position: fixed; inset: 0; z-index: 4; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; background: var(--sat-bg); color: var(--sat-text); }
+.felt-flow { --pad: 24px; --edge: rgba(28,30,33,0.08); position: fixed; inset: 0; z-index: 4; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; background: var(--sat-bg); color: var(--sat-text); }
 .felt-flow > * { width: 100%; max-width: 520px; margin-inline: auto; }
 .felt-flow-head { display: grid; gap: var(--sat-space-2); padding: calc(var(--felt-safe-top, 0px) + var(--sat-space-2)) var(--sat-gutter-mobile) var(--sat-space-2); }
 .felt-flow-top { display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; align-items: center; min-height: 48px; }
@@ -148,24 +146,19 @@ html[data-calm] .felt-learn-answer, html[data-calm] .felt-learn-grid > span { tr
 .felt-flow-bar > i::before { content: ''; display: block; height: 100%; border-radius: inherit; background: var(--sat-accent-fill); transform: translateX(calc((var(--v) - 1) * 100%)); transition: transform 320ms var(--sat-ease); }
 .felt-flow-view { position: relative; overflow: hidden; touch-action: pan-y; }
 /* the cards lie side by side: a change moves both, and a drag moves both with the finger */
-.felt-flow-card { position: absolute; inset: var(--sat-space-2) var(--sat-gutter-mobile); display: grid; padding: 24px; border-radius: 24px; background: var(--sat-solid-1); box-shadow: var(--felt-elev-1); overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none;
+.felt-flow-card { position: absolute; inset: var(--sat-space-2) var(--sat-gutter-mobile); container-type: size; display: grid; padding: var(--pad); border: 1px solid var(--edge); border-radius: 24px; background: var(--sat-solid-1); box-shadow: var(--felt-elev-2); overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none;
   transform: translateX(calc(var(--i) * (100% + 24px) + var(--dx, 0px))); transition: transform 360ms cubic-bezier(0.32, 0.72, 0, 1); }
 .felt-flow-card::-webkit-scrollbar { display: none; }
 .felt-flow-view[data-drag] .felt-flow-card { transition: none; }
 html[data-calm] .felt-flow-card { transform: none; opacity: 0; pointer-events: none; transition: opacity 150ms linear; }
 html[data-calm] .felt-flow-card[data-on] { opacity: 1; pointer-events: auto; }
 .felt-flow-in { display: grid; gap: var(--sat-space-4); align-content: start; min-width: 0; }
-.felt-flow-in[data-mid] { align-content: safe center; }
 .felt-flow-in > *, .felt-flow-in p, .felt-flow-in h2, .felt-flow-in h3 { min-width: 0; margin: 0; }
 .felt-flow-in p { line-height: 1.5; text-wrap: pretty; }
 .felt-flow-in .felt-learn-q { padding: 0; }
 .felt-flow-title { font-size: 1.75rem; font-weight: 600; line-height: 1.15; letter-spacing: -0.01em; text-wrap: balance; }
 .felt-flow-say { font-size: 1.125rem; }
-.felt-flow-art { display: grid; justify-items: center; gap: var(--sat-space-4); padding-block: var(--sat-space-4); }
-.felt-flow-art > .felt-learn-table { width: 100%; }
-.felt-flow-sign { display: grid; place-items: center; width: 128px; height: 128px; border-radius: 50%; border: 8px dashed var(--sat-accent-text); background: var(--sat-accent-fill); background-clip: padding-box; color: var(--sat-on-accent); }
 .felt-flow-in .felt-learn-points { gap: var(--sat-space-4); margin: 0; }
-.felt-flow-in[data-mid] :is(.felt-learn-piles, .felt-learn-cards) { justify-content: center; }
 /* a question: the table, the action and the answers on one card */
 .felt-flow-in .felt-learn-q { gap: var(--sat-space-3); }
 .felt-learn-hand[data-tight] { gap: var(--sat-space-2); }
@@ -176,7 +169,6 @@ html[data-calm] .felt-flow-card[data-on] { opacity: 1; pointer-events: auto; }
 /* the words change under a table that holds still */
 .felt-flow-now { min-height: 6em; }
 .felt-flow-hand { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: var(--sat-space-3); }
-.felt-flow-you { display: flex; align-items: center; justify-content: center; gap: var(--sat-space-3); }
 .felt-flow-tip { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 4px var(--sat-space-3); padding: 16px; border-radius: 16px; background: var(--sat-accent-soft); }
 .felt-flow-tip > svg { color: var(--sat-accent-text); }
 .felt-flow-tip > p { grid-column: 2; }
@@ -185,17 +177,65 @@ html[data-calm] .felt-flow-card[data-on] { opacity: 1; pointer-events: auto; }
 .felt-flow-foot { display: flex; gap: 8px; padding: var(--sat-space-2) var(--sat-gutter-mobile) calc(max(var(--felt-safe-bottom, 0px), var(--sat-space-2)) + var(--sat-space-2)); }
 .felt-flow-foot .sat-btn { min-height: 56px; font-size: 1.0625rem; white-space: nowrap; }
 .felt-flow-foot .sat-btn--primary { flex: 1; min-width: 0; }
+/* light along the top edge and a glow in its own colour */
+.felt-flow-foot .sat-btn--primary:not([aria-disabled="true"]) { background-image: linear-gradient(in oklch, rgba(255,255,255,0.14), rgba(255,255,255,0.03) 45%, rgba(255,255,255,0)); box-shadow: inset 0 1px 0 rgba(255,255,255,0.32), 0 4px 16px color-mix(in oklab, var(--sat-accent-fill) 40%, transparent); }
 .felt-flow-foot .felt-flow-back { flex: none; width: 56px; padding: 0; }
-@media (max-width: 359px) { .felt-flow-card { padding: 16px; } }
+@media (max-width: 359px) { .felt-flow { --pad: 16px; } }
 /* on a low window the head gives its room to the card */
 @media (max-height: 600px) { .felt-flow-head { gap: 0; } .felt-flow-top { min-height: 40px; } }
 
+/* the stage: a felt table under a lamp. The blend is oklab, because slate has almost no hue and oklch would turn the middle teal. It is art, so it is dark in both themes and its colours are fixed (owner, 30 Dec 2026) */
+.felt-stage { --sat-text: #EBF1F5; --sat-muted: #B4C2BD; --sat-solid-2: #242A31; --sat-line-strong: rgba(235,241,245,0.2); --sat-accent-text: #8AB4F8; color: var(--sat-text);
+  display: grid; align-content: center; gap: var(--sat-space-2); min-width: 0; margin: calc(8px - var(--pad)) calc(8px - var(--pad)) 0 !important; padding: 12px 8px; border-radius: 16px;
+  background: radial-gradient(ellipse 90% 80% at 50% 45% in oklab, #132A22, #181C23); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.07), inset 0 1px 0 rgba(255,255,255,0.06); overflow: hidden; }
+.felt-stage[data-half] { min-height: 50cqh; }
+.felt-stage > * { min-width: 0; }
+/* the cloth and its rail, on the stage and in the questions */
+.felt-flow .felt-learn-spot::before, .felt-stage-cloth { border: 6px solid #2B211B; border-radius: 120px; background: radial-gradient(ellipse at 50% 40% in oklch, #226049, #123A2C); box-shadow: 0 0 0 1px rgba(255,255,255,0.1), inset 0 0 0 1px rgba(0,0,0,0.35), inset 0 6px 16px rgba(0,0,0,0.35); }
+.felt-flow .felt-learn-mid { color: #EBF1F5; }
+.felt-flow .felt-learn-spot::before { inset: 20px 8%; }
+.felt-flow .felt-learn-at[data-out] { opacity: 1; }
+.felt-flow .felt-learn-at[data-out] > * { opacity: .45; }
+.felt-learn-spot[data-stage] { height: 256px; }
+.felt-learn-spot[data-stage] .felt-learn-mid { inset: 0 0 56px; }
+.felt-stage-hole { position: absolute; z-index: 1; left: 0; right: 0; bottom: 44px; display: grid; justify-items: center; }
+.felt-stage-hole .felt-card:first-child { transform: rotate(-5deg); }
+.felt-stage-hole .felt-card:last-child { transform: rotate(5deg); }
+.felt-learn-at[data-you] { z-index: 2; }
+/* two cards face down behind a seat that is still in */
+.felt-stage-backs { position: absolute; margin-top: -33px; }
+.felt-stage-backs > i { position: absolute; left: -16px; width: 18px; height: 25px; border-radius: 4px; border: 1px solid #EBF1F5; background: #1C1E21; transform: rotate(-7deg); }
+.felt-stage-backs > i + i { left: -2px; transform: rotate(7deg); }
+.felt-stage-show { position: absolute; z-index: 2; margin: -16px 0 0 34px; animation: felt-start-in 240ms ease-out; }
+.felt-learn-at[data-win]::before { opacity: 1; border-color: #6FD39A; box-shadow: 0 0 16px rgba(111,211,154,0.55); }
+.felt-stage-say { text-align: center; font-weight: 500; }
+.felt-stage-cloth { display: grid; align-content: center; justify-items: center; gap: var(--sat-space-4); min-height: 232px; margin: 4px 8px; padding: 16px; }
+.felt-stage-cloth .felt-learn-piles { justify-content: center; }
+.felt-stage-sets { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sat-space-3) var(--sat-space-6); }
+.felt-stage-set { display: grid; justify-items: center; gap: var(--sat-space-2); }
+/* a hand of two is held like one: bigger, and fanned */
+.felt-stage-set:not([data-many]) .felt-card { width: 42px; height: 58px; border-radius: 8px; }
+.felt-stage-set:not([data-many]) .felt-card .r { font-size: 1.3125rem; }
+.felt-stage-set:not([data-many]) .felt-card .s { font-size: 1.125rem; }
+.felt-stage-set:not([data-many]) .felt-card:first-child { transform: rotate(-6deg); }
+.felt-stage-set:not([data-many]) .felt-card:last-child { transform: rotate(6deg); }
+/* the two endings: one pill with a knob that slides */
+.felt-stage-tabs { position: relative; justify-self: center; display: grid; grid-template-columns: 1fr 1fr; padding: 4px; border-radius: 28px; background: rgba(0,0,0,0.32); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.07); }
+.felt-stage-tabs::before { content: ''; position: absolute; inset: 4px auto 4px 4px; width: calc(50% - 4px); border-radius: 24px; background: var(--sat-accent-fill); box-shadow: inset 0 1px 0 rgba(255,255,255,0.28); transform: translateX(calc(var(--at) * 100%)); transition: transform 240ms cubic-bezier(0.32, 0.72, 0, 1); }
+.felt-stage-tabs > button { position: relative; min-height: 44px; padding: 0 1em; border: 0; border-radius: 24px; background: none; color: var(--sat-muted); font: inherit; font-size: 0.9375rem; font-weight: 600; white-space: nowrap; transition: color 200ms var(--sat-ease); }
+.felt-stage-tabs > button[aria-pressed="true"] { color: var(--sat-on-accent); }
+html[data-calm] .felt-stage-tabs::before { transition: none; }
+@media (max-width: 359px) { .felt-stage-tabs > button { padding: 0 0.5em; font-size: 0.875rem; } }
+/* a short phone: a lower table, so the tag and the title stay in view */
+@media (max-height: 640px) { .felt-stage { gap: 4px; padding-block: 8px; } .felt-learn-spot[data-stage] { height: 208px; } .felt-stage-cloth { min-height: 184px; } }
+.felt-flow-tag { justify-self: start; margin-bottom: -4px !important; padding: 4px 12px; border-radius: 16px; background: var(--sat-accent-soft); color: var(--sat-accent-text); font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.06em; line-height: 1.3; text-transform: uppercase; }
+
 /* the owner's dark colours for a lesson (30 Dec 2026). Custom colours keep their own. Blue text needs a lighter tint of the same hue. */
 :root[data-skin="felt"][data-theme="dark"]:not([data-palette="custom"]) .felt-flow {
-  --sat-bg: #121417; --sat-solid-1: #1E2229; --sat-solid-2: #282D36; --sat-glass-1: #1E2229; --sat-glass-2: #1E2229; --sat-well: rgba(0,0,0,0.26);
+  --edge: rgba(255,255,255,0.08); --sat-bg: #121417; --sat-solid-1: #1E2229; --sat-solid-2: #282D36; --sat-glass-1: #1E2229; --sat-glass-2: #1E2229; --sat-well: rgba(0,0,0,0.26);
   --sat-accent: #1A73E8; --sat-accent-fill: #1A73E8; --sat-accent-fill-hover: #1967D2; --sat-on-accent: #FFFFFF; --sat-accent-text: #8AB4F8; --sat-accent-soft: rgba(26,115,232,0.22); --sat-focus: #8AB4F8;
 }
 @media (prefers-color-scheme: dark) { :root[data-skin="felt"]:not([data-theme="light"]):not([data-palette="custom"]) .felt-flow {
-  --sat-bg: #121417; --sat-solid-1: #1E2229; --sat-solid-2: #282D36; --sat-glass-1: #1E2229; --sat-glass-2: #1E2229; --sat-well: rgba(0,0,0,0.26);
+  --edge: rgba(255,255,255,0.08); --sat-bg: #121417; --sat-solid-1: #1E2229; --sat-solid-2: #282D36; --sat-glass-1: #1E2229; --sat-glass-2: #1E2229; --sat-well: rgba(0,0,0,0.26);
   --sat-accent: #1A73E8; --sat-accent-fill: #1A73E8; --sat-accent-fill-hover: #1967D2; --sat-on-accent: #FFFFFF; --sat-accent-text: #8AB4F8; --sat-accent-soft: rgba(26,115,232,0.22); --sat-focus: #8AB4F8;
 } }

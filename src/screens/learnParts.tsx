@@ -198,11 +198,11 @@ export function Walk({ i }: { i: number }) {
   const s = WALK[i];
   return (
     <div className="felt-learn-walk">
-      <div className="felt-learn-walk-cards">
+      <div className="felt-stage"><div className="felt-stage-cloth">
         {s.hole ? <TableCards hole={['Ah', 'Kd']} board={s.board ? WALK_BOARD.slice(0, s.board) : undefined} /> : <Piles of={[['SB', 1], ['BB', 2]]} />}
         {s.other && <CardSet label="BB" cards={['Kh', 'Ts']} />}
-      </div>
-      <p className="felt-flow-pot sat-num"><b><NumericText value={s.pot} /></b> chips in the pot</p>
+        <p className="felt-flow-pot sat-num"><b><NumericText value={s.pot} /></b> chips in the pot</p>
+      </div></div>
       <Swap key={i} first={i === 0}><div className="felt-learn-walk" aria-live="polite"><h3 className="sat-h3">{s.title}</h3><Lines of={s.text} /></div></Swap>
     </div>
   );

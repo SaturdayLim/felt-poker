@@ -71,7 +71,7 @@ const PotLine = ({ h }: { h: PubSnapshot['hands'][number] }) => (
 const RunBoards = ({ runs, size }: { runs: NonNullable<HandView['runs']>; size?: 'sm' }) => (
   <div className="felt-runs">
     {runs.map((r, i) => r.cards.length > 0 && (
-      <div key={i} className="felt-run"><span className="sat-caption">Run {i + 1}</span>{r.common.length > 0 && <span className="felt-cards-old"><VCards cards={r.common} size={size} /></span>}<VCards cards={r.cards} size={size} /></div>
+      <div key={i} className="felt-run"><span className="sat-caption">Run {i + 1}</span>{r.common.length > 0 && <span className="felt-cards-old"><VCards cards={r.common} size={size} board /></span>}<VCards cards={r.cards} size={size} board={r.common.length} /></div>
     ))}
   </div>
 );
@@ -292,8 +292,8 @@ function Band({ s, runs }: { s: ViewStreet; runs?: HandView['runs'] }) {
       <div className="felt-band-title">{s.label}</div>
       {(s.old.length > 0 || s.fresh.length > 0) && (
         <div className="felt-band-cards">
-          {s.old.length > 0 && <span className="felt-cards-old"><VCards cards={s.old} size="sm" /></span>}
-          <VCards cards={s.fresh} size="sm" reveal />
+          {s.old.length > 0 && <span className="felt-cards-old"><VCards cards={s.old} size="sm" board /></span>}
+          <VCards cards={s.fresh} size="sm" reveal board={s.old.length} />
         </div>
       )}
       {s.key === 'showdown' && runs && <RunBoards runs={runs} size="sm" />}
@@ -406,7 +406,7 @@ function HandsList({ hands, blinds, onOpen }: { hands: PubSnapshot['hands']; bli
             <PotLine h={h} />
           </div>
           <CopyHand n={h.n} blinds={blinds} view={h.view} />
-          {h.view.runs ? <RunBoards runs={h.view.runs} size="sm" /> : h.board.length > 0 && <VCards cards={h.board} size="sm" />}
+          {h.view.runs ? <RunBoards runs={h.view.runs} size="sm" /> : h.board.length > 0 && <VCards cards={h.board} size="sm" board />}
           {h.shown.map((s) => <div key={s.name} className="felt-band-shown"><span>{s.name}</span><VCards cards={s.cards} size="sm" /><span className="sat-small sat-muted">{s.rank}</span></div>)}
           <NotShownRows names={h.mucked} />
         </div>
@@ -430,12 +430,12 @@ function PlayByPlay({ view, board }: { view: HandView; board: Card[] }) {
       <SlidePane k={at} i={view.streets.findIndex((x) => x.key === at)}>
       {s?.key === 'showdown' ? (
         <section className="sat-glass-2 felt-frame">
-          {!view.runs && board.length > 0 && <VCards cards={board} />}
+          {!view.runs && board.length > 0 && <VCards cards={board} board />}
           <Band s={s} runs={view.runs} />
         </section>
       ) : (
         <>
-          {reach.length > 0 && <VCards cards={reach} />}
+          {reach.length > 0 && <VCards cards={reach} board />}
           {s && <StepTable s={s} />}
         </>
       )}

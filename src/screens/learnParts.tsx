@@ -145,15 +145,15 @@ export function Scene({ s, say, tight }: { s: Omit<HandSpot, 'kind' | 'ask' | 'o
   );
 }
 
-function CardSet({ label, cards }: { label: string; cards: Card[] }) {
-  return <div className="felt-learn-set"><T as="span" className="sat-small sat-muted">{label}</T><Cards cards={cards} /></div>;
+function CardSet({ label, cards, board }: { label: string; cards: Card[]; board?: true }) {
+  return <div className="felt-learn-set"><T as="span" className="sat-small sat-muted">{label}</T><Cards cards={cards} board={board} /></div>;
 }
 export function TableCards({ hole, board }: { hole?: Card[]; board?: Card[] }) {
   if (!hole && !board) return null;
   return (
     <div className="felt-learn-cards">
       {hole && <CardSet label="You" cards={hole} />}
-      {board && <CardSet label="Board" cards={board} />}
+      {board && <CardSet label="Board" cards={board} board />}
     </div>
   );
 }

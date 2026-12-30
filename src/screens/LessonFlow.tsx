@@ -173,7 +173,7 @@ function OnFelt({ p }: { p: Picture }) {
   return (
     <div className="felt-stage-cloth" data-column={(p.sets?.[0][1].length ?? 0) > 2 || undefined}>
       {p.sum && <Piles of={p.sum} />}
-      {p.board && <div className="felt-stage-board"><Cards cards={p.board} /></div>}
+      {p.board && <div className="felt-stage-board"><Cards cards={p.board} board /></div>}
       {(p.sets || p.hole) && <div className="felt-stage-sets">{p.sets?.map(([label, cards], k) => set(label, cards, k))}{p.hole && set(p.board ? 'Your cards' : '', p.hole, 9)}</div>}
     </div>
   );

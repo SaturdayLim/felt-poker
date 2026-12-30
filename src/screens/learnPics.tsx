@@ -62,7 +62,7 @@ export function TablePic({ s, hot = [], stage, hole, show, win, names }: { s: Ta
       {show && (() => { const p = placeOf(all.findIndex((x) => x.pos === show.pos), me, n); return <div key={show.pos} className="felt-stage-show" style={{ left: `${p.x}%`, top: `${p.y}%` }}><Cards cards={show.cards} size="sm" /></div>; })()}
       {stage && hole && <div className="felt-stage-hole"><Cards cards={hole} /></div>}
       <div className="felt-learn-mid">
-        {s.board && <Cards cards={s.board} size="sm" />}
+        {s.board && <Cards cards={s.board} size="sm" board />}
         <span className="sat-num">Pot <b><NumericText value={pot} /></b></span>
       </div>
     </div>
@@ -175,9 +175,9 @@ const ICON_WORDS: Record<string, string> = { Check: 'check', Fold: 'close', Muck
 /** What a poker word looks like at the table: the seat, the cards, or a sign. */
 export function WordPic({ w }: { w: Word }) {
   const seats = SEAT_WORDS[w.w], board = BOARD_WORDS[w.w], cards = CARD_WORDS[w.w], pair = PAIR_WORDS[w.w];
-  const set = (label: string, c: Card[]) => <div key={label} className="felt-learn-set">{label && <span className="sat-small sat-muted">{label}</span>}<Cards cards={c} /></div>;
+  const set = (label: string, c: Card[]) => <div key={label} className="felt-learn-set">{label && <span className="sat-small sat-muted">{label}</span>}<Cards cards={c} board={label === 'Board' || undefined} /></div>;
   if (seats) return <div className="felt-learn-seatrow" aria-hidden="true"><ol>{['UTG', 'HJ', 'CO', 'BTN', 'SB', 'BB'].map((p) => <li key={p} data-on={seats.includes(p) || undefined}><b>{p}</b></li>)}</ol></div>;
-  if (board) return <span className="felt-cards" aria-hidden="true">{FIVE.map((c, i) => <span key={c} className="felt-learn-card" data-side={i < board[0] || i >= board[1] || undefined}><PlayingCard card={c} /></span>)}</span>;
+  if (board) return <span className="felt-cards felt-board" aria-hidden="true">{FIVE.map((c, i) => <span key={c} className="felt-learn-card" data-side={i < board[0] || i >= board[1] || undefined}><PlayingCard card={c} /></span>)}</span>;
   if (cards) return <div className="felt-learn-cards" aria-hidden="true">{set(cards[1] ? 'You' : '', cards[0])}{cards[1] && set('Board', cards[1])}</div>;
   if (pair) return <div className="felt-learn-cards" aria-hidden="true">{set(pair[0], pair[1])}{set(pair[2], pair[3])}</div>;
   const group = WORDS.find((g) => g.words.includes(w))?.group;

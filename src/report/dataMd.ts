@@ -5,7 +5,7 @@
    or the recorder's own cards, so a hidden hole card never leaves in this file. */
 import type { Game, Hand, ID, Settings, StreetName } from '../types';
 import { handStats, hasCashedOut, playerResult, timePlayed } from '../lib/calc';
-import { bestHand } from '../lib/cards';
+import { bestHand, boardLine } from '../lib/cards';
 import { STREETS, bountyPay, bountyTotal, contributions, potTotal, rowOrder } from '../lib/hand';
 import { dateLabel, duration, money, runningMs, units } from '../lib/format';
 import { handSteps } from '../lib/replay';
@@ -210,14 +210,14 @@ function handBlock(g: Game, h: Hand, name: NameFn, chips: (n: number, sign?: boo
     }
     if (log.runs > 1) {
       const common = h.board.slice(0, log.runFrom ?? h.board.length);
-      L.push(`**Runs**: ${log.runs}. Cards dealt before the runs: ${common.join(' ') || 'none'}.`, '');
-      for (let r = 0; r < log.runs; r++) L.push(`- Run ${r + 1}: ${[...common, ...(log.runCards?.[r] ?? [])].join(' ')}`);
+      L.push(`**Runs**: ${log.runs}. Cards dealt before the runs: ${boardLine(common) || 'none'}.`, '');
+      for (let r = 0; r < log.runs; r++) L.push(`- Run ${r + 1}: ${boardLine([...common, ...(log.runCards?.[r] ?? [])])}`);
       L.push('');
     }
   }
 
   if (h.boardNA) L.push('- Board: not tracked');
-  else L.push(`- Board: ${h.board.length ? h.board.join(' ') : 'none'}`);
+  else L.push(`- Board: ${h.board.length ? boardLine(h.board) : 'none'}`);
   // shown cards: cards shown at the table only
   const shown = h.shown.map((s) => {
     const v = !h.boardNA && h.board.length === 5 && s.cards.length === 2 ? bestHand([...s.cards, ...h.board]) : null;

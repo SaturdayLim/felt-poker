@@ -138,7 +138,7 @@ describe('host and viewer read the same hand', () => {
     const v = buildView(g, log, ['As', 'Kd', 'Qh', '2c', '3c'], (p) => p, { winners: [], shown: [] });
     expect(v.runs?.map((r) => [...r.common, ...r.cards].length)).toEqual([5, 5]);
     expect(v.streets.some((s) => s.key === 'turn')).toBe(false);
-    expect(viewText(1, 1, 2, v)).toContain('Run 2: As Kd Qh 4c 5c');
+    expect(viewText(1, 1, 2, v)).toContain('Run 2: As Kd Qh / 4c / 5c');
   });
 });
 

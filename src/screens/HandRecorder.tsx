@@ -9,7 +9,7 @@ import { HandLogSheet } from '../components/handLogSheet';
 import { useRebuyOffer } from '../components/rebuy';
 import { dropInbox, inboxFor, liveStatus, publishNow } from '../live/host';
 import { buildNow } from '../live/snapshot';
-import { CardPickerGrid, Caption, Empty, Header, Help, Icon, PlayingCard, Toggle, num, toast, withUndo, TabPill, useDockPush, useSwipeDown, SlidePane, DockPanel, WordButton, NumericText, SchoolButton } from '../components/ui';
+import { CardPickerGrid, Cards, boardClass, Caption, Empty, Header, Help, Icon, PlayingCard, Toggle, num, toast, withUndo, TabPill, useDockPush, useSwipeDown, SlidePane, DockPanel, WordButton, NumericText, SchoolButton } from '../components/ui';
 import { SPRING, calm, spring } from '../lib/motion';
 import { bestHand, cardText } from '../lib/cards';
 import { playerStatus, round2 } from '../lib/calc';
@@ -1018,9 +1018,9 @@ function useDeal(cards: (Card | null)[]) {
   return ref;
 }
 
-function RunCards({ cards, isTarget, onTap }: { cards: (Card | null)[]; isTarget: (i: number) => boolean; onTap?: (i: number, filled: boolean) => void }) {
+function RunCards({ cards, from, isTarget, onTap }: { cards: (Card | null)[]; from: number; isTarget: (i: number) => boolean; onTap?: (i: number, filled: boolean) => void }) {
   const ref = useDeal(cards);
-  return <div ref={ref} className="sat-cluster" style={{ ['--sat-gap' as string]: 'var(--sat-space-2)', flexWrap: 'nowrap' }}>{cards.map((c, i) => <PlayingCard key={i} card={c} target={isTarget(i)} onClick={onTap ? () => onTap(i, !!c) : undefined} />)}</div>;
+  return <div ref={ref} className={`sat-cluster ${boardClass(from)}`} style={{ ['--sat-gap' as string]: 'var(--sat-space-2)', flexWrap: 'nowrap' }}>{cards.map((c, i) => <PlayingCard key={i} card={c} target={isTarget(i)} onClick={onTap ? () => onTap(i, !!c) : undefined} />)}</div>;
 }
 
 function BoardRow({ board, to, lockedBefore, compact, isTarget, onTap }: {
@@ -1028,7 +1028,7 @@ function BoardRow({ board, to, lockedBefore, compact, isTarget, onTap }: {
 }) {
   const ref = useDeal(board.slice(0, to));
   return (
-    <div ref={ref} className="sat-cluster" style={{ ['--sat-gap' as string]: 'var(--sat-space-2)', flexWrap: 'nowrap' }}>
+    <div ref={ref} className="sat-cluster felt-board" style={{ ['--sat-gap' as string]: 'var(--sat-space-2)', flexWrap: 'nowrap' }}>
       {Array.from({ length: to }, (_, i) => {
         const c = board[i];
         if (i < lockedBefore) return <PlayingCard key={i} card={c} size="sm" />;
@@ -1286,8 +1286,8 @@ function Showdown({ ro, g, st, log, live, res, partial, extra, recordedPot, excl
               {Array.from({ length: log.runs ?? 1 }, (_, r) => (
                 <div key={r} className="sat-cluster" style={{ ...gap(2), flexWrap: 'nowrap' }}>
                   <span className="sat-caption" style={{ width: 44 }}>Run {r + 1}</span>
-                  {commonCards(log.runFrom ?? 0).map((c) => <PlayingCard key={c} card={c} size="sm" />)}
-                  <RunCards cards={Array.from({ length: 5 - (log.runFrom ?? 0) }, (_, i) => st.runSlots[r]?.[i] ?? null)} isTarget={(i) => isTarget({ kind: 'run', r, i })} onTap={ro ? undefined : (i, f) => tapSlot({ kind: 'run', r, i }, f)} />
+                  {(log.runFrom ?? 0) > 0 && <Cards cards={commonCards(log.runFrom ?? 0)} size="sm" board />}
+                  <RunCards from={log.runFrom ?? 0} cards={Array.from({ length: 5 - (log.runFrom ?? 0) }, (_, i) => st.runSlots[r]?.[i] ?? null)} isTarget={(i) => isTarget({ kind: 'run', r, i })} onTap={ro ? undefined : (i, f) => tapSlot({ kind: 'run', r, i }, f)} />
                 </div>
               ))}
             </div>
@@ -1309,8 +1309,8 @@ function Showdown({ ro, g, st, log, live, res, partial, extra, recordedPot, excl
             </button>}
             <Help k="shown" />
           </div>
-          {!st.skipReveal && boards.length === 1 && b.length > 0 && <div className="felt-board-mini"><span className="sat-caption">Board</span>{b.map((c) => <PlayingCard key={c} card={c} size="sm" />)}</div>}
-          {!st.skipReveal && boards.length > 1 && boards.map((rb, r) => <div key={r} className="felt-board-mini"><span className="sat-caption">Run {r + 1}</span>{rb.map((c) => <PlayingCard key={c} card={c} size="sm" />)}</div>)}
+          {!st.skipReveal && boards.length === 1 && b.length > 0 && <div className="felt-board-mini"><span className="sat-caption">Board</span><Cards cards={b} size="sm" board /></div>}
+          {!st.skipReveal && boards.length > 1 && boards.map((rb, r) => <div key={r} className="felt-board-mini"><span className="sat-caption">Run {r + 1}</span><Cards cards={rb} size="sm" board /></div>)}
           {!st.skipReveal && (
             <div className="felt-showlist">
               {order.map((p, i) => {

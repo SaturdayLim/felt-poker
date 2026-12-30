@@ -20,6 +20,7 @@ Standing instructions from the user. They apply to every screen, report and tip.
 - **ASD-STE100 for all copy.** Short sentences (procedures 20 words max, descriptions 25), active voice, one fact or instruction per sentence, one word per meaning. No filler or AI phrasing ("The usual rule", "simply", "just").
 - **Tips, not captions.** On setup and settings screens, an explanation lives in its field's info tip, one tip per field. The page shows only labels and live figures (for example "4 players: 30 chips to the 7-2").
 - **Tips sit on top.** An open info tip renders on <body> (fixed position), so no card or frame can cover it.
+- **A board always reads as flop, turn and river (owner, 30 Dec 2026).** Every board has a wider gap before the turn and before the river: lessons, recorder, Table, player view, reports and images (`board` on `Cards` and `VCards`, `cardsRow`). In text a slash splits it: "Kc 7d 2s / 9h / 4c" (`boardLine`, `src/lib/cards.ts`). A new place that shows a board does the same.
 - **Tip button shape.** An info button is a circle at the top-right of the element it explains (`.felt-tipped`). It may sit just outside the box when that stops it colliding with a control (owner, 9 Nov 2026). Targets never overlap and keep 8 px between them. Exception: a split control (the buy-in count and its + on a player card) is one control, and its halves touch (owner, 10 Nov 2026).
 
 ## Design

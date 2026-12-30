@@ -124,6 +124,9 @@ html[data-motion-off] .tfp-eye, html[data-motion-off] .tfp-eye-ico svg { transit
 .tf .felt-card { transition: none; flex: none; }
 .tf-board { display: flex; gap: calc(var(--m) * 1); z-index: 3; }
 .tf-board > span, .tf-hole > span { display: block; }
+/* flop, turn and river stand apart; in a run the first child is its number */
+.tf-board > :nth-child(n+4) { margin-left: calc(var(--m) * 2.4); }
+.tf-run > :nth-child(n+5) { margin-left: calc(var(--m) * 1.6); }
 .tf-board .felt-card { width: calc(var(--m) * 9.4); height: calc(var(--m) * 13.2); border-radius: calc(var(--m) * .9); }
 .tf-board .felt-card .r { font-size: calc(var(--m) * 4.6); }
 .tf-board .felt-card .s { font-size: calc(var(--m) * 4.2); margin-top: 0; }

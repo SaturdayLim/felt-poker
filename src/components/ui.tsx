@@ -1224,8 +1224,12 @@ export function FlipDown({ cards, size = 'sm' }: { cards: Card[]; size?: 'sm' | 
   );
 }
 
-export function Cards({ cards, size }: { cards: Card[]; size?: 'sm' | 'lg' }) {
-  return <span className="felt-cards">{cards.map((c) => <PlayingCard key={c} card={c} size={size} />)}</span>;
+/** The class that splits a board into its streets. A part of a board gives the place of its first card. */
+export const boardClass = (from?: true | number) => (from === undefined ? '' : `felt-board${from === true || from < 3 ? '' : ` is-from${from}`}`);
+/** `board`: these are shared cards, so a wider gap splits the flop, the turn and the river (owner, 30 Dec 2026).
+    A part of a board gives the place of its first card: 3 starts at the turn. */
+export function Cards({ cards, size, board }: { cards: Card[]; size?: 'sm' | 'lg'; board?: true | number }) {
+  return <span className={`felt-cards ${boardClass(board)}`}>{cards.map((c) => <PlayingCard key={c} card={c} size={size} />)}</span>;
 }
 
 export function Avatar({ name, size }: { name: string; size?: 'sm' }) {

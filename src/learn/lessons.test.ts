@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { LESSONS, TOPICS } from './lessons';
+import { MORE } from './more';
 import { DECK, RANKS, bestHand, isValidCard } from '../lib/cards';
 import type { Card } from '../types';
 import { cardsOf, critiqueOf, edgeOf, handClass, openFrom, optionLabel, seatsOf, streetLines, tableOf, type HandSpot, type Spot } from './spots';
@@ -23,7 +24,8 @@ describe('lessons', () => {
     for (const w of TERMS) if (w.in) expect(at(w.in), w.w).toBeGreaterThanOrEqual(0);
     const early = LESSONS.flatMap((l, i) => {
       const spots = l.spots.flatMap((s) => [s.ask, ...(s.kind === 'showdown' || s.kind === 'better' ? [s.why] : s.kind === 'choice' ? [...(s.steps ?? []), ...(s.hand?.acts.flatMap((a) => streetLines(s.hand!, a)) ?? []), ...s.options.flatMap((o) => [o.label, o.why])] : [s.pos, ...s.acts.flatMap((a) => streetLines(s, a)), ...s.options.map((o) => o.why)])]);
-      return [l.title, l.idea, ...l.points, l.example?.text ?? '', ...(l.example?.hand?.acts.flatMap((a) => streetLines(l.example!.hand!, a)) ?? []), l.tryIt, ...spots].flatMap((t) => wordsIn(t).filter((w) => w.in && at(w.in) > i).map((w) => `${l.id}: ${w.w} in "${t}"`));
+      const more = (MORE[l.id] ?? []).flatMap((m) => [m.head, m.text, ...(m.steps ?? []), ...(m.sum ?? []).map((x) => x[0]), ...(m.hand?.acts.flatMap((a) => streetLines(m.hand!, a)) ?? [])]);
+      return [l.title, l.idea, ...more, ...l.points, l.example?.text ?? '', ...(l.example?.hand?.acts.flatMap((a) => streetLines(l.example!.hand!, a)) ?? []), l.tryIt, ...spots].flatMap((t) => wordsIn(t).filter((w) => w.in && at(w.in) > i).map((w) => `${l.id}: ${w.w} in "${t}"`));
     });
     expect(early).toEqual([]);
   });
@@ -69,6 +71,28 @@ describe('lessons', () => {
   it('use real cards, each one once', () => {
     for (const { id, s } of all) { const c = cardsIn(s); expect(c.every(isValidCard), id).toBe(true); expect(new Set(c).size, id).toBe(c.length); }
   });
+  it('the longer explanations belong to a lesson, cover all of Rules and Basic strategy, and have real cards', () => {
+    expect(Object.keys(MORE).filter((id) => !LESSONS.some((l) => l.id === id))).toEqual([]);
+    for (const l of TOPICS.filter((t) => t.id === 'rules' || t.id === 'basic').flatMap((t) => t.lessons)) expect(MORE[l.id]?.length, l.id).toBeGreaterThanOrEqual(3);
+    for (const [id, ms] of Object.entries(MORE)) for (const m of ms) {
+      const c = [...(m.hole ?? []), ...(m.board ?? [])];
+      expect(c.every(isValidCard), id).toBe(true); expect(new Set(c).size, id).toBe(c.length);
+      expect(m.text, id).not.toMatch(/[–—;]|n't\b/);
+    }
+  });
+  it('the figures in the longer explanations are right', () => {
+    const c = (n: number, k: number) => { let v = 1; for (let i = 0; i < k; i++) v = (v * (n - i)) / (i + 1); return v; };
+    // two cards of one suit: three or more of that suit among the five on the board
+    expect((c(11, 3) * c(39, 2) + c(11, 4) * 39 + c(11, 5)) / c(50, 5)).toBeCloseTo(0.064, 3);
+    // the best five that the text names
+    const same = (a: string, b: string) => expect(bestHand(a.split(' '))!.score).toBe(bestHand(b.split(' '))!.score);
+    same('5s 4s 9d 5c 4h Kd Kc', 'Kd Kc 5s 5c 9d'); same('Ac 7h As Kd Qh 9c 4s', 'Ad 5h As Kd Qh 9c 4s');
+    const beats = (a: string, b: string) => expect(bestHand(a.split(' '))!.score).toBeGreaterThan(bestHand(b.split(' '))!.score);
+    beats('Ts Th 9d 5c 4h Kd Kc', '5s 4s 9d 5c 4h Kd Kc'); beats('Ad Th As Kd Qh 9c 4s', 'Ac 7h As Kd Qh 9c 4s');
+    beats('Ks Kd 3s 3d 2c', 'Qs Qd Js Jd Ac'); beats('8s 8d 8c 2s 2d', '7s 7d 7c As Ad');
+    // every straight has a 5 or a 10
+    for (let i = 0; i < 10; i++) expect([...'A23456789TJQKA'.slice(i, i + 5)].some((x) => x === '5' || x === 'T')).toBe(true);
+  });
   it('a word question has one right answer', () => {
     for (const { id, s } of all) if (s.kind === 'choice') expect(s.options.filter((o) => o.right).length, id).toBe(1);
   });
@@ -102,7 +126,8 @@ describe('lessons', () => {
     expect(examples.length).toBeGreaterThan(10);
     const choices = all.flatMap(({ id, s }) => (s.kind === 'choice' && s.hand ? [{ id, s: { ...s.hand, board: s.board } }] : []));
     expect(choices.length).toBe(38);
-    for (const { id, s } of [...hands, ...examples, ...choices]) {
+    const full = Object.entries(MORE).flatMap(([id, ms]) => ms.flatMap((m) => (m.hand ? [{ id: `${id}, ${m.head}`, s: { ...m.hand, board: m.board } }] : [])));
+    for (const { id, s } of [...hands, ...examples, ...choices, ...full]) {
       const seats = seatsOf(s), out = new Set<string>(), pre = [...seats.slice(2), 'SB', 'BB'];
       expect((s.board ?? []).length, id).toBe([0, 3, 4, 5][s.acts.length - 1]);
       s.acts.forEach((street, i) => {

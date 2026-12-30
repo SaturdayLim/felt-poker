@@ -4,6 +4,7 @@ import { Cards, Disclose, Empty, Header, Icon } from '../components/ui';
 import { SPRING, calm, spring } from '../lib/motion';
 import { RANKS, bestHand } from '../lib/cards';
 import type { Card } from '../types';
+import { MORE, type More } from '../learn/more';
 import { LESSONS, TOPICS, nextAfter, topicOf, type Figure, type Lesson, type Topic } from '../learn/lessons';
 import { STREETS, openFrom, optionLabel, streetLines, plainSpot, type Grade, type HandSpot, type Spot } from '../learn/spots';
 import { DRILLS, DRILL_FOR, TOPIC_DRILL, deal1, oddsKinds, type DrillId } from '../learn/drills';
@@ -196,7 +197,7 @@ function LearnList({ tab }: { tab: boolean }) {
 
 const FIGURE_TITLE: Record<Figure, string> = { walk: 'See one hand, step by step', ranks: 'All hands in order', table: 'The table', seats: 'Who acts when', opens: 'Starting hands chart', often: 'How often, side by side', sizes: 'Bet sizes and their price' };
 const LOOK_UP = [['ranks', FIGURE_TITLE.ranks], ['chart', FIGURE_TITLE.opens], ['often', FIGURE_TITLE.often], ['sizes', FIGURE_TITLE.sizes], ['points', 'One line per lesson'], ['words', 'Poker words']];
-type Part = 'figure' | 'example' | 'quiz' | 'try';
+type Part = 'more' | 'figure' | 'example' | 'quiz' | 'try';
 
 /** The points to remember, then the optional parts as closed rows. One part is open at a time. */
 function LessonPage({ lesson }: { lesson: Lesson }) {
@@ -238,6 +239,7 @@ function LessonPage({ lesson }: { lesson: Lesson }) {
           <ul className="felt-learn-points">{lesson.points.map((p, i) => <li key={p}><T pieces={take[i + 1]}>{p}</T></li>)}</ul>
         </section>
         <div className="sat-glass-2 felt-learn-folds">
+          {MORE[lesson.id] && <Fold title="In full" sub={count(MORE[lesson.id].length, 'part')} {...fold('more')}><div className="felt-learn-part felt-learn-more">{MORE[lesson.id].map((m) => <InFull key={m.head} m={m} />)}</div></Fold>}
           {lesson.figure && <Fold title={FIGURE_TITLE[lesson.figure]} {...fold('figure')}><div className="felt-learn-part"><FigureBody kind={lesson.figure} /></div></Fold>}
           {lesson.example && (
             <Fold title="Example" {...fold('example')}>
@@ -271,6 +273,19 @@ function LessonPage({ lesson }: { lesson: Lesson }) {
       </div>
     </div>
     </Basic.Provider>
+  );
+}
+
+/** One part of the longer explanation: a picture or the steps first, then the text. */
+function InFull({ m }: { m: More }) {
+  return (
+    <section className="felt-learn-full">
+      <h3 className="sat-h3">{m.head}</h3>
+      {m.hand ? <Scene s={{ ...m.hand, hole: m.hole, board: m.board }} /> : <TableCards hole={m.hole} board={m.board} />}
+      {m.steps && <Lines of={m.steps} />}
+      {m.sum && <Piles of={m.sum} />}
+      <T>{m.text}</T>
+    </section>
   );
 }
 

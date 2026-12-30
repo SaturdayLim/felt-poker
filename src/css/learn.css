@@ -26,10 +26,17 @@ html[data-calm] .felt-start-learn { animation: none; }
 .felt-learn-ic { flex: none; display: grid; place-items: center; width: 24px; color: var(--sat-muted); transition: color 200ms var(--sat-ease); }
 .felt-fold-head[aria-expanded="true"] > .felt-learn-ic { color: var(--sat-accent-text); }
 .felt-learn-link { padding-inline: var(--sat-space-4); border-bottom: 0; }
-/* the line between this row and the topics belongs to the row, so it opens and closes with it */
-.felt-learn-folds > .felt-disclose + * { border-top: 0; }
-.felt-learn-folds .felt-learn-you { border-bottom: 1px solid var(--sat-line); }
-.felt-learn-you > .felt-learn-ic { color: var(--sat-accent-text); }
+/* how much of a topic is done: a thin bar under its name */
+.felt-fold-head .felt-learn-bar { display: block; height: 4px; margin-top: 8px; background: var(--sat-line-strong, var(--sat-line)); }
+.felt-fold-head .felt-learn-bar > i { background: var(--sat-accent-text); transition: width 320ms var(--sat-ease); }
+.felt-fold-head:has(.felt-learn-bar) > .sat-small { min-width: 6rem; text-align: right; }
+/* the lesson picked from your own hands: a card of its own over the topics */
+.felt-learn-you { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: center; gap: var(--sat-space-4); width: 100%; padding: 16px; border: 1px solid color-mix(in oklab, var(--sat-accent-text) 45%, transparent); border-radius: 16px; background: var(--sat-accent-soft); color: var(--sat-text); font: inherit; text-align: left; }
+.felt-learn-you > .felt-learn-ic, .felt-learn-foryou { color: var(--sat-accent-text); }
+.felt-learn-you > span:nth-child(2) { display: grid; gap: 4px; line-height: 1.3; }
+.felt-learn-you b { font-size: 1.125rem; font-weight: 600; }
+.felt-learn-foryou { font-size: 0.875rem; font-weight: 600; }
+.felt-learn-go { display: grid; transform: rotate(-90deg); color: var(--sat-accent-text); }
 .felt-learn-in { background: var(--sat-well); }
 .felt-learn-in > .felt-row:last-child { border-bottom: 0; }
 
@@ -45,6 +52,7 @@ html[data-calm] .felt-start-learn { animation: none; }
 
 .felt-learn-answers { display: grid; gap: var(--sat-space-2); }
 .felt-learn-answer { --g: var(--sat-line-strong, var(--sat-line)); border: 1px solid var(--g); border-radius: var(--sat-radius-md); background: var(--sat-solid-2); overflow: hidden; transition: border-color 200ms var(--sat-ease), background-color 200ms var(--sat-ease); }
+.felt-learn-answer[data-mark] { --g: var(--sat-accent-text); background: var(--sat-accent-soft); box-shadow: inset 0 0 0 1px var(--g); }
 .felt-learn-answer[data-g="green"] { --g: var(--sat-pos); }
 .felt-learn-answer[data-g="blue"] { --g: var(--sat-accent-text); }
 .felt-learn-answer[data-g="red"] { --g: var(--sat-neg); }
@@ -53,6 +61,19 @@ html[data-calm] .felt-start-learn { animation: none; }
 .felt-learn-answer[data-picked] { background: color-mix(in oklab, var(--sat-solid-2), var(--g) 10%); }
 .felt-learn-pick { display: flex; align-items: center; justify-content: space-between; gap: var(--sat-space-3); width: 100%; min-height: 48px; padding: var(--sat-space-2) var(--sat-space-4); border: 0; background: none; color: inherit; font: inherit; font-weight: 600; text-align: left; }
 .felt-learn-tag { flex: none; display: inline-flex; align-items: center; gap: var(--sat-space-1); color: var(--g); font-size: var(--sat-fs-small); animation: felt-start-in 200ms ease-out; }
+/* the verdict under the answers. Green and red say right and wrong, blue says think again, and the words say it too */
+.felt-learn-verdict { --g: var(--sat-pos); display: grid; gap: var(--sat-space-2); padding: 16px; border: 1px solid color-mix(in oklab, var(--g) 55%, transparent); border-radius: 16px; background: color-mix(in oklab, var(--sat-solid-2), var(--g) 16%); line-height: 1.45; animation: felt-start-in 200ms ease-out; }
+.felt-learn-verdict[data-g="red"] { --g: var(--sat-neg); }
+.felt-learn-verdict[data-g="blue"] { --g: var(--sat-accent-text); }
+.felt-learn-verdict > *, .felt-learn-verdict p { margin: 0; min-width: 0; }
+.felt-learn-verdict > h3 { display: flex; align-items: center; gap: var(--sat-space-2); font-size: 1.125rem; font-weight: 600; }
+.felt-learn-verdict > h3 > span { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--g); color: var(--sat-solid-2); }
+.felt-learn-room { scroll-margin: 16px 0 24px; }
+.sat-card > .felt-learn-room { scroll-margin: calc(var(--felt-safe-top, 0px) + 80px) 0 80px; }
+.sat-card > .felt-learn-room[data-tabs] { scroll-margin-bottom: calc(var(--felt-safe-bottom, 0px) + 168px); }
+/* outside a lesson the button stays over the tab bar, so the check is always under the thumb */
+.felt-learn-check { position: sticky; z-index: 3; bottom: calc(var(--felt-safe-bottom, 0px) + 16px); }
+.felt-learn-check[data-tabs] { bottom: calc(86px + var(--felt-nav-safe, min(var(--felt-safe-bottom), 34px)) + 8px); }
 /* a poker word in a text: soft blue with a dotted line under it, and its touch area is taller than the line */
 .felt-learn-term { position: relative; display: inline; margin: 0; padding: 0; border: 0; background: none; color: var(--sat-accent-text); font: inherit; letter-spacing: inherit; text-align: inherit;
   border-bottom: 1px dotted color-mix(in oklab, currentColor 75%, transparent); line-height: 1.2; cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -65,7 +86,6 @@ html[data-calm] .felt-start-learn { animation: none; }
 .felt-learn-table::before { content: ''; position: absolute; inset: 32px 10%; border-radius: 80px; border: 1px solid var(--sat-line-strong, var(--sat-line)); background: var(--sat-well); }
 .felt-learn-seat { position: absolute; width: 56px; height: 48px; margin: -24px 0 0 -28px; border: 1px solid var(--sat-line-strong, var(--sat-line)); border-radius: var(--sat-radius-md); background: var(--sat-solid-2); color: inherit; font: inherit; font-weight: 600; transition: background-color 200ms var(--sat-ease), color 200ms var(--sat-ease); }
 .felt-learn-seat[aria-pressed="true"] { background: var(--sat-accent-fill); border-color: transparent; color: var(--sat-on-accent); }
-.felt-learn-why { margin: 0; padding: 0 var(--sat-space-4) var(--sat-space-3); line-height: 1.45; }
 
 .felt-learn-ranks { display: grid; gap: var(--sat-space-2); margin: 0; padding: 0; list-style: none; }
 .felt-learn-ranks > li { display: flex; align-items: center; justify-content: space-between; gap: var(--sat-space-2); }
@@ -133,12 +153,19 @@ html[data-calm] .felt-learn-answer, html[data-calm] .felt-learn-grid > span { tr
 /* it fills the screen under still bars, so the main button is always under the thumb. The room behind it keeps the page as tall as the screen while the page slides in */
 .felt-flow-room { min-height: 100dvh; }
 .felt-flow { --pad: 24px; --edge: rgba(28,30,33,0.08); position: fixed; inset: 0; z-index: 4; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; background: var(--sat-bg); color: var(--sat-text); }
+/* the tab bar stands under the lesson, and the lesson ends where the bar begins (owner, 30 Dec 2026) */
+.felt-flow[data-tabs] { padding-bottom: calc(86px + var(--felt-nav-safe, min(var(--felt-safe-bottom), 34px))); }
+.felt-flow[data-tabs] > .felt-flow-foot { padding-block: 0 4px; }
 .felt-flow > * { width: 100%; max-width: 520px; margin-inline: auto; }
 .felt-flow-head { display: grid; gap: var(--sat-space-2); padding: calc(var(--felt-safe-top, 0px) + var(--sat-space-2)) var(--sat-gutter-mobile) var(--sat-space-2); }
-.felt-flow-top { display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; align-items: center; min-height: 48px; }
-.felt-flow-top > h1 { margin: 0; overflow: hidden; font-size: 1rem; font-weight: 600; line-height: 1.3; text-align: center; text-overflow: ellipsis; white-space: nowrap; }
-.felt-flow-top .sat-btn { width: 48px; min-height: 48px; margin-left: -12px; padding: 0; }
-.felt-flow-top > span { text-align: right; }
+.felt-flow-top { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--sat-space-2); min-height: 48px; }
+.felt-flow-top > h1 { margin: 0; font-size: 1rem; font-weight: 600; line-height: 1.2; text-align: center; text-wrap: balance; }
+.felt-flow-top > .sat-btn { min-width: 72px; min-height: 48px; padding: 0 8px; gap: 4px; font-size: 1rem; }
+.felt-flow-top > .sat-btn:first-child { justify-content: flex-start; margin-left: -8px; color: var(--sat-accent-text); }
+.felt-flow-top > .sat-btn:last-child { justify-content: flex-end; margin-right: -8px; }
+.felt-flow-list { margin: 0; padding: 0 0 var(--sat-space-4); list-style: none; }
+.felt-flow-list .felt-row { width: 100%; min-height: 48px; margin: 0; padding-inline: 8px; border-radius: 8px; }
+.felt-flow-list .felt-row[aria-current] { background: var(--sat-accent-soft); }
 .felt-flow-bar { display: flex; gap: 4px; }
 .felt-flow-bar > i { flex: 1; height: 8px; border-radius: 4px; background: var(--sat-line-strong); overflow: hidden; }
 .felt-flow-bar > i::before { content: ''; display: block; height: 100%; border-radius: inherit; background: var(--sat-accent-fill); transform: translateX(calc((var(--v) - 1) * 100%)); transition: transform 320ms var(--sat-ease); }

@@ -51,13 +51,21 @@ describe('stepping through a lesson', () => {
   it('a swipe turns the card, not the moment', () => expect(run(START, next, { do: 'turn', by: 1 }).at).toBe(2));
   it('a question waits for an answer or a skip', () => {
     expect(run(quiz, next)).toBe(quiz); expect(run(quiz, { do: 'turn', by: 1 })).toBe(quiz); expect(canTurn(quiz, screens, 1)).toBe(false);
-    const a = run(quiz, { do: 'pick', q: 0, i: 1 });
-    expect(run(a, { do: 'pick', q: 0, i: 0 })).toBe(a);
+    expect(run(quiz, { do: 'check' })).toBe(quiz);
+    // the marked answer can change until the check
+    const m = run(quiz, { do: 'choose', q: 0, i: 0 }, { do: 'choose', q: 0, i: 1 });
+    expect(m.picks).toEqual({}); expect(run(m, next)).toBe(m);
+    const a = run(m, { do: 'check' });
+    expect(a.picks).toEqual({ 0: 1 }); expect(run(a, { do: 'choose', q: 0, i: 0 })).toBe(a);
     expect(run(a, next).at).toBe(3);
     const s = run(quiz, { do: 'skip' });
     expect(s).toMatchObject({ at: 3, skipped: { 0: true }, picks: {} });
     // a skipped question can still be answered later
-    expect(run(s, back, { do: 'pick', q: 0, i: 0 }).picks).toEqual({ 0: 0 });
+    expect(run(s, back, { do: 'choose', q: 0, i: 0 }, { do: 'check' }).picks).toEqual({ 0: 0 });
+  });
+  it('the list opens any card, also past an open question', () => {
+    expect(run(quiz, { do: 'jump', to: 4 })).toMatchObject({ at: 4, from: 2, picks: {}, skipped: {} });
+    expect(run(START, { do: 'jump', to: 0 })).toBe(START); expect(run(START, { do: 'jump', to: 9 })).toBe(START);
   });
   it('ends on the takeaways, and Try again opens a clean first question', () => {
     const end = run(quiz, { do: 'skip' }, { do: 'skip' });
@@ -67,7 +75,7 @@ describe('stepping through a lesson', () => {
   it('fills the bar a part at a time', () => {
     expect(progressOf(START, screens)).toEqual([1, 0, 0, 0]);
     expect(progressOf(run(START, next, next), screens)[1]).toBeCloseTo(2 / 3);
-    expect(progressOf(run(quiz, { do: 'pick', q: 0, i: 0 }), screens)).toEqual([1, 1, 0.5, 0]);
+    expect(progressOf(run(quiz, { do: 'choose', q: 0, i: 0 }, { do: 'check' }), screens)).toEqual([1, 1, 0.5, 0]);
     expect(progressOf(run(quiz, { do: 'skip' }, { do: 'skip' }), screens)).toEqual([1, 1, 1, 1]);
   });
 });

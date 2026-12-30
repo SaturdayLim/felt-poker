@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { backWay, goTab, learnFrom, parentOf, schoolIsTab, tabPos } from './router';
+import { backWay, goTab, inSchoolPage, learnFrom, leftSchool, parentOf, schoolIsTab, tabPos } from './router';
 
 describe('back', () => {
   it('goes to the logical parent when this session has no trail (reload, cold load)', () => {
@@ -45,10 +45,21 @@ describe('School', () => {
     expect(tabPos('learn')).toBe(tabPos('players') + 1);
     expect(tabPos('settings')).toBe(tabPos('learn') + 1);
   });
-  it('gives a lesson no place in the slide, so no tab swipe or cut reaches it', () => {
+  it('opens the lesson that was left with the tab bar again, once', () => {
     box({ 'felt-role': 'host' });
-    expect(tabPos('learn', 'price')).toBe(-1);
+    const location = { hash: '#/learn/price', replace: (h: string) => { location.hash = h; } };
+    vi.stubGlobal('window', { location, scrollY: 0 });
+    goTab('players');
+    expect(location.hash).toBe('#/players'); expect(leftSchool()).toBe(true);
+    goTab('learn');
+    expect(location.hash).toBe('#/learn/price'); expect(leftSchool()).toBe(false);
+    // the School tab in a lesson opens the list
+    goTab('learn');
+    expect(location.hash).toBe('#/learn');
+    goTab('players'); goTab('learn');
+    expect(location.hash).toBe('#/learn');
   });
+  it('knows a page inside School', () => { for (const h of ['#/learn/price', 'learn/quiz/rules']) expect(inSchoolPage(h)).toBe(true); for (const h of ['#/learn', '', 'game/a']) expect(inSchoolPage(h)).toBe(false); }); 
   it('is a page with a way back from Start and from a game', () => {
     box({});
     expect(schoolIsTab()).toBe(false);

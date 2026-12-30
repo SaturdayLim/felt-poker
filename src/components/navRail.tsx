@@ -4,7 +4,7 @@ import { ThemeToggle } from './liquidToggle';
 import { useStore } from '../store';
 import { FEATURES } from '../lib/features';
 import { calm, navMs } from '../lib/motion';
-import { go, goTab } from '../router';
+import { go, goTab, inSchoolPage } from '../router';
 import { NAV_DRAG, type NavDrag } from '../lib/tabSwipe';
 
 /* The main tab bar, made like a chip tray: one straight rail with a pocket cut under it for each tab. The icon of
@@ -255,7 +255,7 @@ export function NavRail({ tabs, active }: { tabs: NavTab[]; active: string }) {
         <span ref={chip} className="felt-chip" aria-hidden="true" style={{ top: RAIL_Y - R, opacity: 0 }} />
         {tabs.map((t) => (
           <a key={t.path} href={`#/${t.path}`} aria-current={active === t.path ? 'page' : undefined}
-            onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); if (topTab() === t.path) toTop(); else goTab(t.path); }}>
+            onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); if (topTab() === t.path && !inSchoolPage(window.location.hash)) toTop(); else goTab(t.path); }}>
             <span className="felt-rail-icon"><Icon name={t.icon} /></span>
             <span className="felt-rail-label">{t.label}</span>
           </a>

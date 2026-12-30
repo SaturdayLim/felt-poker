@@ -2,8 +2,8 @@
    and the takeaways. The bar at the top has a part for each step, and the main button stays under the thumb. A swipe or an
    arrow key turns a card too. The steps and the state are in src/learn/flow.ts; this file draws them. */
 import { useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { back, go } from '../router';
-import { CardBack, Cards, Icon, PlayingCard } from '../components/ui';
+import { backInSchool, go, leftSchool, schoolIsTab } from '../router';
+import { CardBack, Cards, Icon, PlayingCard, Sheet } from '../components/ui';
 import { SPRING, calm, spring } from '../lib/motion';
 import { swipeCommits } from '../lib/tabSwipe';
 import { haptic } from '../lib/haptics';
@@ -27,23 +27,33 @@ export default function LessonFlow({ lesson, asked: opened }: { lesson: Lesson; 
   const steps = useMemo(() => stepsOf(lesson, MORE[lesson.id], WALK_STEPS), [lesson]);
   const screens = useMemo(() => screensOf(steps), [steps]);
   const [f, act] = useReducer(useMemo(() => flow(screens), [screens]), lesson.id, (id) => kept.get(id) ?? START);
-  const [asked] = useState(opened);
+  const [asked] = useState(opened), [tabs] = useState(schoolIsTab), [list, setList] = useState(false);
+  const shut = useRef<((after?: () => void) => void) | null>(null);
   const n = lesson.spots.length, last = f.at === screens.length - 1, now = screens[f.at], moment = f.frame[f.at] ?? 0;
   const right = (q: number) => f.picks[q] !== undefined && answersOf(lesson.spots[q])[f.picks[q]].g === 'green';
   const score = Object.keys(f.picks).length === n ? lesson.spots.filter((_, q) => right(q)).length : null;
   const open = now.q !== undefined && f.picks[now.q] === undefined && !f.skipped[now.q];
   const ends = topic.lessons[topic.lessons.length - 1] === lesson && hasQuiz(topic) && quiz[topic.id] === undefined;
 
-  // the place is kept until the lesson is over
-  useEffect(() => { if (last) kept.delete(lesson.id); else kept.set(lesson.id, f); }, [f, last, lesson]);
+  // the place is kept, also while another tab is open. A lesson left at its last card is over, so it starts again the next time
+  const over = useRef(last), holds = useRef(false);
+  useEffect(() => { over.current = last; kept.set(lesson.id, f); }, [f, last, lesson]);
+  useEffect(() => () => { if (over.current && !holds.current && !leftSchool()) kept.delete(lesson.id); }, [lesson]);
   // the last answer finishes the lesson, also when the player leaves before the takeaways. With a question skipped it counts as read
   useEffect(() => { if (score !== null) finish(lesson.id, score); else if (last) finish(lesson.id, READ); }, [score, last, lesson]);
 
-  const pick = (q: number, ok: boolean, i: number) => { mark(spotKey(lesson.id, lesson.spots[q]), ok); act({ do: 'pick', q, i }); };
+  const marked = now.q !== undefined && f.chosen[now.q] !== undefined;
+  const check = () => {
+    if (now.q === undefined || !marked) return;
+    const spot = lesson.spots[now.q];
+    mark(spotKey(lesson.id, spot), answersOf(spot)[f.chosen[now.q]].g === 'green');
+    act({ do: 'check' });
+  };
   // the last button ends the lesson and goes back to where it was opened: School, or the question that sent the player here
   const onward = asked ? null : ends ? { label: 'Take the quiz', to: `learn/quiz/${topic.id}` } : next ? { label: `Next lesson: ${next.title}`, to: `learn/${next.id}` } : null;
-  const main = last ? { label: 'Complete Lesson', run: () => back('learn') }
-    : { label: open ? 'Pick an answer' : moment < now.frames - 1 ? (steps[now.step].k === 'tour' ? 'Next step' : 'Next action') : 'Continue', run: () => act({ do: 'next' }) };
+  const main = last ? { label: 'Complete Lesson', run: backInSchool }
+    : open ? { label: 'Check Answer', run: check }
+    : { label: moment < now.frames - 1 ? (steps[now.step].k === 'tour' ? 'Next step' : 'Next action') : 'Continue', run: () => act({ do: 'next' }) };
 
   const view = useCards(f, act, (by) => canTurn(f, screens, by));
   // the cards beside the open one are ready, so a drag shows them; the one that leaves stays until it is out
@@ -52,13 +62,13 @@ export default function LessonFlow({ lesson, asked: opened }: { lesson: Lesson; 
   return (
     <Basic.Provider value={topic.id === 'rules'}>
       <div className="felt-flow-room">
-        <div className="felt-flow">
+        <div className="felt-flow" data-tabs={tabs || undefined}>
           <Meanings>
             <header className="felt-flow-head">
               <div className="felt-flow-top">
-                <button type="button" className="sat-btn sat-btn--ghost" aria-label="Leave the lesson" onClick={() => back('learn')}><Icon name="close" size={24} /></button>
+                <button type="button" className="sat-btn sat-btn--ghost" onClick={backInSchool}><Icon name="back" size={20} />{asked ? 'Question' : 'School'}</button>
                 <h1>{lesson.title}</h1>
-                <span className="sat-small sat-muted sat-num" aria-hidden="true">{now.step + 1}/{steps.length}</span>
+                <button type="button" className="sat-btn sat-btn--ghost sat-num" aria-haspopup="dialog" aria-label={`Step ${now.step + 1} of ${steps.length}. Show all cards`} onClick={() => setList(true)}>{now.step + 1}/{steps.length}<Icon name="chevron" size={16} /></button>
               </div>
               <div className="felt-flow-bar" role="progressbar" aria-label="Lesson progress" aria-valuemin={1} aria-valuemax={steps.length} aria-valuenow={now.step + 1}>
                 {bar.map((v, i) => <i key={i} style={{ '--v': v } as CSSProperties} />)}
@@ -70,22 +80,50 @@ export default function LessonFlow({ lesson, asked: opened }: { lesson: Lesson; 
                 return (
                   <article key={`${s.q === undefined ? '' : f.round}-${i}`} className="felt-flow-card" data-on={on || undefined} aria-hidden={!on || undefined} {...(on ? {} : { inert: '' })} style={{ '--i': Math.sign(i - f.at) } as CSSProperties}>
                     {s.q !== undefined
-                      ? <Ask lesson={lesson} q={s.q} was={f.picks[s.q]} onSkip={f.picks[s.q] === undefined && !f.skipped[s.q] ? () => act({ do: 'skip' }) : undefined} onAnswer={(ok, k) => pick(s.q!, ok, k)} />
+                      ? <Ask lesson={lesson} q={s.q} was={f.picks[s.q]} chosen={f.chosen[s.q]} onChoose={(k) => act({ do: 'choose', q: s.q!, i: k })} onSkip={f.picks[s.q] === undefined && !f.skipped[s.q] ? () => act({ do: 'skip' }) : undefined} />
                       : <Body step={step} lesson={lesson} topic={topic.id} on={on} moment={f.frame[i] ?? 0}
-                          recap={step.k === 'recap' ? <Recap lesson={lesson} score={score} onward={onward} again={() => act({ do: 'again' })} hold={() => kept.set(lesson.id, f)} /> : null} />}
+                          recap={step.k === 'recap' ? <Recap lesson={lesson} score={score} onward={onward} again={() => act({ do: 'again' })} hold={() => { holds.current = true; }} /> : null} />}
                   </article>
                 );
               })}
             </main>
             <footer className="felt-flow-foot">
               {f.at > 0 && <button type="button" className="sat-btn felt-flow-back" aria-label={moment > 0 ? 'Back one step' : 'Back one card'} onClick={() => act({ do: 'back' })}><Icon name="back" size={24} /></button>}
-              <button type="button" className="sat-btn sat-btn--primary" aria-disabled={open || undefined} data-why={open ? 'Pick an answer first, or press Skip.' : undefined} onClick={() => !open && main.run()}>{main.label}</button>
+              <button type="button" className="sat-btn sat-btn--primary" aria-disabled={(open && !marked) || undefined} data-why={open && !marked ? 'Pick an answer first, or press Skip.' : undefined} onClick={() => main.run()}>{main.label}</button>
             </footer>
+            <Sheet open={list} onClose={() => setList(false)} title={lesson.title} dismissRef={shut}>
+              <ol className="felt-flow-list">
+                {screens.map((s, i) => {
+                  const answer = s.q === undefined ? '' : f.picks[s.q] !== undefined ? (right(s.q) ? 'Right' : 'Missed') : f.skipped[s.q] ? 'Skipped' : '';
+                  return (
+                    <li key={i}><button type="button" className="felt-row felt-row--slim" aria-current={i === f.at ? 'step' : undefined} onClick={() => { const to = () => act({ do: 'jump', to: i }); if (shut.current) shut.current(to); else { setList(false); to(); } }}>
+                      {/* the questions are one step, so only the first one has its number */}
+                      <span className="felt-learn-mark" aria-hidden="true">{screens[i - 1]?.step === s.step ? '' : s.step + 1}</span>
+                      <span className="felt-row-main felt-row-title">{nameOf(steps[s.step], s.q)}</span>
+                      <span className="sat-small sat-muted">{i === f.at ? 'You are here' : answer}</span>
+                    </button></li>
+                  );
+                })}
+              </ol>
+            </Sheet>
           </Meanings>
         </div>
       </div>
     </Basic.Provider>
   );
+}
+
+/** The name of a card in the list of all cards. */
+function nameOf(step: Step, q?: number): string {
+  switch (step.k) {
+    case 'hook': return 'The idea';
+    case 'part': return step.more.head;
+    case 'points': case 'play': return step.head;
+    case 'figure': return FIGURE_TITLE[step.kind];
+    case 'tour': return 'A hand from start to end';
+    case 'quiz': return `Question ${q! + 1}`;
+    default: return 'Key takeaways';
+  }
 }
 
 /** The part of a touch that a swipe reads. A mouse drag comes in the same form. */
@@ -148,13 +186,14 @@ function useCards(f: Flow, act: (a: Act) => void, can: (by: 1 | -1) => boolean) 
       window.removeEventListener('keydown', key);
     };
   }, []);
-  const round = useRef(f.round);
+  const was = useRef(f.at);
   useLayoutEffect(() => {
     const card = ref.current!.querySelector<HTMLElement>('.felt-flow-card[data-on]');
     if (card) card.scrollTop = 0;
-    // Try again jumps back over several cards: the first question was not there to slide in, so it comes from the left here
-    if (round.current !== f.round && card && !calm()) spring(card, (p) => ({ transform: `translateX(${-100 * (1 - p)}%)` }), SPRING.grow, { fill: 'none' });
-    round.current = f.round;
+    // a jump over several cards (the list, Try again): the card was not there to slide in, so it comes from its side here
+    const by = f.at - was.current;
+    if (Math.abs(by) > 1 && card && !calm()) spring(card, (p) => ({ transform: `translateX(${Math.sign(by) * 100 * (1 - p)}%)` }), SPRING.grow, { fill: 'none' });
+    was.current = f.at;
   }, [f.at, f.round]);
   return ref;
 }
@@ -255,26 +294,13 @@ function Play({ head, frames, at }: { head: string; frames: Frame[]; at: number 
   );
 }
 
-/** One question. The answer shows its grade at once, and the reason moves into view when it is under the edge. */
-function Ask({ lesson, q, was, onAnswer, onSkip }: { lesson: Lesson; q: number; was?: number; onAnswer: (ok: boolean, picked: number) => void; onSkip?: () => void }) {
-  const ref = useRef<HTMLDivElement>(null), first = useRef(true), label = `Question ${q + 1} of ${lesson.spots.length}`;
-  useEffect(() => {
-    if (first.current) { first.current = false; return; }
-    if (was === undefined) return;
-    // after the reason has opened
-    const t = setTimeout(() => {
-      const card = ref.current?.closest('.felt-flow-card'), el = ref.current?.querySelector('.felt-learn-answer[data-picked]');
-      if (!card || !el) return;
-      const c = card.getBoundingClientRect(), r = el.getBoundingClientRect(), under = ref.current!.getBoundingClientRect().bottom - c.bottom + 24;
-      // as far as the picked answer can go without leaving the top
-      if (under > 0) card.scrollBy({ top: Math.min(under, Math.max(0, r.top - c.top - 24)), behavior: calm() || document.documentElement.hasAttribute('data-motion-off') ? 'auto' : 'smooth' });
-    }, calm() ? 0 : 360);
-    return () => clearTimeout(t);
-  }, [was]);
+/** One question. The main button of the lesson checks the answer. */
+function Ask({ lesson, q, was, chosen, onChoose, onSkip }: { lesson: Lesson; q: number; was?: number; chosen?: number; onChoose: (i: number) => void; onSkip?: () => void }) {
+  const label = `Question ${q + 1} of ${lesson.spots.length}`;
   return (
-    <div className="felt-flow-in" ref={ref}>
+    <div className="felt-flow-in">
       <div className="felt-flow-row"><span className="sat-small sat-muted">{label}</span>{onSkip && <button type="button" className="sat-btn sat-btn--ghost" onClick={onSkip}>Skip</button>}</div>
-      <Question flat spot={lesson.spots[q]} label={label} was={was} onAnswer={onAnswer} />
+      <Question flat spot={lesson.spots[q]} label={label} was={was} chosen={chosen} onChoose={onChoose} />
     </div>
   );
 }

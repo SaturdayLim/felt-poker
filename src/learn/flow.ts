@@ -82,7 +82,9 @@ export interface Flow {
   at: number; from: number;
   /** Where each walkthrough stands, by card. */
   frame: Record<number, number>;
-  /** The answer picked for each question. A skipped question has none. */
+  /** The answer marked for each question, before the check. */
+  chosen: Record<number, number>;
+  /** The answer checked for each question. A skipped question has none. */
   picks: Record<number, number>;
   skipped: Record<number, true>;
   /** Goes up with Try again, so the questions start clean. */
@@ -94,10 +96,14 @@ export type Act =
   | { do: 'back' }
   /** A swipe: a card at a time, also in a walkthrough. */
   | { do: 'turn'; by: 1 | -1 }
-  | { do: 'pick'; q: number; i: number }
+  /** A press in the list of cards: any card, also past an open question. */
+  | { do: 'jump'; to: number }
+  /** Marks an answer. It can change until the check. */
+  | { do: 'choose'; q: number; i: number }
+  | { do: 'check' }
   | { do: 'skip' }
   | { do: 'again' };
-export const START: Flow = { at: 0, from: 0, frame: {}, picks: {}, skipped: {}, round: 0 };
+export const START: Flow = { at: 0, from: 0, frame: {}, chosen: {}, picks: {}, skipped: {}, round: 0 };
 
 const settled = (f: Flow, s: Screen) => s.q === undefined || f.picks[s.q] !== undefined || !!f.skipped[s.q];
 /** A question needs an answer or a skip before the next card. */
@@ -112,10 +118,11 @@ export function flow(screens: Screen[]) {
       case 'next': return frame < s.frames - 1 ? { ...f, frame: { ...f.frame, [f.at]: frame + 1 } } : canTurn(f, screens, 1) ? move(f, f.at + 1) : f;
       case 'back': return frame > 0 ? { ...f, frame: { ...f.frame, [f.at]: frame - 1 } } : canTurn(f, screens, -1) ? move(f, f.at - 1) : f;
       case 'turn': return canTurn(f, screens, a.by) ? move(f, f.at + a.by) : f;
-      // the first press is the answer
-      case 'pick': return f.picks[a.q] === undefined ? { ...f, picks: { ...f.picks, [a.q]: a.i } } : f;
+      case 'jump': return a.to === f.at || !screens[a.to] ? f : move(f, a.to);
+      case 'choose': return f.picks[a.q] === undefined ? { ...f, chosen: { ...f.chosen, [a.q]: a.i } } : f;
+      case 'check': return s.q === undefined || f.picks[s.q] !== undefined || f.chosen[s.q] === undefined ? f : { ...f, picks: { ...f.picks, [s.q]: f.chosen[s.q] } };
       case 'skip': return s.q === undefined || settled(f, s) ? f : move({ ...f, skipped: { ...f.skipped, [s.q]: true } }, f.at + 1);
-      case 'again': return { ...move(f, screens.findIndex((x) => x.q === 0)), picks: {}, skipped: {}, round: f.round + 1 };
+      case 'again': return { ...move(f, screens.findIndex((x) => x.q === 0)), chosen: {}, picks: {}, skipped: {}, round: f.round + 1 };
     }
   };
 }

@@ -8,6 +8,7 @@ Branch `claude/project-thread-xd47dv`, not on main yet. 1.28.0 is on main (pull 
 - Owner (30 Dec 2026): the cards were too flat, with dead space at the top. Now: felt stage, two-tab table (`TWO_WAYS`, `src/learn/stage.ts`), tag, card edge, button glow. Text starts at the top of every card.
 - Owner (30 Dec 2026): every board splits into flop, turn and river, in the whole app (`.felt-board`, `boardLine`).
 - Owner (30 Dec 2026): dotted poker words with an example on the cloth, Complete Lesson on the last card, cards also turn with a mouse drag.
+- Owner (30 Dec 2026): lessons keep the tab bar and their place, `< School` and a list of all cards, Check Answer with a verdict, For you as its own card, progress bars per topic, Go to School opens Host on the School tab.
 - The 56 lessons without a longer explanation make their two middle cards from the points, so they repeat in the takeaways. In full for Math, Advanced strategy, People and Exercises fixes that.
 - The lesson `often` was unreachable, because the Look up page had the same address. That page is `learn/chances` now, and a test holds the two apart.
 - A word question can carry a played hand (`hand` in `ChoiceSpot`): the page then draws the table and one line per action. 38 of the 62 new questions have it.

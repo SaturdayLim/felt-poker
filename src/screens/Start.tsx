@@ -1,9 +1,8 @@
 import { FeltMark, Icon } from '../components/ui';
-import { openLearn } from '../router';
 
 /** The first view when Nightcap opens: host a game on this phone, or join one as a player (the camera scanner).
     The two choices skip the app press handler (data-press="none"): they only dim on press, so they do not move. */
-export default function Start({ onHost, onPlayer }: { onHost: () => void; onPlayer: () => void }) {
+export default function Start({ onHost, onPlayer, onSchool }: { onHost: () => void; onPlayer: () => void; onSchool: () => void }) {
   return (
     <div className="felt-page felt-start-view">
       <div className="felt-start-mark"><FeltMark height={64} full /><span className="sat-wordmark">Nightcap</span></div>
@@ -20,7 +19,7 @@ export default function Start({ onHost, onPlayer }: { onHost: () => void; onPlay
         </button>
       </div>
       {/* the static copy in app/index.html has the same line, so the mark does not jump at the hand-over */}
-      <button type="button" className="felt-start-learn" data-press="none" onClick={openLearn}>New to poker? Go to School</button>
+      <button type="button" className="felt-start-learn" data-press="none" onClick={onSchool}>New to poker? Go to School</button>
     </div>
   );
 }

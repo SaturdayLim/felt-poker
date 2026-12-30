@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
-import { back, backTo, go, goTop, learnFrom } from '../router';
+import { back, backInSchool, backTo, go, goTop, learnFrom, leftSchool } from '../router';
 import { Disclose, Empty, Header, Icon } from '../components/ui';
 import { calm } from '../lib/motion';
 import { LESSONS, TOPICS, type Lesson, type Topic } from '../learn/lessons';
@@ -38,7 +38,7 @@ function Page({ id, sub, tab = false }: { id?: string; sub?: string; tab?: boole
 /* ------------------------------- the list ------------------------------- */
 
 /** A row that opens and closes the part under it. A part that opens moves its row into view when it is out of it. */
-function Fold({ icon, title, sub, open, step, toggle, children }: { icon?: string; title: string; sub?: string; open: boolean; /** Changes when the part shows something new: its row then comes back into view. */ step?: number; toggle: () => void; children: ReactNode }) {
+function Fold({ icon, title, sub, done, open, step, toggle, children }: { icon?: string; title: string; sub?: string; /** The share of the lessons done, from 0 to 1, as a bar under the title. */ done?: number; open: boolean; /** Changes when the part shows something new: its row then comes back into view. */ step?: number; toggle: () => void; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   const first = useRef(true);
   useEffect(() => {
@@ -59,13 +59,20 @@ function Fold({ icon, title, sub, open, step, toggle, children }: { icon?: strin
     <div ref={ref} className="felt-learn-fold felt-fold">
       <button type="button" className="felt-row felt-row--slim felt-fold-head" aria-expanded={open} onClick={toggle}>
         {icon && <span className="felt-learn-ic" aria-hidden="true"><Icon name={icon} size={20} /></span>}
-        <span className="felt-row-main felt-row-title">{title}</span>
+        <span className="felt-row-main felt-row-title">{title}{done !== undefined && <span className="felt-learn-bar" aria-hidden="true"><i style={{ width: `${done * 100}%` }} /></span>}</span>
         {sub && <span className="sat-small sat-muted sat-num">{sub}</span>}
         <span className="felt-fold-chev" aria-hidden="true"><Icon name="chevron" size={18} /></span>
       </button>
       <Disclose open={open}>{children}</Disclose>
     </div>
   );
+}
+
+/** Opens out after it is on the page, so what comes late never jumps in. */
+function Opening({ children }: { children: ReactNode }) {
+  const [on, setOn] = useState(false);
+  useEffect(() => setOn(true), []);
+  return <Disclose open={on}>{children}</Disclose>;
 }
 
 /** The topic left open, so Back from a lesson returns to the same list. Every topic is closed when Felt starts. */
@@ -146,23 +153,25 @@ function LearnList({ tab }: { tab: boolean }) {
           <span className="sat-small sat-muted">{step ? `${step.topic.title}: ` : ''}{got} of {of.length} lessons done</span>
         </section>
 
+        {/* the phone owner's own hands pick this lesson. The card opens out once the hands are read */}
+        {focus && forYou && (
+          <Opening>
+            <button type="button" className="felt-learn-you" onClick={() => go(`learn/${forYou.id}`)}>
+              <span className="felt-learn-ic" aria-hidden="true"><Icon name="chart" size={24} /></span>
+              <span><span className="felt-learn-foryou">For you</span><b>{forYou.title}</b><span className="sat-small">Your hands: {focus.title.charAt(0).toLowerCase() + focus.title.slice(1)}</span></span>
+              <span className="felt-learn-go" aria-hidden="true"><Icon name="chevron" size={20} /></span>
+            </button>
+          </Opening>
+        )}
+
         {/* the vertical version of the view tabs on the other pages: one icon for each part, and the open one opens out */}
         <nav className="sat-glass-2 felt-learn-folds" aria-label="Topics">
-          {/* the phone owner's own hands pick this lesson. It opens out once the hands are read */}
-          <Disclose open={!!forYou}>
-            {focus && forYou && (
-              <button type="button" className="felt-row felt-row--slim felt-learn-link felt-learn-you" onClick={() => go(`learn/${forYou.id}`)}>
-                <span className="felt-learn-ic" aria-hidden="true"><Icon name="chart" size={20} /></span>
-                <span className="felt-row-main"><span className="felt-row-title">For you: {forYou.title}</span><span className="felt-row-sub">Your hands: {focus.title.charAt(0).toLowerCase() + focus.title.slice(1)}</span></span>
-              </button>
-            )}
-          </Disclose>
           {TOPICS.map((t) => {
             const parts = [...new Set(t.lessons.map((l) => l.part))];
             return (
               <Fragment key={t.id}>
                 {t.id === 'exercises' && practice}
-                <Fold icon={t.icon} title={t.title} sub={doneText(t.lessons)} open={open === t.id} toggle={() => toggle(t.id)}>
+                <Fold icon={t.icon} title={t.title} sub={doneText(t.lessons)} done={t.lessons.filter((l) => done[l.id] !== undefined).length / t.lessons.length} open={open === t.id} toggle={() => toggle(t.id)}>
                   {/* a topic with many lessons opens into its parts */}
                   {parts.length > 1 ? (
                     <div className="felt-learn-in felt-learn-parts">
@@ -198,7 +207,10 @@ const LOOK_UP = [['ranks', FIGURE_TITLE.ranks], ['chart', FIGURE_TITLE.opens], [
 const held = new Map<string, unknown>();
 function useHeld<T>(k: string, make: () => T): [T, (q: T) => void, (lesson: string) => void] {
   const [q, setQ] = useState<T>(() => (held.has(k) ? held.get(k) as T : make()));
-  useEffect(() => { held.delete(k); }, [k]);
+  const live = useRef(q);
+  live.current = q;
+  // another tab keeps the round: the School tab opens it again at the same question
+  useEffect(() => { held.delete(k); return () => { if (leftSchool()) held.set(k, live.current); }; }, [k]);
   return [q, setQ, (lesson) => { held.set(k, q); goTop(`learn/${lesson}`); }];
 }
 
@@ -207,7 +219,7 @@ function Practice({ id, title }: { id: DrillId; title: string }) {
   const [q, setQ, read] = useHeld(id, () => ({ n: 0, ask: deal() as Asked, was: undefined as number | undefined, right: 0, of: 0, row: 0 }));
   return (
     <div className="felt-page">
-      <Header back={() => back('learn')} title={title} sub={q.of === 0 ? 'New questions, no end' : `${q.right} of ${q.of} right, ${q.row} in a row`} />
+      <Header back={backInSchool} title={title} sub={q.of === 0 ? 'New questions, no end' : `${q.right} of ${q.of} right, ${q.row} in a row`} />
       <div className="sat-stack">
         <Swap key={q.n} first={q.n === 0 || q.was !== undefined}>
           <Question spot={q.ask.spot} lesson={q.ask.lesson} was={q.was} onLesson={() => read(q.ask.lesson.id)}
@@ -236,7 +248,7 @@ function Round({ k, topic }: { k: string; topic?: Topic }) {
   return (
     <Basic.Provider value={k === 'rules'}>
     <div className="felt-page">
-      <Header back={() => back('learn')} title={topic ? `${topic.title} quiz` : review ? 'Review' : 'Mixed questions'} sub={m ? `Question ${q.at + 1} of ${of}` : undefined} />
+      <Header back={backInSchool} title={topic ? `${topic.title} quiz` : review ? 'Review' : 'Mixed questions'} sub={m ? `Question ${q.at + 1} of ${of}` : undefined} />
       <div className="sat-stack">
         <Swap key={q.n} first={q.n === 0 || q.was !== undefined}>
           {m ? (

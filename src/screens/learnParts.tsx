@@ -6,6 +6,7 @@ import { RANKS, bestHand } from '../lib/cards';
 import type { Card } from '../types';
 import type { Figure, Lesson } from '../learn/lessons';
 import { STREETS, openFrom, optionLabel, streetLines, plainSpot, type Grade, type HandSpot, type Spot } from '../learn/spots';
+import { schoolIsTab } from '../router';
 import type { Word } from '../learn/words';
 import { TERMS, pieces } from '../learn/terms';
 import { Often, Piles, Sizes, TablePic, WhyPic, WordPic } from './learnPics';
@@ -66,30 +67,36 @@ export function answersOf(s: Spot): Answer[] {
   return ['Hand 1', 'Hand 2', 'Split the pot'].map((label, i) => ({ label, g: i === win ? 'green' : 'red', tag: i === win ? 'Right' : 'No', why: s.why }));
 }
 
-/** One question. The first press is the answer: each choice then shows its grade, and the picked and the good ones open
-    their reason. After that, a press on a choice opens or closes its reason. */
-export function Question({ spot, label, lesson, was, onLesson, onAnswer, next, flat }: {
+/** One question. A press marks an answer, and it can change until Check Answer. The check gives each choice its grade and opens the
+    verdict under them: green or red (blue for a play that needs more thought), with the reason and the cards that decide it.
+    After that, a press on another choice shows its reason in the same place. */
+export function Question({ spot, label, lesson, was, chosen, onChoose, onLesson, onAnswer, next, flat }: {
   spot: Spot; label?: string;
   /** The lesson that explains it. It shows after the answer, because a title can give the answer away. A wrong answer offers it. */
   lesson?: Lesson; onLesson?: () => void;
-  /** The answer picked before the player left to read the lesson. */
+  /** The answer that was checked. */
   was?: number;
-  onAnswer: (right: boolean, picked: number) => void; next?: { label: string; run: () => void };
-  /** On a card of a lesson: no panel of its own, and the card holds the button. */
+  /** The answer marked on a card of a lesson, where the card holds the button and the state. */
+  chosen?: number; onChoose?: (i: number) => void;
+  onAnswer?: (right: boolean, picked: number) => void; next?: { label: string; run: () => void };
+  /** On a card of a lesson: no panel and no button of its own. */
   flat?: boolean;
 }) {
   const answers = useMemo(() => answersOf(spot), [spot]);
-  const [picked, setPicked] = useState<number | null>(was ?? null);
+  const [own, setOwn] = useState(was), mark = flat ? chosen : own;
+  const [seen, setSeen] = useState<number>();
+  const done = was !== undefined, look = seen ?? was;
   const shared = new Set(answers.map((a) => a.why)).size === 1;
-  const reasons = (i: number) => answers.map((a, k) => !shared && (k === i || a.g === 'green'));
-  const [open, setOpen] = useState<boolean[]>(() => (was === undefined ? [] : reasons(was)));
-  const press = (i: number) => {
-    if (picked === null) {
-      setPicked(i);
-      setOpen(reasons(i));
-      onAnswer(answers[i].g === 'green', i);
-    } else if (!shared) setOpen((o) => o.map((v, k) => (k === i ? !v : v)));
-  };
+  const press = (i: number) => { if (done) { if (!shared) setSeen(i); } else { setOwn(i); onChoose?.(i); } };
+  // the verdict comes into view when it opens under the edge
+  const verdict = useRef<HTMLDivElement>(null), before = useRef(done);
+  useEffect(() => {
+    if (before.current === done) return;
+    before.current = done;
+    if (!done) return;
+    const t = setTimeout(() => verdict.current?.scrollIntoView({ block: 'nearest', behavior: calm() || document.documentElement.hasAttribute('data-motion-off') ? 'auto' : 'smooth' }), calm() ? 0 : 360);
+    return () => clearTimeout(t);
+  }, [done]);
   return (
     <section className={flat ? 'felt-learn-q' : 'sat-glass sat-card felt-learn-q'} aria-label={label}>
       {label && !flat && <span className="sat-small sat-muted">{label}</span>}
@@ -105,26 +112,43 @@ export function Question({ spot, label, lesson, was, onLesson, onAnswer, next, f
       )}
       {spot.kind === 'choice' && spot.steps && <Lines of={spot.steps} />}
       <T as="h2" className="sat-h3">{spot.ask}</T>
-      <div className="felt-learn-answers">
+      <div className="felt-learn-answers" role="group" aria-label="Answers">
         {answers.map((a, i) => (
-          <div key={a.label} className="felt-learn-answer" data-g={picked === null ? undefined : a.g} data-picked={picked === i || undefined}>
-            <button type="button" className="felt-learn-pick" onClick={() => press(i)} aria-expanded={picked !== null && !shared ? !!open[i] : undefined}>
+          <div key={a.label} className="felt-learn-answer" data-g={done ? a.g : undefined} data-picked={(done && was === i) || undefined} data-mark={(!done && mark === i) || undefined}>
+            <button type="button" className="felt-learn-pick" onClick={() => press(i)} aria-pressed={(done ? look : mark) === i}>
               <span>{a.label}</span>
-              {picked !== null && <b className="felt-learn-tag">{picked === i && <Icon name={a.g === 'green' ? 'check' : 'close'} size={16} stroke={2.6} />}{a.tag}</b>}
+              {done && <b className="felt-learn-tag">{was === i && <Icon name={a.g === 'green' ? 'check' : 'close'} size={16} stroke={2.6} />}{a.tag}</b>}
             </button>
-            {!shared && <Disclose open={picked !== null && !!open[i]}><div className="felt-learn-why"><T>{a.why}</T></div></Disclose>}
           </div>
         ))}
       </div>
-      <div role="status">
-        {shared && <Disclose open={picked !== null}><T>{answers[0].why}</T></Disclose>}
-        <Disclose open={picked !== null}>{picked !== null && <WhyPic s={spot} />}</Disclose>
+      <div role="status" ref={verdict} className="felt-learn-room" data-tabs={schoolIsTab() || undefined}>
+        <Disclose open={done}>{look !== undefined && <Verdict key={look} spot={spot} answers={answers} at={look} own={look === was} shared={shared} />}</Disclose>
       </div>
-      {lesson && <Disclose open={picked !== null}>{picked !== null && (answers[picked].g === 'green'
+      {lesson && <Disclose open={done}>{done && (answers[was].g === 'green'
         ? <p className="sat-small sat-muted">From the lesson: {lesson.title}</p>
         : <button type="button" className="sat-btn sat-btn--block" onClick={onLesson}>Read: {lesson.title}</button>)}</Disclose>}
-      {next && <Disclose open={picked !== null}><button type="button" className="sat-btn sat-btn--primary sat-btn--lg sat-btn--block" onClick={next.run}>{next.label}</button></Disclose>}
+      {next && (
+        <div className="felt-learn-check" data-tabs={schoolIsTab() || undefined}>
+          <button type="button" className="sat-btn sat-btn--primary sat-btn--lg sat-btn--block" aria-disabled={(!done && mark === undefined) || undefined} data-why={!done && mark === undefined ? 'Pick an answer first.' : undefined}
+            onClick={() => { if (done) next.run(); else if (mark !== undefined) onAnswer?.(answers[mark].g === 'green', mark); }}>{done ? next.label : 'Check Answer'}</button>
+        </div>
+      )}
     </section>
+  );
+}
+
+/** What the check says: the grade in words, the reason, the better answer when there is one, and the picture that shows why. */
+function Verdict({ spot, answers, at, own, shared }: { spot: Spot; answers: Answer[]; at: number; own: boolean; shared: boolean }) {
+  const a = answers[at], good = a.g === 'green', better = own && !good ? answers.filter((x) => x.g === 'green') : [];
+  return (
+    <div className="felt-learn-verdict" data-g={a.g}>
+      <h3><span aria-hidden="true"><Icon name={good ? 'check' : 'close'} size={16} stroke={2.8} /></span>{own ? a.tag : `${a.label}: ${a.tag}`}</h3>
+      {shared && better.length > 0 && <p>The answer: <b>{better[0].label}</b></p>}
+      <T>{a.why}</T>
+      {!shared && better.map((x) => <div key={x.label}><b>{x.label}</b><T>{x.why}</T></div>)}
+      <WhyPic s={spot} />
+    </div>
   );
 }
 

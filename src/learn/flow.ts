@@ -23,7 +23,8 @@ export type Step =
   | { k: 'figure'; kind: Figure }
   /** The first hand of the course, told in its own words (the walk figure). */
   | { k: 'tour'; frames: number }
-  | { k: 'play'; head: string; frames: Frame[] }
+  /** `end` is the card of the explanation that the hand belongs to: its points and rule show on the last moment. */
+  | { k: 'play'; head: string; frames: Frame[]; end?: More }
   | { k: 'quiz'; of: number }
   | { k: 'recap' };
 
@@ -59,7 +60,7 @@ export function stepsOf(lesson: Lesson, more: More[] | undefined, tour: number):
   const ex = lesson.example, half = Math.ceil(lesson.points.length / 2);
   const played = ex || lesson.figure === 'walk' ? undefined : more?.find((m) => m.hand);
   const parts: Step[] = more
-    ? more.map((m) => (m === played ? { k: 'play', head: m.head, frames: framesOf(m) } : { k: 'part', more: m }))
+    ? more.map((m) => (m === played ? { k: 'play', head: m.head, frames: framesOf(m), end: m } : { k: 'part', more: m }))
     : [{ k: 'points', head: 'What to know', points: lesson.points.slice(0, half) }, { k: 'points', head: 'What else counts', points: lesson.points.slice(half) }];
   return [
     { k: 'hook' },

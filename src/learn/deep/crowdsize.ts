@@ -39,9 +39,15 @@ export const LESSON: Lesson = {
 
 export const MORE: More[] = [
   { head: 'The price gets better', sum: [['The pot', 24], ['Your bet', 12], ['First call', 12], ['Second call', 12], ['Third call', 12]],
-    text: 'The third caller pays 12 to win a pot that ends up at 72, which is 1 time in 6. The first caller paid the same 12 when the pot would only reach 48, so they needed 1 time in 4. This is why a bet that is fair against one player can be cheap for the player at the end of the line.' },
+    text: 'You bet 12 into 24, and three players call one after the other.',
+    points: ['The first caller pays 12 when the pot becomes 48, so they need to win 1 time in 4.', 'The third caller pays the same 12 for a pot of 72, which is only 1 time in 6.'],
+    key: 'Each caller makes the next call cheaper.' },
   { head: 'Size for the last one', bars: [{ label: 'Third caller, bet of 12', v: 1 / 6 }, { label: 'Third caller, bet of 18', v: 18 / 96 }, { label: 'Third caller, bet of 24', v: 0.2 }],
-    text: 'A flush draw hits the next card about 19% of the time. A bet of 12 into 24 lets the third caller in with a small profit, a bet of 18 brings them to about even, and a bet of 24 makes them pay a little too much. Go to the larger sizes when your hand is very strong, because weaker hands can then pay you and you are not afraid of the callers.' },
+    text: 'A flush draw hits the next card about 19% of the time, and the pot is 24.',
+    points: ['A bet of 12 lets the third caller in with a small profit, and 18 brings them to about even.', 'A bet of 24 makes them pay a little too much.'],
+    key: 'The stronger your hand and the wetter the board, the bigger the bet.' },
   { head: 'Why the bluff stops working', bars: [{ label: 'One player folds', v: 0.5 }, { label: 'Two players both fold', v: 0.25 }, { label: 'All three fold', v: 0.125 }],
-    text: 'Say that each player folds half of the time and decides on their own. A bet of half the pot has to work 1 time in 3, which is fine against one player but not against two, where it works only 1 time in 4. You can still bet a big draw sometimes, since it can win the pot later even when somebody calls.' },
+    text: 'Say that each player folds half of the time and decides on their own.',
+    points: ['A bet of half the pot has to work 1 time in 3, which is fine against one player.', 'Against two players it works only 1 time in 4, so you lose chips with it.'],
+    key: 'In a crowd, bluff only with a big draw that can still win.' },
 ];

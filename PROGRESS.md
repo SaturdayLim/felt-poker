@@ -6,11 +6,20 @@
 - Roadmap approved by the owner on 30 Dec: one agent for each lesson.
 - Plan and order: `src/learn/deep/plan.ts`. Rules for a lesson: `docs/SCHOOL-WRITING.md`. Checker: `src/learn/deep/check.ts`.
 - Done: Your table (8 lessons), in School through `src/learn/deep/index.ts`.
-- Next, after the usage limit resets: Your hand and the board, Each kind of pot, Turn and river (19). Then Stack sizes, Balance, Know your players (18).
+- Next, one heading at a time with a usage check between them (stop near 65%, the design thread shares the window): Your hand and the board (8), Each kind of pot (6), Turn and river (5), Stack sizes (7), Balance (6), Know your players (5).
+- This branch contains `claude/project-thread-ntkw0u` (merged 31 Dec) for the School card format, so its pull request comes after that one.
 - Then: headings for the ten older People lessons, sources in `docs/SCHOOL-SOURCES.md`, version 1.30.0 with a changelog, a look at each lesson at phone size, a pull request.
 - One test fails until all 45 are in: the word list names lessons that do not exist yet (4-bet and nine others).
 
-## Latest (30 Dec 2026): 1.29.0, 20 lessons from the pros
+## In progress (31 Dec 2026): mobile refactor, seven areas (owner brief)
+
+Branch `claude/project-thread-ntkw0u`, on top of `claude/project-thread-xd47dv` (pull request 14). Paused at 79% of the 5-hour usage.
+- Built: font roles, no load screen in a live game, tab bar on main tabs only, live player cards with a sheet, recorder preview and fixed keypad, Settle Up copy and backup, School cards in four blocks.
+- School cards: `More` in `src/learn/more.ts` holds `head`, `text`, one picture, `points` (two) and `key`. `lessons.test.ts` holds the lengths. All 249 cards are rewritten; 41 have no picture, because nothing true can be drawn.
+- Next: check School cards in a browser at 375x667 (light, dark, last moment of a played hand, `sets`, `seats`, cards that scroll), check the recorder and Settle Up bar again, WebKit, full tests, `npm run build` and the opening screen against Start.
+- Then: version and changelog, CLAUDE.md and the felt-ui skill (rules that the brief replaces), draft pull request.
+
+## Earlier (30 Dec 2026): 1.29.0, 20 lessons from the pros
 
 Branch `claude/project-thread-xd47dv`, not on main yet. 1.28.0 is on main (pull request 13 merged).
 - Owner: 20 new lessons from what pros teach (people, math, ranges, sizing, blockers), one agent per lesson. School has 83 lessons: 3 new in Basic strategy, 4 in Math, 9 in Advanced strategy, 4 in People.

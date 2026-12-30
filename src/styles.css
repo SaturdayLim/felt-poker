@@ -148,7 +148,7 @@ button, a, [role="button"] { -webkit-tap-highlight-color: transparent; }
 .sat-switch::after { box-shadow: var(--felt-elev-1); }
 dialog.sat-sheet, .sat-tip-body, .felt-toast { box-shadow: var(--felt-elev-3); }
 .felt-fab.felt-fab { --felt-fab-bg: var(--felt-coral); color: var(--felt-on-coral); }
-.felt-keypad .felt-keypad-ok.is-ready:not([aria-disabled="true"]), .felt-keypad .felt-keypad-err-acts .is-primary, .felt-rec-dock .sat-btn--primary { background: var(--felt-coral); color: var(--felt-on-coral); border-color: transparent; }
+.felt-keypad .felt-keypad-ok.is-ready:not([aria-disabled="true"]), .felt-keypad .felt-keypad-err .is-primary, .felt-rec-dock .sat-btn--primary { background: var(--felt-coral); color: var(--felt-on-coral); border-color: transparent; }
 .felt-acts .felt-box.is-next { border-color: var(--felt-coral); }
 
 @supports (corner-shape: squircle) {
@@ -450,19 +450,15 @@ html[data-calm] .felt-skel { animation: none; }
 
 /* Press and hold chips: no iOS callout or text selection while holding */
 
-/* Traffic light, top right of a player card: one lamp (green playing, faded orange away, red out)
-   and a small red cross to clock out. Each control has a 40px hit area around a small mark. */
-.felt-light { display: inline-flex; align-items: center; gap: 2px; flex: none; margin: -8px -6px -8px 0; }
-.felt-lamp, .felt-lamp-out { position: relative; width: 36px; height: 40px; display: grid; place-items: center; border-radius: 50%; }
-.felt-lamp::before { content: ''; width: 14px; height: 14px; border-radius: 50%; background: currentColor; transition: all var(--sat-dur-fast) var(--sat-ease); }
+/* Traffic light at the right of a player card: one lamp (green playing, faded orange away, red out) in a 48px hit area. */
+.felt-lamp { position: relative; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; }
+.felt-lamp::before { content: ''; width: 16px; height: 16px; border-radius: 50%; background: currentColor; transition: all var(--sat-dur-fast) var(--sat-ease); }
 .felt-lamp--playing { color: var(--sat-pos); }
 .felt-lamp--playing::before { box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 24%, transparent), 0 0 10px color-mix(in srgb, currentColor 55%, transparent); }
 .felt-lamp--away { color: var(--sat-warn); }
-.felt-lamp--away::before { opacity: 0.45; box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 18%, transparent); }
+.felt-lamp--away::before { opacity: 0.85; box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 18%, transparent); }
 .felt-lamp--out { color: var(--sat-neg); }
-.felt-lamp-out { color: var(--sat-neg); width: 32px; }
-.felt-lamp-out svg { width: 18px; height: 18px; padding: 3px; border-radius: 50%; border: 1.5px solid color-mix(in srgb, currentColor 55%, transparent); }
-.felt-lamp:focus-visible, .felt-lamp-out:focus-visible { outline: 2px solid var(--sat-focus); outline-offset: -2px; }
+.felt-lamp:focus-visible { outline: 2px solid var(--sat-focus); outline-offset: -2px; }
 
 /* Info tips: one line per field or option */
 .felt-tip-line { display: block; }
@@ -500,32 +496,44 @@ html[data-calm] .felt-dot--pulse { animation: none; }
 .felt-summary > span { display: flex; flex-direction: column; justify-content: space-between; gap: 2px; min-width: 0; }
 .felt-summary b { font-size: 1.0625rem; white-space: nowrap; }
 
-/* Player card: grip (seat) | name and light, then buy-ins, stack, time */
+/* Player card: seat | name, stack, buy-ins and time | + and the light. The button under it opens the sheet of the player. */
 .felt-seatlist { display: flex; flex-direction: column; gap: var(--sat-space-2); }
-.felt-pcard { display: flex; align-items: stretch; gap: var(--sat-space-1); padding: var(--sat-space-2) var(--sat-space-3) var(--sat-space-2) 0; border-radius: var(--sat-radius-md);
+.felt-pcard { position: relative; display: flex; align-items: center; gap: var(--sat-space-1); min-height: 72px; padding: var(--sat-space-2) var(--sat-space-2) var(--sat-space-2) 0; border-radius: var(--sat-radius-md);
   transition: opacity var(--sat-dur-fast) var(--sat-ease); }
-.felt-pcard.is-away { opacity: 0.78; }
-.felt-pcard.is-out { opacity: 0.6; }
+.felt-pcard.is-away .felt-pcard-main { opacity: 0.78; }
+.felt-pcard.is-out .felt-pcard-main { opacity: 0.6; }
 .felt-pcard.is-dragging { box-shadow: var(--felt-elev-2); outline: 2px solid var(--sat-accent); position: relative; z-index: 2; }
-.felt-grip { width: 44px; flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--sat-muted);
+.felt-pcard-open { position: absolute; inset: 0; border-radius: inherit; background: none; border: 0; }
+.felt-pcard-open:focus-visible { outline: 2px solid var(--sat-focus); outline-offset: -2px; }
+/* what stands on that button lets a press through, except the controls */
+.felt-pcard-main, .felt-grip.is-static { position: relative; pointer-events: none; }
+.felt-pcard-main .sat-tip { pointer-events: auto; margin-left: 8px; vertical-align: middle; }
+.felt-grip { width: 44px; min-height: 48px; flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--sat-muted);
   touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-.felt-grip span { font-size: var(--sat-fs-caption); font-weight: 600; }
+.felt-grip span { font-size: var(--sat-fs-small); font-weight: 600; }
 .felt-grip.is-static { cursor: default; }
+.felt-pcard.is-seating { cursor: grab; border-style: dashed; border-color: var(--sat-line-strong); }
 .felt-pcard.is-dragging .felt-grip { cursor: grabbing; color: var(--sat-accent-text); }
-.felt-pcard-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.felt-pcard-top { display: flex; align-items: center; gap: var(--sat-space-2); min-height: 40px; }
-.felt-pcard-name { flex: 1; min-width: 0; text-align: left; font: 400 1.3125rem/1.2 var(--sat-font-display); font-synthesis: none; min-height: 40px; color: inherit; }
-.felt-pcard-input { flex: 1; min-width: 0; min-height: 40px; padding: 4px 10px; font: 400 1.1875rem/1.2 var(--sat-font-display); }
-.felt-pcard-stats { display: flex; flex-wrap: wrap; align-items: center; gap: 4px var(--sat-space-3); row-gap: 8px; font-size: var(--sat-fs-small); color: var(--sat-muted); }
+.felt-pcard-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.felt-pcard-top { display: flex; align-items: center; gap: var(--sat-space-2); }
+.felt-pcard-name { min-width: 0; font: 600 1.25rem/1.2 var(--sat-font-ui); color: inherit; }
+.felt-pcard-stats { display: flex; flex-wrap: wrap; align-items: center; gap: 4px var(--sat-space-3); font-size: var(--sat-fs-small); line-height: 1.4; color: var(--sat-muted); }
 .felt-pcard-stats b { color: var(--sat-text); font-weight: 600; }
 .felt-stat { white-space: nowrap; }
-.felt-buyins { display: inline-flex; align-items: center; border-radius: var(--sat-radius-pill); background: var(--sat-well); }
-.felt-buyins > button { min-height: 32px; padding: 0 10px; color: inherit; border-radius: var(--sat-radius-pill); }
-.felt-buyins > .felt-buyins-plus { width: 32px; padding: 0; display: grid; place-items: center; color: var(--sat-accent-text); border-left: 1px solid var(--sat-line); border-radius: 0 var(--sat-radius-pill) var(--sat-radius-pill) 0; }
-@media (pointer: coarse) { .felt-buyins > button { min-height: 36px; } .felt-buyins > .felt-buyins-plus { width: 40px; } }
-/* the count and + are one segmented control. The stack count keeps 8 px from it, on the same line or the next */
-.felt-buyins + .felt-stat { margin-left: 2px; }
-.felt-pcard-stats .felt-stat-btn { margin-block: 0; }
+.felt-stat.is-ask, .felt-stat.is-ask b { color: var(--sat-warn); font-weight: 600; }
+/* the two controls of a card: 48 px each, 8 px apart */
+.felt-pcard-acts { position: relative; flex: none; display: flex; align-items: center; gap: 8px; }
+.felt-pcard-plus { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; background: var(--sat-well); color: var(--sat-accent-text); }
+/* the sheet of a player: one row for each thing */
+.felt-pact { display: grid; }
+.felt-pact > .felt-row { min-height: 56px; padding: 8px 0; }
+.felt-pact > .felt-row > svg { flex: none; color: var(--sat-muted); }
+.felt-pact > .felt-row[data-tone="ask"] > svg, .felt-pact > .felt-row[data-tone="ask"] .felt-row-sub { color: var(--sat-warn); }
+.felt-pact > .felt-row[data-tone="out"], .felt-pact > .felt-row[data-tone="out"] > svg { color: var(--sat-neg); }
+.felt-pact > .felt-row > .felt-codectl { flex: 1; }
+.felt-pact-go { display: inline-flex; color: var(--sat-muted); transform: rotate(-90deg); }
+.felt-pact-step { display: flex; gap: 8px; }
+.felt-pact-step > .sat-btn { width: 48px; min-height: 48px; font-size: 1.25rem; }
 .felt-out-cap { margin-top: var(--sat-space-3); }
 .felt-addbar { display: flex; align-items: center; justify-content: center; gap: var(--sat-space-2); width: 100%; min-height: 52px; border-radius: var(--sat-radius-md);
   border: 1.5px dashed var(--sat-line-strong); color: var(--sat-accent-text); font-weight: 600; background: transparent; }
@@ -637,11 +645,7 @@ fieldset.felt-setup:disabled { opacity: 0.5; }
 .felt-keypad-amount.is-off .felt-keypad-field { opacity: 0.5; }
 .felt-keypad .felt-keypad-dark[aria-pressed="true"] { color: var(--sat-accent-text); border-color: var(--sat-accent); background: var(--sat-accent-soft); }
 .felt-keypad-min { font-size: var(--sat-fs-small); font-weight: 500; color: var(--sat-muted); }
-.felt-keypad-err { display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; border-radius: var(--sat-radius-sm);
-  border: 1.5px solid var(--sat-neg); background: color-mix(in srgb, var(--sat-neg) 10%, transparent); font-size: var(--sat-fs-small); font-weight: 600; }
-.felt-keypad-err-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-.felt-keypad-err-acts button { background: var(--sat-glass); border: 1px solid var(--sat-line-strong); font-size: var(--sat-fs-small); }
-.felt-keypad-err-acts .is-primary { background: var(--sat-accent-fill); color: var(--sat-on-accent); border-color: transparent; }
+.felt-keypad-err { font-size: var(--sat-fs-small); font-weight: 600; }
 .felt-keypad-amount { display: grid; grid-template-columns: minmax(0, 1fr) auto 84px; align-items: center; gap: 8px; }
 .felt-keypad-ghost { color: var(--sat-muted); opacity: .6; }
 .felt-fab { --felt-fab-bg: var(--sat-accent-fill); position: absolute; right: var(--sat-space-4); bottom: calc(100% + 12px); flex: none !important; width: 60px; height: 60px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: var(--felt-fab-bg); color: var(--sat-on-accent); box-shadow: var(--felt-elev-2); cursor: pointer; transition: transform var(--sat-dur-fast) var(--sat-ease); }
@@ -687,8 +691,6 @@ html[data-motion-off] .felt-toasts { transition: none; }
 /* keypad open: everything but the keypad and the action boxes is greyed out; a tap there closes the keypad */
 .felt-recorder.has-keypad .felt-rec-status, .felt-recorder.has-keypad .felt-fab, .felt-recorder.has-keypad .felt-rec-bar, .felt-recorder.has-keypad .felt-dock-actions, .felt-recorder.has-keypad .sat-header-bar > :not(.felt-ntab-right:has(.felt-schoolbtn)),
 .felt-recorder.has-keypad .felt-acts-titles, .felt-recorder.has-keypad .felt-acts-name, .felt-recorder.has-keypad .felt-acts-head { opacity: 0.45; transition: opacity var(--sat-dur-fast) var(--sat-ease); }
-.felt-stat-btn { border: 0; background: none; font: inherit; color: inherit; min-height: 36px; padding: 0 6px; margin: -8px -6px; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
-@media (pointer: coarse) { .felt-stat-btn { min-height: 40px; } }
 .felt-hand--missed { opacity: 0.7; }
 /* hand list: log hand and chip move side by side; a chip move row is dashed so it never reads as a hand */
 .felt-addrow { display: grid; grid-template-columns: 2fr 1fr; gap: var(--sat-space-2); }
@@ -845,7 +847,7 @@ html[data-calm] .felt-qr-pop, html[data-calm] .felt-qr-pop::backdrop { animation
 .sat-caption, .sat-table th { text-transform: none; letter-spacing: 0; }
 :root, :root[data-skin="felt"] { --sat-font-display: var(--sat-font-ui); --sat-track-display: 0; }
 .sat-display, .sat-h1, .sat-h2, .sat-kpi { font-weight: 600; }
-.felt-tile .felt-tile-name, .felt-live-name, .felt-pcard-name, .felt-result-name { font-weight: 600; }
+.felt-tile .felt-tile-name, .felt-live-name, .felt-result-name { font-weight: 600; }
 .sat-wordmark { font-family: var(--sat-font-wordmark); font-weight: 400; }
 .sat-sheet { background: var(--sat-solid-1); }
 
@@ -1033,7 +1035,8 @@ html[data-skin="felt"][data-palette="custom"][data-theme="dark"] {
 #felt-boot { display: none; position: fixed; inset: 0; z-index: 2; background: var(--sat-bg); overflow: hidden; pointer-events: none; }
 html.felt-boot #felt-boot { display: block; }
 #felt-boot .felt-start-choices { opacity: 0; animation: none; }
-#felt-boot .felt-start-choice > i { grid-row: 1; width: 28px; height: 28px; }
+#felt-boot .felt-start-choice > i { width: 20px; height: 20px; }
+#felt-boot .felt-start-learn > i { width: 20px; height: 20px; }
 /* the wordmark is already there: the real Start view must not fade it in a second time */
 html.felt-boot .felt-start-mark .sat-wordmark { animation: none; }
 
@@ -1048,16 +1051,17 @@ html.felt-boot .felt-start-mark .sat-wordmark { animation: none; }
 .felt-start-mark .sat-wordmark { font-size: 2.25rem; animation: felt-start-in 280ms ease-out backwards; }
 /* both choices take the height of the taller one, and the full width */
 .felt-start-choices { display: grid; grid-template-columns: 1fr; grid-auto-rows: 1fr; gap: var(--sat-space-3); animation: felt-start-in 280ms ease-out backwards; }
-/* solid, not glass: a blurred backdrop repaints on show and on press and makes the frame shimmer */
-.felt-start-choice { display: grid; grid-template-columns: 28px 1fr; grid-template-rows: auto auto; align-content: center; column-gap: var(--sat-space-4); row-gap: 2px; align-items: center;
-  width: 100%; min-height: 96px; text-align: left; padding: var(--sat-space-5) var(--sat-space-4); border-radius: var(--sat-radius-lg); color: inherit;
-  background: var(--sat-solid-2); border: 1px solid var(--sat-line); box-shadow: var(--felt-elev-1);
+/* the kit's glass panel with a solid fill: a blurred backdrop repaints on show and on press and makes the frame shimmer */
+.felt-start-choice.felt-start-choice { display: grid; grid-template-columns: 32px minmax(0, 1fr) 20px; grid-template-rows: auto auto; align-content: center; column-gap: var(--sat-space-4); row-gap: 4px; align-items: center;
+  width: 100%; min-height: 104px; text-align: left; padding: 24px; border-radius: 24px; color: inherit;
+  background: var(--sat-solid-2); -webkit-backdrop-filter: none; backdrop-filter: none; border: 1px solid var(--sat-line-strong); box-shadow: var(--felt-elev-1);
   -webkit-tap-highlight-color: transparent; touch-action: manipulation; transition: background-color 160ms ease-out, opacity 160ms ease-out; }
-.felt-start-choice:active { background: color-mix(in oklab, var(--sat-solid-2), var(--sat-text) 6%); opacity: .88; }
-.felt-start-choice svg { grid-row: 1; color: var(--sat-accent-text); }
-.felt-start-choice b { font-size: 1.25rem; }
-/* the caption runs the full width under the title, one line at 390 px (12 px is the floor) */
-.felt-start-choice > span { grid-column: 1 / -1; font-size: 12px; text-wrap: balance; }
+.felt-start-choice.felt-start-choice:active { background: color-mix(in oklab, var(--sat-solid-2), var(--sat-text) 6%); opacity: .88; }
+/* picture, title over caption, chevron: the picture and the chevron stand in the middle of the card */
+.felt-start-choice > :first-child { grid-area: 1 / 1 / 3 / 2; color: var(--sat-accent-text); }
+.felt-start-choice > b { grid-area: 1 / 2; font-size: 1.25rem; font-weight: 600; line-height: 1.2; }
+.felt-start-choice > span { grid-area: 2 / 2; font-size: 1rem; line-height: 1.35; color: var(--sat-muted); text-wrap: pretty; }
+.felt-start-choice > :last-child { grid-area: 1 / 3 / 3 / 4; color: var(--sat-muted); transform: rotate(-90deg); }
 html[data-calm] .felt-start-mark .sat-wordmark, html[data-calm] .felt-start-choices { animation: none; }
 html[data-calm] .felt-start-choice { transition: none; }
 /* the Colours switch in Default shows a plain knob: the default colours are not one pair like the card pips */
@@ -1098,3 +1102,11 @@ html[data-calm] [data-share] { view-transition-name: none; }
 .felt-talk-row.is-red b { color: var(--sat-neg); }
 .felt-livetalk { animation: felt-liverow-in 240ms var(--sat-ease) both; }
 html[data-calm] .felt-livetalk { animation-duration: 150ms; }
+
+/* Settle Up: Save Backup on its own line, away from what goes to the group, then Export and Copy Summary */
+.felt-app .felt-settle-bar { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; }
+.felt-settle-keep { grid-column: 1 / -1; display: flex; align-items: center; gap: 16px; }
+.felt-app .felt-settle-bar > .felt-settle-keep { padding: 0; }
+.felt-settle-keep > .sat-chip { min-height: 48px; padding: 0 16px; gap: 8px; display: inline-flex; align-items: center; }
+.felt-app .felt-settle-bar > .sat-btn { min-height: 48px; }
+.felt-page.has-settle-bar { padding-bottom: calc(var(--felt-safe-bottom) + 160px); }

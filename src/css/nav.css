@@ -4,9 +4,14 @@
    text field has focus on a touch phone, App.tsx sets html.felt-typing; the bar stays pinned to the screen bottom,
    under the keyboard, and is hidden. It comes back once the keyboard has gone. Sheets are in the top layer, so they
    always sit in front of the bar. */
-.felt-nav { transition: opacity var(--sat-dur-fast) var(--sat-ease), visibility 0s linear 0s; }
 html.felt-typing .felt-nav { visibility: hidden; opacity: 0; pointer-events: none; transform: translateY(var(--felt-kb, 0px)); transition: none; }
 
+/* a page inside a tab (a group): the bar slides away under the screen edge */
+.felt-nav { translate: 0 0; transition: opacity var(--sat-dur-fast) var(--sat-ease), visibility 0s linear 0s, translate 300ms cubic-bezier(0.32, 0.72, 0, 1); }
+.felt-nav[data-gone] { translate: 0 110%; pointer-events: none; }
+html[data-calm] .felt-nav { transition: opacity 150ms linear; }
+html[data-calm] .felt-nav[data-gone] { opacity: 0; }
+html[data-motion-off] .felt-nav { transition: none; }
 /* While the chip rolls, the new tab's icon stays muted: on the bare pocket a white icon would not show. */
 .felt-nav[data-rolling] a[aria-current="page"] .felt-rail-icon { color: var(--sat-muted); }
 

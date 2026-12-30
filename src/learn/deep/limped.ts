@@ -43,7 +43,16 @@ export const LESSON: Lesson = {
 };
 
 export const MORE: More[] = [
-  { head: 'Why the odd hands are there', board: ['9c', '6d', '3s'], text: 'On this flop there are 27 ways to hold two pair with these cards, as 9-6, 9-3 or 6-3, and 9 more ways to hold three of a kind. After a raise most players have thrown away 9-3 and 6-3, but in a pot with no raise the BB still has every one of them.' },
-  { head: 'Start building on the flop', sum: [['Bet the flop, turn and river', 120], ['Check the flop, then bet twice', 50]], text: 'Start with 8 chips and suppose one player calls each time. Bets of 6, 15 and 35 take the pot to 20, then 50, then 120. If you check the flop and only then bet 6 and 15, you finish with 50, so a strong hand loses a lot by waiting.' },
-  { head: 'When a straight is not enough', hole: ['5d', '4c'], board: ['6h', '7s', '8c'], text: 'You have a straight from 4 to 8, but 9-5 makes a higher one and 10-9 makes a higher one still. Players with no raise in front of them can easily hold both, so bet your low straight when nobody else has, but call rather than raise when somebody bets, and fold if the betting gets very big.' },
+  { head: 'Why the odd hands are there', board: ['9c', '6d', '3s'],
+    text: 'On this flop there are 27 ways to hold two pair, as 9-6, 9-3 or 6-3, and 9 ways to hold three of a kind.',
+    points: ['After a raise, most players have already thrown away 9-3 and 6-3.', 'With no raise the BB still has every one of them, because the flop was free.'],
+    key: 'No raise means that nobody has told you anything yet.' },
+  { head: 'Start building on the flop', sum: [['Bet the flop, turn and river', 120], ['Check the flop, then bet twice', 50]],
+    text: 'There are 8 chips in the pot, and one player calls each of your bets.',
+    points: ['Bets of 6, 15 and 35 take the pot to 20, then 50, then 120.', 'If you check the flop and then bet 6 and 15, you finish with only 50.'],
+    key: 'With a strong hand in a small pot, start betting right away.' },
+  { head: 'When a straight is not enough', hole: ['5d', '4c'], board: ['6h', '7s', '8c'],
+    text: 'You have a straight from 4 to 8, but 9-5 makes a higher one and 10-9 an even higher one.',
+    points: ['Players can easily hold both, because nobody raised before the flop.', 'Bet when nobody else has, but call rather than raise when somebody bets.'],
+    key: 'With the low end of a straight, fold if the betting gets very big.' },
 ];

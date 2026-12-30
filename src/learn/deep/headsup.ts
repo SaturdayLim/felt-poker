@@ -39,7 +39,16 @@ export const LESSON: Lesson = {
 };
 
 export const MORE: More[] = [
-  { head: 'Why you raise so much', sum: [['Your SB', 1], ['The BB', 2]], text: 'A raise to 6 costs you 5 more and can win the 3 chips that are already there, so even with nothing it pays if the BB folds more than 5 times in 8. When they call, you still act last, and their two cards pair nothing on about 2 flops in 3, which gives you many chances to take the pot.' },
-  { head: 'What the BB has to think about', sum: [['The raise', 6], ['Your blind', 2], ['Your call', 4]], text: 'You add 4 to a pot that becomes 12, which is a good price, but you have to act first on every street after that. So keep your aces, kings and pairs, and also cards that are close together or of one suit, while low cards far apart can go. With your biggest hands, such as A-A or A-K, raise again.' },
-  { head: 'A small pair goes a long way', hole: ['As', '5d'], board: ['9h', '5c', '2s'], hand: { pos: 'BB', seats: 2, acts: [['BTN raises to 6', 'BB calls'], ['BB checks', 'BTN bets 6']] }, text: 'You called with A-5 and hit the middle card. At a full table with several callers this pair would worry you, but here the BTN raised with many hands and often bets when they have missed, so call the 6. A third 5 or an ace can also make your hand much better on the next card.' },
+  { head: 'Why you raise so much', sum: [['Your SB', 1], ['The BB', 2]],
+    text: 'A raise to 6 costs you 5 more and can win the 3 chips that are already there.',
+    points: ['Even with nothing it pays when the BB folds more than 5 times in 8.', 'When they call, you still act last, and their two cards pair nothing on about 2 flops in 3.'],
+    key: 'On the BTN against one player, raising is the normal play.' },
+  { head: 'What the BB has to think about', sum: [['The raise', 6], ['Your blind', 2], ['Your call', 4]],
+    text: 'You add 4 to a pot that becomes 12, which is a good price, but you act first on every street after that.',
+    points: ['Keep aces, kings and pairs, and also cards that are close together or of one suit.', 'Low cards that are far apart can go, and with A-A or A-K you raise again.'],
+    key: 'Defend more hands in the BB, since the price is good.' },
+  { head: 'A small pair goes a long way', hole: ['As', '5d'], board: ['9h', '5c', '2s'], hand: { pos: 'BB', seats: 2, acts: [['BTN raises to 6', 'BB calls'], ['BB checks', 'BTN bets 6']] },
+    text: 'You called with A-5 and hit the middle card, and now the BTN bets 6.',
+    points: ['At a full table this pair would worry you, but here the BTN raised with many hands and often missed.', 'A third 5 or an ace can also make your hand much better on the next card.'],
+    key: 'Against one player with many hands, call one bet with a pair.' },
 ];

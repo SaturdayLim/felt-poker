@@ -246,7 +246,7 @@ export default function HandRecorder({ gameId, handId }: { gameId: string; handI
   const { minRaise: minRule, bounty27: bountyRule } = g ? gameRules(g, settings) : settings;
   const [dark, setDark] = useState(false);
   const [raiseErr, setRaiseErr] = useState<number | null>(null);
-  const dock = useDockPush();
+  const dock = useDockPush(st?.tab);
   const panelOpen = !!target || !!sel;
   useSwipeDown(dock, () => { setTarget(null); setSel(null); setTyped(''); setDark(false); setRaiseErr(null); }, panelOpen);
   // a card picker that opens under the finger must not take the second tap of a double tap
@@ -278,7 +278,7 @@ export default function HandRecorder({ gameId, handId }: { gameId: string; handI
       if (Math.abs(dy) > 1) window.scrollBy({ top: dy, behavior: calm() ? 'auto' : 'smooth' });
     };
     const f = requestAnimationFrame(clear);
-    // the dock grows as the keypad opens and the header shrinks with the board: check again once they have settled
+    // the dock springs up as the keypad opens: check again once it has settled
     const t1 = window.setTimeout(clear, 160);
     const t2 = window.setTimeout(clear, 380);
     const vv = window.visualViewport;
@@ -499,6 +499,23 @@ export default function HandRecorder({ gameId, handId }: { gameId: string; handI
     setTyped('');
     setSel(keepSel ? { p, r } : replayStreet(g, l, street, stacks).next);
   };
+  /** The log after a press on this box, when the boxes before it still wait: each of those takes its default. Else null. */
+  const filled = (p: ID, r: number): HandLog | null => {
+    const c = replay?.cells[p]?.[r];
+    if (!replay?.next || !street || !c?.needed || c.act || c.implied || (replay.next.p === p && replay.next.r === r)) return null;
+    const l = fillBefore(g, log, street, p, r, stacks);
+    return l === log ? null : l;
+  };
+  /** What those boxes will say. The table shows it while the finger is down, before anything is logged. */
+  const preview = (p: ID, r: number): Record<string, string> => {
+    const l = readOnly ? null : filled(p, r), out: Record<string, string> = {};
+    if (!l || !street || !replay) return out;
+    const after = replayStreet(g, l, street, stacks);
+    for (const id of after.order) after.cells[id]?.forEach((c, i) => {
+      if (c?.act && !replay.cells[id]?.[i]?.act) out[`${id}/${i}`] = c.act.k === 'fold' ? 'Fold' : 'Check';
+    });
+    return out;
+  };
   const pickBox = (p: ID, r: number) => {
     if (!replay || !street || readOnly) return;
     const c = replay.cells[p]?.[r];
@@ -508,10 +525,8 @@ export default function HandRecorder({ gameId, handId }: { gameId: string; handI
     setDark(false);
     setRaiseErr(null);
     // a box further on than the next one: the boxes before it take their defaults
-    if (!c.act && !c.implied && replay.next && (replay.next.p !== p || replay.next.r !== r)) {
-      const l = fillBefore(g, log, street, p, r, stacks);
-      if (l !== log) setSt({ ...st, log: l });
-    }
+    const l = filled(p, r);
+    if (l) setSt({ ...st, log: l });
     setSel({ p, r });
   };
 
@@ -774,7 +789,7 @@ export default function HandRecorder({ gameId, handId }: { gameId: string; handI
         </div>
         {street && street !== 'preflop' && (
           <div className="felt-rec-board sat-glass">
-            <BoardRow board={st.board} to={STREET_CARDS[street]} lockedBefore={STREET_CARDS[STREETS[STREETS.indexOf(street) - 1]]} compact={!target && !!selCell}
+            <BoardRow board={st.board} to={STREET_CARDS[street]} lockedBefore={STREET_CARDS[STREETS[STREETS.indexOf(street) - 1]]} compact={!target && st.board.slice(0, STREET_CARDS[street]).every(Boolean)}
               isTarget={(i) => isTarget({ kind: 'board', i })} onTap={(i, f) => tapSlot({ kind: 'board', i }, f)} />
           </div>
         )}
@@ -837,7 +852,7 @@ export default function HandRecorder({ gameId, handId }: { gameId: string; handI
             {legacy ? (
               <p className="sat-small sat-muted">This hand was logged with the earlier recorder. {inAtEnd(log, street).length} players were still in after the {LABEL[street].toLowerCase()}, pot {units(potTotal(g, log, log.button, street))}.</p>
             ) : replay && (
-              <ActionTable g={g} log={log} street={street} replay={replay} sel={sel} stacks={stacks} counting={counting} name={name} onPick={readOnly ? () => {} : pickBox}
+              <ActionTable g={g} log={log} street={street} replay={replay} sel={sel} stacks={stacks} counting={counting} name={name} onPick={readOnly ? () => {} : pickBox} preview={preview}
                 shown={st.shown} namingFor={target?.kind === 'shown' ? target.p : null} onName={(p) => { if (readOnly) return; setSel(null); setTyped(''); setTarget({ kind: 'shown', p, ci: st.shown[p]?.[0] ? 1 : 0 }); }} />
             )}
           </>
@@ -1041,12 +1056,15 @@ function BoardRow({ board, to, lockedBefore, compact, isTarget, onTap }: {
 /** Rows from the small blind down to the button; columns are passes around the table, newest on the right.
     Grey boxes have nothing to decide. Players out of the hand stay as greyed rows. Amounts are street
     totals, so only a player's latest box stands; earlier boxes fade. C = call or check, F = fold. */
-function ActionTable({ g, log, street, replay, sel, stacks, counting, name, onPick, shown, namingFor, onName }: {
+function ActionTable({ g, log, street, replay, sel, stacks, counting, name, onPick, preview, shown, namingFor, onName }: {
   g: Game; log: HandLog; street: StreetName; replay: Replay; sel: Sel; stacks?: Record<ID, number>; counting: ID[];
-  name: (id: ID) => string; onPick: (p: ID, r: number) => void; shown: Record<ID, (Card | null)[]>; namingFor: ID | null; onName: (p: ID) => void;
+  name: (id: ID) => string; onPick: (p: ID, r: number) => void; preview: (p: ID, r: number) => Record<string, string>; shown: Record<ID, (Card | null)[]>; namingFor: ID | null; onName: (p: ID) => void;
 }) {
   // a closed game is not being logged: a name opens the player card
   const review = g.status === 'closed';
+  // the boxes that a press on a later box will fill, by player and column, while the finger is down
+  const [ghost, setGhost] = useState<Record<string, string> | null>(null);
+  const unghost = () => setGhost(null);
   // a name opens the card picker only on a press and hold: a stray tap must not take cards out of play
   const hold = useRef<number | undefined>(undefined);
   const release = () => window.clearTimeout(hold.current);
@@ -1162,10 +1180,12 @@ function ActionTable({ g, log, street, replay, sel, stacks, counting, name, onPi
                   const a = c.act ?? (c.implied ? { k: (c.toCall ? 'fold' : 'call') as Act['k'], d: true } : null);
                   const label = !a ? '' : a.k === 'fold' ? 'F' : a.k === 'call' ? 'C' : a.k === 'allin' ? 'All-in' : '';
                   const amt = a && (a.k === 'bet' || a.k === 'allin') ? units(c.amount) : '';
+                  const soon = a ? undefined : ghost?.[`${p}/${r}`];
                   const spoken = !a ? 'empty' : a.k === 'fold' ? 'fold' : a.k === 'call' ? (c.toCall ? 'call' : 'check') : `${a.k === 'allin' ? 'all-in' : 'to'} ${amt}`;
                   return (
                     <button key={r} type="button" className={`felt-box ${a ? `is-${a.k}` : 'is-empty'} ${a?.d ? 'is-default' : ''} ${c.past ? 'is-past' : ''} ${isSel ? 'is-sel' : ''} ${isNext && !isSel ? 'is-next' : ''}`}
-                      aria-label={`${name(p)}, action ${r + 1}: ${spoken}${a?.dark ? ', in the dark' : ''}`} onClick={() => onPick(p, r)}>
+                      aria-label={`${name(p)}, action ${r + 1}: ${spoken}${a?.dark ? ', in the dark' : ''}`} data-ghost={soon}
+                      onPointerDown={() => setGhost(preview(p, r))} onPointerUp={unghost} onPointerCancel={unghost} onPointerLeave={unghost} onClick={() => onPick(p, r)}>
                       {label && <span className={a?.k === 'allin' ? 'v' : 'l'}>{label}</span>}
                       {amt && <span className="n sat-num">{amt}</span>}
                       {a?.dark && <span className="felt-box-dark" aria-hidden="true"><Icon name="dark" size={12} stroke={2} /></span>}
@@ -1213,8 +1233,20 @@ function Keypad({ who, toCall, filled, typed, setTyped, isRaise, dark, darkLabel
   const alone = 'Nobody can answer a bet. Everyone else has folded or is all-in.';
   return (
     <div className="felt-keypad felt-dock-in" role="group" aria-label={`Action for ${who}`}>
-      <div className={`felt-keypad-headwrap ${filled ? 'is-open' : ''}`} aria-hidden={!filled}>
-        <div className="felt-keypad-head"><button type="button" className="felt-keypad-clear" tabIndex={filled ? 0 : -1} onClick={onClear}>Clear</button></div>
+      {/* one line of fixed height: who acts and Clear, or the reason a raise is refused with its two ways out. The keypad never changes height */}
+      <div className="felt-keypad-top">
+        {minErr !== null ? (
+          <div className="felt-keypad-err" role="alert">
+            <span>{verb} minimum = <span className="sat-num">{units(minErr)}</span></span>
+            <button type="button" onClick={onCall}>{toCall ? <>Call <span className="sat-num">{units(toCall)}</span></> : 'Check'}</button>
+            <button type="button" className="is-primary" onClick={onMin}>{verb} to <span className="sat-num">{units(minErr)}</span></button>
+          </div>
+        ) : (
+          <div className="felt-keypad-head">
+            <span className="felt-ellipsis"><b>{who}</b>{toCall > 0 && <>, <span className="sat-num">{units(toCall)}</span> to call</>}</span>
+            {filled && <button type="button" className="felt-keypad-clear" onClick={onClear}>Clear</button>}
+          </div>
+        )}
       </div>
       <div className="felt-keypad-quick">
         <button type="button" className={!typed && !filled ? 'is-default' : undefined} onClick={onCall}><KeyWord word={callWord} all={['Call', 'Check']} /></button>
@@ -1236,15 +1268,6 @@ function Keypad({ who, toCall, filled, typed, setTyped, isRaise, dark, darkLabel
           <button type="button" className={`felt-keypad-ok ${typed ? 'is-ready' : ''}`} aria-disabled={!canRaise} data-why={alone} onClick={() => { if (canRaise) onOk(); }}><KeyWord word={verb} all={['Bet', 'Raise', 'All-in']} /></button>
         </div>
       </div>
-      {minErr !== null && (
-        <div className="felt-keypad-err is-in" role="alert">
-          <span>{verb} minimum = {units(minErr)}</span>
-          <span className="felt-keypad-err-acts">
-            <button type="button" onClick={onCall}>{toCall ? `Call ${units(toCall)}` : 'Check'}</button>
-            <button type="button" className="is-primary" onClick={onMin}>{verb} to {units(minErr)}</button>
-          </span>
-        </div>
-      )}
       <div className="felt-keypad-digits" data-nudge={nudge || undefined} key={nudge ? `n${nudge}` : 'pad'}>
         {['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'].map((k) => <button key={k} type="button" aria-disabled={!canRaise} data-why={alone} onClick={() => { if (canRaise) press(k); }}>{k}</button>)}
         {nudge > 0 && <svg className="felt-trail" aria-hidden="true"><rect x="1" y="1" width="calc(100% - 2px)" height="calc(100% - 2px)" rx="10" pathLength="1" /></svg>}

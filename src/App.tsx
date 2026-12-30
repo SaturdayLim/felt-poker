@@ -62,7 +62,7 @@ export default function App() {
     const top = window.location.hash.replace(/^#\/?/, '').split('/')[0] ?? '';
     const i = NAV_TABS.indexOf(top === 'insights' ? 'players' : top);
     const to = NAV_TABS[i + (way === 'back' ? -1 : 1)];
-    if (i >= 0 && to !== undefined && document.querySelector('.felt-nav') && !inSchoolPage(window.location.hash)) { goTab(to); return; }
+    if (i >= 0 && to !== undefined && document.querySelector('.felt-nav:not([data-gone])') && !inSchoolPage(window.location.hash)) { goTab(to); return; }
     // a sub page: the back swipe leaves it for the screen it came from (or its logical parent after a reload)
     const parent = way === 'back' ? parentOf(window.location.hash, (id) => useStore.getState().games.find((g) => g.id === id)?.status === 'closed') : undefined;
     if (parent !== undefined) back(parent); else bounceBack(way === 'back' ? 1 : -1);
@@ -187,9 +187,9 @@ export default function App() {
   // stats live in the Players tab; old insights links still work
   else if (a === 'insights') screen = <Players view={b === 'standings' ? 'board' : 'stats'} pid={b === 'standings' ? undefined : b} />;
   else if (a === 'players') screen = <Players view={b === 'board' ? 'board' : b === 'stats' ? 'stats' : 'list'} pid={c} />;
-  else if (a === 'group' && b) screen = <Group groupId={b} />;
-  // School is a main tab, and its lessons keep the tab bar. From a game it is a page with a way back to that game
-  else if (a === 'learn') { nav = !!role && schoolIsTab(); screen = <Learn id={b} sub={c} tab={nav} />; }
+  else if (a === 'group' && b) { screen = <Group groupId={b} />; nav = false; }
+  // School is a main tab. A lesson, practice or a quiz takes the whole screen (owner, 30 Dec 2026). From a game School is a page with a way back to that game
+  else if (a === 'learn') { const tab = !!role && schoolIsTab(); nav = tab && !b; screen = <Learn id={b} sub={c} tab={tab} />; }
   else if (a === 'settings') screen = <Settings view={settingsView(b)} />;
   // each time Nightcap opens: Host or Player first; a link to a game skips it
   else if (!role) { screen = <Start onHost={() => pickRole('host')} onPlayer={() => pickRole('player')} onSchool={toSchool} />; nav = false; }
@@ -201,7 +201,8 @@ export default function App() {
   return (
     <div className="felt-app felt-enter">
       <SlidePane k={a === 'insights' ? 'players' : a ?? ''} i={tabPos(a ?? '')}>{screen}</SlidePane>
-      {nav && <NavRail tabs={NAV} active={active} />}
+      {/* a group slides in over still bars, so there the tab bar slides away with it. Every other page change fades the whole screen */}
+      {(nav || a === 'group') && <NavRail tabs={NAV} active={active} gone={!nav} />}
       <ThemeHost show={nav && !!role && !(a === 'learn' && b) && Number.isInteger(tabPos(a ?? ''))} />
       <SearchHost page={searchPage} />
       <NewGameFab show={nav && !!role && (a === undefined || a === 'games')} />

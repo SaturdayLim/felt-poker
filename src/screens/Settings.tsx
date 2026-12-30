@@ -16,6 +16,7 @@ import { FEATURES } from '../lib/features';
 import { codeMatches } from '../lib/codes';
 import { actionsCsv, handsCsv, ledgerCsv, playersCsv } from '../report/csv';
 import { shareFiles, textFile } from '../report/share';
+import { saveBackup } from '../report/backup';
 import { CHANGELOG } from '../lib/changelog';
 import { useDragList } from '../components/dragList';
 import { fileDate, money } from '../lib/format';
@@ -272,7 +273,6 @@ function DataView() {
   const games = useStore((s) => s.games);
   const players = useStore((s) => s.players);
   const me = players.find((p) => p.id === settings.me);
-  const exportBackup = useStore((s) => s.exportBackup);
   const importBackup = useStore((s) => s.importBackup);
   const eraseAll = useStore((s) => s.eraseAll);
   const name = usePlayerName();
@@ -284,13 +284,6 @@ function DataView() {
     navigator.storage?.estimate?.().then((e) => setUsage(`${((e.usage ?? 0) / 1024).toFixed(0)} KB`)).catch(() => {});
   }, [games]);
 
-  const backup = async () => {
-    const data = exportBackup();
-    const f = textFile(JSON.stringify(data), `nightcap-backup-${fileDate()}.json`, 'application/json');
-    const r = await shareFiles([f], 'Nightcap backup');
-    if (r === 'downloaded') toast('Backup exported to Downloads');
-    else if (r === 'shared') toast('Backup shared');
-  };
   const restore = async (file: File) => {
     try {
       const data = JSON.parse(await file.text()) as BackupData;
@@ -342,7 +335,7 @@ function DataView() {
         <div className="sat-split"><h2 className="sat-h2">Data</h2><Help k="backup" /></div>
         <p className="sat-small sat-muted">{count(games.length, 'game')} and {count(players.length, 'player')} stored on this phone{usage ? ` (${usage})` : ''}.</p>
         <div className="sat-grid" style={{ ['--sat-min' as string]: '130px', ...gap(2) }}>
-          <button className="sat-btn sat-btn--primary" onClick={backup}><Icon name="download" /> Back up (1 file)</button>
+          <button className="sat-btn sat-btn--primary" onClick={() => { void saveBackup(); }}><Icon name="download" /> Back up (1 file)</button>
           <button className="sat-btn" onClick={() => fileRef.current?.click()}><Icon name="upload" /> Restore</button>
         </div>
         <input ref={fileRef} type="file" accept="application/json,.json" style={{ display: 'none' }}

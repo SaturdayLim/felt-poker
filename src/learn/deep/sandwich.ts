@@ -38,7 +38,16 @@ export const LESSON: Lesson = {
 };
 
 export const MORE: More[] = [
-  { head: 'The price can still change', sum: [['Your call', 16], ['More to stay in after a raise to 48', 32]], text: 'There are 25 chips on the flop and somebody bets 16, so a call looks like it costs 16. If a player behind you raises to 48, you have to add 32 more or leave your 16 behind, and so a middle hand often costs more than it seemed to.' },
-  { head: 'Each player behind adds risk', bars: [{ label: '1 player behind', v: 0.12, tone: 'bad' }, { label: '2 players behind', v: 0.24, tone: 'bad' }, { label: '3 players behind', v: 0.34, tone: 'bad' }], text: 'Say you have a pair of 9s on a flop of K-9-4, so 3 kings are left among the 47 cards that you cannot see. With random cards, the chance that somebody behind you holds a king grows from about 1 in 8 with one player to 1 in 3 with three. Real players who stayed in have a king more often than that, because people like to keep kings.' },
-  { head: 'A draw likes company', hole: ['Ad', '4d'], board: ['Jd', '7d', '2s'], hand: { pos: 'CO', acts: [['UTG folds', 'HJ raises to 6', 'CO calls', 'BTN calls', 'SB folds', 'BB calls'], ['BB checks', 'HJ bets 16']] }, text: 'Here you can call, because you draw to the best flush and more callers only make your win bigger. The next card is a diamond about 19% of the time. If the BTN and the BB call too, you only need 18%, but if you are the only caller you need 28%, and then the bets that you win after your flush comes have to make up the difference. A low flush draw is different, since a higher flush can take all your chips.' },
+  { head: 'The price can still change', sum: [['Your call', 16], ['More to stay in after a raise to 48', 32]],
+    text: 'There are 25 chips on the flop and somebody bets 16, so a call looks like it costs 16.',
+    points: ['If a player behind you raises to 48, you have to add 32 more or leave your 16 behind.', 'That is why a middle hand often costs more than it seemed to.'],
+    key: 'With players behind you, the price that you see is only the first part.' },
+  { head: 'Each player behind adds risk', bars: [{ label: '1 player behind', v: 0.12, tone: 'bad' }, { label: '2 players behind', v: 0.24, tone: 'bad' }, { label: '3 players behind', v: 0.34, tone: 'bad' }],
+    text: 'You have a pair of 9s on a flop of K-9-4, so 3 kings are left among the 47 cards you cannot see.',
+    points: ['With random cards, somebody behind you holds a king 1 time in 8 with one player, and 1 in 3 with three.', 'Real players have one more often than that, because people like to keep kings.'],
+    key: 'The more players still act after you, the better your hand has to be.' },
+  { head: 'A draw likes company', hole: ['Ad', '4d'], board: ['Jd', '7d', '2s'], hand: { pos: 'CO', acts: [['UTG folds', 'HJ raises to 6', 'CO calls', 'BTN calls', 'SB folds', 'BB calls'], ['BB checks', 'HJ bets 16']] },
+    text: 'You can call here, because you draw to the best flush, and a diamond comes next about 19% of the time.',
+    points: ['If the BTN and the BB call too, you only need 18%.', 'If nobody else calls you need 28%, and later bets have to make up the difference.'],
+    key: 'Do not do this with a low flush draw, which can lose to a higher flush.' },
 ];

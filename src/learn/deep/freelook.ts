@@ -42,20 +42,17 @@ export const LESSON: Lesson = {
 };
 
 export const MORE: More[] = [
-  {
-    head: 'Why the raise is so big',
-    sum: [['Start', 8], ['First limper', 2], ['Second limper', 2]],
-    text: 'On the BTN you might make it 10 over two limpers, but in the BB you make it 12 because you will usually act first on the flop, the turn and the river. That is also why you raise fewer hands here than on the BTN, where a hand such as 8-8 is good enough because you get to see what they do before you decide.',
-  },
-  {
-    head: 'When your raise is called',
-    hole: ['Ad', 'Qs'], board: ['Ac', '8d', '3s'],
+  { head: 'Why the raise is so big', sum: [['Start', 8], ['First limper', 2], ['Second limper', 2]],
+    text: 'On the BTN you might make it 10 over two limpers, but in the BB you make it 12.',
+    points: ['You will usually act first on the flop, the turn and the river, so you want fewer callers.', 'That is also why you raise fewer hands here than on the BTN.'],
+    key: 'When you have to act first later, raise bigger and with better hands.' },
+  { head: 'When your raise is called', hole: ['Ad', 'Qs'], board: ['Ac', '8d', '3s'],
     hand: { pos: 'BB', acts: [['UTG folds', 'HJ calls', 'CO folds', 'BTN calls', 'SB folds', 'BB raises to 12', 'HJ calls', 'BTN folds'], []] },
-    text: 'The pot is 27 and you have a pair of aces with a queen beside it, so bet about 15 and let a worse ace pay you. If you had missed on a flop like this one, with a high card and nothing that connects, a small bet of 9 would still be fine against one player, but check when the cards are low and close together or when two players called.',
-  },
-  {
-    head: 'What a free flop hides',
-    hole: ['7c', '4h'], board: ['7s', '4d', 'Kc'],
-    text: 'Nobody would expect 7-4 from a player who raises, but the BB can have any two cards after a check. A player with a king will often think that they are ahead and keep calling, so bet most of the pot right away and bet again on later cards unless the board starts to show an easy straight or flush.',
-  },
+    text: 'The pot is 27 and you have a pair of aces with a queen beside it, so bet about 15.',
+    points: ['A worse ace can call and pay you.', 'If you had missed on a flop like this, a small bet of 9 would still be fine against one player.'],
+    key: 'Check a miss when the flop is low and close together, or when two called.' },
+  { head: 'What a free flop hides', hole: ['7c', '4h'], board: ['7s', '4d', 'Kc'],
+    text: 'Nobody expects 7-4 from a player who raises, but the BB can have any two cards after a check.',
+    points: ['A player with a king will often think that they are ahead and keep calling.', 'So bet most of the pot now, and bet again unless an easy straight or flush gets there.'],
+    key: 'Bet a well hidden hand, because nobody will believe it.' },
 ];

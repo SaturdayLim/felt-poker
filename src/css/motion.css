@@ -68,9 +68,6 @@ html[data-calm] .felt-detents-fill, html[data-calm] .felt-detents-thumb, html[da
 
 /* Inline check of the raise amount: the amount box stays in view and turns red; the message rises in under it on the cross-fade spring. */
 .felt-keypad-field.is-invalid { border-color: var(--sat-neg); background: color-mix(in oklab, var(--sat-neg) 8%, transparent); }
-.felt-keypad-err.is-in { animation: felt-err-in var(--felt-cross-ms, 260ms) var(--felt-cross, ease-out) backwards; }
-@keyframes felt-err-in { from { opacity: 0; transform: translateY(-3px); } }
-html[data-calm] .felt-keypad-err.is-in { animation: none; }
 
 /* The player cards button: its icon morphs between the cards and a cross on the cell spring. */
 .felt-fab-icon { position: relative; display: grid; place-items: center; width: 30px; height: 30px; }

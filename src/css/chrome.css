@@ -76,5 +76,3 @@ html[data-calm] .felt-banner-brand .sat-mark { view-transition-name: none; }
 .felt-banner-edit { animation: felt-banner-edit-in 160ms var(--sat-ease) both; }
 html[data-calm] .felt-banner-edit { animation-duration: 150ms; animation-timing-function: linear; }
 html[data-motion-off] .felt-banner-edit { transition: none; animation: none; }
-/* A player whose all-in was logged against a stack range: the stack reads "Count" in the warning colour until a count is saved */
-.felt-stat-btn.is-ask { color: var(--sat-warn); font-weight: 600; transition: color var(--sat-dur-base) var(--sat-ease); }

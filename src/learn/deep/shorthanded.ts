@@ -38,20 +38,16 @@ export const LESSON: Lesson = {
 };
 
 export const MORE: More[] = [
-  {
-    head: 'The blinds come back sooner',
-    steps: ['With 6 players you are in a blind in 2 of every 6 hands.', 'With 5 players it is 2 of every 5.', 'With 4 players it is 2 of every 4.', 'With 3 players it is 2 of every 3.'],
-    sum: [['60 hands with 6 players', 30], ['60 hands with 5 players', 36], ['60 hands with 4 players', 45], ['60 hands with 3 players', 60]],
-    text: 'These are the chips that you pay in blinds over 60 hands. One round costs 3 chips at any table, but a short table gets through more rounds in the same time. If you keep waiting for big pairs with 3 players, your stack shrinks twice as fast as it would with 6.',
-  },
-  {
-    head: 'Why high cards are worth more',
-    bars: [{ label: '5 players behind', v: 0.5 }, { label: '4 players behind', v: 0.41 }, { label: '3 players behind', v: 0.32 }, { label: '2 players behind', v: 0.23 }],
-    text: 'Say that you hold one ace. The bars show how often at least one player behind you has an ace too, which is when your second card starts to matter. It happens about 1 time in 2 at a full table and less than 1 time in 4 when only 2 players are behind, so a middle ace is in front much more often.',
-  },
-  {
-    head: 'What to raise from each seat',
-    steps: ['UTG with 5 players: every pair, any ace of one suit, two cards of 10 or higher of one suit, A-10 or better and K-J or better of two suits, and close cards of one suit from 6-5 up.', 'UTG with 4 players, or the CO: add aces down to about A-8 of two suits, K-9 and Q-9 of one suit, and K-10, Q-J and J-10 of two suits.', 'BTN with 3 or more players: add the smaller aces and hands such as J-9 of two suits.'],
-    text: 'These lists are for when nobody has entered the pot. Each step keeps the hands of the step before, because a hand that is good with more players behind is still good with fewer. The starting chart already raises K-10, Q-J and J-10 of two suits one seat earlier, which is fine when the players behind you do not call much. The SB still acts first after the flop, so do not treat it like the BTN only because the table is small.',
-  },
+  { head: 'The blinds come back sooner', sum: [['60 hands with 6 players', 30], ['60 hands with 5 players', 36], ['60 hands with 4 players', 45], ['60 hands with 3 players', 60]],
+    text: 'One round costs you 3 chips at any table, but a short table gets through more rounds.',
+    points: ['With 6 players you are in a blind in 2 of every 6 hands, and with 3 players in 2 of every 3.', 'If you wait for big pairs with 3 players, your stack shrinks twice as fast as with 6.'],
+    key: 'The fewer players there are, the more it costs to wait.' },
+  { head: 'Why high cards are worth more', bars: [{ label: '5 players behind', v: 0.5 }, { label: '4 players behind', v: 0.41 }, { label: '3 players behind', v: 0.32 }, { label: '2 players behind', v: 0.23 }],
+    text: 'Say that you hold one ace. The bars show how often a player behind you has an ace too.',
+    points: ['With 5 players behind you it happens about 1 time in 2, and your second card starts to matter.', 'With only 2 behind it is less than 1 time in 4, so a middle ace is in front much more often.'],
+    key: 'With fewer players, an ace or a king is good enough more often.' },
+  { head: 'What to raise from each seat', steps: ['UTG with 5 players: every pair, any ace of one suit, A-10 and K-J or better, two high cards or close cards of one suit.', 'UTG with 4 players, or the CO: add A-8, K-10, Q-J and J-10 of two suits, and K-9 and Q-9 of one suit.', 'BTN with 3 or more players: add the smaller aces and hands such as J-9 of two suits.'],
+    text: 'These lists are for when nobody has entered the pot, and each step keeps the hands before it.',
+    points: ['A hand that is good with more players behind is still good with fewer.', 'The SB acts first after the flop, so do not treat it like the BTN when the table is small.'],
+    key: 'Count the players behind you, and the list follows from that.' },
 ];

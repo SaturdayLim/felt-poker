@@ -1,0 +1,15 @@
+/* type: which face does which job (owner, 30 Dec 2026). Loaded last (src/main.tsx).
+   Instrument Serif: the Nightcap name, the title of a screen and the totals of Settle Up. Nothing else.
+   Geist: every control, tab, name and text. Geist Mono with tabular figures: chips, pots, stacks and money.
+   Put `sat-num` on the figure only. A line that mixes words and a count takes `felt-tnum`: even figures, in Geist. */
+.felt-banner-title, .felt-ntab.is-on:not(.felt-ntab--view) .felt-header-title, .felt-settle-total {
+  font-family: var(--sat-font-wordmark); font-weight: 400; font-synthesis: none; letter-spacing: 0; }
+.felt-banner-title { font-size: 2.125rem; line-height: 1.1; }
+.felt-ntab.is-on:not(.felt-ntab--view) .felt-header-title { font-size: 1.625rem; line-height: 1.1; }
+.felt-settle-total { font-size: 2.5rem; line-height: 1.05; font-variant-numeric: tabular-nums lining-nums; }
+.felt-tnum { font-variant-numeric: tabular-nums lining-nums; }
+
+.sat-num, .sat-kpi, .felt-keypad-digits button, .tfp-behind, .tf-tag small, .tf-amt, .felt-pseat-tag .sat-num {
+  font-family: var(--sat-font-mono); font-variant-numeric: tabular-nums lining-nums; }
+.sat-kpi { letter-spacing: -0.03em; }
+.felt-settle-total.sat-kpi { font-family: var(--sat-font-wordmark); font-weight: 400; letter-spacing: 0; }

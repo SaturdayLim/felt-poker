@@ -68,7 +68,10 @@ export function checkLesson(id: string, l: Lesson, more: More[]) {
     expect((l.idea.match(/[.?!](?= |$)/g) ?? []).length, 'sentences in the idea').toBeLessThanOrEqual(2);
     expect(l.title.length, 'title length').toBeLessThanOrEqual(34);
   });
-  const text = [l.title, l.idea, ...l.points, l.example?.text ?? '', l.tryIt, ...more.flatMap((m) => [m.head, m.text, ...(m.steps ?? []), ...(m.sum ?? []).map((x) => x[0]), ...(m.bars ?? []).map((x) => x.label)]),
+  it('has short explanation cards: a setup, two points and the rule', () => {
+    for (const m of more) { for (const t of [m.text, ...m.points]) expect(t.length, `115 characters at most: ${t}`).toBeLessThanOrEqual(115); expect(m.key.length, `85 characters at most: ${m.key}`).toBeLessThanOrEqual(85); }
+  });
+  const text = [l.title, l.idea, ...l.points, l.example?.text ?? '', l.tryIt, ...more.flatMap((m) => [m.head, m.text, ...m.points, m.key, ...(m.steps ?? []), ...(m.sets ?? []).map((x) => x[0]), ...(m.sum ?? []).map((x) => x[0]), ...(m.bars ?? []).map((x) => x.label)]),
     ...l.spots.flatMap((s) => [s.ask, ...(s.kind === 'showdown' || s.kind === 'better' ? [s.why] : s.kind === 'choice' ? [...(s.steps ?? []), ...s.options.flatMap((o) => [o.label, o.why])] : s.options.map((o) => o.why))])];
   it('has no dash, semicolon, contraction or stock phrase', () => {
     for (const t of text) {
@@ -83,7 +86,7 @@ export function checkLesson(id: string, l: Lesson, more: More[]) {
       .flatMap((t) => wordsIn(t).filter((w) => w.in && all.indexOf(w.in) > me).map((w) => `${w.w} in "${t}"`))).toEqual([]);
   });
   it('uses real cards, each once, and actions in turn', () => {
-    const sets = [...l.spots.map(cardsIn), ...more.map((m) => [...(m.hole ?? []), ...(m.board ?? [])]), [...(l.example?.hole ?? []), ...(l.example?.board ?? [])]];
+    const sets = [...l.spots.map(cardsIn), ...more.map((m) => [...(m.hole ?? []), ...(m.board ?? [])]), ...more.flatMap((m) => (m.sets ?? []).map((x) => x[1])), [...(l.example?.hole ?? []), ...(l.example?.board ?? [])]];
     for (const c of sets) { expect(c.every(isValidCard), c.join(' ')).toBe(true); expect(new Set(c).size, c.join(' ')).toBe(c.length); }
     if (l.example?.hand) inTurn({ ...l.example.hand, board: l.example.board }, 'example');
     for (const m of more) if (m.hand) inTurn({ ...m.hand, board: m.board }, m.head);

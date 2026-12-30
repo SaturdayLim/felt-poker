@@ -6,12 +6,12 @@ import { Caption, Cards, Empty, Header, Help, Icon, Sheet, StatusLight, num, toa
 import { shrinkAway } from '../lib/motion';
 import { SwipeDelete } from './Games';
 import { rememberLogButton } from '../lib/swipeBack';
-import { SeatPicker, CodeControl, PlayerName, openPlayer } from '../components/players';
+import { SeatPicker, CodeControl, NameField, PlayerName, openPlayer } from '../components/players';
 import {
   buyInCount, buyInUnits, cashOutUnits, hasCashedOut, playerStatus, timePlayed, totalBuyInUnits, totalPotMoney, tournamentPlace,
 } from '../lib/calc';
 import { buyInsEquivalent, duration, gameCaptionNarrow, inBB, runningLabel, money, timeLabel, units } from '../lib/format';
-import { estimateStacks, needsCount, stackLabel } from '../lib/stacks';
+import { estimateStacks, isRangeStack, needsCount, stackLabel } from '../lib/stacks';
 import { openHandPot } from '../lib/openHand';
 import { gameRules } from '../lib/rules';
 import { RulesFields } from '../components/rules';
@@ -20,6 +20,7 @@ import { uid } from '../lib/ids';
 import type { ChipMove, Game, Hand, ID } from '../types';
 
 type SheetKind =
+  | { k: 'player'; pid: ID }
   | { k: 'clockout'; pid: ID }
   | { k: 'buyins'; pid: ID }
   | { k: 'seats' }
@@ -29,8 +30,8 @@ type SheetKind =
   | null;
 
 /* Live game: two sub-pages.
-   Players: one slim card per player, every part adjustable in place (name, seat by dragging, status light,
-   buy-ins, stack estimate). A blank card at the bottom adds a player.
+   Players: one slim card per player, with the light and + on it. The rest is in the sheet a tap opens. Edit Seats turns the
+   list into one that can be dragged. A blank card at the bottom adds a player.
    Hands: newest first, with the button to log the next hand on top. */
 export default function GameLive({ gameId, initialTab = 'players' }: { gameId: string; initialTab?: 'players' | 'hands' }) {
   useTick(20000);
@@ -43,6 +44,8 @@ export default function GameLive({ gameId, initialTab = 'players' }: { gameId: s
   // the open view is part of the address (game/<id> or game/<id>/hands): Back from a hand comes back to the Hands view
   const setTab = (t: 'players' | 'hands') => { setTabState(t); setPath(`game/${gameId}${t === 'hands' ? '/hands' : ''}`); };
   const [sheet, setSheet] = useState<SheetKind>(null);
+  // seats move only while this is on, so a thumb on a card never lifts it by accident
+  const [seating, setSeating] = useState(false);
   // a closed game cannot share: the live row only exists while the game runs, and it closes away when the game closes
   const isClosed = g?.status === 'closed';
   const [liveShown, setLiveShown] = useState(!isClosed);
@@ -93,6 +96,14 @@ export default function GameLive({ gameId, initialTab = 'players' }: { gameId: s
     });
   };
 
+  /** One seat earlier or later: the two neighbours change places. Players who are out keep the seats after everyone still in. */
+  const moveSeat = (pid: ID, by: 1 | -1) => st.updateGame(g.id, (x) => {
+    const order = [...inPlayers], i = order.indexOf(pid), j = i + by;
+    if (i < 0 || !order[j]) return;
+    [order[i], order[j]] = [order[j], order[i]];
+    x.seats = Object.fromEntries([...order, ...outPlayers].map((p, k) => [p, k + 1]));
+  });
+
   return (
     <div className="felt-page">
       <Header back={() => back(closed ? 'games' : '')} share="game" banner={g.name} onRename={(n) => st.updateGame(g.id, (x) => { x.name = n; })} sub={`${gameCaptionNarrow(g)}, ${g.type === 'cash' ? `${g.sb}/${g.bb} Cash` : 'Tournament'}`}
@@ -110,7 +121,7 @@ export default function GameLive({ gameId, initialTab = 'players' }: { gameId: s
         {liveShown && <div ref={liveRef}><LiveRow g={g} /></div>}
 
         <div className="felt-summary">
-          <span><Caption tip="inPlay">{isCash ? (closed ? 'Bought in' : 'In play') : 'Pool'}</Caption><b className="sat-num">{isCash ? `${buyInsEquivalent(g, totalBuyInUnits(g))} ${buyInsEquivalent(g, totalBuyInUnits(g)) === '1' ? 'buy-in' : 'buy-ins'}` : money(totalPotMoney(g), g.currency)}</b></span>
+          <span><Caption tip="inPlay">{isCash ? (closed ? 'Bought in' : 'In play') : 'Pool'}</Caption><b>{isCash ? <><span className="sat-num">{buyInsEquivalent(g, totalBuyInUnits(g))}</span> {buyInsEquivalent(g, totalBuyInUnits(g)) === '1' ? 'buy-in' : 'buy-ins'}</> : <span className="sat-num">{money(totalPotMoney(g), g.currency)}</span>}</b></span>
           <span><Caption>Chips</Caption><b className="sat-num">{units(totalBuyInUnits(g))}</b></span>
           <span><Caption>{closed ? 'Length' : 'Running'}</Caption><b className="sat-num">{runningLabel(g)}</b></span>
         </div>
@@ -121,17 +132,19 @@ export default function GameLive({ gameId, initialTab = 'players' }: { gameId: s
               <Caption tip="stack">{closed ? 'Players' : isCash ? 'Playing' : 'Still in'} ({closed ? ordered.length : inPlayers.length})</Caption>
               {!closed && inPlayers.length > 1 && (
                 <span className="sat-cluster" style={{ ['--sat-gap' as string]: 'var(--sat-space-1)' }}>
-                  <button className="sat-btn sat-btn--ghost sat-btn--sm" onClick={() => setSheet({ k: 'move' })}><Icon name="plus" /> Chip move</button>
-                  <button className="sat-btn sat-btn--ghost sat-iconbtn" onClick={() => setSheet({ k: 'seats' })} aria-label="Shuffle seats" title="Shuffle seats"><Icon name="shuffle" /></button>
+                  {seating
+                    ? <button key="shuffle" className="sat-btn sat-btn--ghost sat-btn--sm" onClick={() => setSheet({ k: 'seats' })}><Icon name="shuffle" /> Shuffle</button>
+                    : <button key="move" className="sat-btn sat-btn--ghost sat-btn--sm" onClick={() => setSheet({ k: 'move' })}><Icon name="plus" /> Chip move</button>}
+                  <button className={`sat-btn sat-btn--sm ${seating ? '' : 'sat-btn--ghost'}`} aria-pressed={seating} onClick={() => setSeating(!seating)}>{seating ? 'Done' : 'Edit Seats'}</button>
                 </span>
               )}
             </div>
             {closed ? ordered.map((pid) => (
               <PlayerCard key={pid} g={g} pid={pid} name={name(pid)} stack={null}
-                onLight={(v) => onLight(pid, v)} onRebuy={() => rebuy(pid)} onBuyIns={() => setSheet({ k: 'buyins', pid })} />
-            )) : <SeatList g={g} ids={inPlayers} render={(pid, handle) => (
-              <PlayerCard key={pid} g={g} pid={pid} name={name(pid)} handle={handle} stack={stackLabel(g, est, pid)} countAsk={toCount.includes(pid)}
-                onLight={(v) => onLight(pid, v)} onRebuy={() => rebuy(pid)} onBuyIns={() => setSheet({ k: 'buyins', pid })} onCount={() => setSheet({ k: 'count', pid })} />
+                onLight={(v) => onLight(pid, v)} onRebuy={() => rebuy(pid)} onOpen={() => setSheet({ k: 'player', pid })} />
+            )) : <SeatList g={g} ids={inPlayers} disabled={!seating || inPlayers.length < 2} render={(pid, handle) => (
+              <PlayerCard key={pid} g={g} pid={pid} name={name(pid)} handle={handle} stack={stackLabel(g, est, pid)} range={isRangeStack(est.spread[pid], g.bb)} countAsk={toCount.includes(pid)}
+                onLight={(v) => onLight(pid, v)} onRebuy={() => rebuy(pid)} onOpen={() => setSheet({ k: 'player', pid })} />
             )} />}
             {!closed && <AddPlayerCard g={g} />}
             {!closed && outPlayers.length > 0 && (
@@ -139,7 +152,7 @@ export default function GameLive({ gameId, initialTab = 'players' }: { gameId: s
                 <Caption className="felt-out-cap">{isCash ? 'Clocked out' : 'Busted'} ({outPlayers.length})</Caption>
                 {outPlayers.map((pid) => (
                   <PlayerCard key={pid} g={g} pid={pid} name={name(pid)} stack={null}
-                    onLight={(v) => onLight(pid, v)} onRebuy={() => rebuy(pid)} onBuyIns={() => setSheet({ k: 'buyins', pid })} />
+                    onLight={(v) => onLight(pid, v)} onRebuy={() => rebuy(pid)} onOpen={() => setSheet({ k: 'player', pid })} />
                 ))}
               </>
             )}
@@ -164,6 +177,8 @@ export default function GameLive({ gameId, initialTab = 'players' }: { gameId: s
         </div>
       )}
 
+      {sheet?.k === 'player' && <PlayerActions key={sheet.pid} g={g} pid={sheet.pid} seated={inPlayers} stack={stackLabel(g, est, sheet.pid)} countAsk={toCount.includes(sheet.pid)}
+        onClose={() => setSheet(null)} onSheet={setSheet} onSeat={(by) => moveSeat(sheet.pid, by)} onOut={() => onLight(sheet.pid, 'out')} />}
       {sheet?.k === 'clockout' && (() => {
         const v = est.stack[sheet.pid];
         const exact = !(est.spread[sheet.pid] > 0);
@@ -220,18 +235,22 @@ function SeatList({ g, ids, disabled, render }: { g: Game; ids: ID[]; disabled?:
 
 /* ------------------------------- player card ------------------------------- */
 
-function PlayerCard({ g, pid, name, handle, stack, countAsk, onLight, onRebuy, onBuyIns, onCount }: {
-  g: Game; pid: ID; name: string; handle?: Handle; stack: string | null;
-  countAsk?: boolean; onLight: (v: Light) => void; onRebuy: () => void; onBuyIns: () => void; onCount?: () => void;
+/** One slim card. During a game it has two controls of its own: the light (playing or away) and + (one rebuy). A tap on any
+    other part opens the sheet of that player (owner, 30 Dec 2026). While seats are edited the card only moves. */
+function PlayerCard({ g, pid, name, handle, stack, range, countAsk, onLight, onRebuy, onOpen }: {
+  g: Game; pid: ID; name: string; handle?: Handle; stack: string | null; /** The stack is an estimate between two ends. */ range?: boolean;
+  countAsk?: boolean; onLight: (v: Light) => void; onRebuy: () => void; onOpen: () => void;
 }) {
   const isCash = g.type === 'cash';
   const status = playerStatus(g, pid);
   const n = buyInCount(g, pid);
   const place = tournamentPlace(g, pid);
   const closed = g.status === 'closed';
+  const word = isCash ? (n === 1 ? 'buy-in' : 'buy-ins') : n === 1 ? 'entry' : 'entries';
   return (
-    // a press and hold on the grip or on any blank part of the card lifts it for a drag
-    <div data-drag-row={handle ? true : undefined} {...handle?.hold} style={handle?.row.style} className={`sat-glass felt-pcard ${status === 'out' ? 'is-out' : ''} ${status === 'away' ? 'is-away' : ''} ${handle?.row.className ?? ''}`}>
+    <div data-drag-row={handle ? true : undefined} {...handle?.hold} style={handle?.row.style} className={`sat-glass felt-pcard ${status === 'out' ? 'is-out' : ''} ${status === 'away' ? 'is-away' : ''} ${handle ? 'is-seating' : ''} ${handle?.row.className ?? ''}`}>
+      {/* it lies under the whole card, so the light, + and the tip stay buttons beside it, not inside it */}
+      {!handle && <button type="button" className="felt-pcard-open" data-press="open" aria-haspopup="dialog" aria-label={`${name}: name, buy-ins, seat and stack`} onClick={onOpen} />}
       {handle ? (
         <button type="button" className="felt-grip" aria-label={`Seat ${handle.seat}. Press and hold, then drag to change ${name}'s seat`}>
           <svg viewBox="0 0 16 12" width="16" height="12" aria-hidden="true"><path d="M1 1h14M1 6h14M1 11h14" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
@@ -240,30 +259,72 @@ function PlayerCard({ g, pid, name, handle, stack, countAsk, onLight, onRebuy, o
       ) : <span className="felt-grip is-static"><span className="sat-num">{g.seats[pid] ?? '-'}</span></span>}
       <div className="felt-pcard-main">
         <div className="felt-pcard-top">
-          <button type="button" className="felt-pcard-name felt-ellipsis" onClick={() => openPlayer(pid)} aria-label={`Open the player card of ${name}`}>{name}</button>
+          <span className="felt-pcard-name felt-ellipsis">{name}</span>
           {!isCash && place && <span className="sat-badge">{place === 1 ? 'Winner' : `Place ${place}`}</span>}
-          <CodeControl pid={pid} />
-          {!closed && <StatusLight value={status} onChange={onLight} name={name} outLabel={isCash ? 'Clock out' : 'Bust'} />}
         </div>
         <div className="felt-pcard-stats">
-          <span className="felt-buyins">
-            <button type="button" onClick={onBuyIns} aria-label={`${n} ${isCash ? (n === 1 ? 'buy-in' : 'buy-ins') : n === 1 ? 'entry' : 'entries'}. Show or change`}>
-              <b className="sat-num">{n}</b> {isCash ? (n === 1 ? 'buy-in' : 'buy-ins') : n === 1 ? 'entry' : 'entries'}
-            </button>
-            {!closed && <button type="button" className="felt-buyins-plus" onClick={onRebuy} aria-label={isCash ? `Rebuy ${units(g.defaultBuyIn)} chips for ${name}` : `Re-enter ${name}`}><Icon name="plus" size={14} stroke={2.4} /></button>}
-          </span>
           {stack !== null && status !== 'out' && (
-            <span className="felt-stat">
-              {onCount && !closed
-                ? <button type="button" className={`felt-stat-btn ${countAsk ? 'is-ask' : ''}`} onClick={onCount} aria-label={`Stack ${stack}. ${countAsk ? 'Count needed. ' : ''}Tap to count ${name}'s chips`}>{countAsk ? 'Count' : 'Stack'} <b className="sat-num"><NumericText value={stack} /></b></button>
-                : <>Stack <b className="sat-num"><NumericText value={stack} /></b></>}
-            </span>
+            <span className={`felt-stat ${countAsk ? 'is-ask' : ''}`}>{countAsk ? 'Count' : 'Stack'} <b className="sat-num"><NumericText value={stack} /></b>{range && !handle && <Help k="stackRange" />}</span>
           )}
           {isCash && hasCashedOut(g, pid) && status === 'out' && <span className="felt-stat">Left with <b className="sat-num">{units(cashOutUnits(g, pid))}</b></span>}
-          <span className="felt-stat sat-num">{duration(timePlayed(g, pid))}{status === 'away' ? ', paused' : ''}</span>
+          <span className="felt-stat"><b className="sat-num">{n}</b> {word}</span>
+          <span className="felt-stat"><span className="sat-num">{duration(timePlayed(g, pid))}</span>{status === 'away' ? ', paused' : ''}</span>
         </div>
       </div>
+      {!closed && !handle && (
+        <div className="felt-pcard-acts">
+          <button type="button" className="felt-pcard-plus" onClick={onRebuy} aria-label={isCash ? `Rebuy ${units(g.defaultBuyIn)} chips for ${name}` : `Re-enter ${name}`}><Icon name="plus" size={20} stroke={2.4} /></button>
+          <StatusLight value={status} onChange={onLight} name={name} />
+        </div>
+      )}
     </div>
+  );
+}
+
+/** Everything about one player at the table: name, buy-ins, stack, seat, code and the way out. */
+function PlayerActions({ g, pid, seated, stack, countAsk, onClose, onSheet, onSeat, onOut }: {
+  g: Game; pid: ID; /** The players still in, in seat order. */ seated: ID[]; stack: string | null; countAsk: boolean; onClose: () => void;
+  onSheet: (s: SheetKind) => void; onSeat: (by: 1 | -1) => void; onOut: () => void;
+}) {
+  const p = useStore((s) => s.players.find((x) => x.id === pid));
+  const leave = useRef<((after?: () => void) => void) | null>(null);
+  // the sheet slides away first, and then the next one comes up
+  const then = (fn: () => void) => { if (leave.current) leave.current(fn); else { onClose(); fn(); } };
+  const isCash = g.type === 'cash', closed = g.status === 'closed', out = playerStatus(g, pid) === 'out';
+  const n = buyInCount(g, pid), at = seated.indexOf(pid);
+  if (!p) return null;
+  const row = (icon: string, title: string, sub: ReactNode, run: () => void, tone?: 'ask' | 'out') => (
+    <button type="button" className="felt-row" data-tone={tone} onClick={run}>
+      <Icon name={icon} size={20} />
+      <span className="felt-row-main"><span className="felt-row-title">{title}</span>{sub && <span className="felt-row-sub">{sub}</span>}</span>
+      {tone !== 'out' && <span className="felt-pact-go"><Icon name="chevron" size={16} /></span>}
+    </button>
+  );
+  const count = isCash && !closed && !out && row('chip', 'Count Chips', stack === null ? 'Set the stack from a count' : <>{countAsk ? 'Count needed, stack' : 'Stack'} <span className="sat-num">{stack}</span></>, () => then(() => onSheet({ k: 'count', pid })), countAsk ? 'ask' : undefined);
+  return (
+    <Sheet open onClose={onClose} dismissRef={leave} title={p.name} head={<NameField p={p} />}>
+      <div className="felt-pact">
+        {countAsk && count}
+        <button type="button" className="felt-row" onClick={(e) => { const f = e.currentTarget.closest('dialog')?.querySelector<HTMLInputElement>('.felt-name-edit'); f?.focus(); f?.select(); }}>
+          <Icon name="edit" size={20} /><span className="felt-row-main"><span className="felt-row-title">Rename Player</span></span>
+        </button>
+        {row('receipt', isCash ? 'Buy-in History' : 'Entries', isCash ? <><span className="sat-num">{n}</span> {n === 1 ? 'buy-in' : 'buy-ins'}, <span className="sat-num">{units(buyInUnits(g, pid))}</span> chips</> : <><span className="sat-num">{n}</span> {n === 1 ? 'entry' : 'entries'}</>, () => then(() => onSheet({ k: 'buyins', pid })))}
+        {!countAsk && count}
+        {!closed && !out && seated.length > 1 && (
+          <div className="felt-row">
+            <Icon name="users" size={20} />
+            <span className="felt-row-main"><span className="felt-row-title">Seat Position</span><span className="felt-row-sub" aria-live="polite">Seat <span className="sat-num">{at + 1}</span> of <span className="sat-num">{seated.length}</span></span></span>
+            <span className="felt-pact-step">
+              <button type="button" className="sat-btn sat-iconbtn" aria-label="One seat earlier" aria-disabled={at === 0} data-why="This is the first seat." onClick={() => { if (at > 0) onSeat(-1); }}>−</button>
+              <button type="button" className="sat-btn sat-iconbtn" aria-label="One seat later" aria-disabled={at === seated.length - 1} data-why="This is the last seat." onClick={() => { if (at < seated.length - 1) onSeat(1); }}>+</button>
+            </span>
+          </div>
+        )}
+        <div className="felt-row"><CodeControl pid={pid} label /></div>
+        {row('chart', 'Games and Stats', null, () => then(() => openPlayer(pid)))}
+        {!closed && !out && row('logout', isCash ? 'Clock Out' : 'Bust', null, () => then(onOut), 'out')}
+      </div>
+    </Sheet>
   );
 }
 

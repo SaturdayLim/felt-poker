@@ -94,7 +94,7 @@ export function installTabSwipe(): () => void {
   const start = (e: TouchEvent) => {
     s = null;
     // in a lesson a swipe turns the card
-    if (e.touches.length !== 1 || !document.querySelector('.felt-nav') || inSchoolPage(window.location.hash)) return;
+    if (e.touches.length !== 1 || !document.querySelector('.felt-nav:not([data-gone])') || inSchoolPage(window.location.hash)) return;
     const root = document.documentElement;
     if (document.querySelector('dialog[open]') || root.classList.contains('felt-typing') || root.classList.contains('felt-sheet-open')) return;
     const tab = topOf();

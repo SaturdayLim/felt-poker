@@ -38,7 +38,16 @@ export const LESSON: Lesson = {
 };
 
 export const MORE: More[] = [
-  { head: 'Why more players change it', bars: [{ label: 'One other player', v: 0.08 }, { label: 'Three other players', v: 0.24 }], text: 'Say that you hold one king and another king is on the board, so two kings are left in the cards you cannot see. With random cards, one other player holds one of them about 8 times in 100, but with three players it is about 24 times in 100. It is more often than that in a real game, because people like to keep their kings.' },
-  { head: 'A good side card wants a real bet', hole: ['Ks', 'Qc'], board: ['Kc', '8h', '3h'], hand: { pos: 'CO', acts: [['UTG folds', 'HJ folds', 'CO raises to 6', 'BTN calls', 'SB calls', 'BB calls'], ['SB checks', 'BB checks']] }, text: 'Bet 16 into the pot of 24. A player with two hearts has to pay 16 to win a pot that will be 56 if nobody else calls, so they need to win about 29 times in 100, while their flush comes on the next card only about 19 times in 100. A small bet would give them a much better deal, and most worse kings will pay the bigger one too.' },
-  { head: 'When to let go, and when not', steps: ['A bet and then a raise: fold one pair most of the time.', 'A bet and two calls on a wet board: fold a weak side card.', 'One bet from one player: a call is often fine.'], text: 'These rules are about players who mostly raise with strong hands, which is most people in a friendly game. If you have seen somebody raise again and again with a draw or any pair, you can call them more often, above all with a strong side card. A dry board helps too, because there are fewer draws that can pass you.' },
+  { head: 'Why more players change it', bars: [{ label: 'One other player', v: 0.08 }, { label: 'Three other players', v: 0.24 }],
+    text: 'You hold a king and another king is on the board, so two kings are left that you cannot see.',
+    points: ['With random cards, one player holds one of them about 8 times in 100, and three players 24 times.', 'In a real game it is more often, because people like to keep their kings.'],
+    key: 'The more players there are, the more your side card matters.' },
+  { head: 'A good side card wants a real bet', hole: ['Ks', 'Qc'], board: ['Kc', '8h', '3h'], hand: { pos: 'CO', acts: [['UTG folds', 'HJ folds', 'CO raises to 6', 'BTN calls', 'SB calls', 'BB calls'], ['SB checks', 'BB checks']] },
+    text: 'Bet 16 into the pot of 24, because two hearts are out there.',
+    points: ['A player with two hearts pays 16 for a pot of 56, so they need to win about 29 times in 100.', 'Their flush comes on the next card only about 19 times in 100.'],
+    key: 'Make the draws pay more than they are worth.' },
+  { head: 'When to let go, and when not', steps: ['A bet and then a raise: fold one pair most of the time.', 'A bet and two calls on a wet board: fold a weak side card.', 'One bet from one player: a call is often fine.'],
+    text: 'These rules fit players who mostly raise with strong hands, as most people in a friendly game do.',
+    points: ['If somebody raises again and again with a draw or any pair, you can call them more often.', 'A dry board helps too, because fewer draws can pass you.'],
+    key: 'Count the raises and the callers before you put in more chips.' },
 ];

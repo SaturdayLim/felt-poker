@@ -29,7 +29,7 @@ Types: `Lesson` in `src/learn/lessons.ts`, the questions in `src/learn/spots.ts`
 | idea | The one thing to remember, 1 or 2 sentences |
 | points | 3 to 5 sentences, one idea each |
 | example | One played hand with `hole`, `hand` and `text`, about 2 sentences. Always give it |
-| MORE | Exactly 3 parts (a lesson has 7 steps at most) of 2 to 4 sentences: why it works in chips or chances, a played hand, and when it does not hold |
+| MORE | Exactly 3 explanation cards, read at a glance. Each has `head`, `text` (a setup, 115 characters at most), one picture, `points` (exactly 2 sentences with the logic, 115 each) and `key` (the one rule to remember, 85). Pictures: `hand` with `hole` and `board`, `hole` and `board`, `sum` (piles of chips), `pay` (pot and price), `bars` (shares), `sets` (hands side by side), `seats` or `steps`. No picture when nothing true can be drawn. Together: why it works in chips or chances, a played hand, and when it does not hold. See `src/learn/more.ts` |
 | spots | 3 or 4 questions with 3 answers each. At least one is about when the answer changes |
 | tryIt | One small thing to do at the next game |
 

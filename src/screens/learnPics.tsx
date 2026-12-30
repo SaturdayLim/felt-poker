@@ -7,6 +7,7 @@ import { bestHand } from '../lib/cards';
 import type { Card } from '../types';
 import { handClass, raiseSeats, seatsNow, tableOf, type Bar, type HandSpot, type Spot } from '../learn/spots';
 import { madeText } from '../learn/drills';
+import type { More } from '../learn/more';
 import type { Word } from '../learn/words';
 import { WORD_BOARD, WORD_PICS } from '../learn/wordPics';
 
@@ -56,7 +57,7 @@ export function TablePic({ s, hot = [], stage, hole, show, win, names }: { s: Ta
         return (
           <div key={x.pos} className="felt-learn-at" data-you={you || undefined} data-out={x.out || undefined} data-hot={hot.includes(x.pos) || undefined} data-win={(you && win) || undefined} style={{ left: `${at.x}%`, top: `${at.y}%` }}>
             <b>{you ? 'You' : names?.[x.pos] ?? x.pos}{x.pos === 'BTN' && !names && <i className="felt-learn-d">D</i>}</b>
-            {(x.bet > 0 || x.out || x.act === 'checks') && <span className="sat-num">{x.out ? 'fold' : x.bet > 0 ? <><i className="felt-learn-chip" />{x.bet}</> : 'check'}</span>}
+            {(x.bet > 0 || x.out || x.act === 'checks') && <span>{x.out ? 'fold' : x.bet > 0 ? <><i className="felt-learn-chip" /><span className="sat-num">{x.bet}</span></> : 'check'}</span>}
           </div>
         );
       })}
@@ -64,7 +65,7 @@ export function TablePic({ s, hot = [], stage, hole, show, win, names }: { s: Ta
       {stage && hole && <div className="felt-stage-hole"><Cards cards={hole} /></div>}
       <div className="felt-learn-mid">
         {s.board && <Cards cards={s.board} size="sm" board />}
-        <span className="sat-num">Pot <b><NumericText value={pot} /></b></span>
+        <span>Pot <b className="sat-num"><NumericText value={pot} /></b></span>
       </div>
     </div>
   );
@@ -85,6 +86,24 @@ export function Piles({ of }: { of: [string, number][] }) {
   );
 }
 
+/** The pot against the price: the chips to win on one side, the chips to pay on the other, and how often that has to work. */
+export function PotPic({ of: [pot, cost, who = 'You'] }: { of: NonNullable<More['pay']> }) {
+  const need = pct(cost / (pot + cost)), top = Math.max(pot, cost);
+  const pile = (x: number, n: number, tone: string) => Array.from({ length: Math.max(1, Math.round((n / top) * 7)) }, (_, i) => <ellipse key={i} cx={x} cy={74 - i * 7} rx="20" ry="7" data-tone={tone} />);
+  const pays = who === 'They' ? 'They pay' : who === 'It' ? 'You bet' : 'You pay';
+  return (
+    <div className="felt-learn-pot">
+      <svg viewBox="0 0 280 124" role="img" aria-label={`${pot} chips to win. ${pays} ${cost}.`}>
+        {pile(74, pot, 'pot')}{pile(206, cost, 'cost')}
+        <path d="M172 62H112M120 54l-8 8 8 8" />
+        <text x="74" y="101" data-n>{pot}</text><text x="206" y="101" data-n>{cost}</text>
+        <text x="74" y="119">To win</text><text x="206" y="119">{pays}</text>
+      </svg>
+      <p>{who === 'It' ? 'It has to work' : `${who} need to win`} <b className="sat-num">{need}</b> of the time</p>
+    </div>
+  );
+}
+
 export function Bars({ of }: { of: Bar[] }) {
   return (
     <dl className="felt-learn-bars">
@@ -94,10 +113,10 @@ export function Bars({ of }: { of: Bar[] }) {
 }
 
 /** The seats in the order of the first round of bets, with the ones that fit lit. */
-function SeatRow({ on, you, text }: { on: string[]; you?: string; text: string }) {
+export function SeatRow({ on, you, text }: { on: string[]; you?: string; text?: string }) {
   return (
     <div className="felt-learn-seatrow">
-      <span>{text}</span>
+      {text && <span>{text}</span>}
       <ol>{['UTG', 'HJ', 'CO', 'BTN', 'SB', 'BB'].map((p) => <li key={p} data-on={on.includes(p) || undefined}><b>{p}</b><span className="sat-small">{p === you ? 'you' : p === 'UTG' ? 'first' : p === 'BB' ? 'last' : ' '}</span></li>)}</ol>
     </div>
   );

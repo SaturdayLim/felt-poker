@@ -60,7 +60,7 @@ function Fold({ icon, title, sub, done, open, step, toggle, children }: { icon?:
       <button type="button" className="felt-row felt-row--slim felt-fold-head" aria-expanded={open} onClick={toggle}>
         {icon && <span className="felt-learn-ic" aria-hidden="true"><Icon name={icon} size={20} /></span>}
         <span className="felt-row-main felt-row-title">{title}{done !== undefined && <span className="felt-learn-bar" aria-hidden="true"><i style={{ width: `${done * 100}%` }} /></span>}</span>
-        {sub && <span className="sat-small sat-muted sat-num">{sub}</span>}
+        {sub && <span className="sat-small sat-muted felt-tnum">{sub}</span>}
         <span className="felt-fold-chev" aria-hidden="true"><Icon name="chevron" size={18} /></span>
       </button>
       <Disclose open={open}>{children}</Disclose>
@@ -77,7 +77,7 @@ function Opening({ children }: { children: ReactNode }) {
 
 /** The topic left open, so Back from a lesson returns to the same list. Every topic is closed when Felt starts. */
 let openTopic: string | null = null, openPart: string | null = null;
-const Score = ({ right, of, say }: { right: number; of: number; say: string }) => <span className="sat-small sat-muted sat-num" aria-label={`${right} of ${of} ${say}`}>{right} of {of}</span>;
+const Score = ({ right, of, say }: { right: number; of: number; say: string }) => <span className="sat-small sat-muted felt-tnum" aria-label={`${right} of ${of} ${say}`}>{right} of {of}</span>;
 const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 function LearnList({ tab }: { tab: boolean }) {

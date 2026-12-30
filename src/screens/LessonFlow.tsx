@@ -1,7 +1,7 @@
 /* A lesson as a row of cards (owner, 30 Dec 2026): the idea, the explanation, a hand to play through, the questions one by one,
    and the takeaways. The bar at the top has a part for each step, and the main button stays under the thumb. A swipe or an
    arrow key turns a card too. The steps and the state are in src/learn/flow.ts; this file draws them. */
-import { useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useContext, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { backInSchool, go, leftSchool } from '../router';
 import { CardBack, Cards, Icon, PlayingCard, Sheet } from '../components/ui';
 import { SPRING, calm, spring } from '../lib/motion';
@@ -16,7 +16,7 @@ import { mark } from '../learn/review';
 import type { Card } from '../types';
 import { TERMS, pieces } from '../learn/terms';
 import { TWO_WAYS, pictureOf, tagOf, type Picture, type TwoWays } from '../learn/stage';
-import { Bars, Piles, TablePic } from './learnPics';
+import { Bars, Piles, PotPic, SeatRow, TablePic } from './learnPics';
 import { Basic, FIGURE_TITLE, FigureBody, Lines, Meanings, Question, Swap, T, WALK_STEPS, Walk, answersOf } from './learnParts';
 
 /** Lessons left before the end, so a player who comes back goes on at the same card. */
@@ -207,7 +207,7 @@ function Body({ step, lesson, topic, on, moment, recap }: { step: Step; lesson: 
     case 'points': return <div className="felt-flow-in"><h2 className="felt-flow-title">{step.head}</h2><ul className="felt-learn-points felt-flow-say">{step.points.map((p) => <li key={p}><T as="span">{p}</T></li>)}</ul></div>;
     case 'figure': return <div className="felt-flow-in"><h2 className="sat-h2">{FIGURE_TITLE[step.kind]}</h2>{step.kind !== 'walk' && <FigureBody kind={step.kind} />}</div>;
     case 'tour': return <div className="felt-flow-in"><Walk i={moment} /></div>;
-    case 'play': return <Play head={step.head} frames={step.frames} at={moment} />;
+    case 'play': return <Play head={step.head} frames={step.frames} at={moment} end={step.end} />;
     default: return recap;
   }
 }
@@ -270,27 +270,44 @@ function Hook({ lesson, topic, on }: { lesson: Lesson; topic: string; on: boolea
   );
 }
 
-/** One part of the explanation, with its picture above the words. */
+/** Each poker word is a link once on a card, so the blocks share the words that they have linked. */
+function useCardWords(m: More | undefined) {
+  const basic = useContext(Basic);
+  return useMemo(() => { const seen = new Set<string>(); return m && [m.text, ...m.points, m.key].map((t) => pieces(t, seen, basic)); }, [m, basic]);
+}
+type Words = NonNullable<ReturnType<typeof useCardWords>>;
+/** The logic in two points, and the one rule to remember. */
+const Points = ({ m, words }: { m: More; words: Words }) => <>
+  <ul className="felt-learn-points">{m.points.map((p, i) => <li key={p}><T as="span" pieces={words[i + 1]}>{p}</T></li>)}</ul>
+  <T className="felt-flow-key" pieces={words[3]}>{m.key}</T>
+</>;
+
+/** One part of the explanation in four blocks: the setup, a picture, two points and the rule (src/learn/more.ts). */
 function Part({ m }: { m: More }) {
+  const words = useCardWords(m)!;
   return (
-    <div className="felt-flow-in">
-      {m.hand ? <Stage><TablePic stage s={{ ...m.hand, board: m.board }} hole={m.hole} /></Stage> : (m.hole || m.board || m.sum) && <Stage><OnFelt p={m} /></Stage>}
+    <div className="felt-flow-in felt-flow-part">
       <h2 className="sat-h2">{m.head}</h2>
+      <T bold className="felt-flow-say" pieces={words[0]}>{m.text}</T>
+      {m.hand ? <Stage><TablePic stage s={{ ...m.hand, board: m.board }} hole={m.hole} /></Stage> : (m.hole || m.board || m.sum || m.sets) && <Stage><OnFelt p={m} /></Stage>}
+      {m.pay && <Stage><PotPic of={m.pay} /></Stage>}
+      {m.seats && <SeatRow on={m.seats} />}
       {m.steps && <Lines of={m.steps} />}
       {m.bars && <Bars of={m.bars} />}
-      <T className={m.steps || m.bars ? undefined : 'felt-flow-say'}>{m.text}</T>
+      <Points m={m} words={words} />
     </div>
   );
 }
 
 /** A hand to play through. The main button moves it on; the table shows the move and the line under it says it. */
-function Play({ head, frames, at }: { head: string; frames: Frame[]; at: number }) {
-  const s = frames[at];
+function Play({ head, frames, at, end }: { head: string; frames: Frame[]; at: number; end?: More }) {
+  const s = frames[at], words = useCardWords(end), over = at === frames.length - 1;
   return (
     <div className="felt-flow-in">
       <Stage>{s.hand ? <TablePic stage s={{ ...s.hand, board: s.board }} hot={s.hot} hole={s.hole} /> : <OnFelt p={s} />}</Stage>
       <div className="felt-flow-hand"><h2 className="sat-h2">{head}</h2><span className="sat-small sat-muted felt-tnum">{at + 1} of {frames.length}</span></div>
-      <div className="felt-flow-now" aria-live="polite"><Swap key={at} first={at === 0}><T className="felt-flow-say">{s.say}</T></Swap></div>
+      <div className="felt-flow-now" aria-live="polite"><Swap key={at} first={at === 0}><T bold={over} className="felt-flow-say" pieces={over ? words?.[0] : undefined}>{s.say}</T></Swap></div>
+      {over && end && words && <div className="felt-flow-end"><Points m={end} words={words} /></div>}
     </div>
   );
 }

@@ -42,9 +42,26 @@ export function Meanings({ children }: { children: ReactNode }) {
 const CARDS_IN_TEXT = /((?:10|[2-9AKQJ])(?:-(?:10|[2-9AKQJ])\b)+)/;
 const whole = (t: string) => t.split(CARDS_IN_TEXT).map((x, i) => (i % 2 ? <span key={i} className="felt-nobreak">{x}</span> : x));
 
+/** The figures of a text in bold: 30, 1,200, +5, 25%. Not a card (a 10, an 8, 10-9) and not 10s. */
+const FIGURE = /(^|[^\w.,+-])(\+?\d[\d,]*\d%?|\d%?)(?![\w-]|[.,]\d)/g;
+const CARD_BEFORE = /(?:^|\s)(?:a|an|the|any|your|every|another|second|third|or)$/i;
+export function figures(t: string): { t: string; b?: true }[] {
+  const out: { t: string; b?: true }[] = [];
+  let from = 0;
+  for (const m of t.matchAll(FIGURE)) {
+    const at = m.index! + m[1].length;
+    if (CARD_BEFORE.test(t.slice(0, m.index! + m[1].length).trimEnd()) && !m[2].endsWith('%')) continue;
+    if (at > from) out.push({ t: t.slice(from, at) });
+    out.push({ t: m[2], b: true });
+    from = at + m[2].length;
+  }
+  if (from < t.length) out.push({ t: t.slice(from) });
+  return out;
+}
+
 /** A text with its poker words as links. A press opens the meaning in a sheet at the bottom, and the reader keeps the place.
     The words in a meaning are links too, but not the word it explains. */
-export function T({ as: Tag = 'p', className, children, pieces: given, not = [] }: { as?: 'p' | 'h2' | 'span'; className?: string; children: string; pieces?: ReturnType<typeof pieces>; not?: string[] }) {
+export function T({ as: Tag = 'p', className, children, pieces: given, not = [], bold }: { /** Shows the figures in bold. */ bold?: boolean; as?: 'p' | 'h2' | 'span'; className?: string; children: string; pieces?: ReturnType<typeof pieces>; not?: string[] }) {
   const basic = useContext(Basic), show = useContext(Meaning), own = not.join();
   const parts = useMemo(() => given ?? pieces(children, new Set(own.split(',')), basic), [given, children, basic, own]);
   return (
@@ -52,7 +69,7 @@ export function T({ as: Tag = 'p', className, children, pieces: given, not = [] 
       {parts.map((p, i) => {
         // a full stop or a comma stays on the line of the word before it
         const mark = (k: number) => (parts[k] && !parts[k].word ? /^[.,:?!)]+/.exec(parts[k].t)?.[0] ?? '' : '');
-        if (!p.word) return <Fragment key={i}>{whole(p.t.slice(i && parts[i - 1].word ? mark(i).length : 0))}</Fragment>;
+        if (!p.word) { const t = p.t.slice(i && parts[i - 1].word ? mark(i).length : 0); return <Fragment key={i}>{bold ? figures(t).map((x, k) => (x.b ? <b key={k} className="felt-tnum">{x.t}</b> : <Fragment key={k}>{whole(x.t)}</Fragment>)) : whole(t)}</Fragment>; }
         const link = <button type="button" className="felt-learn-term" data-press="none" aria-haspopup="dialog" onClick={() => show(p.word!, basic)}>{p.t}</button>;
         return mark(i + 1) ? <span key={i} className="felt-nobreak">{link}{mark(i + 1)}</span> : <Fragment key={i}>{link}</Fragment>;
       })}

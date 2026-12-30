@@ -1,6 +1,14 @@
 # Nightcap: progress
 
-## Latest (30 Dec 2026): 1.29.0, 20 lessons from the pros
+## In progress (31 Dec 2026): mobile refactor, seven areas (owner brief)
+
+Branch `claude/project-thread-ntkw0u`, on top of `claude/project-thread-xd47dv` (pull request 14). Paused at 79% of the 5-hour usage.
+- Built: font roles, no load screen in a live game, tab bar on main tabs only, live player cards with a sheet, recorder preview and fixed keypad, Settle Up copy and backup, School cards in four blocks.
+- School cards: `More` in `src/learn/more.ts` holds `head`, `text`, one picture, `points` (two) and `key`. `lessons.test.ts` holds the lengths. All 249 cards are rewritten; 41 have no picture, because nothing true can be drawn.
+- Next: check School cards in a browser at 375x667 (light, dark, last moment of a played hand, `sets`, `seats`, cards that scroll), check the recorder and Settle Up bar again, WebKit, full tests, `npm run build` and the opening screen against Start.
+- Then: version and changelog, CLAUDE.md and the felt-ui skill (rules that the brief replaces), draft pull request.
+
+## Earlier (30 Dec 2026): 1.29.0, 20 lessons from the pros
 
 Branch `claude/project-thread-xd47dv`, not on main yet. 1.28.0 is on main (pull request 13 merged).
 - Owner: 20 new lessons from what pros teach (people, math, ranges, sizing, blockers), one agent per lesson. School has 83 lessons: 3 new in Basic strategy, 4 in Math, 9 in Advanced strategy, 4 in People.

@@ -28,7 +28,7 @@ describe('lessons', () => {
     for (const w of TERMS) if (w.in) expect(at(w.in), w.w).toBeGreaterThanOrEqual(0);
     const early = LESSONS.flatMap((l, i) => {
       const spots = l.spots.flatMap((s) => [s.ask, ...(s.kind === 'showdown' || s.kind === 'better' ? [s.why] : s.kind === 'choice' ? [...(s.steps ?? []), ...(s.hand?.acts.flatMap((a) => streetLines(s.hand!, a)) ?? []), ...s.options.flatMap((o) => [o.label, o.why])] : [s.pos, ...s.acts.flatMap((a) => streetLines(s, a)), ...s.options.map((o) => o.why)])]);
-      const more = (MORE[l.id] ?? []).flatMap((m) => [m.head, m.text, ...(m.steps ?? []), ...(m.sum ?? []).map((x) => x[0]), ...(m.bars ?? []).map((x) => x.label), ...(m.hand?.acts.flatMap((a) => streetLines(m.hand!, a)) ?? [])]);
+      const more = (MORE[l.id] ?? []).flatMap((m) => [m.head, m.text, ...(m.steps ?? []), ...m.points, m.key, ...(m.sets ?? []).map((x) => x[0]), ...(m.sum ?? []).map((x) => x[0]), ...(m.bars ?? []).map((x) => x.label), ...(m.hand?.acts.flatMap((a) => streetLines(m.hand!, a)) ?? [])]);
       return [l.title, l.idea, ...more, ...l.points, l.example?.text ?? '', ...(l.example?.hand?.acts.flatMap((a) => streetLines(l.example!.hand!, a)) ?? []), l.tryIt, ...spots].flatMap((t) => wordsIn(t).filter((w) => w.in && at(w.in) > i).map((w) => `${l.id}: ${w.w} in "${t}"`));
     });
     expect(early).toEqual([]);
@@ -83,7 +83,12 @@ describe('lessons', () => {
       const c = [...(m.hole ?? []), ...(m.board ?? [])];
       expect(c.every(isValidCard), id).toBe(true); expect(new Set(c).size, id).toBe(c.length);
       if (m.board) expect([3, 4, 5], id).toContain(m.board.length);
-      for (const t of [m.head, m.text, ...(m.steps ?? [])]) expect(t, id).not.toMatch(/[–—;]|n't\b/);
+      for (const [, set] of m.sets ?? []) { expect(set.every(isValidCard), id).toBe(true); expect(new Set(set).size, id).toBe(set.length); }
+      // four short blocks: a card is read at a glance
+      expect(m.text.length, `${id}: ${m.text}`).toBeLessThanOrEqual(115);
+      for (const p of m.points) expect(p.length, `${id}: ${p}`).toBeLessThanOrEqual(115);
+      expect(m.key.length, `${id}: ${m.key}`).toBeLessThanOrEqual(85);
+      for (const t of [m.head, m.text, ...m.points, m.key, ...(m.steps ?? [])]) expect(t, id).not.toMatch(/[–—;]|n't\b/);
     }
   });
   it('the figures in the longer explanations are right', () => {

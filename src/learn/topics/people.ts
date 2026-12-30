@@ -50,6 +50,34 @@ export const PEOPLE: Lesson[] = [
     tryIt: 'Pick one player, and after ten hands describe in three words how they play.',
   },
   {
+    id: 'seat', since: '1.29.0', title: 'Pick your seat', idea: 'Sit with the wild player, who raises a lot, on your right and the quiet one on your left, so you see what the wild one does before you decide.',
+    points: [
+      'With 6 players, the one on your right acts before you in 5 hands out of 6, so you usually see what they do before you decide.',
+      'On the button, the players on your left are the blinds, so quiet ones there let your raises win more often.',
+      'If the wild player is on your left, play fewer weak hands, and ask to swap chairs at a break.',
+      'When you can choose a game, look for players who call a lot and raise rarely, which usually beats a wild game.',
+    ],
+    example: { hole: ['Qd', 'Td'], hand: { pos: 'CO', acts: [['UTG folds', 'HJ raises to 16']] }, text: 'The wild player sits on your right, so you see this big raise before you have put anything in, and you can fold for free. If they sat on your left, you might have raised to 6 first and then had to give those chips up.' },
+    spots: [
+      { kind: 'choice', ask: 'Two chairs are free, one on each side of a player who raises all the time. Which do you take?', options: [
+        { label: 'The one where they are on my right', why: 'Some strong players like a very wild player on their left, but for most of us it is easier to see the raise first and then choose whether to play.', right: true },
+        { label: 'The one where they are on my left', why: 'They act after you in most hands, so you often put chips in and then face a raise that you did not plan for.' },
+        { label: 'Either one, because the cards decide', why: 'The cards are random, but who acts after whom stays the same while you both sit there, and it changes what you know when you decide.' },
+      ] },
+      { kind: 'choice', ask: 'You are stuck with that player on your left. What do you do with this hand?', steps: ['The player on your left often raises again after a raise.', 'All players before you fold, and you are in the CO.'], hole: ['Qs', '9s'], options: [
+        { label: 'Raise to 6 as you always do', why: 'This player is likely to raise again, and then a hand like this leaves you paying a lot or folding the 6 chips.' },
+        { label: 'Fold it and wait for a better one', right: true, why: 'You might raise this from the CO on a quiet night, but here you would often face a raise again and have to give up, so it is better to drop your weaker hands.' },
+        { label: 'Call 2 to see a cheap flop', why: 'The flop is unlikely to stay cheap, because a player who raises a lot will often raise when you only call.' },
+      ] },
+      { kind: 'choice', ask: 'You can play at one of three home games this week. Which one is likely to be the best for you?', options: [
+        { label: 'A group that goes all-in all night', why: 'There are chips to win, but your stack can swing a lot and you have to risk it with hands that are only a little ahead.' },
+        { label: 'The strongest players you know', why: 'You can learn something there, but they make few mistakes, so it is hard to win chips from them.' },
+        { label: 'Friends who call a lot and rarely raise', right: true, why: 'Your good hands get paid and you can see cards without facing many raises, which is a comfortable game to win in.' },
+      ] },
+    ],
+    tryIt: 'Watch where the player who raises most sits, then take a free chair on their left, or ask to swap at a break without saying why.',
+  },
+  {
     id: 'tells', title: 'Watch, do not guess', idea: 'You can only read a sign from a player if you know how that same player normally behaves.',
     points: [
       'First learn what is normal for them: how fast they act, how much they talk and how they move their chips.',
@@ -70,6 +98,63 @@ export const PEOPLE: Lesson[] = [
       ] },
     ],
     tryIt: 'Watch one player for an hour, and learn only what is normal for them.',
+  },
+  {
+    id: 'sizetells', since: '1.29.0', title: 'What the size gives away', idea: 'Many casual players pick a bet size by how they feel about their hand, so notice when one of them changes their usual size.',
+    points: [
+      'Learn what each player usually bets compared with the pot, since the same size can mean different things from two people.',
+      'A tiny bet into a big pot is often a medium hand or a draw, so raise your good hands and call with your medium ones.',
+      'When a quiet or casual player suddenly bets big, expect a strong hand until the cards they show tell you otherwise.',
+      'Choose your size from the board, then use it with good and weak hands alike, so that it says nothing about you.',
+    ],
+    example: { hole: ['Ah', 'Td'], board: ['Th', '7d', '4c', '2s'], hand: { pos: 'BTN', acts: [['UTG folds', 'HJ folds', 'CO folds', 'BTN raises to 6', 'SB folds', 'BB calls'], ['BB checks', 'BTN bets 7', 'BB calls'], ['BB bets 6']] }, text: 'You have seen this player make small bets like this with middle pairs and draws, and 6 into 27 is far below their usual size. Raise to about 22, because a weaker ten or a draw such as 9-8 may pay it. A call is fine too, but then they see the last card for very little.' },
+    spots: [
+      { kind: 'choice', ask: 'What is your best move?', hole: ['Ks', 'Jd'], board: ['Kc', '8h', '5d', '3s', '2c'], steps: ['The BB usually bets about half the pot.', 'You have twice seen them bet far more than the pot, both times with two pair or better.', 'On this river they bet 50 into 25.'], options: [
+        { label: 'Fold the pair of kings', right: true, why: 'You tied this size to strong hands by seeing the cards, so one pair is unlikely to be good enough.' },
+        { label: 'Call, since a huge bet looks like a bluff', why: 'Some players do bluff this way, but what you have seen from this one says the opposite.' },
+        { label: 'Raise, to find out where you stand', why: 'A raise costs far more than a call, and the hands that stay in are the ones that beat you.' },
+      ] },
+      { kind: 'choice', ask: 'What do you do?', hole: ['9s', '9d'], board: ['Kh', '8c', '4s', '3d', '2h'], steps: ['The BB usually bets 25 or so into a pot of 40.', 'When they bet very small before, they showed a weak pair both times.', 'On this river they bet 6 into 40.'], options: [
+        { label: 'Fold, because a small bet may be a trap', why: 'The cards you have seen point to a weak pair, and you only need to win about 12 times in 100.' },
+        { label: 'Call the 6 chips', right: true, why: 'Your nines beat the weak pairs that this size has meant before, and the price is very good.' },
+        { label: 'Raise big, because a small bet is weakness', why: 'The weak pairs will mostly fold, so the hands that call your raise are the ones that beat your nines.' },
+      ] },
+      { kind: 'choice', ask: 'How do you treat it?', hole: ['Ac', 'Js'], steps: ['A player always raises to 6 before the flop.', 'This time they raise to 24, and you have never seen that from them.'], options: [
+        { label: 'Call, because a big raise means a weak hand', why: 'You do not know that yet, and a guess like this can cost you a big pot with A-J.' },
+        { label: 'Raise again to test them', why: 'Your raise would have to be very big, and you would be putting those chips in with no idea what the new size means.' },
+        { label: 'Fold, and watch for the cards they show', right: true, why: 'Folding A-J to a raise this big is cheap, and if the hand reaches a showdown you learn what the size meant.' },
+      ] },
+    ],
+    tryIt: 'Pick one player and, each time they bet, compare the size with the pot, then check it against any cards they show.',
+  },
+  {
+    id: 'talk', since: '1.29.0', title: 'Talk, time and hands', idea: 'Many casual players act weak when they are strong and strong when they are weak, but a sign like that is only a small clue.',
+    points: [
+      'If they call their own hand bad while they bet, they are often strong.',
+      'After a big bet, a player who relaxes and chats is often strong, while a bluffer tends to stay still and quiet.',
+      'A call made at once on the flop or turn is often a draw or a medium hand, since a very strong hand makes most players want to raise.',
+      'When they grab chips as you start to bet, they are often weak and want you to stop.',
+      'Compare each sign with how they normally act, since some people talk in every hand.',
+    ],
+    example: { hole: ['Kc', 'Qh'], board: ['Qs', '8s', '3d', '2h'], hand: { pos: 'BTN', acts: [['UTG folds', 'HJ folds', 'CO folds', 'BTN raises to 6', 'SB folds', 'BB calls'], ['BB checks', 'BTN bets 9', 'BB calls'], ['BB checks']] }, text: 'The BB called your flop bet at once, so a draw or a medium hand is likely. Bet again, about 20 into 31, because those hands may still call and a draw has to pay a high price to see the last card. If they raise, the quick call told you the wrong thing and you can fold.' },
+    spots: [
+      { kind: 'choice', ask: 'What do you do?', hole: ['Ac', 'Qd'], board: ['Qh', '9c', '5s', '3d', '2h'], steps: ['You have twice seen the BB run down their own hand while betting, and both times they showed two pair or better.', 'On this river they say that they probably have to bet.', 'They bet 25 into 40, which is a normal size for them.'], options: [
+        { label: 'Fold your pair of queens', right: true, why: 'The size says little here, but you have tied this kind of talk to strong hands by seeing the cards, so one pair is unlikely to be good.' },
+        { label: 'Call, since they sound unsure', why: 'You would be believing the words, although the cards you have seen from this player say the opposite.' },
+        { label: 'Raise, since they sound weak', why: 'A raise puts far more chips in, and the hands that call it will mostly beat one pair.' },
+      ] },
+      { kind: 'choice', ask: 'What is your best move?', hole: ['Ks', 'Kd'], board: ['Th', '7c', '4d', '2s'], steps: ['It is the turn and the only other player checks.', 'As you reach for your chips, they quickly pick up theirs.'], options: [
+        { label: 'Check, because they are ready to call', why: 'This sign more often comes with a weak hand, and a check gives them a free card.' },
+        { label: 'Bet your usual size', right: true, why: 'They are probably trying to stop a bet, and your kings are likely ahead, so bet as you had planned.' },
+        { label: 'Bet far more than the pot', why: 'A huge bet makes the weak hand fold, so you mostly get called by the few hands that beat you.' },
+      ] },
+      { kind: 'choice', ask: 'What do you do?', hole: ['Ad', 'Jc'], board: ['Jh', '9s', '6c', '2d', '2s'], steps: ['This player chats and laughs in every hand they play.', 'On the river they bet 15 into 30 and keep on chatting.'], options: [
+        { label: 'Fold, because talk after a bet means strength', why: 'The chat is normal for this player, so it tells you nothing about this hand.' },
+        { label: 'Raise, because a big talker is bluffing', why: 'You do not know that, and the worse hands will mostly fold to a raise while the better ones call.' },
+        { label: 'Ignore the chat and call', right: true, why: 'You have a good pair and need to win only 1 time in 4 at this price.' },
+      ] },
+    ],
+    tryIt: 'Pick one player and notice how fast they call, then check it against the cards they show.',
   },
   {
     id: 'head', title: 'Keep a clear head', idea: 'You control your choices but not the cards, so judge yourself by what you chose and not by how it ended.',
@@ -141,5 +226,33 @@ export const PEOPLE: Lesson[] = [
       ] },
     ],
     tryIt: 'Before the next game, write down your limit, the time you will stop and one thing to practise.',
+  },
+  {
+    id: 'review', since: '1.29.0', title: 'Learn from your own hands', idea: 'After the game, go back through a few hands where you were not sure, and pick one mistake to work on.',
+    points: [
+      'Choose two to four hands where you did not know what to do, including small pots and hands that you won.',
+      'Start before the flop, and at each step ask what they could have had and what you would do with only what you knew then.',
+      'A mistake that you make again and again is called a leak. Pick the one that comes up most, and work on it first.',
+      'In Games, tap a closed game to see its hands. In the report from your host, Gameplay critique grades the hands where your cards are entered.',
+    ],
+    example: { hole: ['Kd', 'Th'], board: ['Kc', '8s', '4d', '2h', '9c'], hand: { pos: 'BTN', acts: [['UTG raises to 6', 'HJ folds', 'CO folds', 'BTN calls', 'SB folds', 'BB folds'], ['UTG bets 8', 'BTN calls'], ['UTG bets 20', 'BTN calls'], ['UTG bets 50']] }, text: 'At the table the river feels like the hard part, but when you go back to the start you find that you called a raise with K-10. That is a hand to fold there, because most of the kings that a player raises with first have a better side card than yours, such as A-K or K-Q. Since this is the first step where you would choose differently, it is the one to fix, and if you had folded then you would never have had to face the big bet.' },
+    spots: [
+      { kind: 'choice', ask: 'Which hand from tonight do you look at again?', options: [
+        { label: 'A river call that won, though I was unsure', right: true, why: 'You did not know what to do, and winning does not tell you if the call was a good one.' },
+        { label: 'My A-A that lost after I was all-in', why: 'It hurts, but you would play it the same way again, so there is not much to learn from it.' },
+        { label: 'The biggest pot that I won all night', why: 'It is fun to think about, but a big pot can be an easy one to play when you hold a very strong hand.' },
+      ] },
+      { kind: 'choice', ask: 'Where do you start when you look at this hand again?', steps: ['You call a big bet on the river.', 'They show a better hand.'], options: [
+        { label: 'At the river, where most of the chips went in', why: 'The river may be fine once you got there, and the real mistake can be a call that you made much earlier.' },
+        { label: 'Before the flop, then one street at a time', right: true, why: 'An early call is often what brings you to a hard river, and you only see that if you start at the beginning.' },
+        { label: 'With their cards, and work back from there', why: 'You did not see their cards when you had to choose, so think about all the hands they could have had.' },
+      ] },
+      { kind: 'choice', ask: 'What do you work on at the next game?', steps: ['You look at four hands.', 'In three of them you called a raise with a weak hand.', 'In one you made a bluff that was too big.'], options: [
+        { label: 'Folding weak hands when there is a raise', right: true, why: 'It came up three times, so it will probably come up again next game, and you have one clear thing to watch for.' },
+        { label: 'All of it, so that nothing is left over', why: 'It is hard to watch for several things while you play, and you are likely to change none of them.' },
+        { label: 'The big bluff, because it lost the most', why: 'You saw it only once, and one costly hand can feel more important than a small mistake that you keep making.' },
+      ] },
+    ],
+    tryIt: 'During your next game, note two hands where you are not sure, and go through them the next day.',
   },
 ];

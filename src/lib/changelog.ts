@@ -1,5 +1,14 @@
 /** Version history shown in Settings. Newest first. Add an entry and bump package.json "version" for each release. */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
+  { version: '1.29.0', date: '30 Dec 2026', notes: [
+    'School: 20 new lessons, from what professional players and coaches teach. There are 83 lessons now.',
+    'Basic strategy: Kicker trouble, Pick your bet size, and Plan the whole hand. The section now opens into two parts: Before the flop, and After the flop.',
+    'Math: Outs that do not count, Stack against pot (SPR), How often to call back, and Count the bluffs.',
+    'Advanced strategy: Raise the limper, Squeeze play, Raise back with less, Whose flop is it, Call now and take it later, Thin value on the river, Believe the river raise, Very big or very small, and The right cards to bluff.',
+    'People: Pick your seat, What the size gives away, Talk, time and hands, and Learn from your own hands.',
+    'Poker words: 11 new words, for example Squeeze, SPR and Overbet.',
+    'Your finished lessons, scores and missed questions stay.',
+  ] },
   { version: '1.28.0', date: '26 Dec 2026', notes: [
     'School: all 63 lessons are written again in connected sentences, so they read like a person who explains the game.',
     'The action of a hand is a list now, one line for each step, next to the table.',

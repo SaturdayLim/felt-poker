@@ -47,6 +47,25 @@ describe('lessons', () => {
     const from = (k: string[]) => RANKS.flatMap((a, i) => RANKS.map((b, j) => (i === j ? a + b : i < j ? `${a}${b}s` : `${b}${a}o`))).filter((h) => k.includes(openFrom(h))).reduce((n, h) => n + (h.length === 2 ? 6 : h[2] === 's' ? 4 : 12), 0) / 1326;
     expect(1 / from(['early'])).toBeCloseTo(12, 0); expect(1 / from(['early', 'middle', 'late'])).toBeCloseTo(3, 0);
   });
+  it('the counts of hands in the 1.29.0 lessons are right', () => {
+    // the ways to hold a hand class (AK, 55) with the seen cards gone
+    const ways = (h: string, seen: string) => { const left = DECK.filter((c) => !seen.split(' ').includes(c)), a = left.filter((c) => c[0] === h[0]).length, b = left.filter((c) => c[0] === h[1]).length; return h[0] === h[1] ? (a * (a - 1)) / 2 : a * b; };
+    const sum = (hs: string[], seen: string) => hs.reduce((n, h) => n + ways(h, seen), 0);
+    const count = 'Kd 9d Ks Th 5h 3c 8s';
+    expect(['KQ', 'KJ', 'KT', '55', '88', 'QJ'].map((h) => ways(h, count))).toEqual([8, 8, 6, 3, 3, 16]);
+    expect([sum(['AQ', 'KQ', '44'], 'Qh Jc Qs 9d 4c 2h 6s'), ways('JT', 'Qh Jc Qs 9d 4c 2h 6s')]).toEqual([19, 12]);
+    const board = 'Jd 8s 3c 2h 5d';
+    for (const [mine, bluffs, all] of [['8h Tc', 12, 39], ['8h 7c', 16, 43]] as const) {
+      const seen = `${board} ${mine}`;
+      expect(ways('T9', seen)).toBe(bluffs); expect(sum(['AJ', 'KJ', '33', 'T9'], seen)).toBe(all);
+    }
+    expect([ways('QJ', 'Qh 8h 3c 2d 7s Jc Tc'), ways('QT', 'Qh 8h 3c 2d 7s Jc Tc')]).toEqual([9, 9]);
+    // stay in: the pot divided by the pot and the bet
+    expect(20 / 30).toBeCloseTo(2 / 3); expect(30 / 50).toBeCloseTo(0.6); expect(3 / 4).toBeCloseTo(1 / (1 + 1 / 3));
+    // two hearts with no pair on Q-8-3-2-7: with J-10 of clubs in hand, and of hearts
+    const hearts = (mine: string[]) => { const c = DECK.filter((x) => x[1] === 'h' && !['Qh', '8h', ...mine].includes(x) && !'Q8327'.includes(x[0])).length; return (c * (c - 1)) / 2; };
+    expect([hearts(['Jc', 'Tc']), hearts(['Jh', 'Th'])]).toEqual([28, 15]);
+  });
   it('use real cards, each one once', () => {
     for (const { id, s } of all) { const c = cardsIn(s); expect(c.every(isValidCard), id).toBe(true); expect(new Set(c).size, id).toBe(c.length); }
   });

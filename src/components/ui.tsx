@@ -1272,7 +1272,7 @@ export function withUndo(msg: string, run: () => void) {
 
 /** Bottom elements a message must stay clear of. Each one counts only while it shows. The recorder dock (keypad, picker) and the
     floating card button are in it. */
-const BOTTOM_ITEMS = '.sat-bottombar, .felt-nav, .felt-ng[data-open="true"], .felt-rec-dock, .felt-fab, .felt-logbtn';
+const BOTTOM_ITEMS = '.sat-bottombar, .felt-flow-foot, .felt-nav, .felt-ng[data-open="true"], .felt-rec-dock, .felt-fab, .felt-logbtn';
 /** Measures the top edge of what sits at the bottom of the screen (or the keyboard, whichever is higher) and sets one CSS
     variable, --felt-bottom-stack, in px from the bottom of the screen. While a sheet is open only the keyboard counts: the
     messages sit at the sheet bottom. Measured on each message, on resize, on keyboard changes and every 250 ms while one shows. */

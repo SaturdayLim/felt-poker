@@ -1,12 +1,17 @@
 /** Version history shown in Settings. Newest first. Add an entry and bump package.json "version" for each release. */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   { version: '1.29.0', date: '30 Dec 2026', notes: [
+    'School: a lesson is a row of cards now, with a bar at the top that shows how far you are. Swipe, or press the button at the bottom.',
+    'Example hands play one action at a time: chips go into the pot, players fold and the cards come.',
+    'Each question has its own card, and the lesson ends with the key takeaways and one thing to try at your next game.',
+    'A press on a poker word opens its meaning at the bottom of the screen, with a picture.',
+    'Fixed: the lesson How often it happens opened a page from Look up.',
     'School: 20 new lessons, from what professional players and coaches teach. There are 83 lessons now.',
     'Basic strategy: Kicker trouble, Pick your bet size, and Plan the whole hand. The section now opens into two parts: Before the flop, and After the flop.',
     'Math: Outs that do not count, Stack against pot (SPR), How often to call back, and Count the bluffs.',
     'Advanced strategy: Raise the limper, Squeeze play, Raise back with less, Whose flop is it, Call now and take it later, Thin value on the river, Believe the river raise, Very big or very small, and The right cards to bluff.',
     'People: Pick your seat, What the size gives away, Talk, time and hands, and Learn from your hands.',
-    'Rules and Basic strategy: each lesson has a new part, In full. It explains the lesson step by step, with worked hands.',
+    'Rules and Basic strategy: each lesson has a longer explanation, step by step, with worked hands.',
     'Poker words: 11 new words, for example Squeeze, SPR and Overbet.',
     'Your finished lessons, scores and missed questions stay.',
   ] },

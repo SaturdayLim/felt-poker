@@ -112,15 +112,19 @@ export function optionLabel(s: HandSpot, o: { do: string }): string {
 }
 
 const join = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
-/** One street, one line per step. Neighbouring players with the same action share one: "UTG and HJ fold." */
-export function streetLines(s: Pick<HandSpot, 'pos'>, acts: string[]): string[] {
-  const base = (v: string) => (v.startsWith('is ') ? `are ${v.slice(3)}` : v.replace(/^(\w+)s\b/, '$1'));
+/** One street in groups: neighbours with the same action act together. */
+export function actGroups(acts: string[]): { who: string[]; verb: string }[] {
   const groups: { who: string[]; verb: string }[] = [];
   for (const a of acts) {
     const [who, verb] = split(a), last = groups[groups.length - 1];
     if (last && last.verb === verb && !/\d/.test(verb)) last.who.push(who); else groups.push({ who: [who], verb });
   }
-  return groups.map(({ who, verb }) => {
+  return groups;
+}
+/** One street, one line per step. Neighbouring players with the same action share one: "UTG and HJ fold." */
+export function streetLines(s: Pick<HandSpot, 'pos'>, acts: string[]): string[] {
+  const base = (v: string) => (v.startsWith('is ') ? `are ${v.slice(3)}` : v.replace(/^(\w+)s\b/, '$1'));
+  return actGroups(acts).map(({ who, verb }) => {
     const names = who.map((w) => (w === s.pos ? 'You' : w)).sort((a, b) => Number(b === 'You') - Number(a === 'You'));
     return `${join(names)} ${names.length > 1 || names[0] === 'You' ? base(verb) : verb}.`;
   });

@@ -19,6 +19,10 @@ describe('lessons', () => {
     expect(TOPICS.map((t) => t.id)).toEqual(['rules', 'basic', 'math', 'advanced', 'people', 'exercises']);
     for (const t of TOPICS) for (const p of new Set(t.lessons.map((l) => l.part))) expect(t.lessons.filter((l) => l.part === p).length, `${t.id} ${p}`).toBeLessThanOrEqual(10);
   });
+  it('no lesson has the address of another School page', () => {
+    // the lesson "often" once opened the look-up page of the same name (src/screens/Learn.tsx)
+    for (const page of ['practice', 'quiz', 'words', 'points', 'ranks', 'chances', 'sizes', 'chart']) expect(LESSONS.map((l) => l.id)).not.toContain(page);
+  });
   it('no lesson uses a poker word before the lesson that explains it', () => {
     const at = (id: string) => LESSONS.findIndex((l) => l.id === id);
     for (const w of TERMS) if (w.in) expect(at(w.in), w.w).toBeGreaterThanOrEqual(0);

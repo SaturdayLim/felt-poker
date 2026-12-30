@@ -7,7 +7,6 @@ html[data-calm] .felt-start-learn { animation: none; }
 
 .felt-learn-next, .felt-learn-read, .felt-learn-q { display: grid; gap: var(--sat-space-4); padding: var(--sat-space-6); }
 .felt-learn-next { gap: var(--sat-space-3); }
-.felt-learn-take { gap: var(--sat-space-3); }
 .felt-learn-next > *, .felt-learn-read > *, .felt-learn-q > * { min-width: 0; margin: 0; }
 .felt-learn-next .sat-small { text-align: center; }
 .felt-learn-bar { height: 8px; border-radius: 4px; background: var(--sat-well); overflow: hidden; }
@@ -15,7 +14,6 @@ html[data-calm] .felt-start-learn { animation: none; }
 .felt-learn-mark { flex: none; display: grid; place-items: center; width: 24px; height: 24px; color: var(--sat-muted); font-size: var(--sat-fs-small); font-variant-numeric: tabular-nums; }
 .felt-learn-mark[data-done="true"] { color: var(--sat-pos); }
 
-.felt-learn-idea { font-size: var(--sat-fs-h3); font-weight: 600; line-height: 1.35; text-wrap: pretty; }
 .felt-learn-points { display: grid; gap: var(--sat-space-3); padding: 0; list-style: none; line-height: 1.45; }
 .felt-learn-points > li { position: relative; padding-left: var(--sat-space-4); }
 .felt-learn-points > li::before { content: ''; position: absolute; left: 0; top: .6em; width: 4px; height: 4px; border-radius: 50%; background: var(--sat-muted); }
@@ -34,15 +32,6 @@ html[data-calm] .felt-start-learn { animation: none; }
 .felt-learn-you > .felt-learn-ic { color: var(--sat-accent-text); }
 .felt-learn-in { background: var(--sat-well); }
 .felt-learn-in > .felt-row:last-child { border-bottom: 0; }
-.felt-learn-part { display: grid; gap: var(--sat-space-4); padding: var(--sat-space-2) var(--sat-space-4) var(--sat-space-4); }
-.felt-learn-part > * { min-width: 0; margin: 0; }
-.felt-learn-part p { line-height: 1.45; }
-/* the longer explanation: space, not lines, keeps its parts apart */
-.felt-learn-more { gap: 32px; }
-.felt-learn-full { display: grid; gap: var(--sat-space-3); }
-.felt-learn-full > * { min-width: 0; margin: 0; }
-/* a question inside a part is not a panel in a panel */
-.felt-page .felt-learn-fold .felt-learn-q.sat-card { padding: var(--sat-space-2) var(--sat-space-4) var(--sat-space-4); background: none; border: 0; box-shadow: none; border-radius: 0; }
 
 .felt-learn-cards { display: flex; flex-wrap: wrap; gap: var(--sat-space-3) var(--sat-space-6); }
 .felt-learn-set { display: grid; gap: var(--sat-space-1); justify-items: start; }
@@ -64,20 +53,18 @@ html[data-calm] .felt-start-learn { animation: none; }
 .felt-learn-answer[data-picked] { background: color-mix(in oklab, var(--sat-solid-2), var(--g) 10%); }
 .felt-learn-pick { display: flex; align-items: center; justify-content: space-between; gap: var(--sat-space-3); width: 100%; min-height: 48px; padding: var(--sat-space-2) var(--sat-space-4); border: 0; background: none; color: inherit; font: inherit; font-weight: 600; text-align: left; }
 .felt-learn-tag { flex: none; display: inline-flex; align-items: center; gap: var(--sat-space-1); color: var(--g); font-size: var(--sat-fs-small); animation: felt-start-in 200ms ease-out; }
-.felt-learn-t { display: grid; }
-.felt-learn-t > * { min-width: 0; margin: 0; }
 /* a poker word in a text: it reads as a link, and its touch area is taller than the line */
 .felt-learn-term { position: relative; display: inline; margin: 0; padding: 0; border: 0; background: none; color: var(--sat-accent-text); font: inherit; letter-spacing: inherit; text-align: inherit;
   text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .felt-learn-term::after { content: ''; position: absolute; inset: -10px -4px; }
 .felt-learn-term[aria-expanded="true"] { text-decoration-thickness: 2px; }
-.felt-learn-mean { display: grid; gap: 4px; margin-top: var(--sat-space-2); padding: var(--sat-space-2) var(--sat-space-4); border-radius: var(--sat-radius-xs); background: var(--sat-well); color: var(--sat-text); font-size: var(--sat-fs-body, 1rem); font-weight: 400; line-height: 1.45; }
-.felt-learn-mean p { margin: 0; }
+.felt-learn-mean { display: grid; gap: var(--sat-space-4); padding-bottom: var(--sat-space-4); line-height: 1.45; }
+.felt-learn-mean > * { margin: 0; min-width: 0; }
+.felt-learn-sign { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--sat-accent-fill); color: var(--sat-on-accent); }
 .felt-learn-walk { display: grid; gap: var(--sat-space-3); }
 .felt-learn-walk > *, .felt-learn-walk h3 { margin: 0; }
 /* the room of the last step, so the text and the buttons hold still */
 .felt-learn-walk-cards { display: grid; align-content: start; gap: var(--sat-space-3); min-height: 152px; }
-.felt-learn-steps { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sat-space-2); }
 .felt-learn-table { position: relative; height: 208px; }
 .felt-learn-table::before { content: ''; position: absolute; inset: 32px 10%; border-radius: 80px; border: 1px solid var(--sat-line-strong, var(--sat-line)); background: var(--sat-well); }
 .felt-learn-seat { position: absolute; width: 56px; height: 48px; margin: -24px 0 0 -28px; border: 1px solid var(--sat-line-strong, var(--sat-line)); border-radius: var(--sat-radius-md); background: var(--sat-solid-2); color: inherit; font: inherit; font-weight: 600; transition: background-color 200ms var(--sat-ease), color 200ms var(--sat-ease); }
@@ -105,11 +92,17 @@ html[data-calm] .felt-learn-answer, html[data-calm] .felt-learn-grid > span { tr
 
 /* ---- pictures with a question and its answer (src/screens/learnPics.tsx) */
 .felt-learn-spot { height: 224px; }
-.felt-learn-at { position: absolute; width: 56px; height: 40px; margin: -20px 0 0 -28px; display: grid; justify-items: center; align-content: center; border-radius: var(--sat-radius-md); background: var(--sat-solid-2); border: 1px solid var(--sat-line-strong, var(--sat-line)); font-size: var(--sat-fs-small); line-height: 1.2; }
+.felt-learn-at { position: absolute; width: 56px; height: 40px; margin: -20px 0 0 -28px; display: grid; justify-items: center; align-content: center; border-radius: var(--sat-radius-md); background: var(--sat-solid-2); border: 1px solid var(--sat-line-strong, var(--sat-line)); font-size: var(--sat-fs-small); line-height: 1.2; transition: opacity 240ms var(--sat-ease); }
 .felt-learn-at > b { position: relative; }
 .felt-learn-at > span { display: inline-flex; align-items: center; gap: 4px; min-height: 1.2em; }
 .felt-learn-at[data-you] { background: var(--sat-accent-fill); border-color: transparent; color: var(--sat-on-accent); }
-.felt-learn-at[data-out] { opacity: .45; }
+.felt-learn-at[data-out] { opacity: .4; }
+/* the seat that acts now has a ring, because the fill already means You */
+.felt-learn-at::before { content: ''; position: absolute; inset: -5px; border-radius: calc(var(--sat-radius-md) + 5px); border: 2px solid var(--sat-accent-text); opacity: 0; transition: opacity 200ms var(--sat-ease); }
+.felt-learn-at[data-hot]::before { opacity: 1; }
+.felt-learn-fly { position: absolute; z-index: 2; pointer-events: none; }
+.felt-learn-fly--chip { width: 16px; height: 16px; margin: -8px; border-radius: 50%; border: 4px solid var(--sat-accent-text); background: var(--sat-solid-2); }
+.felt-learn-fly--card { width: 20px; height: 28px; margin: -14px -10px; border-radius: 4px; border: 1px solid var(--sat-line-strong); background: var(--sat-solid-2); }
 .felt-learn-chip { width: 12px; height: 12px; border-radius: 50%; border: 3px solid var(--sat-accent-text); }
 .felt-learn-at[data-you] .felt-learn-chip { border-color: currentColor; }
 .felt-learn-d { position: absolute; left: calc(100% + 1px); top: -14px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--sat-text); color: var(--sat-solid-2); font-size: 0.75rem; font-style: normal; }
@@ -139,3 +132,70 @@ html[data-calm] .felt-learn-answer, html[data-calm] .felt-learn-grid > span { tr
 
 .felt-learn-again { display: grid; gap: var(--sat-space-2); }
 .felt-learn-again > h3 { margin: 0; }
+
+/* ---- a lesson as a row of cards (src/screens/LessonFlow.tsx, owner, 30 Dec 2026) */
+/* it fills the screen under still bars, so the main button is always under the thumb. The room behind it keeps the page as tall as the screen while the page slides in */
+.felt-flow-room { min-height: 100dvh; }
+.felt-flow { position: fixed; inset: 0; z-index: 4; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; background: var(--sat-bg); color: var(--sat-text); }
+.felt-flow > * { width: 100%; max-width: 520px; margin-inline: auto; }
+.felt-flow-head { display: grid; gap: var(--sat-space-2); padding: calc(var(--felt-safe-top, 0px) + var(--sat-space-2)) var(--sat-gutter-mobile) var(--sat-space-2); }
+.felt-flow-top { display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; align-items: center; min-height: 48px; }
+.felt-flow-top > h1 { margin: 0; overflow: hidden; font-size: 1rem; font-weight: 600; line-height: 1.3; text-align: center; text-overflow: ellipsis; white-space: nowrap; }
+.felt-flow-top .sat-btn { width: 48px; min-height: 48px; margin-left: -12px; padding: 0; }
+.felt-flow-top > span { text-align: right; }
+.felt-flow-bar { display: flex; gap: 4px; }
+.felt-flow-bar > i { flex: 1; height: 8px; border-radius: 4px; background: var(--sat-line-strong); overflow: hidden; }
+.felt-flow-bar > i::before { content: ''; display: block; height: 100%; border-radius: inherit; background: var(--sat-accent-fill); transform: translateX(calc((var(--v) - 1) * 100%)); transition: transform 320ms var(--sat-ease); }
+.felt-flow-view { position: relative; overflow: hidden; touch-action: pan-y; }
+/* the cards lie side by side: a change moves both, and a drag moves both with the finger */
+.felt-flow-card { position: absolute; inset: var(--sat-space-2) var(--sat-gutter-mobile); display: grid; padding: 24px; border-radius: 24px; background: var(--sat-solid-1); box-shadow: var(--felt-elev-1); overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none;
+  transform: translateX(calc(var(--i) * (100% + 24px) + var(--dx, 0px))); transition: transform 360ms cubic-bezier(0.32, 0.72, 0, 1); }
+.felt-flow-card::-webkit-scrollbar { display: none; }
+.felt-flow-view[data-drag] .felt-flow-card { transition: none; }
+html[data-calm] .felt-flow-card { transform: none; opacity: 0; pointer-events: none; transition: opacity 150ms linear; }
+html[data-calm] .felt-flow-card[data-on] { opacity: 1; pointer-events: auto; }
+.felt-flow-in { display: grid; gap: var(--sat-space-4); align-content: start; min-width: 0; }
+.felt-flow-in[data-mid] { align-content: safe center; }
+.felt-flow-in > *, .felt-flow-in p, .felt-flow-in h2, .felt-flow-in h3 { min-width: 0; margin: 0; }
+.felt-flow-in p { line-height: 1.5; text-wrap: pretty; }
+.felt-flow-in .felt-learn-q { padding: 0; }
+.felt-flow-title { font-size: 1.75rem; font-weight: 600; line-height: 1.15; letter-spacing: -0.01em; text-wrap: balance; }
+.felt-flow-say { font-size: 1.125rem; }
+.felt-flow-art { display: grid; justify-items: center; gap: var(--sat-space-4); padding-block: var(--sat-space-4); }
+.felt-flow-art > .felt-learn-table { width: 100%; }
+.felt-flow-sign { display: grid; place-items: center; width: 128px; height: 128px; border-radius: 50%; border: 8px dashed var(--sat-accent-text); background: var(--sat-accent-fill); background-clip: padding-box; color: var(--sat-on-accent); }
+.felt-flow-in .felt-learn-points { gap: var(--sat-space-4); margin: 0; }
+.felt-flow-in[data-mid] :is(.felt-learn-piles, .felt-learn-cards) { justify-content: center; }
+/* a question: the table, the action and the answers on one card */
+.felt-flow-in .felt-learn-q { gap: var(--sat-space-3); }
+.felt-learn-hand[data-tight] { gap: var(--sat-space-2); }
+.felt-learn-hand[data-tight] .felt-learn-spot { height: 200px; }
+.felt-flow-row { display: flex; align-items: center; justify-content: space-between; gap: var(--sat-space-2); min-height: 48px; }
+.felt-flow-in > .felt-flow-row { margin: -12px 0 -16px; }
+.felt-flow-row .sat-btn { min-height: 48px; margin-right: -12px; }
+/* the words change under a table that holds still */
+.felt-flow-now { min-height: 6em; }
+.felt-flow-hand { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: var(--sat-space-3); }
+.felt-flow-you { display: flex; align-items: center; justify-content: center; gap: var(--sat-space-3); }
+.felt-flow-tip { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 4px var(--sat-space-3); padding: 16px; border-radius: 16px; background: var(--sat-accent-soft); }
+.felt-flow-tip > svg { color: var(--sat-accent-text); }
+.felt-flow-tip > p { grid-column: 2; }
+.felt-flow-score { display: flex; align-items: center; gap: var(--sat-space-3); font-weight: 600; }
+.felt-flow-score > span { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--sat-pos); color: var(--sat-bg); }
+.felt-flow-foot { display: flex; gap: 8px; padding: var(--sat-space-2) var(--sat-gutter-mobile) calc(max(var(--felt-safe-bottom, 0px), var(--sat-space-2)) + var(--sat-space-2)); }
+.felt-flow-foot .sat-btn { min-height: 56px; font-size: 1.0625rem; white-space: nowrap; }
+.felt-flow-foot .sat-btn--primary { flex: 1; min-width: 0; }
+.felt-flow-foot .felt-flow-back { flex: none; width: 56px; padding: 0; }
+@media (max-width: 359px) { .felt-flow-card { padding: 16px; } }
+/* on a low window the head gives its room to the card */
+@media (max-height: 600px) { .felt-flow-head { gap: 0; } .felt-flow-top { min-height: 40px; } }
+
+/* the owner's dark colours for a lesson (30 Dec 2026). Custom colours keep their own. Blue text needs a lighter tint of the same hue. */
+:root[data-skin="felt"][data-theme="dark"]:not([data-palette="custom"]) .felt-flow {
+  --sat-bg: #121417; --sat-solid-1: #1E2229; --sat-solid-2: #282D36; --sat-glass-1: #1E2229; --sat-glass-2: #1E2229; --sat-well: rgba(0,0,0,0.26);
+  --sat-accent: #1A73E8; --sat-accent-fill: #1A73E8; --sat-accent-fill-hover: #1967D2; --sat-on-accent: #FFFFFF; --sat-accent-text: #8AB4F8; --sat-accent-soft: rgba(26,115,232,0.22); --sat-focus: #8AB4F8;
+}
+@media (prefers-color-scheme: dark) { :root[data-skin="felt"]:not([data-theme="light"]):not([data-palette="custom"]) .felt-flow {
+  --sat-bg: #121417; --sat-solid-1: #1E2229; --sat-solid-2: #282D36; --sat-glass-1: #1E2229; --sat-glass-2: #1E2229; --sat-well: rgba(0,0,0,0.26);
+  --sat-accent: #1A73E8; --sat-accent-fill: #1A73E8; --sat-accent-fill-hover: #1967D2; --sat-on-accent: #FFFFFF; --sat-accent-text: #8AB4F8; --sat-accent-soft: rgba(26,115,232,0.22); --sat-focus: #8AB4F8;
+} }

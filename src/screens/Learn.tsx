@@ -1,27 +1,24 @@
-import { Fragment, createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import { back, backTo, go, goTop, learnFrom } from '../router';
-import { Cards, Disclose, Empty, Header, Icon } from '../components/ui';
-import { SPRING, calm, spring } from '../lib/motion';
-import { RANKS, bestHand } from '../lib/cards';
-import type { Card } from '../types';
-import { MORE, type More } from '../learn/more';
-import { LESSONS, TOPICS, nextAfter, topicOf, type Figure, type Lesson, type Topic } from '../learn/lessons';
-import { STREETS, openFrom, optionLabel, streetLines, plainSpot, type Grade, type HandSpot, type Spot } from '../learn/spots';
-import { DRILLS, DRILL_FOR, TOPIC_DRILL, deal1, oddsKinds, type DrillId } from '../learn/drills';
-import { Often, Piles, Sizes, TablePic, WhyPic } from './learnPics';
-import { WORDS, type Word } from '../learn/words';
-import { TERMS, pieces } from '../learn/terms';
+import { Disclose, Empty, Header, Icon } from '../components/ui';
+import { calm } from '../lib/motion';
+import { LESSONS, TOPICS, type Lesson, type Topic } from '../learn/lessons';
+import { DRILLS, TOPIC_DRILL, deal1, oddsKinds, type DrillId } from '../learn/drills';
+import { Often, Sizes } from './learnPics';
+import { Basic, FIGURE_TITLE, Meanings, Opens, Question, Ranks, Swap, T } from './learnParts';
+import LessonFlow from './LessonFlow';
+import { WORDS } from '../learn/words';
 import { lessonFor } from '../learn/reads';
 import { useFocusRead } from '../learn/forYou';
-import { QUIZ_PASS, QUIZ_SIZE, READ, finish, finishQuiz, hasQuiz, keepDrill, mixedFrom, nextStep, quizFrom, readDone, spotKey, useDone, useDrills, useQuiz, type Asked } from '../learn/progress';
+import { QUIZ_PASS, QUIZ_SIZE, READ, finish, finishQuiz, hasQuiz, keepDrill, mixedFrom, nextStep, quizFrom, readDone, useDone, useDrills, useQuiz, type Asked } from '../learn/progress';
 import { dealReview, mark, useReview } from '../learn/review';
 
 /* School: a course for new players. A main tab, and a page with Back when it is opened from Start or from a game (host or player). The list shows the next lesson
-   as the main action, then the topics as closed rows with their lesson counts. A lesson shows the points to remember; the rest
-   opens on a tap, one part at a time. So both pages fit a phone with little scrolling (owner, 24 Dec 2026). No lesson is
-   locked. Practice deals new questions without end. The content and its grades live in src/learn. */
+   as the main action, then the topics as closed rows with their lesson counts. A lesson is a row of cards
+   (LessonFlow.tsx, owner, 30 Dec 2026). No lesson is locked. Practice deals new questions without end. The content and its grades live in src/learn. */
 
-export default function Learn({ id, sub, tab = false }: { id?: string; sub?: string; tab?: boolean }) {
+export default function Learn(p: { id?: string; sub?: string; tab?: boolean }) { return <Meanings><Page {...p} /></Meanings>; }
+function Page({ id, sub, tab = false }: { id?: string; sub?: string; tab?: boolean }) {
   if (id === 'practice') { const d = DRILLS.find((x) => x.id === sub); if (d) return <Practice key={d.id} id={d.id} title={d.title} />; }
   if (id === 'practice' && (sub === 'review' || sub === 'mixed')) return <Round key={sub} k={sub} />;
   const quiz = id === 'quiz' && TOPICS.find((t) => t.id === sub && hasQuiz(t));
@@ -29,11 +26,11 @@ export default function Learn({ id, sub, tab = false }: { id?: string; sub?: str
   if (id === 'words') return <Words />;
   if (id === 'points') return <Points />;
   if (id === 'ranks') return <Look title={FIGURE_TITLE.ranks}><Ranks /></Look>;
-  if (id === 'often') return <Look title={FIGURE_TITLE.often}><Often /></Look>;
+  if (id === 'chances') return <Look title={FIGURE_TITLE.often}><Often /></Look>;
   if (id === 'sizes') return <Look title={FIGURE_TITLE.sizes}><Sizes /></Look>;
   if (id === 'chart') return <Look title={FIGURE_TITLE.opens}><Opens /></Look>;
   const lesson = LESSONS.find((l) => l.id === id);
-  if (lesson) return <LessonPage key={lesson.id} lesson={lesson} />;
+  if (lesson) return <LessonFlow key={lesson.id} lesson={lesson} asked={held.size > 0} />;
   if (id) return <div className="felt-page"><Header back={() => backTo('learn')} title="School" /><Empty title="Lesson not found">Open School to see all lessons.</Empty></div>;
   return <LearnList tab={tab} />;
 }
@@ -193,359 +190,7 @@ function LearnList({ tab }: { tab: boolean }) {
   );
 }
 
-/* ------------------------------- a lesson ------------------------------- */
-
-const FIGURE_TITLE: Record<Figure, string> = { walk: 'See one hand, step by step', ranks: 'All hands in order', table: 'The table', seats: 'Who acts when', opens: 'Starting hands chart', often: 'How often, side by side', sizes: 'Bet sizes and their price' };
-const LOOK_UP = [['ranks', FIGURE_TITLE.ranks], ['chart', FIGURE_TITLE.opens], ['often', FIGURE_TITLE.often], ['sizes', FIGURE_TITLE.sizes], ['points', 'One line per lesson'], ['words', 'Poker words']];
-type Part = 'more' | 'figure' | 'example' | 'quiz' | 'try';
-
-/** The points to remember, then the optional parts as closed rows. One part is open at a time. */
-function LessonPage({ lesson }: { lesson: Lesson }) {
-  const n = lesson.spots.length;
-  const [open, setOpen] = useState<Part | null>(null);
-  const toggle = (p: Part) => setOpen((o) => (o === p ? null : p));
-  // the question on the page (n = the result), and which ones were right at the first try
-  const [at, setAt] = useState(0);
-  const [right, setRight] = useState<boolean[]>([]);
-  const [round, setRound] = useState(0);
-  const score = right.filter(Boolean).length;
-  const next = nextAfter(lesson.id);
-  const topic = topicOf(lesson.id)!;
-  const quiz = useQuiz(), ends = topic.lessons[topic.lessons.length - 1] === lesson && hasQuiz(topic) && quiz[topic.id] === undefined;
-  // opened from a question: the main button returns to it
-  const [asked] = useState(() => held.size > 0);
-  const more = DRILLS.find((d) => d.id === DRILL_FOR[lesson.id]);
-  const answer = (ok: boolean) => {
-    const all = [...right, ok];
-    setRight(all);
-    mark(spotKey(lesson.id, lesson.spots[all.length - 1]), ok);
-    // the last answer finishes the lesson, also when the player leaves before the result
-    if (all.length === n) finish(lesson.id, all.filter(Boolean).length);
-  };
-  // on this card each word is a link once, and a word that this lesson explains is not a link
-  const take = useMemo(() => { const seen = new Set(TERMS.filter((w) => w.in === lesson.id).map((w) => w.w)); return [lesson.idea, ...lesson.points].map((t) => pieces(t, seen, topic.id === 'rules')); }, [lesson, topic]);
-  const again = () => { setAt(0); setRight([]); setRound(round + 1); };
-  // the questions are optional: going on marks the lesson as read, and never lowers a score
-  const goOn = () => { finish(lesson.id, READ); if (asked) back('learn'); else go(ends ? `learn/quiz/${topic.id}` : next ? `learn/${next.id}` : 'learn/practice/mixed', true); };
-  const fold = (p: Part) => ({ open: open === p, toggle: () => toggle(p) });
-  return (
-    <Basic.Provider value={topic.id === 'rules'}>
-    <div className="felt-page">
-      <Header back={() => back('learn')} title={lesson.title} sub={`${topic.title}, lesson ${topic.lessons.indexOf(lesson) + 1} of ${topic.lessons.length}`} />
-      <div className="sat-stack">
-        <section className="sat-glass sat-card felt-learn-read felt-learn-take">
-          <h2 className="sat-h3">Remember</h2>
-          <T className="felt-learn-idea" pieces={take[0]}>{lesson.idea}</T>
-          <ul className="felt-learn-points">{lesson.points.map((p, i) => <li key={p}><T pieces={take[i + 1]}>{p}</T></li>)}</ul>
-        </section>
-        <div className="sat-glass-2 felt-learn-folds">
-          {MORE[lesson.id] && <Fold title="In full" sub={count(MORE[lesson.id].length, 'part')} {...fold('more')}><div className="felt-learn-part felt-learn-more">{MORE[lesson.id].map((m) => <InFull key={m.head} m={m} />)}</div></Fold>}
-          {lesson.figure && <Fold title={FIGURE_TITLE[lesson.figure]} {...fold('figure')}><div className="felt-learn-part"><FigureBody kind={lesson.figure} /></div></Fold>}
-          {lesson.example && (
-            <Fold title="Example" {...fold('example')}>
-              <div className="felt-learn-part">
-                {lesson.example.hand && lesson.example.hole ? <Scene s={{ ...lesson.example.hand, hole: lesson.example.hole, board: lesson.example.board }} /> : <TableCards hole={lesson.example.hole} board={lesson.example.board} />}
-                <T>{lesson.example.text}</T>
-              </div>
-            </Fold>
-          )}
-          <Fold title="Test yourself" sub={right.length === n ? `${score} of ${n} right` : right.length ? `${right.length} of ${n} answered` : count(n, 'question')} step={at + round * (n + 1)} {...fold('quiz')}>
-            <Swap key={`${round}-${at}`} first={at === 0 && round === 0}>
-              {at < n ? (
-                <Question spot={lesson.spots[at]} label={`Question ${at + 1} of ${n}`} onAnswer={answer}
-                  next={{ label: at + 1 < n ? 'Next question' : 'See result', run: () => setAt(at + 1) }} />
-              ) : (
-                <div className="felt-learn-part" role="status">
-                  <h3 className="sat-h2">{score} of {n} right</h3>
-                  {score < n && <p>{n - score === 1 ? 'The question you missed comes back in Review.' : 'The questions you missed come back in Review.'}</p>}
-                  {more && <button type="button" className="sat-btn sat-btn--block" onClick={() => go(`learn/practice/${more.id}`)}>Practise: {more.title}</button>}
-                  <button type="button" className="sat-btn sat-btn--block" onClick={again}>Try again</button>
-                </div>
-              )}
-            </Swap>
-          </Fold>
-          <Fold title="Try at your next game" {...fold('try')}><div className="felt-learn-part"><T>{lesson.tryIt}</T></div></Fold>
-        </div>
-        {/* one primary button at a time: an open question has its own */}
-        <Disclose open={open !== 'quiz' || at === n}>
-          <button type="button" className="sat-btn sat-btn--primary sat-btn--lg sat-btn--block" onClick={goOn}>{asked ? 'Back to the questions' : ends ? `Next: ${topic.title} quiz` : next ? `Next: ${next.title}` : 'Practise'}</button>
-        </Disclose>
-      </div>
-    </div>
-    </Basic.Provider>
-  );
-}
-
-/** One part of the longer explanation: a picture or the steps first, then the text. */
-function InFull({ m }: { m: More }) {
-  return (
-    <section className="felt-learn-full">
-      <h3 className="sat-h3">{m.head}</h3>
-      {m.hand ? <Scene s={{ ...m.hand, hole: m.hole, board: m.board }} /> : <TableCards hole={m.hole} board={m.board} />}
-      {m.steps && <Lines of={m.steps} />}
-      {m.sum && <Piles of={m.sum} />}
-      <T>{m.text}</T>
-    </section>
-  );
-}
-
-/* ------------------------------- words with a meaning ------------------------------- */
-
-/** On in the Rules lessons: check, call, raise, fold, bet, pot and board are links too. */
-const Basic = createContext(false);
-
-/** A text with its poker words as links. A press opens the meaning under the text, and the reader keeps the place. The words
-    in a meaning are links too, but not the word it explains. */
-function T({ as: Tag = 'p', className, children, pieces: given, not = [] }: { as?: 'p' | 'h2' | 'span'; className?: string; children: string; pieces?: ReturnType<typeof pieces>; not?: string[] }) {
-  const basic = useContext(Basic), own = not.join();
-  const parts = useMemo(() => given ?? pieces(children, new Set(own.split(',')), basic), [given, children, basic, own]);
-  const [open, setOpen] = useState(false);
-  const [word, setWord] = useState<Word | null>(null);
-  if (!parts.some((p) => p.word)) return <Tag className={className}>{children}</Tag>;
-  const press = (w: Word) => { setOpen(!(open && word === w)); setWord(w); };
-  return (
-    <div className="felt-learn-t">
-      <Tag className={className}>
-        {parts.map((p, i) => (p.word
-          ? <button key={i} type="button" className="felt-learn-term" data-press="none" aria-expanded={open && word === p.word} onClick={() => press(p.word!)}>{p.t}</button>
-          : p.t))}
-      </Tag>
-      <Disclose open={open}>{word && <div className="felt-learn-mean" role="note"><b>{word.w}</b><T key={word.w} not={[...not, word.w]}>{word.t}</T></div>}</Disclose>
-    </div>
-  );
-}
-
-/* ------------------------------- a question ------------------------------- */
-
-interface Answer { label: string; g: Grade; tag: string; why: string }
-const HAND_TAG: Record<Grade, string> = { green: 'Good', blue: 'Think again', red: 'Avoid' };
-
-function answersOf(s: Spot): Answer[] {
-  if (s.kind === 'hand') return s.options.map((o) => ({ label: optionLabel(s, o), g: o.g, tag: HAND_TAG[o.g], why: o.why }));
-  if (s.kind === 'choice') return s.options.map((o) => ({ label: o.label, g: o.right ? 'green' : 'red', tag: o.right ? 'Right' : 'No', why: o.why }));
-  if (s.kind === 'better') return ['Hand 1', 'Hand 2'].map((label, i) => ({ label, g: (s.share > 0.5) === (i === 0) ? 'green' : 'red', tag: (s.share > 0.5) === (i === 0) ? 'Right' : 'No', why: s.why }));
-  const a = bestHand([...s.board, ...s.a])!.score, b = bestHand([...s.board, ...s.b])!.score;
-  const win = a === b ? 2 : a > b ? 0 : 1;
-  return ['Hand 1', 'Hand 2', 'Split the pot'].map((label, i) => ({ label, g: i === win ? 'green' : 'red', tag: i === win ? 'Right' : 'No', why: s.why }));
-}
-
-/** One question. The first press is the answer: each choice then shows its grade, and the picked and the good ones open
-    their reason. After that, a press on a choice opens or closes its reason. */
-function Question({ spot, label, lesson, was, onLesson, onAnswer, next }: {
-  spot: Spot; label?: string;
-  /** The lesson that explains it. It shows after the answer, because a title can give the answer away. A wrong answer offers it. */
-  lesson?: Lesson; onLesson?: () => void;
-  /** The answer picked before the player left to read the lesson. */
-  was?: number;
-  onAnswer: (right: boolean, picked: number) => void; next?: { label: string; run: () => void };
-}) {
-  const answers = useMemo(() => answersOf(spot), [spot]);
-  const [picked, setPicked] = useState<number | null>(was ?? null);
-  const shared = new Set(answers.map((a) => a.why)).size === 1;
-  const reasons = (i: number) => answers.map((a, k) => !shared && (k === i || a.g === 'green'));
-  const [open, setOpen] = useState<boolean[]>(() => (was === undefined ? [] : reasons(was)));
-  const press = (i: number) => {
-    if (picked === null) {
-      setPicked(i);
-      setOpen(reasons(i));
-      onAnswer(answers[i].g === 'green', i);
-    } else if (!shared) setOpen((o) => o.map((v, k) => (k === i ? !v : v)));
-  };
-  return (
-    <section className="sat-glass sat-card felt-learn-q" aria-label={label}>
-      {label && <span className="sat-small sat-muted">{label}</span>}
-      {spot.kind === 'hand' && <HandTable s={spot} />}
-      {spot.kind === 'choice' && spot.hand && <Scene s={{ ...spot.hand, hole: spot.hole, board: spot.board }} />}
-      {spot.kind === 'choice' && !spot.hand && (spot.hole || spot.board) && <TableCards hole={spot.hole} board={spot.board} />}
-      {spot.kind === 'choice' && spot.chips && <Piles of={[['In the pot', spot.chips.pot], [spot.chips.call ? 'Their bet' : 'Your bet', spot.chips.bet], ...(spot.chips.call ? [['Your call', spot.chips.bet] as [string, number]] : [])]} />}
-      {(spot.kind === 'showdown' || spot.kind === 'better') && (
-        <>
-          {spot.board.length > 0 && <TableCards board={spot.board} />}
-          <div className="felt-learn-cards"><CardSet label="Hand 1" cards={spot.a} /><CardSet label="Hand 2" cards={spot.b} /></div>
-        </>
-      )}
-      {spot.kind === 'choice' && spot.steps && <Lines of={spot.steps} />}
-      <T as="h2" className="sat-h3">{spot.ask}</T>
-      <div className="felt-learn-answers">
-        {answers.map((a, i) => (
-          <div key={a.label} className="felt-learn-answer" data-g={picked === null ? undefined : a.g} data-picked={picked === i || undefined}>
-            <button type="button" className="felt-learn-pick" onClick={() => press(i)} aria-expanded={picked !== null && !shared ? !!open[i] : undefined}>
-              <span>{a.label}</span>
-              {picked !== null && <b className="felt-learn-tag">{picked === i && <Icon name={a.g === 'green' ? 'check' : 'close'} size={16} stroke={2.6} />}{a.tag}</b>}
-            </button>
-            {!shared && <Disclose open={picked !== null && !!open[i]}><div className="felt-learn-why"><T>{a.why}</T></div></Disclose>}
-          </div>
-        ))}
-      </div>
-      <div role="status">
-        {shared && <Disclose open={picked !== null}><T>{answers[0].why}</T></Disclose>}
-        <Disclose open={picked !== null}>{picked !== null && <WhyPic s={spot} />}</Disclose>
-      </div>
-      {lesson && <Disclose open={picked !== null}>{picked !== null && (answers[picked].g === 'green'
-        ? <p className="sat-small sat-muted">From the lesson: {lesson.title}</p>
-        : <button type="button" className="sat-btn sat-btn--block" onClick={onLesson}>Read: {lesson.title}</button>)}</Disclose>}
-      {next && <Disclose open={picked !== null}><button type="button" className="sat-btn sat-btn--primary sat-btn--lg sat-btn--block" onClick={next.run}>{next.label}</button></Disclose>}
-    </section>
-  );
-}
-
-/** Steps of a hand, one line each (owner, 26 Dec 2026). */
-const Lines = ({ of }: { of: string[] }) => <ol className="felt-learn-lines">{of.map((x, i) => <li key={i}><T>{x}</T></li>)}</ol>;
-/** The hand before the decision: the table with the bets, what happened on each street, your cards and the choice in plain words. */
-const HandTable = ({ s }: { s: HandSpot }) => <Scene s={s} say={plainSpot(s)} />;
-function Scene({ s, say }: { s: Omit<HandSpot, 'kind' | 'ask' | 'options' | 'hole'> & { hole?: HandSpot['hole'] }; say?: string[] }) {
-  const log = s.acts.map((a, i) => ({ street: STREETS[i], lines: streetLines(s, a) })).filter((x) => x.lines.length);
-  return (
-    <div className="felt-learn-hand">
-      <TablePic s={s} />
-      {log.length > 0 && <dl className="felt-learn-log">{log.map((x) => <div key={x.street}><dt>{x.street}</dt><dd><Lines of={x.lines} /></dd></div>)}</dl>}
-      {s.hole && (say ? <div className="felt-learn-now"><Cards cards={s.hole} /><Lines of={say} /></div> : <CardSet label="You" cards={s.hole} />)}
-    </div>
-  );
-}
-
-function CardSet({ label, cards }: { label: string; cards: Card[] }) {
-  return <div className="felt-learn-set"><T as="span" className="sat-small sat-muted">{label}</T><Cards cards={cards} /></div>;
-}
-function TableCards({ hole, board }: { hole?: Card[]; board?: Card[] }) {
-  if (!hole && !board) return null;
-  return (
-    <div className="felt-learn-cards">
-      {hole && <CardSet label="You" cards={hole} />}
-      {board && <CardSet label="Board" cards={board} />}
-    </div>
-  );
-}
-
-/* ------------------------------- figures ------------------------------- */
-
-const FigureBody = ({ kind }: { kind: Figure }) => (kind === 'walk' ? <Walk /> : kind === 'table' ? <Table /> : kind === 'ranks' ? <Ranks /> : kind === 'seats' ? <Seats /> : kind === 'often' ? <Often /> : kind === 'sizes' ? <Sizes /> : <Opens />);
-
-const RANK_ROWS: [string, Card[]][] = [
-  ['Straight flush', ['9h', '8h', '7h', '6h', '5h']],
-  ['Four of a kind', ['Qs', 'Qh', 'Qd', 'Qc', '4s']],
-  ['Full house', ['Ts', 'Th', 'Td', '6c', '6s']],
-  ['Flush', ['Ad', 'Jd', '8d', '5d', '3d']],
-  ['Straight', ['9s', '8d', '7c', '6h', '5s']],
-  ['Three of a kind', ['7s', '7h', '7d', 'Kc', '2s']],
-  ['Two pair', ['Js', 'Jc', '4h', '4d', 'As']],
-  ['Pair', ['Kh', 'Ks', '9d', '6c', '3h']],
-  ['High card', ['Ac', 'Js', '8h', '5d', '2c']],
-];
-function Ranks() {
-  return (
-    <>
-      <h2 className="sat-h3">Strongest first</h2>
-      <ol className="felt-learn-ranks">{RANK_ROWS.map(([name, cards]) => <li key={name}><span>{name}</span><Cards cards={cards} size="sm" /></li>)}</ol>
-    </>
-  );
-}
-
-const WALK: { title: string; text: string[]; pot: number; board: number; hole?: true; other?: true }[] = [
-  { title: 'The forced bets', text: ['Four players sit at the table.', 'Two of them must put in chips before the cards come.', 'The SB puts in 1.', 'The BB puts in 2.'], pot: 3, board: 0 },
-  { title: 'Your cards', text: ['Each player gets two cards.', 'You look at yours, and nobody else sees them.'], pot: 3, board: 0, hole: true },
-  { title: 'Before the flop', text: ['You can match the 2 chips (call), make it more (raise) or give up (fold).', 'You raise to 6.', 'The BB calls, and the others fold.'], pot: 13, board: 0, hole: true },
-  { title: 'The flop', text: ['Three shared cards come, and you now have a pair of kings.', 'The BB does not bet (check).', 'You bet 5.', 'The BB calls.'], pot: 23, board: 3, hole: true },
-  { title: 'The turn', text: ['One more card comes. It does not help you, but your kings are still good.', 'The BB checks.', 'You bet 12.', 'The BB calls.'], pot: 47, board: 4, hole: true },
-  { title: 'The river', text: ['The last card comes.', 'The BB checks.', 'You check too, so the pot stays the same.'], pot: 47, board: 5, hole: true },
-  { title: 'The showdown', text: ['Both players show their cards.', 'The BB has a pair of kings too, but your ace beats the 10 beside it.', 'You win 47 chips.'], pot: 47, board: 5, hole: true, other: true },
-];
-const WALK_BOARD: Card[] = ['Kc', '7d', '2s', '9h', '4c'];
-/** One hand from the forced bets to the showdown, one step at a time. */
-function Walk() {
-  const [i, setI] = useState(0), s = WALK[i], last = i === WALK.length - 1;
-  return (
-    <div className="felt-learn-walk">
-      <div className="sat-split"><h3 className="sat-h3">{s.title}</h3><span className="sat-small sat-muted sat-num">{i + 1} of {WALK.length}</span></div>
-      <div className="felt-learn-walk-cards">
-        {s.hole ? <TableCards hole={['Ah', 'Kd']} board={s.board ? WALK_BOARD.slice(0, s.board) : undefined} /> : <Piles of={[['SB', 1], ['BB', 2]]} />}
-        {s.other && <CardSet label="BB" cards={['Kh', 'Ts']} />}
-      </div>
-      <div aria-live="polite"><Lines key={i} of={s.text} /></div>
-      <p className="sat-num"><b>{s.pot}</b> chips in the pot</p>
-      <div className="felt-learn-steps">
-        <button type="button" className="sat-btn" aria-disabled={i === 0 || undefined} data-why={i === 0 ? 'This is the first step.' : undefined} onClick={() => i > 0 && setI(i - 1)}>Back</button>
-        <button type="button" className="sat-btn" onClick={() => setI(last ? 0 : i + 1)}>{last ? 'See it again' : 'Next step'}</button>
-      </div>
-    </div>
-  );
-}
-
-/** The seats clockwise from the button, with the place in the order before and after the flop. */
-const TABLE = [['BTN', 4, 6], ['SB', 5, 1], ['BB', 6, 2], ['UTG', 1, 3], ['HJ', 2, 4], ['CO', 3, 5]] as const;
-const ORDER = (n: number) => (n === 1 ? 'first' : n === 6 ? 'last' : `number ${n} of 6`);
-/** A table of six seen from above. A press on a seat shows what its name means and when it acts. */
-function Table() {
-  const [k, setK] = useState<string>('BTN');
-  const [name, pre, post] = TABLE.find((x) => x[0] === k)!, word = TERMS.find((w) => w.w === name)!;
-  return (
-    <>
-      <div className="felt-learn-table" role="group" aria-label="Seats">
-        {TABLE.map(([s], i) => {
-          const a = ((60 + i * 60) * Math.PI) / 180;
-          return <button key={s} type="button" className="felt-learn-seat" aria-pressed={s === k} style={{ left: `${50 + 40 * Math.cos(a)}%`, top: `${50 + 38 * Math.sin(a)}%` }} onClick={() => setK(s)}>{s}</button>;
-        })}
-      </div>
-      <div aria-live="polite">
-        <T key={k} not={[k]}>{word.t}</T>
-        <p className="sat-small sat-muted">Before the flop it acts {ORDER(pre)}. After the flop it acts {ORDER(post)}.</p>
-      </div>
-      <p className="sat-small sat-muted">Press a seat. The turn to act goes round to the left.</p>
-    </>
-  );
-}
-
-function Seats() {
-  const row = (title: string, seats: string[]) => (
-    <div className="felt-learn-order">
-      <h2 className="sat-h3">{title}</h2>
-      <ol>{seats.map((p, i) => <li key={p} data-last={i === seats.length - 1 || undefined}><b>{p}</b><span className="sat-small">{i === 0 ? 'first' : i === seats.length - 1 ? 'last' : i + 1}</span></li>)}</ol>
-    </div>
-  );
-  return <>{row('Before the flop', ['UTG', 'HJ', 'CO', 'BTN', 'SB', 'BB'])}{row('After the flop', ['SB', 'BB', 'UTG', 'HJ', 'CO', 'BTN'])}</>;
-}
-
-const SEATS = [
-  { k: 'early', label: 'UTG', text: 'the first seat' },
-  { k: 'middle', label: 'HJ', text: 'the middle' },
-  { k: 'late', label: 'CO, BTN, SB', text: 'the late seats' },
-] as const;
-const RANGE = ['early', 'middle', 'late'];
-const GRID = RANKS.flatMap((a, i) => RANKS.map((b, j) => (i === j ? a + b : i < j ? `${a}${b}s` : `${b}${a}o`)));
-const combos = (h: string) => (h.length === 2 ? 6 : h[2] === 's' ? 4 : 12);
-const handName = (h: string) => { const t = (r: string) => (r === 'T' ? '10' : r); return `${t(h[0])}-${t(h[1])}${h[2] === 's' ? ' of one suit' : h[2] === 'o' ? ' of two suits' : ''}`; };
-/** The opening hands by seat: a grid of all 169 starting hands. A finger on the grid names the hand under it. */
-function Opens() {
-  const [seat, setSeat] = useState<(typeof SEATS)[number]['k']>('early');
-  const [hand, setHand] = useState('AKs');
-  const opens = (h: string, k: string = seat) => { const f = RANGE.indexOf(openFrom(h)); return f >= 0 && f <= RANGE.indexOf(k); };
-  const share = Math.round((GRID.filter((h) => opens(h)).reduce((n, h) => n + combos(h), 0) / 1326) * 100);
-  const at = (e: React.PointerEvent<HTMLDivElement>) => {
-    const b = e.currentTarget.getBoundingClientRect(), c = (v: number, size: number) => Math.min(12, Math.max(0, Math.floor((v / size) * 13)));
-    setHand(GRID[c(e.clientY - b.top, b.height) * 13 + c(e.clientX - b.left, b.width)]);
-  };
-  const step = (e: React.KeyboardEvent) => {
-    const d = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 13, ArrowUp: -13 }[e.key], i = GRID.indexOf(hand);
-    if (!d || i + d < 0 || i + d > 168) return;
-    e.preventDefault();
-    setHand(GRID[i + d]);
-  };
-  const s = SEATS.find((x) => x.k === seat)!;
-  return (
-    <>
-      <h2 className="sat-h3">Raise these when no player has entered</h2>
-      <div className="sat-cluster" role="group" aria-label="Seat" style={{ ['--sat-gap' as string]: 'var(--sat-space-2)' }}>
-        {SEATS.map((x) => <button key={x.k} type="button" className="sat-chip" aria-pressed={x.k === seat} onClick={() => setSeat(x.k)}>{x.label}</button>)}
-      </div>
-      <p><b className="sat-num">{share}%</b> of all hands from {s.text}</p>
-      <div className="felt-learn-grid" data-noswipe tabIndex={0} role="application" aria-label="Starting hands. Use the arrow keys to read one." onPointerDown={at} onPointerMove={(e) => { if (e.buttons || e.pointerType === 'touch') at(e); }} onKeyDown={step}>
-        {GRID.map((h) => <span key={h} aria-hidden="true" data-on={opens(h) || undefined} data-at={h === hand || undefined}>{h.slice(0, 2)}</span>)}
-      </div>
-      <p aria-live="polite"><b>{handName(hand)}</b>: {opens(hand) ? 'raise' : 'fold'} from {s.text}</p>
-      <p className="sat-small sat-muted">Above the diagonal: one suit. Below it: two suits.</p>
-    </>
-  );
-}
+const LOOK_UP = [['ranks', FIGURE_TITLE.ranks], ['chart', FIGURE_TITLE.opens], ['chances', FIGURE_TITLE.often], ['sizes', FIGURE_TITLE.sizes], ['points', 'One line per lesson'], ['words', 'Poker words']];
 
 /* ------------------------------- practice ------------------------------- */
 
@@ -634,17 +279,6 @@ function Result({ k, topic, right, of, wrong, read, again }: { k: string; topic?
     </section>
   );
 }
-/** A new hand comes in from the right, as a dealt card does. */
-function Swap({ first, children }: { first: boolean; children: ReactNode }) {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (first || !ref.current) return;
-    if (calm()) ref.current.animate({ opacity: [0, 1] }, { duration: 150 });
-    else spring(ref.current, (p) => ({ opacity: Math.min(1, p), transform: `translateX(${32 * (1 - p)}px)` }), SPRING.dock, { fill: 'none' });
-  }, [first]);
-  return <div ref={ref}>{children}</div>;
-}
-
 /* ------------------------------- look up ------------------------------- */
 
 const Look = ({ title, children }: { title: string; children: ReactNode }) => (

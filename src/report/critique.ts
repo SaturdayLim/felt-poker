@@ -11,7 +11,7 @@
    actions, amounts and positions can be read back from it. The same code runs in the report builder and in old reports. */
 import { allinEquity, shoveRange } from './allin';
 import type { Card } from '../types';
-import { RANKS, bestHand, DECK } from '../lib/cards';
+import { RANKS, bestHand, boardLine, DECK } from '../lib/cards';
 import type { HandView } from './model';
 
 export type CritTone = 'good' | 'warn' | 'info' | 'ask';
@@ -120,7 +120,7 @@ const RANK_WORD = (r: string) => (r === 'T' ? '10' : r);
 const PLURAL = (r: string) => ({ A: 'aces', K: 'kings', Q: 'queens', J: 'jacks', T: '10s' } as Record<string, string>)[r] ?? `${r}s`;
 const ONE: Record<string, string> = { A: 'an ace', K: 'a king', Q: 'a queen', J: 'a jack', T: 'a 10', 8: 'an 8' };
 const oneOf = (r: string) => ONE[r] ?? `a ${r}`;
-const boardText = (b: Card[]) => b.map((c) => RANK_WORD(c[0])).join('-');
+const boardText = (b: Card[]) => boardLine(b.map((c) => RANK_WORD(c[0])), '-');
 const rankCount = (b: Card[], r: string) => b.filter((c) => c[0] === r).length;
 
 function boardCat(board: Card[]): number {

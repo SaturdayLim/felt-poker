@@ -6,7 +6,7 @@
    Drags that start on a control that scrolls or drags by itself, in a sheet, or at the very edge of the screen (the phone's own
    back swipe) are left alone. */
 
-import { NAV_TABS, goTab } from '../router';
+import { NAV_TABS, goTab, inSchoolPage } from '../router';
 import { haptic } from './haptics';
 import { SPRING, calm, spring } from './motion';
 
@@ -93,7 +93,8 @@ export function installTabSwipe(): () => void {
 
   const start = (e: TouchEvent) => {
     s = null;
-    if (e.touches.length !== 1 || !document.querySelector('.felt-nav')) return;
+    // in a lesson a swipe turns the card
+    if (e.touches.length !== 1 || !document.querySelector('.felt-nav') || inSchoolPage(window.location.hash)) return;
     const root = document.documentElement;
     if (document.querySelector('dialog[open]') || root.classList.contains('felt-typing') || root.classList.contains('felt-sheet-open')) return;
     const tab = topOf();

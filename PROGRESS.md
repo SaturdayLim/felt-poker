@@ -1,13 +1,31 @@
 # Nightcap: progress
 
-## Latest (26 Dec 2026): 1.28.0, School reads like a person wrote it
+## Latest (30 Dec 2026): 1.29.0, 20 lessons from the pros
+
+Branch `claude/project-thread-xd47dv`, not on main yet. 1.28.0 is on main (pull request 13 merged).
+- Owner: 20 new lessons from what pros teach (people, math, ranges, sizing, blockers), one agent per lesson. School has 83 lessons: 3 new in Basic strategy, 4 in Math, 9 in Advanced strategy, 4 in People.
+- Owner (30 Dec 2026): a lesson is a card flow, not a long page. `src/learn/flow.ts` holds the steps, the frames of a played hand and the reducer (tested for all lessons); `src/screens/LessonFlow.tsx` draws the cards; `src/screens/learnParts.tsx` holds what lessons, practice and quizzes share. The words sheet is `Meanings`. His dark colours (#121417, #1E2229, #1A73E8) apply to a lesson in the dark theme only, not to the rest of the app.
+- Owner (30 Dec 2026): the cards were too flat, with dead space at the top. Now: felt stage, two-tab table (`TWO_WAYS`, `src/learn/stage.ts`), tag, card edge, button glow. Text starts at the top of every card.
+- Owner (30 Dec 2026): every board splits into flop, turn and river, in the whole app (`.felt-board`, `boardLine`).
+- Owner (30 Dec 2026): dotted poker words with an example on the cloth, Complete Lesson on the last card, cards also turn with a mouse drag.
+- Owner (30 Dec 2026): lessons keep the tab bar and their place, `< School` and a list of all cards, Check Answer with a verdict, For you as its own card, progress bars per topic, Go to School opens Host on the School tab.
+- The lesson `often` was unreachable, because the Look up page had the same address. That page is `learn/chances` now, and a test holds the two apart.
+- A word question can carry a played hand (`hand` in `ChoiceSpot`): the page then draws the table and one line per action. 38 of the 62 new questions have it.
+- Owner (30 Dec 2026): build on each chapter and flesh it out before adding more nuance. That is done for all 83 lessons. Each lesson gets In full (`src/learn/more/<topic>.ts`, 3 parts). A new lesson needs one too, and `lessons.test.ts` holds the figures.
+- Owner (30 Dec 2026): the 3-1-1 split is about the board (flop, turn, river), always. The tab bar stays evenly spaced.
+- Sources for each lesson, and the spots where a lesson and the gameplay critique differ: `docs/SCHOOL-SOURCES.md`. Open question to the owner: teach the critique these spots, or leave the difference.
+- Basic strategy has two parts now (Before the flop, After the flop). After the flop in Advanced strategy and the whole of People hold 10 lessons, the most for one heading: the next lesson there needs a new part.
+- Old lesson ids, questions and hands did not change, so progress and Review lists stay (checked in a browser with a saved score).
+- Checked in Chrome at 390 px (dark) and 320 px (light): all 83 lessons stepped through to the takeaways and all 223 questions answered, no error, nothing off the side. At 390 or 320 px about 1 in 5 questions needs a short scroll to reach the last answer. Not checked: a real iPhone.
+
+## Earlier (26 Dec 2026): 1.28.0, School reads like a person wrote it
 
 Branch `claude/project-thread-w1e3kh`. 1.27.0 is on main (pull request 12 merged).
 - Owner: the lessons sound "absolutely claude-written, with short sentences and no connectors"; show the diagram, and break the action into single lines.
 - Cause: the ASD-STE100 rule. School is now an exception (CLAUDE.md, UI copy). Text of all 63 lessons, the practice answers and part of the word list rewritten with `stop-slop` and `humanizer`. Grades, cards, figures and option labels did not change.
 - `steps` on a choice question: the action, one line per step. `example.hand`: the action of an example, drawn as a table with `Scene` (src/screens/Learn.tsx).
 - `src/learn/kept.ts`: a question with new wording keeps its old key, so Review lists stay. When an `ask` or `steps` changes again, add the new key there.
-- The planned lessons and exercises below are still open.
+- The planned exercises below are still open.
 
 ## Earlier (25 Dec 2026): 1.27.0, five new Rules lessons (stopped early, usage limit)
 
@@ -17,10 +35,10 @@ Branch `claude/project-thread-w1e3kh`. 1.26.0 is on main (pull request 11 merged
 - Basic strategy has 10 lessons, the most for one heading. Give its lessons a `part` (Before the flop, After the flop) before adding one. Exercises must stay under 6 lessons, or it gets a quiz.
 
 Next, planned and not started:
-- Basic: kicker trouble, bet sizes, small pairs after the flop, when you only called, plan the whole hand.
-- Math: what flops look like, outs that do not help, equity, stack against pot (SPR), how often to call back, the EV of a bet with a draw, count bluffs against good hands, swings.
-- Advanced: raise the limper, raise after a raise and a call, paired and one-suit flops, thin value, pots after a re-raise, big and small bets, hard to read, run it two times.
-- People: play with friends, winning or tired, tricks of your own mind, learn from your own hands.
+- Basic: small pairs after the flop, when you only called.
+- Math: what flops look like, the EV of a bet with a draw, swings.
+- Advanced: paired and one-suit flops, pots after a re-raise, run it two times.
+- People: play with friends, winning or tired, tricks of your own mind.
 - Endless exercises with worked-out answers: facing a raise, bet or check, side pots, who acts first, count the outs, count the ways, size your bet. The Practice row says "5 kinds" in the code (src/screens/Learn.tsx).
 - Test each new figure, and ask the critique for a grade before writing the text of a hand question.
 

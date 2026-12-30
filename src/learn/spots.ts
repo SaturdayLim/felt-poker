@@ -38,7 +38,7 @@ export interface BetterSpot { kind: 'better'; ask: string; board: Card[]; a: [Ca
 export interface Bar { label: string; v: number; tone?: 'good' | 'bad' }
 /** A question about words, seats or numbers. Pictures: `chips` shows the pot and the bet with the question. With the answer
     come `bars`, `seats` (the seats to light), `sum` (piles that add up) and `five` (the five cards of the best hand). */
-export interface ChoiceSpot { kind: 'choice'; ask: string; /** What happened before the question, one line per step. */ steps?: string[]; hole?: [Card, Card]; board?: Card[]; chips?: { pot: number; bet: number; call?: true }; bars?: Bar[]; seats?: string[]; sum?: [string, number][]; five?: Card[]; options: { label: string; right?: boolean; why: string }[] }
+export interface ChoiceSpot { kind: 'choice'; ask: string; /** What happened before the question, one line per step. */ steps?: string[]; /** The played hand: the page draws the table and lists the action, and `steps` then holds what you know about a player. */ hand?: Pick<HandSpot, 'pos' | 'acts' | 'seats' | 'stacks'>; hole?: [Card, Card]; board?: Card[]; chips?: { pot: number; bet: number; call?: true }; bars?: Bar[]; seats?: string[]; sum?: [string, number][]; five?: Card[]; options: { label: string; right?: boolean; why: string }[] }
 export type Spot = HandSpot | ShowdownSpot | BetterSpot | ChoiceSpot;
 
 /** What the table picture needs of a hand. */
@@ -112,15 +112,19 @@ export function optionLabel(s: HandSpot, o: { do: string }): string {
 }
 
 const join = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
-/** One street, one line per step. Neighbouring players with the same action share one: "UTG and HJ fold." */
-export function streetLines(s: Pick<HandSpot, 'pos'>, acts: string[]): string[] {
-  const base = (v: string) => (v.startsWith('is ') ? `are ${v.slice(3)}` : v.replace(/^(\w+)s\b/, '$1'));
+/** One street in groups: neighbours with the same action act together. */
+export function actGroups(acts: string[]): { who: string[]; verb: string }[] {
   const groups: { who: string[]; verb: string }[] = [];
   for (const a of acts) {
     const [who, verb] = split(a), last = groups[groups.length - 1];
     if (last && last.verb === verb && !/\d/.test(verb)) last.who.push(who); else groups.push({ who: [who], verb });
   }
-  return groups.map(({ who, verb }) => {
+  return groups;
+}
+/** One street, one line per step. Neighbouring players with the same action share one: "UTG and HJ fold." */
+export function streetLines(s: Pick<HandSpot, 'pos'>, acts: string[]): string[] {
+  const base = (v: string) => (v.startsWith('is ') ? `are ${v.slice(3)}` : v.replace(/^(\w+)s\b/, '$1'));
+  return actGroups(acts).map(({ who, verb }) => {
     const names = who.map((w) => (w === s.pos ? 'You' : w)).sort((a, b) => Number(b === 'You') - Number(a === 'You'));
     return `${join(names)} ${names.length > 1 || names[0] === 'You' ? base(verb) : verb}.`;
   });

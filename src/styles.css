@@ -382,6 +382,15 @@ html[data-calm] .felt-skel { animation: none; }
 /* the slot being filled: one line, drawn over the card's own border, never a second ring */
 .felt-card.target { outline: 2px solid var(--sat-focus); outline-offset: -1px; }
 .felt-cards { display: inline-flex; gap: 4px; }
+/* a board always reads as flop, turn and river: a wider gap before the 4th and the 5th card (owner, 30 Dec 2026) */
+.felt-board { --street-gap: 8px; }
+.felt-board > :nth-child(n+4), .felt-board.is-from3 > :nth-child(n+2) { margin-left: var(--street-gap); }
+/* the big slots of the recorder: five and both gaps fit a narrow phone */
+@media (max-width: 379px) { .felt-board > .felt-card.lg, .felt-board > span > .felt-card.lg { width: 46px; height: 62px; } }
+@media (max-width: 340px) { .felt-board > .felt-card.lg, .felt-board > span > .felt-card.lg { width: 40px; height: 54px; } }
+/* the rest of a board, beside the cards that were out before it */
+.felt-board.is-from3, .felt-board.is-from4 { margin-left: 4px; }
+.felt-band-cards > .felt-board:is(.is-from3, .is-from4) { margin-left: 8px; }
 
 .felt-picker-shell { position: sticky; bottom: calc(var(--felt-safe-bottom) + 92px); z-index: 30; padding: var(--sat-space-3); border-radius: var(--sat-radius-lg); }
 .felt-picker { display: grid; grid-template-columns: repeat(13, 1fr); gap: 3px; }

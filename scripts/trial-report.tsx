@@ -244,7 +244,7 @@ function Summary({ m, onPlayer }: { m: TrialModel; onPlayer: (id: string) => voi
           {m.biggest.map((h) => (
             <div key={h.n} className="trial-hand">
               <div className="sat-split"><span><b>#{h.n}</b> <span className="sat-muted">{h.winners.join(' and ')}</span></span><b className="sat-num">{h.pot}</b></div>
-              <Cards cards={h.board} size="sm" />
+              <Cards cards={h.board} size="sm" board />
               {h.shown.map((s) => (
                 <div key={s.p} className={`trial-shown ${h.winners.includes(s.p) ? 'is-won' : ''}`}>
                   <span><Dot m={m} id={s.p} />{s.p}</span><Cards cards={s.cards} size="sm" /><span className="sat-small sat-muted">{s.rank}</span>
@@ -417,7 +417,7 @@ function HandBody({ v, me, open, epoch, blinds }: { v: HandView; me?: string; op
           <div key={st.street} className={`trial-st ${stOpen ? 'is-open' : ''}`}>
             <button type="button" className="trial-st-head" aria-expanded={stOpen} onClick={() => flip(si)}>
               <b>{st.street}</b>
-              {st.cards.length > 0 && <Cards cards={st.cards} size="sm" />}
+              {st.cards.length > 0 && <Cards cards={st.cards} size="sm" board />}
               {pots[si] !== undefined && <span className="trial-st-pot">Pot {pots[si]}</span>}
               <span className="trial-chev" aria-hidden="true"><Icon name="chevron" size={14} /></span>
             </button>
@@ -990,7 +990,7 @@ function JointBody({ h, open, epoch }: { h: JointHand; open: boolean; epoch: num
           <div key={st.label} className={`trial-st ${stOpen ? 'is-open' : ''}`}>
             <button type="button" className="trial-st-head" aria-expanded={stOpen} onClick={() => flip(k)}>
               <b>{st.label}</b>
-              {st.board.length > 0 && <Cards cards={st.board} size="sm" />}
+              {st.board.length > 0 && <Cards cards={st.board} size="sm" board />}
               <span className="trial-chev" aria-hidden="true"><Icon name="chevron" size={14} /></span>
             </button>
             <div className="trial-grow" {...inertWhen(!stOpen)}><div><div className="trial-st-body">

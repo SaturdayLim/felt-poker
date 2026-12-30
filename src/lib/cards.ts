@@ -48,6 +48,8 @@ export const DECK: Card[] = SUITS.flatMap((s) => RANKS.map((r) => r + s));
 export const rankOf = (c: Card) => c[0];
 export const suitOf = (c: Card) => c[1];
 export const rankLabel = (c: Card) => (c[0] === 'T' ? '10' : c[0]);
+/** A board in text, split into flop, turn and river: "Kc 7d 2s / 9h / 4c". */
+export const boardLine = (b: readonly string[], sep = ' ') => [b.slice(0, 3), b.slice(3, 4), b.slice(4, 5)].filter((x) => x.length).map((x) => x.join(sep)).join(' / ');
 export const cardText = (c: Card) => rankLabel(c) + SUIT_SYMBOL[suitOf(c)];
 
 const RANK_VALUE: Record<string, number> = Object.fromEntries(

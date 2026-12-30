@@ -4,7 +4,7 @@
 import type { Card, Game, ID, Player, PlayerStatus, Settings, StreetName } from '../types';
 import { playerStatus } from '../lib/calc';
 import { againstPar, estimateStacks, exactStacks } from '../lib/stacks';
-import { bestHand } from '../lib/cards';
+import { bestHand, boardLine } from '../lib/cards';
 import { contributions, finalists, hasActs, NOT_SHOWN, potTotal, replayStreet, rowOrder, STREETS, wentToShowdown } from '../lib/hand';
 import { units } from '../lib/format';
 import { handView, rulesList, type HandView as LogView } from '../report/model';
@@ -186,7 +186,7 @@ export function viewText(n: number, sb: number, bb: number, v: HandView): string
       out.push(s.label);
       for (const x of s.shown ?? []) out.push(`${x.name} shows ${x.cards.join(' ')}`);
       for (const m of s.mucked ?? []) out.push(`${m}: ${NOT_SHOWN}`);
-      (v.runs ?? []).forEach((r, i) => r.cards.length && out.push(`Run ${i + 1}: ${[...r.common, ...r.cards].join(' ')}`));
+      (v.runs ?? []).forEach((r, i) => r.cards.length && out.push(`Run ${i + 1}: ${boardLine([...r.common, ...r.cards])}`));
     } else out.push(s.fresh.length ? `${s.label}: ${s.fresh.join(' ')}` : s.label);
     out.push(...s.lines);
     blocks.push(out);

@@ -305,9 +305,9 @@ export default function HandEditorClassic({ gameId, handId }: { gameId: string; 
           {d.boardNA ? (
             <p className="sat-small sat-muted">The board is not recorded for this hand.</p>
           ) : (
-            <div className="sat-cluster" style={{ ...gap(2), flexWrap: 'nowrap', paddingTop: 6 }}>
+            <div className="sat-cluster felt-board" style={{ ...gap(2), flexWrap: 'nowrap', paddingTop: 6 }}>
               {d.board.map((c, i) => (
-                <span key={i} style={{ marginRight: i === 2 || i === 3 ? 6 : 0 }}>
+                <span key={i}>
                   <PlayingCard card={c} size="lg" target={isTarget({ kind: 'board', i })} placeholder={i < 3 ? 'FLOP' : i === 3 ? 'TURN' : 'RIVER'}
                     onClick={() => tapSlot({ kind: 'board', i }, !!c)} />
                 </span>

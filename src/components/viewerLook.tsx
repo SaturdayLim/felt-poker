@@ -2,7 +2,7 @@
    card look (settings.cards). With nothing custom, the viewer reads the phone's normal look. Board cards that the
    host selects while the viewer watches flip face up (the same flip as FlipDown in ui.tsx, turned the other way). */
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useSyncExternalStore } from 'react';
-import { CardBack, Info, Toggle, useCardLook } from './ui';
+import { CardBack, boardClass, Info, Toggle, useCardLook } from './ui';
 import { CardsView } from '../screens/Settings';
 import { DEFAULT_FACE, SUIT_SYMBOL, cardText, lookColor, rankLabel } from '../lib/cards';
 import { calm } from '../lib/motion';
@@ -87,7 +87,7 @@ function Reveal({ card, size, delay }: { card: Card; size?: 'sm' | 'lg'; delay: 
 
 /** A group of cards in the viewer look. With `reveal`, each card that is new to this hand flips up, 70 ms apart;
     a single new card (turn, river) flips alone. Reduced motion shows every card face up at once. */
-export function VCards({ cards, size, reveal }: { cards: Card[]; size?: 'sm' | 'lg'; reveal?: boolean }) {
+export function VCards({ cards, size, reveal, board }: { cards: Card[]; size?: 'sm' | 'lg'; reveal?: boolean; board?: true | number }) {
   const seen = useContext(RevealCtx);
   // a card flips only when it first shows in this hand while the viewer watches. Checked on every render, so a card
   // that arrives on a band already on screen (turn after flop, or a flop card added one by one) flips too
@@ -97,7 +97,7 @@ export function VCards({ cards, size, reveal }: { cards: Card[]; size?: 'sm' | '
   useEffect(() => { cards.forEach((c) => seen?.add(c)); });
   let k = 0;
   return (
-    <span className="felt-cards">
+    <span className={`felt-cards ${boardClass(board)}`}>
       {cards.map((c) => (fresh.current!.has(c) ? <Reveal key={c} card={c} size={size} delay={70 * k++} /> : <Face key={c} card={c} size={size} />))}
     </span>
   );

@@ -96,6 +96,33 @@ export const MATH: Lesson[] = [
     tryIt: 'When you have a draw on the flop, work out both figures, outs x 2 and outs x 4.',
   },
   {
+    id: 'dirty', part: 'Odds', since: '1.29.0', title: 'Outs that do not count', idea: 'Some outs are dirty, which means the card helps you but can give another player a better hand, so count them for half or not at all.',
+    points: [
+      'A card for your straight that is also the third of a suit on the board may give somebody a flush, so take it off when several players are in.',
+      'A low flush draw can lose to a higher flush, although against one player you can mostly still count all 9 outs.',
+      'An ace with a small kicker can lose when it pairs, so count those 3 outs as about 2 against one player and 1 against two.',
+      'Take off the dirty outs before you multiply, since 6 outs give 12% on the next card while 8 give 16%.',
+    ],
+    example: { hole: ['Ad', '4d'], board: ['Jd', '8s', '3d'], hand: { pos: 'BB', acts: [['UTG folds', 'HJ folds', 'CO raises to 6', 'BTN calls', 'SB folds', 'BB calls'], ['BB checks', 'CO bets 8', 'BTN calls']] }, text: 'Your 9 diamonds are good, since no other flush can have the ace. The 3 other aces are dirty because somebody may hold an ace with a bigger kicker, so with two players in you count them as 1. That gives you 10 outs, or about 20%, and you need 19% to call.' },
+    spots: [
+      { kind: 'choice', ask: 'The BB bets 10 and the HJ calls. What do you do?', hole: ['Kd', 'Js'], board: ['Tc', '9h', '4s', '2d'], hand: { pos: 'BTN', acts: [['UTG folds', 'HJ raises to 6', 'CO folds', 'BTN calls', 'SB folds', 'BB calls'], ['BB checks', 'HJ checks', 'BTN checks'], ['BB bets 10', 'HJ calls']] }, options: [
+        { label: 'Call with 10 outs', why: 'The 4 queens are fine, but a king or a jack only gives you one pair, and on this board two players who put chips in can often beat that.' },
+        { label: 'Fold', right: true, why: 'You pay 10 into a pot that becomes 49, so you need 20%. Count the 4 queens in full and the 6 kings and jacks for half, which makes 7 outs or about 14%.' },
+        { label: 'Raise', why: 'You have no pair yet, and two players have just shown that they like their cards.' },
+      ] },
+      { kind: 'choice', ask: 'How many outs do you count for your straight?', hole: ['9s', '8d'], board: ['7h', '6h', 'Kc', '2d'], hand: { pos: 'BTN', acts: [['UTG folds', 'HJ raises to 6', 'CO calls', 'BTN calls', 'SB folds', 'BB calls'], ['BB checks', 'HJ checks', 'CO checks', 'BTN checks'], ['BB bets 12', 'HJ calls', 'CO calls']] }, options: [
+        { label: '8 outs: each 10 and 5', why: 'The 10 of hearts and the 5 of hearts put a third heart on the board, and with three other players betting or calling somebody may well have two hearts.' },
+        { label: '14 outs: add each 9 and 8', why: 'A 9 or an 8 only gives you one pair, which is very unlikely to win against three players on this board.' },
+        { label: '6 outs: no hearts', right: true, why: 'Take off the two hearts, which leaves 6 outs or about 12% on the river. Against only one player you could mostly count all 8.' },
+      ] },
+      { kind: 'hand', ask: 'The BB bets 3. What do you do?', pos: 'BTN', hole: ['5h', '4h'], board: ['Kh', '9h', '2c', 'Js'], acts: [['UTG folds', 'HJ folds', 'CO folds', 'BTN raises to 6', 'SB folds', 'BB calls'], ['BB checks', 'BTN checks'], ['BB bets 3']], options: [
+        { do: 'folds', g: 'blue', why: 'A higher flush is possible, but one player seldom has it, so throwing away all 9 outs is far too careful.' },
+        { do: 'calls', g: 'green', why: 'You pay 3 into a pot that becomes 19, so you need 16%, and your 9 outs give about 18%. Against one player and a small bet you can count all of them, although you should slow down if a big raise comes after you hit.' },
+      ] },
+    ],
+    tryIt: 'When you count your outs, ask for each card what it could give the other players.',
+  },
+  {
     id: 'matchups', part: 'Odds', title: 'Hand against hand', idea: 'Before the flop, hardly any hand is safe and hardly any is hopeless. Four match-ups cover most of what you will see.',
     points: [
       'A big pair against a small one, such as K-K against 8-8, wins about 80 to 20.',
@@ -191,6 +218,34 @@ export const MATH: Lesson[] = [
     tryIt: 'At the start of each hour, count your stack in BB.',
   },
   {
+    id: 'spr', part: 'Bets and stacks', since: '1.29.0', title: 'Stack against pot (SPR)', idea: 'The smaller the stacks are next to the pot on the flop, the weaker the hand you can go all-in with.',
+    points: [
+      'Divide the smaller stack left on the flop by the pot. With 39 left and 13 in the pot you get 3, and players call this the SPR.',
+      'At about 3 or less, an overpair or top pair with a strong second card is usually enough to go all-in against one player.',
+      'Above about 10, keep the pot small with one pair, because whole stacks mostly go to sets, straights and flushes.',
+      'In between, you can bet a good pair, but slow down if a quiet player raises.',
+      'A raise and a re-raise before the flop shrink the SPR, which suits your big pairs.',
+    ],
+    example: { hole: ['5h', '5d'], board: ['Kd', '8s', '5c'], hand: { pos: 'BTN', acts: [['UTG folds', 'HJ folds', 'CO raises to 6', 'BTN calls', 'SB folds', 'BB folds'], ['CO bets 10']], stacks: { CO: 200, BTN: 200 } }, text: 'You have 194 left and the pot was 15 on the flop, so the SPR is about 13. A set is the kind of hand that wants all those chips in, so raise to 30 now, because the pot has to start growing early if you want to win a whole stack from somebody with a king.' },
+    spots: [
+      { kind: 'hand', ask: 'You started with 40 chips and the BB goes all-in on the flop. What do you do?', pos: 'CO', hole: ['Qs', 'Qh'], board: ['9h', '6c', '2d'], stacks: { CO: 40, BB: 40 }, acts: [['UTG folds', 'HJ folds', 'CO raises to 6', 'BTN folds', 'SB folds', 'BB calls'], ['BB checks', 'CO bets 7', 'BB is all-in for 34']], options: [
+        { do: 'calls', g: 'green', why: 'The SPR was under 3 when the flop came, so your overpair is enough. The BB can have a 9 or a draw here, and you pay 27 into a pot that becomes 81, which means you need to win 33% of the time.' },
+        { do: 'folds', g: 'blue', why: 'A set does beat you, but with so few chips behind you cannot wait for a better hand than this, and many of the hands that go all-in here are worse than yours.' },
+      ] },
+      { kind: 'choice', ask: 'You both started with 200 chips. What do you do on the turn?', hole: ['Qs', 'Qh'], board: ['9h', '6c', '2d', '3s'], hand: { pos: 'CO', acts: [['UTG folds', 'HJ folds', 'CO raises to 6', 'BTN folds', 'SB folds', 'BB calls'], ['BB checks', 'CO bets 7', 'BB raises to 24', 'CO calls'], ['BB bets 45']], stacks: { CO: 200, BB: 200 } }, options: [
+        { label: 'Fold', right: true, why: 'With 40 chips you would play this pair for everything, but here there are far more chips behind. At most home tables a raise and then a big bet usually mean two pair or a set, so let your queens go.' },
+        { label: 'Call', why: 'You pay 45 now and may face a bigger bet on the river. With an SPR of about 15 on the flop, one pair is seldom enough when the other player keeps putting in this many chips.' },
+        { label: 'Go all-in', why: 'Your last 170 chips go in with one pair, although a raise and then a big bet have already told you that you are probably behind.' },
+      ] },
+      { kind: 'choice', ask: 'You started with 300 chips and the BB with 32. What is the SPR on this flop?', steps: ['You raise to 6.', 'The BB calls.', 'The others fold.', 'The pot is 13.'], options: [
+        { label: 'About 23', why: 'That uses your own stack, but you can only win or lose what the BB has.' },
+        { label: 'About 2', right: true, why: 'The BB has 26 left and 26 / 13 = 2, so a good pair is enough to play for those chips.' },
+        { label: 'About 5', why: 'That compares the 32 chips with your raise of 6, while the SPR compares the chips left with the whole pot.' },
+      ] },
+    ],
+    tryIt: 'When the flop comes, divide the smaller stack by the pot before you put in any chips.',
+  },
+  {
     id: 'foldmath', part: 'Bets and stacks', title: 'How often must a bluff work?', idea: 'Divide your bet by the pot after your bet, and you know how often a bluff has to work.',
     points: [
       'If you bet half the pot, say 5 into 10, that is 5 / 15 = 33%, so the bluff has to work 1 time in 3.',
@@ -261,6 +316,33 @@ export const MATH: Lesson[] = [
     tryIt: 'On the river, work out "1 time in 3" or "1 time in 4" before you call.',
   },
   {
+    id: 'defend', part: 'Bets and stacks', since: '1.29.0', title: 'How often to call back', idea: 'If you fold too often, anybody can bluff you with any two cards, but against a player who seldom bluffs you should fold a lot on purpose.',
+    points: [
+      'Divide the pot before their bet by that pot plus the bet. For 10 into 20 that is 20 / 30, so call or raise 2 times in 3. Players call this figure the MDF.',
+      'Against a third of the pot the figure is 3 in 4, and against a bet of the full pot it is 1 in 2.',
+      'It counts all the hands that you could have here, so keep the best ones and let the worst go.',
+      'At most home tables players bluff too little, above all with big river bets, so fold more than the figure says.',
+    ],
+    example: { hole: ['8h', '7h'], board: ['Ks', '8d', '4c', '3h', '2s'], hand: { pos: 'BB', acts: [['UTG folds', 'HJ folds', 'CO folds', 'BTN raises to 6', 'SB folds', 'BB calls'], ['BB checks', 'BTN bets 6', 'BB calls'], ['BB checks', 'BTN checks'], ['BB checks', 'BTN bets 13']] }, text: 'The bet is about half of the pot, so the figure says that you should stay in 2 times in 3, and your pair of 8s is one of the better hands that you could have here. If the BTN is a quiet player who has seldom been caught bluffing, fold it anyway, because the figure only protects you against bluffs that they rarely make.' },
+    spots: [
+      { kind: 'choice', ask: 'A player bets 20 into a pot of 30. You could have 30 different hands here, all as likely as each other. How many do you keep so that any bluff does not pay?', chips: { pot: 30, bet: 20, call: true }, bars: [{ label: 'You stay in', v: 0.6, tone: 'good' }], options: [
+        { label: '12 hands', why: 'That is 20 / 50, which is how often their bluff has to work. You need the rest of your hands.' },
+        { label: '18 hands', right: true, why: 'You divide 30 by 50 and get 60%, and 60% of 30 hands is 18. Keep the best 18 and fold the other 12.' },
+        { label: 'All 30', why: 'A bluff would never work then, but you would also pay off every good hand with your worst ones.' },
+      ] },
+      { kind: 'choice', ask: 'A wild player who bluffs a lot bets the full pot. What do you do?', hole: ['Ac', '9c'], board: ['Qd', '9s', '5d', '3c', '2s'], hand: { pos: 'BB', acts: [['UTG folds', 'HJ folds', 'CO folds', 'BTN raises to 6', 'SB folds', 'BB calls'], ['BB checks', 'BTN bets 7', 'BB calls'], ['BB checks', 'BTN checks'], ['BB checks', 'BTN bets 27']] }, options: [
+        { label: 'Fold', why: 'The figure says to stay in half of the time, and a 9 with an ace is well inside your better half. This player bets with so many weak hands that folding it gives them chips.' },
+        { label: 'Raise', why: 'A bluff folds, so you win the same 27 as with a call, and you lose many more chips each time that they do have a queen.' },
+        { label: 'Call', right: true, why: 'Your pair is one of your better hands here and this player has many bluffs, such as two diamonds that missed, so you win more than the 1 time in 3 that you need when you pay 27 into a pot that becomes 81.' },
+      ] },
+      { kind: 'hand', ask: 'A quiet player bets the full pot on the river. What do you do?', pos: 'BB', hole: ['Tc', '9c'], board: ['Ah', 'Td', '5s', '7c', '2h'], acts: [['UTG folds', 'HJ folds', 'CO raises to 6', 'BTN folds', 'SB folds', 'BB calls'], ['BB checks', 'CO bets 7', 'BB calls'], ['BB checks', 'CO checks'], ['BB checks', 'CO bets 27']], options: [
+        { do: 'calls', g: 'red', why: 'The figure protects you from somebody who bluffs too much, and a quiet player seldom does, so most of the time you pay 27 to be shown an ace or better.' },
+        { do: 'folds', g: 'green', why: 'Your pair of 10s only beats a bluff, and this player seldom has one, so folding more than the figure says saves you chips.' },
+      ] },
+    ],
+    tryIt: 'When you face a river bet, ask first whether you have seen this player bluff, and only then think about the figure.',
+  },
+  {
     id: 'combos', part: 'Ranges', title: 'Count the hands', idea: 'Some hands come more often than others, and you can count the ways to make each one.',
     points: [
       'There are 6 ways to have a certain pocket pair, and 16 ways to have A-K (4 of one suit and 12 of two suits).',
@@ -327,6 +409,34 @@ export const MATH: Lesson[] = [
       ] },
     ],
     tryIt: 'Follow one player for one hand, and on each street name a hand that you can take out.',
+  },
+  {
+    id: 'bluffcount', part: 'Ranges', since: '1.29.0', title: 'Count the bluffs', idea: 'When you face a river bet, count the ways they can have a hand that beats you and the ways they can have a draw that missed.',
+    points: [
+      'Count only the hands that would bet like this, and take away the ways that use a card on the board or in your hand.',
+      'Divide the bluffs by all the hands that bet, so 6 bluffs and 18 good hands make 6 in 24, which is 1 in 4.',
+      'Call a half pot bet if 1 in 4 or more are bluffs, and a full pot bet if 1 in 3 or more are.',
+      'Many casual players give up with some missed draws, so count fewer bluffs for them and fold when it is close.',
+    ],
+    example: { hole: ['Kd', '9d'], board: ['Ks', 'Th', '5h', '3c', '8s'], hand: { pos: 'BTN', acts: [['UTG folds', 'HJ folds', 'CO folds', 'BTN raises to 6', 'SB folds', 'BB calls'], ['BB checks', 'BTN bets 6', 'BB calls'], ['BB checks', 'BTN checks'], ['BB bets 25']] }, text: 'Say that K-Q (8 ways), K-J (8), K-10 (6), 5-5 (3) and 8-8 (3) beat you, which makes 28. The draws that missed are Q-J (16 ways) and about 5 heart hands with the ace, which makes 21. If the BB bets all of those, 21 in 49 are bluffs and you can call. If you think that they bet only half of them, it is about 10 in 38, and you fold because you need 1 in 3 against a full pot bet.' },
+    spots: [
+      { kind: 'choice', ask: 'You think that they bet like this with A-Q, K-Q, a set of 4s or a J-10 that missed. What do you do?', hole: ['Qh', 'Jc'], board: ['Qs', '9d', '4c', '2h', '6s'], hand: { pos: 'BTN', acts: [['UTG folds', 'HJ folds', 'CO folds', 'BTN raises to 6', 'SB folds', 'BB calls'], ['BB checks', 'BTN bets 6', 'BB calls'], ['BB checks', 'BTN checks'], ['BB bets 25']] }, options: [
+        { label: 'Call, 12 bluffs in 31', right: true, why: 'A-Q and K-Q have 8 ways each and the 4s have 3, which is 19, while J-10 has 12 because you hold a jack. That is well over the 1 in 3 that you need.' },
+        { label: 'Fold, 12 bluffs in 39', why: 'You counted 27 good hands, which forgets that you hold a queen and that one more is on the board, so only 2 queens are left for them.' },
+        { label: 'Fold, 12 is under 19', why: 'They do have more good hands than bluffs, but you pay 25 into a pot that becomes 75, so winning 1 time in 3 is enough.' },
+      ] },
+      { kind: 'choice', ask: 'They bet half the pot on the river. You count 24 ways to have a hand that beats you and 10 ways to have a missed draw that they would bet. What do you do?', chips: { pot: 24, bet: 12, call: true }, bars: [{ label: 'Bluffs', v: 0.294, tone: 'good' }, { label: 'You need', v: 0.25 }], options: [
+        { label: 'Fold, good hands lead', why: 'You will lose more often than you win, but you pay 12 into a pot that becomes 48, so winning 1 time in 4 is enough.' },
+        { label: 'Call', right: true, why: 'About 10 in 34 of their bets are bluffs, which is more than the 1 in 4 that you need at this price.' },
+        { label: 'Raise', why: 'You counted the hands that bet, and none of the 10 missed draws can pay a raise, so the extra chips go in only against the other 24.' },
+      ] },
+      { kind: 'choice', ask: 'You counted 16 ways to beat you and 10 missed draws, but you have often seen this player check when they miss. What do you do?', chips: { pot: 30, bet: 30, call: true }, options: [
+        { label: 'Call, 10 in 26 is enough', why: 'That figure is right only if they bet each missed draw, and you have seen that they often do not.' },
+        { label: 'Raise', why: 'A raise asks a hand that beats you to fold, and a player who checks their missed draws usually has a real hand when they bet.' },
+        { label: 'Fold', right: true, why: 'If they bet half of the missed draws, you have 5 bluffs in 21 bets, which is under the 1 in 3 that a full pot bet asks for.' },
+      ] },
+    ],
+    tryIt: 'After a hand with a big river bet, count both sides at your own pace, even if you have already folded.',
   },
   {
     id: 'stats', part: 'Stats', title: 'Read the player figures', idea: 'Two figures tell you most about how somebody plays: how many hands they play, and how many of those they raise.',

@@ -323,7 +323,7 @@ function HandList({ g, closed }: { g: Game; closed: boolean }) {
             <span className="sat-num" style={{ fontWeight: 600 }}>{units(h.pot)}</span>
           </div>
           <div className="sat-split" style={{ marginTop: 'var(--sat-space-2)' }}>
-            {h.boardNA ? <span className="sat-badge sat-badge--muted">No board</span> : h.board.length ? <Cards cards={h.board} size="sm" /> : <span className="sat-small sat-muted">Won before the flop</span>}
+            {h.boardNA ? <span className="sat-badge sat-badge--muted">No board</span> : h.board.length ? <Cards cards={h.board} size="sm" board /> : <span className="sat-small sat-muted">Won before the flop</span>}
             <div className="sat-cluster" style={{ ['--sat-gap' as string]: 'var(--sat-space-1)' }}>
               {h.dealerId && <span className="sat-small sat-muted"><span className="felt-dealer" style={{ width: 15, height: 15, fontSize: 8 }} aria-label="Button">D</span> <PlayerName id={h.dealerId} /></span>}
               {(h.pots?.length ?? 1) > 1 && <span className="sat-badge sat-badge--muted">{h.pots!.length} pots</span>}

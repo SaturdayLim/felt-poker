@@ -16,7 +16,7 @@ export function HandLogSheet({ g, h, name, onClose }: { g: Game; h: Hand; name: 
         <div className="sat-stack felt-hlog" style={{ ['--sat-gap' as string]: 'var(--sat-space-4)' }}>
           {view.streets.map((s) => (
             <section key={s.street} className="sat-stack" style={{ ['--sat-gap' as string]: 'var(--sat-space-2)' }}>
-              <div className="sat-split"><h3 className="sat-h3">{s.street}</h3>{s.cards.length > 0 && <Cards cards={s.cards} size="sm" />}</div>
+              <div className="sat-split"><h3 className="sat-h3">{s.street}</h3>{s.cards.length > 0 && <Cards cards={s.cards} size="sm" board />}</div>
               {s.lines.length ? s.lines.map((l, i) => <p key={i}>{l}</p>) : <p className="sat-muted">No action.</p>}
             </section>
           ))}

@@ -3,7 +3,7 @@ import type { Lesson } from '../lessons';
 
 export const BASIC: Lesson[] = [
   {
-    id: 'mistakes', title: 'Five common mistakes', idea: 'Most players lose their chips a few at a time through the same five habits, so fix those first.',
+    id: 'mistakes', part: 'Before the flop', title: 'Five common mistakes', idea: 'Most players lose their chips a few at a time through the same five habits, so fix those first.',
     points: [
       'You play too many hands. Most of them should be folds before the flop.',
       'You call just to see what the other player has, and that costs as much as any other bad call.',
@@ -26,7 +26,7 @@ export const BASIC: Lesson[] = [
     tryIt: 'Pick the one that you do most, and watch only for that for a whole night.',
   },
   {
-    id: 'position', title: 'Act last', idea: 'The later you act, the more you know about the other hands, so play more of yours from the late seats.',
+    id: 'position', part: 'Before the flop', title: 'Act last', idea: 'The later you act, the more you know about the other hands, so play more of yours from the late seats.',
     points: [
       'The button (BTN) acts last on the flop, the turn and the river, which makes it the best seat.',
       'UTG acts first before the flop, while the whole table is still to come. Play only strong hands there.',
@@ -53,7 +53,7 @@ export const BASIC: Lesson[] = [
     tryIt: 'Before you look at your cards, count the players who still act after you.',
   },
   {
-    id: 'starting', title: 'Hands to play', idea: 'You will fold most of the hands you get, and your seat decides how many of the others you can play.',
+    id: 'starting', part: 'Before the flop', title: 'Hands to play', idea: 'You will fold most of the hands you get, and your seat decides how many of the others you can play.',
     points: [
       'Pairs from 7-7 up, A-K and A-Q are good in all seats, although you can also fold 7-7, 8-8 or 9-9 from UTG.',
       'Two cards of one suit can become a flush, and two cards next to each other, such as 8-7, can become a straight.',
@@ -79,7 +79,7 @@ export const BASIC: Lesson[] = [
     tryIt: 'Count how many hands you play in one round of the table. Two or three out of ten is a good place to start.',
   },
   {
-    id: 'open', title: 'Raise first', idea: 'If you are the first to enter the pot, raise to 3 BB (6 chips). If your hand is not worth that, fold it.',
+    id: 'open', part: 'Before the flop', title: 'Raise first', idea: 'If you are the first to enter the pot, raise to 3 BB (6 chips). If your hand is not worth that, fold it.',
     points: [
       'A raise can win the blinds at once, which a call cannot do.',
       'If you call only the BB, players call it a limp, and it tells the table that your hand is not strong.',
@@ -102,7 +102,7 @@ export const BASIC: Lesson[] = [
     tryIt: 'For one whole game, do not limp when you are the first to enter. Either raise or fold.',
   },
   {
-    id: 'facing', title: 'Facing a raise', idea: 'When a player raises, you need a better hand to call than you would need to raise yourself, because they have already told you that they like their cards.',
+    id: 'facing', part: 'Before the flop', title: 'Facing a raise', idea: 'When a player raises, you need a better hand to call than you would need to raise yourself, because they have already told you that they like their cards.',
     points: [
       'With Q-Q, K-K, A-A and A-K, raise back. Players call this a 3-bet, and about 3 times the raise is a good size.',
       'Call with a pair if you could win a big pot later. You hit a third card on about 1 flop in 8.',
@@ -131,7 +131,7 @@ export const BASIC: Lesson[] = [
     tryIt: 'When a player raises, look at the seat first. Trust a raise from UTG more than one from the BTN.',
   },
   {
-    id: 'blinds', title: 'Play the blinds', idea: 'The BB gets a good price to call a raise. The SB pays more and also acts first, so it has to fold more often.',
+    id: 'blinds', part: 'Before the flop', title: 'Play the blinds', idea: 'The BB gets a good price to call a raise. The SB pays more and also acts first, so it has to fold more often.',
     points: [
       'In the BB your 2 chips count, so a raise to 6 costs you only 4 more.',
       'In the SB the same raise costs 5, and the BB can still raise behind you.',
@@ -157,7 +157,35 @@ export const BASIC: Lesson[] = [
     tryIt: 'In each blind, work out how much more a call costs you before you look at your cards.',
   },
   {
-    id: 'actions', title: 'What an action says', idea: 'You can learn something from every action. Start with what it usually means, and change your mind only when you have a reason.',
+    id: 'kicker', part: 'Before the flop', since: '1.29.0', title: 'Kicker trouble', idea: 'A-7 or Q-9 of two suits tends to win small pots and lose big ones, because in a big pot your side card is often beaten.',
+    points: [
+      'If you pair your ace, weaker hands often fold, while a player who keeps putting chips in tends to have a better kicker.',
+      'Next to an ace, the 8, 9, 10, J, Q and K all beat your 7. A hand that is behind like this is called dominated.',
+      'Fold A-7 early and against most raises. It is better late when nobody has come in, or in the BB at a low price.',
+      'If you pair the top board card with a weak kicker, call one normal bet but do not raise, and fold if a quiet player raises.',
+    ],
+    example: { hole: ['Ad', '6c'], board: ['As', 'Jh', '4s', '9d'], hand: { pos: 'BTN', acts: [['UTG folds', 'HJ folds', 'CO folds', 'BTN raises to 6', 'SB folds', 'BB calls'], ['BB checks', 'BTN bets 4', 'BB calls'], ['BB checks']] }, text: 'You should check too, because most weaker hands would fold to a second bet while a better ace would call it. The pot stays small this way, and your pair can still win when the cards are shown.' },
+    spots: [
+      { kind: 'hand', ask: 'The CO raises. What do you do?', pos: 'BTN', hole: ['Ah', '7d'], acts: [['UTG folds', 'HJ folds', 'CO raises to 6']], options: [
+        { do: 'folds', g: 'green', why: 'When somebody raises with an ace, their kicker is often better than your 7, so you give up nothing now and stay out of a pot that could cost a lot.' },
+        { do: 'calls', g: 'red', why: 'It is tempting because you have an ace and you act last, but if an ace comes you will find it hard to fold and the better ace gets paid.' },
+        { do: 'raises to 18', g: 'red', why: 'Weak hands fold to this, while A-K, A-Q and the big pairs carry on, and those are the hands you least want to play against.' },
+      ] },
+      { kind: 'choice', ask: 'You pair the king with a weak kicker and the BTN bets. What do you do?', hole: ['Kd', '8c'], board: ['Ks', '7h', '2d'], hand: { pos: 'BB', acts: [['UTG folds', 'HJ folds', 'CO folds', 'BTN raises to 5', 'SB folds', 'BB calls'], ['BB checks', 'BTN bets 5']] }, options: [
+        { label: 'Fold to the bet', why: 'One bet does not tell you much, because many players bet here with nothing, so folding gives up a hand that is often ahead.' },
+        { label: 'Raise to 18', why: 'Many of the hands that you beat will fold, while a king with a better kicker calls, so you tend to build the pot when you are behind.' },
+        { label: 'Call the bet', right: true, why: 'You stay in against their weaker hands and bluffs, and the pot stays small in case they have a better king.' },
+      ] },
+      { kind: 'choice', ask: 'A quiet player who seldom raises now raises you. What do you do?', hole: ['Ac', '8d'], board: ['Ah', 'Qs', '5d'], hand: { pos: 'BTN', acts: [['UTG folds', 'HJ folds', 'CO folds', 'BTN raises to 6', 'SB folds', 'BB calls'], ['BB checks', 'BTN bets 6', 'BB raises to 24']] }, options: [
+        { label: 'Fold the pair of aces', right: true, why: 'A quiet player who raises here usually has two pair or better, or at least a bigger kicker, so your 8 is rarely good.' },
+        { label: 'Call and see the turn', why: 'You pay 18 now and they will often bet again, so this usually ends up costing far more than you planned.' },
+        { label: 'Raise them back', why: 'You would build a very big pot with one pair and an 8 beside it, against somebody who hardly ever raises.' },
+      ] },
+    ],
+    tryIt: 'Each time you pick up an ace or a king, look at the other card too and ask who could have the same high card with a better one.',
+  },
+  {
+    id: 'actions', part: 'After the flop', title: 'What an action says', idea: 'You can learn something from every action. Start with what it usually means, and change your mind only when you have a reason.',
     points: [
       'A check is most often a weak or medium hand.',
       'A call shows a hand with some value or a draw, since most players raise when they are very strong.',
@@ -180,7 +208,7 @@ export const BASIC: Lesson[] = [
     tryIt: 'For one round of the table, tell yourself what each action usually means.',
   },
   {
-    id: 'board', title: 'Read the board', idea: 'When the flop comes, look at what it does for the other players as well as for you.',
+    id: 'board', part: 'After the flop', title: 'Read the board', idea: 'When the flop comes, look at what it does for the other players as well as for you.',
     points: [
       'A dry board has few draws. K-7-2 of three suits is a good example, and the best hand on it now is often still the best on the river.',
       'A wet board has two or three cards of one suit, or cards that are close together, such as J-10-6 with two hearts.',
@@ -207,7 +235,7 @@ export const BASIC: Lesson[] = [
     tryIt: 'Before you look at your own cards again, name one hand that is happy with the flop.',
   },
   {
-    id: 'value', title: 'Bet your good hands', idea: 'When worse hands will call you, bet. This is where most of your winnings come from.',
+    id: 'value', part: 'After the flop', title: 'Bet your good hands', idea: 'When worse hands will call you, bet. This is where most of your winnings come from.',
     points: [
       'Players call this a value bet, and you find it by asking which worse hands would call.',
       'On a dry board, bet about a third of the pot, because few cards can hurt you.',
@@ -234,7 +262,35 @@ export const BASIC: Lesson[] = [
     tryIt: 'Before you bet, name one worse hand that would call. If you cannot think of one, check.',
   },
   {
-    id: 'letgo', title: 'Let it go', idea: 'The chips that you put in the pot are not yours any more, so do not pay extra to protect them.',
+    id: 'betsize', part: 'After the flop', since: '1.29.0', title: 'Pick your bet size', idea: 'Before you bet, count the pot and pick a share of it that does a job, so that worse hands can call and draws have to pay.',
+    points: [
+      'Think in shares of the pot, because 6 chips is a full pot bet when the pot is 6 and a very small one when it is 40.',
+      'The pot grows when somebody calls, and many casual players keep betting the same chips, which gets too small.',
+      'Bet about a third of the pot when the board is dry and a half to three quarters when it is wet, with very strong hands too.',
+      'On the river no draw is left to pay you, so ask which worse hands would call and pick a size they can still pay.',
+    ],
+    example: { hole: ['Kd', 'Qc'], board: ['Kh', 'Th', '5c', '3s'], hand: { pos: 'CO', acts: [['UTG folds', 'HJ folds', 'CO raises to 6', 'BTN folds', 'SB folds', 'BB calls'], ['BB checks', 'CO bets 8', 'BB calls'], ['BB checks']] }, text: 'The pot is now 29, so bet about 18. Another 8 chips would look like the same bet, but it is little more than a quarter of the pot, and somebody with two hearts could call it at a fair price while waiting for a third one.' },
+    spots: [
+      { kind: 'choice', ask: 'What do you do on the turn?', hole: ['Kc', 'Jd'], board: ['Jh', '8h', '3c', '2s'], hand: { pos: 'BTN', acts: [['UTG folds', 'HJ folds', 'CO folds', 'BTN raises to 6', 'SB calls', 'BB calls'], ['SB checks', 'BB checks', 'BTN bets 12', 'SB folds', 'BB calls'], ['BB checks']] }, options: [
+        { label: 'Bet 12 chips again', why: 'It was a good size on the flop, but it is little more than a quarter of the pot now, so two hearts can call at a fair price.' },
+        { label: 'Bet about 27 chips', right: true, why: 'This is about two thirds of the pot. A weaker jack or an 8 can still call, while somebody with two hearts now pays a high price to see the last card.' },
+        { label: 'Check and keep it small', why: 'You probably have the best hand, and a check gives every heart draw the last card for free.' },
+      ] },
+      { kind: 'hand', ask: 'It is the river and the draws have missed. The BB checks. What do you do?', pos: 'CO', hole: ['As', 'Th'], board: ['Td', '7d', '4s', '2c', '2h'], acts: [['UTG folds', 'HJ folds', 'CO raises to 6', 'BTN folds', 'SB folds', 'BB calls'], ['BB checks', 'CO bets 8', 'BB calls'], ['BB checks', 'CO bets 18', 'BB calls'], ['BB checks']], options: [
+        { do: 'bets 6', g: 'blue', why: 'Worse hands will call this, but many of them would also have paid much more, so you leave chips behind.' },
+        { do: 'bets 32', g: 'green', why: 'This is about half the pot, which a weaker 10 or a pair of 7s can still pay when they think you might be bluffing.' },
+        { do: 'bets 130', g: 'blue', why: 'A bet of twice the pot makes most weaker pairs fold, and the hands that still call are often better than yours.' },
+      ] },
+      { kind: 'choice', ask: 'Which bet fits your three 6s?', hole: ['6h', '6c'], board: ['Qs', '6d', '2c'], hand: { pos: 'CO', acts: [['UTG folds', 'HJ folds', 'CO raises to 6', 'BTN folds', 'SB folds', 'BB calls'], ['BB checks']] }, steps: ['On a flop this dry you bet about a third when you miss.'], options: [
+        { label: 'Bet 26, because your hand is huge', why: 'Twice the pot folds out nearly all the worse hands, and a player who watches you learns what your big bets mean.' },
+        { label: 'Check, so that they suspect nothing', why: 'A check can work, but the pot stays at 13, and a queen that would have paid you now gets the next card for free.' },
+        { label: 'Bet 4, as you would when you miss', right: true, why: 'A queen or a smaller pair can call this, and the size says nothing about your hand because it is the one you always use here.' },
+      ] },
+    ],
+    tryIt: 'Each time you bet after the flop, count the pot first and say to yourself which share of it you are betting.',
+  },
+  {
+    id: 'letgo', part: 'After the flop', title: 'Let it go', idea: 'The chips that you put in the pot are not yours any more, so do not pay extra to protect them.',
     points: [
       'With a weak pair, fold to a big bet, because you only beat a bluff.',
       'If you have A-K and the flop misses you, all you have is a high card. Fold when somebody bets into a crowd.',
@@ -253,5 +309,33 @@ export const BASIC: Lesson[] = [
       ] },
     ],
     tryIt: 'Make one good fold in your next game, and be happy with it.',
+  },
+  {
+    id: 'plan', part: 'After the flop', since: '1.29.0', title: 'Plan the whole hand', idea: 'Before you bet the flop, decide what you will do if they call, what you will do if they raise, and which next cards will make you stop.',
+    points: [
+      'When they call, a top pair with a strong side card can often bet once more on a low card, while a weak pair mostly stops at one bet.',
+      'Decide about a raise while your chips are still in front of you. With one pair against a quiet player, mostly fold.',
+      'Name your stop cards, such as a high card that beats your pair or a third card of one suit, and slow down when one comes.',
+      'You only need a plan for the likely replies, so think again if something unusual happens.',
+    ],
+    example: { hole: ['Kd', 'Jh'], board: ['Js', '7c', '3d'], hand: { pos: 'CO', acts: [['UTG folds', 'HJ folds', 'CO raises to 6', 'BTN folds', 'SB folds', 'BB calls'], ['BB checks']] }, text: 'Bet about 4 into the 13, and settle the rest before the chips leave your hand. If they raise and they seldom do that, you fold, but against a player who raises a lot you can call once and think again if a big bet follows. If they call and a small card comes, you can bet again, while an ace or a queen means that you check, since it could have given them a better pair.' },
+    spots: [
+      { kind: 'choice', ask: 'You want to bet this flop. Which plan is the best one?', hole: ['Qs', 'Js'], board: ['Qd', '8c', '4h'], hand: { pos: 'BTN', acts: [['UTG folds', 'HJ folds', 'CO folds', 'BTN raises to 6', 'SB folds', 'BB calls'], ['BB checks']] }, steps: ['The BB is a quiet player.'], options: [
+        { label: 'Bet, fold to a raise, and check if an ace or a king comes', right: true, why: 'Weaker queens and pairs of 8s can call you, and you already know which raise and which cards mean that your pair is probably no longer the best.' },
+        { label: 'Bet, and decide the rest when you see what they do', why: 'A raise then catches you without an answer, and many players call it because they do not want to give up the chips they have just bet.' },
+        { label: 'Check, so that nobody has the chance to raise you', why: 'You are likely ahead and worse hands would pay a bet, so fear of a raise costs you chips here.' },
+      ] },
+      { kind: 'hand', ask: 'You bet 5 and a quiet BB raises to 20. What do you do?', pos: 'BTN', hole: ['Tc', '9d'], board: ['Kd', '9c', '4h'], acts: [['UTG folds', 'HJ folds', 'CO folds', 'BTN raises to 6', 'SB folds', 'BB calls'], ['BB checks', 'BTN bets 5', 'BB raises to 20']], options: [
+        { do: 'folds', g: 'green', why: 'A raise usually means a king or better, which leaves your 9s with very little, and if you settled this before betting you can let the 5 chips go without a long think.' },
+        { do: 'calls', g: 'red', why: 'You pay 15 more and will probably face another bet on the turn, and only five cards in the deck turn your pair into something better.' },
+        { do: 'raises to 50', g: 'blue', why: 'A player who raised with a king seldom folds it, so you put many more chips in while you are behind.' },
+      ] },
+      { kind: 'choice', ask: 'You are about to bet. Which turn cards should make you stop?', hole: ['Jc', 'Jd'], board: ['9s', '5h', '2c'], hand: { pos: 'CO', acts: [['UTG folds', 'HJ folds', 'CO raises to 6', 'BTN folds', 'SB folds', 'BB calls'], ['BB checks']] }, options: [
+        { label: 'An ace, a king or a queen', right: true, why: 'Somebody who calls your bet may be holding one of these cards and waiting to pair it, and when that happens your jacks are beaten.' },
+        { label: 'A 9, a 5 or a 2', why: 'A second 9 or 5 can give them three of a kind, but fewer of those cards are left than aces, kings and queens, and a second 2 rarely helps anybody.' },
+        { label: 'None, because jacks are strong', why: 'Jacks are strong on this flop, but any ace, king or queen that they hold turns into a better pair when it arrives.' },
+      ] },
+    ],
+    tryIt: 'The next time you want to bet a flop, first name to yourself two turn cards that would make you stop.',
   },
 ];

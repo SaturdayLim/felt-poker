@@ -258,7 +258,7 @@ function highlightHand(h: Hand, label: string, lead: string, name: NameFn, cards
       text(ctx, `Hand ${h.n}, won by ${h.winners.map((w) => name(w.playerId)).join(' and ')}, ${units(h.pot)} chips`, PAD + 32, y + 164, font(400, 23), C.muted, 'left', INNER - 64);
       let x = PAD + 32;
       if (cards?.length) { x += cardsRow(ctx, x, y + 184, cards, 44, 6) + 24; }
-      if (!h.boardNA && h.board.length) cardsRow(ctx, x, y + 184, h.board, 44, 6);
+      if (!h.boardNA && h.board.length) cardsRow(ctx, x, y + 184, h.board, 44, 6, true);
       else if (h.boardNA) badge(ctx, x, y + 196, 'No board', true, 18);
     },
   };
@@ -351,7 +351,7 @@ function handRow(h: Hand, name: NameFn): Block {
       text(ctx, `${units(h.pot)}`, W - PAD - 28, y + 84, font(400, 46, 'display'), C.text, 'right');
       let cy = y + 110;
       if (h.boardNA) badge(ctx, x + 100, cy + 6, 'No board', true, 18);
-      else if (h.board.length) cardsRow(ctx, x + 100, cy - 2, h.board, 32, 5);
+      else if (h.board.length) cardsRow(ctx, x + 100, cy - 2, h.board, 32, 5, true);
       else text(ctx, 'Won before the flop', x + 100, cy + 28, font(400, 20), C.muted);
       cy += 50;
       for (const s of shown) {

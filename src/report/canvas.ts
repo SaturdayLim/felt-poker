@@ -164,9 +164,11 @@ export function playingCard(ctx: Ctx, x: number, y: number, card: string, w = 52
   return w;
 }
 
-export function cardsRow(ctx: Ctx, x: number, y: number, cards: string[], w = 52, gap = 8) {
-  cards.forEach((c, i) => playingCard(ctx, x + i * (w + gap), y, c, w));
-  return cards.length ? cards.length * (w + gap) - gap : 0;
+/** `board`: a wider gap splits the flop, the turn and the river. */
+export function cardsRow(ctx: Ctx, x: number, y: number, cards: string[], w = 52, gap = 8, board = false) {
+  const at = (i: number) => i * (w + gap) + (board ? Math.max(0, i - 2) * Math.round(w * 0.27) : 0);
+  cards.forEach((c, i) => playingCard(ctx, x + at(i), y, c, w));
+  return cards.length ? at(cards.length - 1) + w : 0;
 }
 
 export function avatar(ctx: Ctx, cx: number, cy: number, r: number, name: string) {

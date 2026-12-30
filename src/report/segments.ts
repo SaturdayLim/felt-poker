@@ -275,7 +275,7 @@ function biggest(m: TrialModel): Block[] {
       text(ctx, `#${h.n}`, x0, y0 + 36 + 34, font(500, 30, 'mono'), C.muted);
       text(ctx, h.winners.join(' and '), x0 + 100, y0 + 36 + 34, font(400, 38, 'display'), C.text, 'left', w - 280);
       text(ctx, String(h.pot), x0 + w, y0 + 36 + 38, font(400, 46, 'display'), C.text, 'right');
-      if (h.board.length) cardsRow(ctx, x0, y0 + 36 + 52, h.board, 44, 8);
+      if (h.board.length) cardsRow(ctx, x0, y0 + 36 + 52, h.board, 44, 8, true);
       h.shown.forEach((s, i) => {
         const ry = y0 + 36 + 52 + boardH + 14 + i * 70;
         text(ctx, s.p, x0, ry + 36, font(600, 24), h.winners.includes(s.p) ? C.pos : C.text, 'left', 190);
@@ -365,7 +365,7 @@ export function logBlocks(m: TrialModel, ns?: number[]): Block[] {
       y += 56;
       for (const s of sts) {
         text(ctx, s.st.street, x0, y + 38, font(600, 22), C.accentText);
-        if (s.st.cards.length) cardsRow(ctx, x0 + 140, y + 8, s.st.cards, 30, 5);
+        if (s.st.cards.length) cardsRow(ctx, x0 + 140, y + 8, s.st.cards, 30, 5, true);
         y += 62;
         s.lines.forEach((l, i) => drawLine(ctx, l, x0, y + 22 + i * 32, tf));
         y += s.lines.length * 32 + 8;

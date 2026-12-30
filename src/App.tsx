@@ -3,7 +3,7 @@ import { SPLASH_KEY, useStore } from './store';
 import { applyTheme, useResolvedTheme } from './theme';
 import { cleanLook, lookBg } from './lib/cards';
 import { applyPalette, cleanPalette } from './lib/palette';
-import { NAV_TABS, back, go, goTab, guardHistory, parentOf, schoolIsTab, tabPos, useRoute } from './router';
+import { NAV_TABS, back, go, goTab, guardHistory, inSchoolPage, parentOf, schoolIsTab, tabPos, useRoute } from './router';
 import { installTabSwipe } from './lib/tabSwipe';
 import { flushSync } from 'react-dom';
 import { bounceBack, calm } from './lib/motion';
@@ -62,7 +62,7 @@ export default function App() {
     const top = window.location.hash.replace(/^#\/?/, '').split('/')[0] ?? '';
     const i = NAV_TABS.indexOf(top === 'insights' ? 'players' : top);
     const to = NAV_TABS[i + (way === 'back' ? -1 : 1)];
-    if (i >= 0 && to !== undefined && document.querySelector('.felt-nav')) { goTab(to); return; }
+    if (i >= 0 && to !== undefined && document.querySelector('.felt-nav') && !inSchoolPage(window.location.hash)) { goTab(to); return; }
     // a sub page: the back swipe leaves it for the screen it came from (or its logical parent after a reload)
     const parent = way === 'back' ? parentOf(window.location.hash, (id) => useStore.getState().games.find((g) => g.id === id)?.status === 'closed') : undefined;
     if (parent !== undefined) back(parent); else bounceBack(way === 'back' ? 1 : -1);
@@ -147,7 +147,7 @@ export default function App() {
   }, [hydrated]);
   if (!hydrated) return <div className="felt-app" />;
   // Host or Player: the Start view fades into the next screen (the Nightcap mark morphs into the Home banner mark), never a cut
-  const pickRole = (k: 'host' | 'player') => {
+  const pickRole = (k: 'host' | 'player', then?: () => void) => {
     try { sessionStorage.setItem('felt-role', k); } catch { /* private mode */ }
     const root = document.documentElement;
     root.classList.add('felt-roleswap');
@@ -157,9 +157,12 @@ export default function App() {
     if (document.startViewTransition && !calm()) {
       const t = document.startViewTransition(swap);
       t.ready.catch(() => undefined);
+      if (then) t.finished.then(then, then);
       window.setTimeout(() => { try { t.skipTransition(); } catch { /* already done */ } }, 1500);
-    } else swap();
+    } else { swap(); if (then) window.setTimeout(then, 150); }
   };
+  // Go to School is the host view, which rolls on to the School tab once Home is in (owner, 30 Dec 2026)
+  const toSchool = () => pickRole('host', () => { if (!window.location.hash.replace(/^#\/?/, '')) goTab('learn'); });
 
   let screen: JSX.Element;
   let nav = true;
@@ -185,11 +188,11 @@ export default function App() {
   else if (a === 'insights') screen = <Players view={b === 'standings' ? 'board' : 'stats'} pid={b === 'standings' ? undefined : b} />;
   else if (a === 'players') screen = <Players view={b === 'board' ? 'board' : b === 'stats' ? 'stats' : 'list'} pid={c} />;
   else if (a === 'group' && b) screen = <Group groupId={b} />;
-  // School is a main tab. From Start or from a game it is a page with a way back; a lesson has no tab bar, so a swipe cannot lose the answers
-  else if (a === 'learn') { nav = !b && !!role && schoolIsTab(); screen = <Learn id={b} sub={c} tab={nav} />; }
+  // School is a main tab, and its lessons keep the tab bar. From a game it is a page with a way back to that game
+  else if (a === 'learn') { nav = !!role && schoolIsTab(); screen = <Learn id={b} sub={c} tab={nav} />; }
   else if (a === 'settings') screen = <Settings view={settingsView(b)} />;
   // each time Nightcap opens: Host or Player first; a link to a game skips it
-  else if (!role) { screen = <Start onHost={() => pickRole('host')} onPlayer={() => pickRole('player')} />; nav = false; }
+  else if (!role) { screen = <Start onHost={() => pickRole('host')} onPlayer={() => pickRole('player')} onSchool={toSchool} />; nav = false; }
   else screen = <Home />;
 
   // the shared search bar shows on the Games list and the Players list only
@@ -197,9 +200,9 @@ export default function App() {
   const active = a === 'game' || a === 'new' ? 'games' : a === 'group' || a === 'insights' ? 'players' : a ?? '';
   return (
     <div className="felt-app felt-enter">
-      <SlidePane k={a === 'insights' ? 'players' : a ?? ''} i={tabPos(a ?? '', b)}>{screen}</SlidePane>
+      <SlidePane k={a === 'insights' ? 'players' : a ?? ''} i={tabPos(a ?? '')}>{screen}</SlidePane>
       {nav && <NavRail tabs={NAV} active={active} />}
-      <ThemeHost show={nav && !!role && Number.isInteger(tabPos(a ?? ''))} />
+      <ThemeHost show={nav && !!role && !(a === 'learn' && b) && Number.isInteger(tabPos(a ?? ''))} />
       <SearchHost page={searchPage} />
       <NewGameFab show={nav && !!role && (a === undefined || a === 'games')} />
       <PlayerHost />

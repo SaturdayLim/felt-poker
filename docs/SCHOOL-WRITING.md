@@ -1,0 +1,58 @@
+# How to write a School lesson
+
+One lesson is one file, `src/learn/deep/<id>.ts`, and one test, `src/learn/deep/<id>.test.ts`. `src/learn/deep/plan.ts` sets the order and the heading.
+
+## Format
+
+```ts
+import type { Lesson } from '../lessons';
+import type { More } from '../more';
+export const LESSON: Lesson = { id, part, since: '1.30.0', title, idea, points, example, spots, tryIt };
+export const MORE: More[] = [ /* 3 or 4 parts */ ];
+```
+
+```ts
+import { describe, expect, it } from 'vitest';
+import { checkLesson, near } from './check';
+import { LESSON, MORE } from './<id>';
+describe('<id>', () => {
+  checkLesson('<id>', LESSON, MORE);
+  it('the figures are right', () => { /* every number, count and "this hand wins" in the text */ });
+});
+```
+
+Types: `Lesson` in `src/learn/lessons.ts`, the questions in `src/learn/spots.ts`, `More` in `src/learn/more.ts`. Models to follow: `limpers`, `squeeze` and `riverraise` in `src/learn/topics/advanced.ts` and `src/learn/more/advanced.ts`.
+
+| Field | What it holds |
+|---|---|
+| title | 34 characters at most, plain words, no poker jargon |
+| idea | The one thing to remember, 1 or 2 sentences |
+| points | 3 to 5 sentences, one idea each |
+| example | One played hand with `hole`, `hand` and `text`, about 2 sentences. Always give it |
+| MORE | 3 or 4 parts of 2 to 4 sentences: why it works in chips or chances, a played hand, and when it does not hold |
+| spots | 3 or 4 questions with 3 answers each. At least one is about when the answer changes |
+| tryIt | One small thing to do at the next game |
+
+## Facts of the game
+
+- Blinds are 1 and 2 chips and a normal stack is 200 chips (100 BB). A normal raise is to 6.
+- Six seats: SB, BB, UTG, HJ, CO, BTN. With `seats: 5` UTG, CO, BTN; with `seats: 4` UTG, BTN; with `seats: 3` BTN, SB, BB. Check `positionsFor` in `src/report/logText.ts`.
+- Actions are written as in the log: "UTG folds", "HJ calls", "CO raises to 6", "BB checks", "BTN bets 5", "CO is all-in for 40". A raise names the total for the street. Every seat acts in turn, each fold too.
+- Cards are "Ah", "Td". A 10 is T in data and 10 in text. In text a hand is A-K, 10-10, or "A-5 of one suit".
+- `tableOf` in `src/learn/spots.ts` gives the pot and the price. Test every pot, price and percentage that the text names. `check.ts` has `choose`, `ways`, `equityOf`, `winner`, `nextCards`, `score`, `near`.
+
+## Questions
+
+- `kind: 'hand'` is a decision with grades: green (good), blue (think again), red (avoid). The grades must be those of the gameplay critique, and the test tells you them. Change the spot if good play and the critique differ, or use `kind: 'choice'` with `hand`, which has one right answer and no grades. Never teach a worse play to please the critique.
+- The wrong answers are what real players do. Say what goes wrong with each one, in a friendly way.
+- Do not repeat the cards of the example in a question.
+
+## Voice
+
+Write as a friend who plays well and talks to a newer player: connected sentences of different lengths, with because, so, but, while and when.
+
+- No contractions, no dashes, no semicolons. No row of short separate sentences, no fragments, no punchy last line.
+- No "not X but Y" pattern, no lists of three for effect, no words such as crucial, key, simply.
+- Use "they" for a player. No real player names.
+- Say it in plain words first. The poker words that have a meaning in `src/learn/words.ts` become links, and `in` is the lesson that explains the word: no earlier lesson uses it. Explain any other poker word where you use it, or leave it out.
+- Claims about how casual players behave are what coaches say, so write "most" or "often", never a made-up figure.

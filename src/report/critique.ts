@@ -552,10 +552,13 @@ function decidePre(x: Spot): Rec {
       const why = `${['Players go all-in with many hands when few chips are at stake', 'An all-in of this size shows a good hand', 'An all-in this big shows a very strong hand'][range]}. ${t.cls} wins about ${pct(eq)} against that range, and you need ${pct(c.need)}.`;
       return { k: gap >= 0 ? 'call' : 'fold', ok: Math.abs(gap) <= 0.03 ? [gap >= 0 ? 'fold' : 'call'] : [], why: Math.abs(gap) <= 0.03 ? `${why} This is close.` : why };
     }
-    if (t.t === 0) return { k: 'raise', ...(c.raises >= 2 ? sized(2.5 * c.high, 2.2 * c.high, 3 * c.high) : sized(3 * c.high, 2.5 * c.high, 4 * c.high)), ok: ['call'], why: `${t.cls} is ahead of almost every raising range. A re-raise builds the pot while you are ahead.` };
+    // each player who called the raise adds one more raise to the size, and so does a seat in the blinds, which acts first later
+    const extra = c.raises === 1 ? (Math.max(0, x.others.filter((y) => (c.put[y] ?? 0) >= c.high).length - 1)) * c.high : 0, first = extra && (pos === 'SB' || pos === 'BB') ? c.high : 0;
+    const again = sized(3 * c.high + extra, 2.5 * c.high + extra, 4 * c.high + extra + first);
+    if (t.t === 0) return { k: 'raise', ...(c.raises >= 2 ? sized(2.5 * c.high, 2.2 * c.high, 3 * c.high) : again), ok: ['call'], why: `${t.cls} is ahead of almost every raising range. A re-raise builds the pot while you are ahead.` };
     if (t.t === 1) return early(x.raiserPos, dealt)
       ? { k: 'call', ok: ['raise'], why: `${t.cls} plays well against a strong early range, but a re-raise only gets called by better.` }
-      : { k: 'raise', ...sized(3 * c.high, 2.5 * c.high, 4 * c.high), ok: ['call'], why: `Against a wider raising range ${t.cls} is ahead.` };
+      : { k: 'raise', ...again, ok: ['call'], why: `Against a wider raising range ${t.cls} is ahead.` };
     if (pos === 'BB' && c.toCall <= 2 * L && t.t <= 3) return { k: 'call', why: `${t.cls} in the BB gets a good price: you need only ${pct(c.need)}.` };
     if (t.t === 2 && (t.pair || c.need <= 0.3)) return { k: 'call', why: `The price is ${pct(c.need)}, and ${t.pair ? 'a set' : 'a straight or flush'} can win a big pot.` };
     if (t.t === 3 && t.suited && (late(pos, dealt) || pos === 'BB') && c.raises === 1 && c.need <= 0.3) return { k: 'fold', ok: ['call'], why: `${t.cls} is behind a raising range, but in position a suited hand can call a single raise and hope for a flush or a straight.` };
@@ -595,11 +598,13 @@ function decidePost(x: Spot): Rec {
   /** A bet of about the middle of a pot share range. Against a calling station the top of the range is 10% higher. */
   const up = x.station ? 0.1 : 0;
   const band = (a: number, b: number) => sized(pot * ((a + b) / 2 + up), Math.max(1, pot * a), pot * (b + up));
-  const strongLo = river ? 0.4 : x.wet ? 0.45 : 0.25, strongHi = x.wet || river ? 1 : 0.75;
+  // on the river a straight, a set or better may bet more than the pot: only strong hands call, and no draw is left
+  const big = river && (s === 'monster' || s === 'strong' && x.hole[0][0] === x.hole[1][0]);
+  const strongLo = river ? 0.4 : x.wet ? 0.45 : 0.25, strongHi = big ? 1.5 : x.wet || river ? 1 : 0.75;
   if (c.toCall === 0) {
     if (value) return x.aggBehind && !x.inPos
       ? { k: 'raise', ...band(strongLo, strongHi), ok: ['check'], why: `${cap(x.word)} beats most hands. Bet for value, or check to let the aggressive player bet for you.` }
-      : { k: 'raise', ...band(strongLo, strongHi), why: `${cap(x.word)} beats most hands. Bet for value: worse hands call.${x.station ? ' A calling station calls a bigger bet.' : ''}` };
+      : { k: 'raise', ...band(strongLo, strongHi), ...(big ? { to: Math.round(pot * 0.7) } : {}), why: `${cap(x.word)} beats most hands. Bet for value: worse hands call.${x.station ? ' A calling station calls a bigger bet.' : ''}` };
     if (s === 'overpair' || s === 'top') return river
       ? { k: 'raise', ...band(0.33, 0.66), ok: ['check'], why: 'Worse pairs call a medium bet. Check if the board turned scary.' }
       : { k: 'raise', ...band(x.wet ? 0.33 : 0.25, x.wet ? 0.75 : 0.6), ok: x.multi ? ['check'] : [], why: x.wet ? 'The board is wet: charge the draws.' : 'The board is dry: a small bet gets calls from worse hands.' };

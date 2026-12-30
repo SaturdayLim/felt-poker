@@ -3,7 +3,7 @@ import { LESSONS, TOPICS } from './lessons';
 import { MORE } from './more';
 import { DECK, RANKS, bestHand, isValidCard } from '../lib/cards';
 import type { Card } from '../types';
-import { cardsOf, critiqueOf, edgeOf, handClass, openFrom, optionLabel, seatsOf, streetLines, tableOf, type HandSpot, type Spot } from './spots';
+import { cardsOf, critiqueOf, edgeOf, handClass, openFrom, optionLabel, postOrder, preOrder, streetLines, tableOf, type HandSpot, type Spot } from './spots';
 import { streetPots } from '../report/critique';
 import { TERMS, pieces, wordsIn } from './terms';
 
@@ -232,7 +232,7 @@ describe('lessons', () => {
     expect(choices.length).toBe(38);
     const full = Object.entries(MORE).flatMap(([id, ms]) => ms.flatMap((m) => (m.hand ? [{ id: `${id}, ${m.head}`, s: { ...m.hand, board: m.board } }] : [])));
     for (const { id, s } of [...hands, ...examples, ...choices, ...full]) {
-      const seats = seatsOf(s), out = new Set<string>(), pre = [...seats.slice(2), 'SB', 'BB'];
+      const seats = postOrder(s), out = new Set<string>(), pre = preOrder(s);
       expect((s.board ?? []).length, id).toBe([0, 3, 4, 5][s.acts.length - 1]);
       s.acts.forEach((street, i) => {
         const order = i === 0 ? pre : seats, last = i === s.acts.length - 1;

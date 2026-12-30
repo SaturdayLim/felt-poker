@@ -44,4 +44,7 @@ export const WORD_PICS: Record<string, WordPicture> = {
   'Heads-up': { sets: [{ label: 'You', cards: c('As Kd') }, { label: 'Ben', cards: [], down: 2 }, { label: 'Board', cards: c('Kc 8d 3s') }] },
   'Bad beat': two('You', 'As Ad', 'Ben', '8s 8d', 'Kc 5h 2d 9s 8h'), Cooler: two('You', 'Ks Kd', 'Ben', 'As Ad', 'Kc 9h 4d Ac 2s'),
   Tilt: hand('Jc 4d', 'Kh 9s 5c', 'A call on tilt'), Leak: hand('Kc 7d', 'Ks Qh 9h', 'A call you repeat'),
+  '4-bet': chips(['The raise', 6], ['The 3-bet', 18], ['The 4-bet', 42]), 'Delayed bet': chips(['Flop bet', 0], ['Turn bet', 8]), 'Probe bet': { seats: ['BB'] }, Lead: { seats: ['BB'] }, 'Block bet': chips(['In the pot', 40], ['The bet', 10]),
+  'Open-ended': hand('9s 8d', '7h 6c 2s'), Equity: chips(['In the pot', 100], ['Your share at 35%', 35]), 'Range advantage': two('The raiser', 'As Ad', 'The caller', '7s 6s', 'Ah Kd 4c'),
+  'Reverse implied odds': two('You', '6h 5h', 'Ben', 'Ah Jh', 'Kh 9h 2h'), 'Run it twice': two('First board', 'Kc 7d 2s 9h 4c', 'Second board', 'Qd 8s 3h Js 5c'), Solver: chips(['In the pot', 20], ['Bet here 6 times in 10', 10]),
 };

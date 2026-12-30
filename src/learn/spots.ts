@@ -44,6 +44,10 @@ export type Spot = HandSpot | ShowdownSpot | BetterSpot | ChoiceSpot;
 /** What the table picture needs of a hand. */
 export type Scene = Pick<HandSpot, 'pos' | 'seats' | 'acts'>;
 export const seatsOf = (s: Pick<HandSpot, 'seats'>) => positionsFor(s.seats ?? 6);
+/** The seats in the order they act before the flop, and after it. With two players the BTN has the SB and acts first before the flop. */
+export const preOrder = (s: Pick<HandSpot, 'seats'>): string[] => { const q = seatsOf(s); return q.length === 2 ? q : [...q.slice(2), 'SB', 'BB']; };
+export const postOrder = (s: Pick<HandSpot, 'seats'>): string[] => { const q = seatsOf(s); return q.length === 2 ? [...q].reverse() : q; };
+const blindsOf = (s: Pick<HandSpot, 'seats'>): Record<string, number> => (s.seats === 2 ? { BTN: SB, BB } : { SB, BB });
 const split = (a: string): [string, string] => { const i = a.indexOf(' '); return [a.slice(0, i), a.slice(i + 1)]; };
 const num = (verb: string) => Number(/(\d+)/.exec(verb)?.[1] ?? 0);
 
@@ -53,7 +57,7 @@ export function tableOf(s: Scene): { pot: number; toCall: number; put: number; l
   let pot = 0, high = 0, put: Record<string, number> = {};
   s.acts.forEach((street, i) => {
     put = {}; high = 0;
-    if (i === 0) { put = { SB, BB }; high = BB; pot = SB + BB; }
+    if (i === 0) { put = blindsOf(s); high = BB; pot = SB + BB; }
     for (const a of street) {
       const [who, verb] = split(a);
       if (verb === 'folds') { out.add(who); continue; }
@@ -71,7 +75,7 @@ export function tableOf(s: Scene): { pot: number; toCall: number; put: number; l
 /** The table in the picture: each seat in order, with what it did on this street. `act` is empty for a seat still to act. */
 export function seatsNow(s: Scene): { pos: string; out: boolean; bet: number; act: string }[] {
   const street = s.acts[s.acts.length - 1], pre = s.acts.length === 1;
-  const bet: Record<string, number> = pre ? { SB, BB } : {}, act: Record<string, string> = {};
+  const bet: Record<string, number> = pre ? blindsOf(s) : {}, act: Record<string, string> = {};
   let high = pre ? BB : 0;
   for (const a of street) {
     const [who, verb] = split(a);
@@ -173,7 +177,7 @@ export function critiqueOf(s: HandSpot, did: string): CritClose {
   const last = streets.length - 1, line = streets[last].length;
   streets[last].push(`${s.pos} ${did}`);
   acted.add(s.pos);
-  for (const p of [...seatsOf(s).slice(2), 'SB', 'BB']) if (!acted.has(p)) streets[last].push(`${p} folds`);
+  for (const p of preOrder(s)) if (!acted.has(p)) streets[last].push(`${p} folds`);
   const n = 11;
   const crit = critiqueFor([...earlier(s), viewOf(s, n, streets, s.board ?? [])], 'You', { [n]: { cards: s.hole, lvl: null } }, { sb: SB, bb: BB }, { bounty: s.bounty ?? null });
   return crit.hands.find((h) => h.n === n)?.close?.[last]?.[line] ?? { text: '' };

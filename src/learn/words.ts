@@ -35,7 +35,7 @@ export const WORDS: { group: string; words: Word[] }[] = [
   { group: 'Actions', words: [
     { w: 'Check', t: 'To stay in without a bet, which you can do only when there is nothing to call.', m: 'checks?|checked', in: 'streets', basic: true },
     { w: 'Bet', t: 'To put the first chips into a round, so the other players must match them or leave.', m: 'bets?', in: 'play', basic: true },
-    { w: 'Call', t: 'To match the bet and stay in.', m: 'calls?|called', in: 'streets', basic: true },
+    { w: 'Call', t: 'To match the bet and stay in.', m: 'calls?|called(?! (?:an?|the) )', in: 'streets', basic: true },
     { w: 'Raise', t: 'To make the bet bigger, so the other players must match the new total or leave.', m: 'raises?|raised', in: 'streets', basic: true },
     { w: 'Fold', t: 'To give up your cards, and with them the chips that you put in the pot.', m: 'folds?|folded', in: 'streets', basic: true },
     { w: 'All-in', t: 'To bet all the chips you have, after which you have no more choices to make in this hand.', m: 'all-ins?', in: 'sidepots' },

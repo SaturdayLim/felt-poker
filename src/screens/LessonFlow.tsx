@@ -40,8 +40,9 @@ export default function LessonFlow({ lesson, asked: opened }: { lesson: Lesson; 
   useEffect(() => { if (score !== null) finish(lesson.id, score); else if (last) finish(lesson.id, READ); }, [score, last, lesson]);
 
   const pick = (q: number, ok: boolean, i: number) => { mark(spotKey(lesson.id, lesson.spots[q]), ok); act({ do: 'pick', q, i }); };
-  const leave = () => { if (asked) back('learn'); else go(ends ? `learn/quiz/${topic.id}` : next ? `learn/${next.id}` : 'learn/practice/mixed', true); };
-  const main = last ? { label: asked ? 'Back to the questions' : ends ? 'Take the quiz' : next ? 'Next lesson' : 'Practise', run: leave }
+  // the last button ends the lesson and goes back to where it was opened: School, or the question that sent the player here
+  const onward = asked ? null : ends ? { label: 'Take the quiz', to: `learn/quiz/${topic.id}` } : next ? { label: `Next lesson: ${next.title}`, to: `learn/${next.id}` } : null;
+  const main = last ? { label: 'Complete Lesson', run: () => back('learn') }
     : { label: open ? 'Pick an answer' : moment < now.frames - 1 ? (steps[now.step].k === 'tour' ? 'Next step' : 'Next action') : 'Continue', run: () => act({ do: 'next' }) };
 
   const view = useCards(f, act, (by) => canTurn(f, screens, by));
@@ -71,7 +72,7 @@ export default function LessonFlow({ lesson, asked: opened }: { lesson: Lesson; 
                     {s.q !== undefined
                       ? <Ask lesson={lesson} q={s.q} was={f.picks[s.q]} onSkip={f.picks[s.q] === undefined && !f.skipped[s.q] ? () => act({ do: 'skip' }) : undefined} onAnswer={(ok, k) => pick(s.q!, ok, k)} />
                       : <Body step={step} lesson={lesson} topic={topic.id} on={on} moment={f.frame[i] ?? 0}
-                          recap={step.k === 'recap' ? <Recap lesson={lesson} score={score} again={() => act({ do: 'again' })} hold={() => kept.set(lesson.id, f)} /> : null} />}
+                          recap={step.k === 'recap' ? <Recap lesson={lesson} score={score} onward={onward} again={() => act({ do: 'again' })} hold={() => kept.set(lesson.id, f)} /> : null} />}
                   </article>
                 );
               })}
@@ -87,6 +88,8 @@ export default function LessonFlow({ lesson, asked: opened }: { lesson: Lesson; 
   );
 }
 
+/** The part of a touch that a swipe reads. A mouse drag comes in the same form. */
+interface Swipe { type: string; target: EventTarget | null; touches: ArrayLike<{ clientX: number; clientY: number }>; cancelable: boolean; preventDefault: () => void }
 /** Swipes and arrow keys turn the cards. The cards follow the finger, and the CSS transition carries them on from where it lets go. */
 function useCards(f: Flow, act: (a: Act) => void, can: (by: 1 | -1) => boolean) {
   const ref = useRef<HTMLElement>(null), live = useRef({ act, can });
@@ -95,12 +98,12 @@ function useCards(f: Flow, act: (a: Act) => void, can: (by: 1 | -1) => boolean) 
     const el = ref.current!;
     let s: { x: number; y: number; t: number; on: boolean } | null = null, dx = 0;
     const paint = (x: number | null) => { el.toggleAttribute('data-drag', x !== null); el.style.setProperty('--dx', `${x ?? 0}px`); };
-    const start = (e: TouchEvent) => {
+    const start = (e: Swipe) => {
       const t = e.touches[0], at = e.target as Element;
       // the edges belong to the back swipe of the phone, and the hand chart follows a finger by itself
       s = e.touches.length > 1 || t.clientX <= 24 || t.clientX >= innerWidth - 24 || at.closest('[data-noswipe]') ? null : { x: t.clientX, y: t.clientY, t: performance.now(), on: false };
     };
-    const move = (e: TouchEvent) => {
+    const move = (e: Swipe) => {
       if (!s) return;
       const t = e.touches[0], x = t.clientX - s.x, y = Math.abs(t.clientY - s.y);
       if (!s.on) {
@@ -113,7 +116,7 @@ function useCards(f: Flow, act: (a: Act) => void, can: (by: 1 | -1) => boolean) 
       // no card on that side, or a question with no answer yet: the card pulls against a band
       if (!calm()) paint(live.current.can(x < 0 ? 1 : -1) ? x : Math.sign(x) * Math.min(44, Math.abs(x) * 0.2));
     };
-    const end = (e: TouchEvent) => {
+    const end = (e: Swipe) => {
       const g = s; s = null;
       if (!g?.on) return;
       paint(null);
@@ -121,6 +124,13 @@ function useCards(f: Flow, act: (a: Act) => void, can: (by: 1 | -1) => boolean) 
       const by = dx < 0 ? 1 : -1;
       if (swipeCommits(dx, dx / Math.max(1, performance.now() - g.t), el.offsetWidth)) { haptic(6); live.current.act({ do: 'turn', by }); }
     };
+    // a mouse drags a card like a finger does. The click at the end of a drag presses nothing
+    let dragged = false;
+    const as = (e: MouseEvent, type: string): Swipe => ({ type, target: e.target, touches: [{ clientX: e.clientX, clientY: e.clientY }], cancelable: e.cancelable, preventDefault: () => e.preventDefault() });
+    const mouseMove = (e: MouseEvent) => { if (!(e.buttons & 1)) { mouseUp(e); return; } move(as(e, 'mousemove')); dragged ||= !!s?.on; };
+    const mouseUp = (e: MouseEvent) => { window.removeEventListener('mousemove', mouseMove); window.removeEventListener('mouseup', mouseUp); end(as(e, 'mouseup')); };
+    const mouseDown = (e: MouseEvent) => { dragged = false; if (e.button !== 0) return; start(as(e, 'mousedown')); window.addEventListener('mousemove', mouseMove); window.addEventListener('mouseup', mouseUp); };
+    const click = (e: MouseEvent) => { if (dragged) { e.preventDefault(); e.stopPropagation(); } dragged = false; };
     const key = (e: KeyboardEvent) => {
       if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || document.querySelector('dialog[open]')) return;
       if (e.key === 'ArrowRight') live.current.act({ do: 'next' });
@@ -128,10 +138,13 @@ function useCards(f: Flow, act: (a: Act) => void, can: (by: 1 | -1) => boolean) 
     };
     el.addEventListener('touchstart', start, { passive: true }); el.addEventListener('touchmove', move, { passive: false });
     el.addEventListener('touchend', end); el.addEventListener('touchcancel', end);
+    el.addEventListener('mousedown', mouseDown); el.addEventListener('click', click, true);
     window.addEventListener('keydown', key);
     return () => {
       el.removeEventListener('touchstart', start); el.removeEventListener('touchmove', move);
       el.removeEventListener('touchend', end); el.removeEventListener('touchcancel', end);
+      el.removeEventListener('mousedown', mouseDown); el.removeEventListener('click', click, true);
+      window.removeEventListener('mousemove', mouseMove); window.removeEventListener('mouseup', mouseUp);
       window.removeEventListener('keydown', key);
     };
   }, []);
@@ -267,7 +280,7 @@ function Ask({ lesson, q, was, onAnswer, onSkip }: { lesson: Lesson; q: number; 
 }
 
 /** The takeaways, with one thing to do at the next game. */
-function Recap({ lesson, score, again, hold }: { lesson: Lesson; score: number | null; again: () => void; hold: () => void }) {
+function Recap({ lesson, score, onward, again, hold }: { lesson: Lesson; score: number | null; onward: { label: string; to: string } | null; again: () => void; hold: () => void }) {
   const n = lesson.spots.length, drill = DRILLS.find((d) => d.id === DRILL_FOR[lesson.id]);
   return (
     <div className="felt-flow-in">
@@ -275,6 +288,7 @@ function Recap({ lesson, score, again, hold }: { lesson: Lesson; score: number |
       <ul className="felt-learn-points">{[lesson.idea, ...lesson.points].map((p) => <li key={p}><T as="span">{p}</T></li>)}</ul>
       <section className="felt-flow-tip"><Icon name="flag" size={24} /><h3 className="sat-h3">Try at your next game</h3><T>{lesson.tryIt}</T></section>
       {score !== null && <p className="felt-flow-score sat-num">{score === n && <span aria-hidden="true"><Icon name="check" size={24} stroke={2.6} /></span>}{score} of {n} right{score < n && (n - score === 1 ? '. The one you missed comes back in Review.' : '. The ones you missed come back in Review.')}</p>}
+      {onward && <button type="button" className="sat-btn sat-btn--block" onClick={() => go(onward.to, true)}>{onward.label}</button>}
       {drill && <button type="button" className="sat-btn sat-btn--block" onClick={() => { hold(); go(`learn/practice/${drill.id}`); }}>Practise: {drill.title}</button>}
       <button type="button" className="sat-btn sat-btn--ghost sat-btn--block" onClick={again}>{score === null ? 'Go to the questions' : 'Try the questions again'}</button>
     </div>

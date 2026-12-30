@@ -36,6 +36,7 @@ describe('lessons', () => {
   it('makes each poker word a link once, and leaves the text as it is', () => {
     const t = 'The BB checks the turn, and a flush draw is not a check-raise. The BB folds.', p = pieces(t);
     expect(p.map((x) => x.t).join('')).toBe(t);
+    expect(pieces('That card is called the kicker.', new Set(), true).filter((x) => x.word).map((x) => x.t)).toEqual(['kicker']);
     expect(p.filter((x) => x.word).map((x) => [x.t, x.word!.w])).toEqual([['BB', 'BB'], ['the turn', 'Turn'], ['flush draw', 'Draw'], ['check-raise', 'Check-raise']]);
     expect(pieces('Act in turn. The host sets the rule. Draw to the best.').some((x) => x.word)).toBe(false);
     expect(pieces('Fold or bet the pot', new Set(), true).filter((x) => x.word)).toHaveLength(3);

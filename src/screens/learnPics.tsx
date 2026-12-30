@@ -1,13 +1,14 @@
 /* The pictures of School: the table before a decision, and the picture that comes with an answer. A beginner reads the
    seats, the bets and the price here first; the words repeat them in plain sentences (owner, 24 Dec 2026). */
 import { useLayoutEffect, useRef } from 'react';
-import { Cards, Icon, NumericText, PlayingCard } from '../components/ui';
+import { CardBack, Cards, NumericText, PlayingCard } from '../components/ui';
 import { DRAWER, SPRING, calm, spring } from '../lib/motion';
 import { bestHand } from '../lib/cards';
 import type { Card } from '../types';
 import { handClass, raiseSeats, seatsNow, tableOf, type Bar, type HandSpot, type Spot } from '../learn/spots';
 import { madeText } from '../learn/drills';
-import { WORDS, type Word } from '../learn/words';
+import type { Word } from '../learn/words';
+import { WORD_BOARD, WORD_PICS } from '../learn/wordPics';
 
 const pct = (v: number) => (v > 0 && v < 0.01 ? `${(v * 100).toFixed(1)}%` : `${Math.round(v * 100)}%`);
 
@@ -158,28 +159,21 @@ export const Sizes = () => <>
 
 /* ------------------------------- a picture for a poker word ------------------------------- */
 
-const SEAT_WORDS: Record<string, string[]> = { SB: ['SB'], BB: ['BB'], BTN: ['BTN'], UTG: ['UTG'], HJ: ['HJ'], CO: ['CO'], Blinds: ['SB', 'BB'], 'In position': ['BTN'] };
-/** The shared cards that a word means, out of the five. */
-const BOARD_WORDS: Record<string, [number, number]> = { Board: [0, 5], Flop: [0, 3], Turn: [3, 4], River: [4, 5] };
-const FIVE: Card[] = ['Kc', '7d', '2s', '9h', '4c'];
-/** Example cards: your two, then the board. */
-const CARD_WORDS: Record<string, [Card[], Card[]?]> = {
-  'Pocket pair': [['8s', '8d']], Set: [['8s', '8d'], ['8h', 'Kc', '4s']], Trips: [['8s', 'Ad'], ['8h', '8d', 'Kc']], Straight: [['5s', '6d', '7c', '8h', '9s']], Flush: [['Ad', 'Jd', '8d', '5d', '3d']],
-  'Full house': [['Ts', 'Th', 'Td', '6c', '6s']], Kicker: [['Ah', 'Kd'], ['As', '9c', '4d']], 'Top pair': [['Kh', 'Td'], ['Kc', '8d', '3s']], Overpair: [['Qs', 'Qh'], ['9c', '6d', '2s']],
-  Draw: [['Ah', '7h'], ['Kh', '4h', '2s']], Gutshot: [['7s', '6d'], ['Th', '8c', '2s']], Overcard: [['9s', '9d'], ['Kc', '6h', '2d']], 'The nuts': [['As', '4s'], ['Ks', '9s', '2s']], Blocker: [['As', 'Kd']],
-};
-const PAIR_WORDS: Record<string, [string, Card[], string, Card[]]> = {
-  Dominated: ['Weaker', ['Ac', '7d'], 'Better', ['As', 'Qh']], 'Suited, offsuit': ['Suited', ['Ah', '7h'], 'Offsuit', ['Ah', '7c']], 'Dry, wet': ['Dry', ['Kc', '7d', '2s'], 'Wet', ['Jh', 'Th', '8c']],
-};
-const ICON_WORDS: Record<string, string> = { Check: 'check', Fold: 'close', Muck: 'close', Raise: 'up', '3-bet': 'up', Squeeze: 'up', 'Check-raise': 'up', Showdown: 'eye', Bluff: 'dark', Tilt: 'flame', 'Bad beat': 'down', Cooler: 'down', Leak: 'down', Range: 'cards', Outs: 'cards', 'Dirty outs': 'cards', 'Calling station': 'person', 'Heads-up': 'users', 'Burn card': 'cards', VPIP: 'sigma', PFR: 'sigma', EV: 'sigma', MDF: 'sigma', SPR: 'sigma', Price: 'sigma', 'Semi-bluff': 'dark', 'Pot control': 'pause', 'Thin value': 'chip' };
-/** What a poker word looks like at the table: the seat, the cards, or a sign. */
+/** What a poker word looks like at the table, on a piece of the felt. */
 export function WordPic({ w }: { w: Word }) {
-  const seats = SEAT_WORDS[w.w], board = BOARD_WORDS[w.w], cards = CARD_WORDS[w.w], pair = PAIR_WORDS[w.w];
-  const set = (label: string, c: Card[]) => <div key={label} className="felt-learn-set">{label && <span className="sat-small sat-muted">{label}</span>}<Cards cards={c} board={label === 'Board' || undefined} /></div>;
-  if (seats) return <div className="felt-learn-seatrow" aria-hidden="true"><ol>{['UTG', 'HJ', 'CO', 'BTN', 'SB', 'BB'].map((p) => <li key={p} data-on={seats.includes(p) || undefined}><b>{p}</b></li>)}</ol></div>;
-  if (board) return <span className="felt-cards felt-board" aria-hidden="true">{FIVE.map((c, i) => <span key={c} className="felt-learn-card" data-side={i < board[0] || i >= board[1] || undefined}><PlayingCard card={c} /></span>)}</span>;
-  if (cards) return <div className="felt-learn-cards" aria-hidden="true">{set(cards[1] ? 'You' : '', cards[0])}{cards[1] && set('Board', cards[1])}</div>;
-  if (pair) return <div className="felt-learn-cards" aria-hidden="true">{set(pair[0], pair[1])}{set(pair[2], pair[3])}</div>;
-  const group = WORDS.find((g) => g.words.includes(w))?.group;
-  return <span className="felt-learn-sign" aria-hidden="true"><Icon name={ICON_WORDS[w.w] ?? (group === 'A hand' || group === 'Hands' ? 'spade' : 'chip')} size={28} /></span>;
+  const p = WORD_PICS[w.w];
+  if (!p) return null;
+  return (
+    <div className="felt-stage-cloth felt-word" aria-hidden="true">
+      {p.seats && <div className="felt-learn-seatrow"><ol>{['UTG', 'HJ', 'CO', 'BTN', 'SB', 'BB'].map((x) => <li key={x} data-on={p.seats!.includes(x) || undefined}><b>{x}</b></li>)}</ol></div>}
+      {p.sum && <Piles of={p.sum} />}
+      {p.street && <span className="felt-cards felt-board">{WORD_BOARD.map((c, i) => <span key={c} className="felt-learn-card" data-side={i < p.street![0] || i >= p.street![1] || undefined}><PlayingCard card={c} /></span>)}</span>}
+      {p.sets && <div className="felt-word-sets">{p.sets.map((s, i) => (
+        <div key={i} className="felt-word-set">
+          {s.down ? <span className="felt-cards">{Array.from({ length: s.down }, (_, k) => <CardBack key={k} />)}</span> : <Cards cards={s.cards} board={s.label === 'Board' || undefined} />}
+          {s.label && <span className="sat-small">{s.label}</span>}
+        </div>
+      ))}</div>}
+    </div>
+  );
 }

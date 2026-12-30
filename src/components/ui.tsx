@@ -1405,19 +1405,7 @@ export type Light = 'playing' | 'away' | 'out';
 /** Small traffic light for the top right of a player card.
     The lamp: green = playing (clock runs), tap for faded orange = away (clock paused), tap again for green.
     The red cross clocks the player out. When out, the lamp shows red and a tap brings them back. */
-export function StatusLight({ value, onChange, name, outLabel = 'Clock out' }: {
-  value: Light; onChange: (v: Light) => void; name: string; outLabel?: string;
-}) {
+export function StatusLight({ value, onChange, name }: { value: Light; onChange: (v: Light) => void; name: string }) {
   const label = value === 'playing' ? 'Playing. Tap to pause' : value === 'away' ? 'Away, clock paused. Tap to resume' : 'Out. Tap to bring back';
-  return (
-    <span className="felt-light">
-      <button type="button" className={`felt-lamp felt-lamp--${value}`} aria-label={`${name}: ${label}`} title={label}
-        onClick={() => onChange(value === 'playing' ? 'away' : 'playing')} />
-      {value !== 'out' && (
-        <button type="button" className="felt-lamp-out" aria-label={`${outLabel} ${name}`} title={outLabel} onClick={() => onChange('out')}>
-          <Icon name="close" size={12} stroke={2.6} />
-        </button>
-      )}
-    </span>
-  );
+  return <button type="button" className={`felt-lamp felt-lamp--${value}`} aria-label={`${name}: ${label}`} title={label} onClick={() => onChange(value === 'playing' ? 'away' : 'playing')} />;
 }

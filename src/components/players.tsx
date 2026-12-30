@@ -241,7 +241,7 @@ export function CodeControl({ pid, label }: { pid: ID; label?: boolean }) {
 
 /** The name at the top of the player card, edited in place: plain text only. Enter or leaving the field saves it;
     Escape puts it back. A name already saved for another player is refused. */
-function NameField({ p }: { p: Player }) {
+export function NameField({ p }: { p: Player }) {
   const st = useStore();
   const [nm, setNm] = useState(p.name);
   useEffect(() => setNm(p.name), [p.name]);

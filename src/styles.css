@@ -450,19 +450,15 @@ html[data-calm] .felt-skel { animation: none; }
 
 /* Press and hold chips: no iOS callout or text selection while holding */
 
-/* Traffic light, top right of a player card: one lamp (green playing, faded orange away, red out)
-   and a small red cross to clock out. Each control has a 40px hit area around a small mark. */
-.felt-light { display: inline-flex; align-items: center; gap: 2px; flex: none; margin: -8px -6px -8px 0; }
-.felt-lamp, .felt-lamp-out { position: relative; width: 36px; height: 40px; display: grid; place-items: center; border-radius: 50%; }
-.felt-lamp::before { content: ''; width: 14px; height: 14px; border-radius: 50%; background: currentColor; transition: all var(--sat-dur-fast) var(--sat-ease); }
+/* Traffic light at the right of a player card: one lamp (green playing, faded orange away, red out) in a 48px hit area. */
+.felt-lamp { position: relative; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; }
+.felt-lamp::before { content: ''; width: 16px; height: 16px; border-radius: 50%; background: currentColor; transition: all var(--sat-dur-fast) var(--sat-ease); }
 .felt-lamp--playing { color: var(--sat-pos); }
 .felt-lamp--playing::before { box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 24%, transparent), 0 0 10px color-mix(in srgb, currentColor 55%, transparent); }
 .felt-lamp--away { color: var(--sat-warn); }
-.felt-lamp--away::before { opacity: 0.45; box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 18%, transparent); }
+.felt-lamp--away::before { opacity: 0.85; box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 18%, transparent); }
 .felt-lamp--out { color: var(--sat-neg); }
-.felt-lamp-out { color: var(--sat-neg); width: 32px; }
-.felt-lamp-out svg { width: 18px; height: 18px; padding: 3px; border-radius: 50%; border: 1.5px solid color-mix(in srgb, currentColor 55%, transparent); }
-.felt-lamp:focus-visible, .felt-lamp-out:focus-visible { outline: 2px solid var(--sat-focus); outline-offset: -2px; }
+.felt-lamp:focus-visible { outline: 2px solid var(--sat-focus); outline-offset: -2px; }
 
 /* Info tips: one line per field or option */
 .felt-tip-line { display: block; }
@@ -500,32 +496,44 @@ html[data-calm] .felt-dot--pulse { animation: none; }
 .felt-summary > span { display: flex; flex-direction: column; justify-content: space-between; gap: 2px; min-width: 0; }
 .felt-summary b { font-size: 1.0625rem; white-space: nowrap; }
 
-/* Player card: grip (seat) | name and light, then buy-ins, stack, time */
+/* Player card: seat | name, stack, buy-ins and time | + and the light. The button under it opens the sheet of the player. */
 .felt-seatlist { display: flex; flex-direction: column; gap: var(--sat-space-2); }
-.felt-pcard { display: flex; align-items: stretch; gap: var(--sat-space-1); padding: var(--sat-space-2) var(--sat-space-3) var(--sat-space-2) 0; border-radius: var(--sat-radius-md);
+.felt-pcard { position: relative; display: flex; align-items: center; gap: var(--sat-space-1); min-height: 72px; padding: var(--sat-space-2) var(--sat-space-2) var(--sat-space-2) 0; border-radius: var(--sat-radius-md);
   transition: opacity var(--sat-dur-fast) var(--sat-ease); }
-.felt-pcard.is-away { opacity: 0.78; }
-.felt-pcard.is-out { opacity: 0.6; }
+.felt-pcard.is-away .felt-pcard-main { opacity: 0.78; }
+.felt-pcard.is-out .felt-pcard-main { opacity: 0.6; }
 .felt-pcard.is-dragging { box-shadow: var(--felt-elev-2); outline: 2px solid var(--sat-accent); position: relative; z-index: 2; }
-.felt-grip { width: 44px; flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--sat-muted);
+.felt-pcard-open { position: absolute; inset: 0; border-radius: inherit; background: none; border: 0; }
+.felt-pcard-open:focus-visible { outline: 2px solid var(--sat-focus); outline-offset: -2px; }
+/* what stands on that button lets a press through, except the controls */
+.felt-pcard-main, .felt-grip.is-static { position: relative; pointer-events: none; }
+.felt-pcard-main .sat-tip { pointer-events: auto; margin-left: 8px; vertical-align: middle; }
+.felt-grip { width: 44px; min-height: 48px; flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--sat-muted);
   touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-.felt-grip span { font-size: var(--sat-fs-caption); font-weight: 600; }
+.felt-grip span { font-size: var(--sat-fs-small); font-weight: 600; }
 .felt-grip.is-static { cursor: default; }
+.felt-pcard.is-seating { cursor: grab; border-style: dashed; border-color: var(--sat-line-strong); }
 .felt-pcard.is-dragging .felt-grip { cursor: grabbing; color: var(--sat-accent-text); }
-.felt-pcard-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.felt-pcard-top { display: flex; align-items: center; gap: var(--sat-space-2); min-height: 40px; }
-.felt-pcard-name { flex: 1; min-width: 0; text-align: left; font: 400 1.3125rem/1.2 var(--sat-font-display); font-synthesis: none; min-height: 40px; color: inherit; }
-.felt-pcard-input { flex: 1; min-width: 0; min-height: 40px; padding: 4px 10px; font: 400 1.1875rem/1.2 var(--sat-font-display); }
-.felt-pcard-stats { display: flex; flex-wrap: wrap; align-items: center; gap: 4px var(--sat-space-3); row-gap: 8px; font-size: var(--sat-fs-small); color: var(--sat-muted); }
+.felt-pcard-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.felt-pcard-top { display: flex; align-items: center; gap: var(--sat-space-2); }
+.felt-pcard-name { min-width: 0; font: 600 1.25rem/1.2 var(--sat-font-ui); color: inherit; }
+.felt-pcard-stats { display: flex; flex-wrap: wrap; align-items: center; gap: 4px var(--sat-space-3); font-size: var(--sat-fs-small); line-height: 1.4; color: var(--sat-muted); }
 .felt-pcard-stats b { color: var(--sat-text); font-weight: 600; }
 .felt-stat { white-space: nowrap; }
-.felt-buyins { display: inline-flex; align-items: center; border-radius: var(--sat-radius-pill); background: var(--sat-well); }
-.felt-buyins > button { min-height: 32px; padding: 0 10px; color: inherit; border-radius: var(--sat-radius-pill); }
-.felt-buyins > .felt-buyins-plus { width: 32px; padding: 0; display: grid; place-items: center; color: var(--sat-accent-text); border-left: 1px solid var(--sat-line); border-radius: 0 var(--sat-radius-pill) var(--sat-radius-pill) 0; }
-@media (pointer: coarse) { .felt-buyins > button { min-height: 36px; } .felt-buyins > .felt-buyins-plus { width: 40px; } }
-/* the count and + are one segmented control. The stack count keeps 8 px from it, on the same line or the next */
-.felt-buyins + .felt-stat { margin-left: 2px; }
-.felt-pcard-stats .felt-stat-btn { margin-block: 0; }
+.felt-stat.is-ask, .felt-stat.is-ask b { color: var(--sat-warn); font-weight: 600; }
+/* the two controls of a card: 48 px each, 8 px apart */
+.felt-pcard-acts { position: relative; flex: none; display: flex; align-items: center; gap: 8px; }
+.felt-pcard-plus { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; background: var(--sat-well); color: var(--sat-accent-text); }
+/* the sheet of a player: one row for each thing */
+.felt-pact { display: grid; }
+.felt-pact > .felt-row { min-height: 56px; padding: 8px 0; }
+.felt-pact > .felt-row > svg { flex: none; color: var(--sat-muted); }
+.felt-pact > .felt-row[data-tone="ask"] > svg, .felt-pact > .felt-row[data-tone="ask"] .felt-row-sub { color: var(--sat-warn); }
+.felt-pact > .felt-row[data-tone="out"], .felt-pact > .felt-row[data-tone="out"] > svg { color: var(--sat-neg); }
+.felt-pact > .felt-row > .felt-codectl { flex: 1; }
+.felt-pact-go { display: inline-flex; color: var(--sat-muted); transform: rotate(-90deg); }
+.felt-pact-step { display: flex; gap: 8px; }
+.felt-pact-step > .sat-btn { width: 48px; min-height: 48px; font-size: 1.25rem; }
 .felt-out-cap { margin-top: var(--sat-space-3); }
 .felt-addbar { display: flex; align-items: center; justify-content: center; gap: var(--sat-space-2); width: 100%; min-height: 52px; border-radius: var(--sat-radius-md);
   border: 1.5px dashed var(--sat-line-strong); color: var(--sat-accent-text); font-weight: 600; background: transparent; }
@@ -687,8 +695,6 @@ html[data-motion-off] .felt-toasts { transition: none; }
 /* keypad open: everything but the keypad and the action boxes is greyed out; a tap there closes the keypad */
 .felt-recorder.has-keypad .felt-rec-status, .felt-recorder.has-keypad .felt-fab, .felt-recorder.has-keypad .felt-rec-bar, .felt-recorder.has-keypad .felt-dock-actions, .felt-recorder.has-keypad .sat-header-bar > :not(.felt-ntab-right:has(.felt-schoolbtn)),
 .felt-recorder.has-keypad .felt-acts-titles, .felt-recorder.has-keypad .felt-acts-name, .felt-recorder.has-keypad .felt-acts-head { opacity: 0.45; transition: opacity var(--sat-dur-fast) var(--sat-ease); }
-.felt-stat-btn { border: 0; background: none; font: inherit; color: inherit; min-height: 36px; padding: 0 6px; margin: -8px -6px; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
-@media (pointer: coarse) { .felt-stat-btn { min-height: 40px; } }
 .felt-hand--missed { opacity: 0.7; }
 /* hand list: log hand and chip move side by side; a chip move row is dashed so it never reads as a hand */
 .felt-addrow { display: grid; grid-template-columns: 2fr 1fr; gap: var(--sat-space-2); }
@@ -845,7 +851,7 @@ html[data-calm] .felt-qr-pop, html[data-calm] .felt-qr-pop::backdrop { animation
 .sat-caption, .sat-table th { text-transform: none; letter-spacing: 0; }
 :root, :root[data-skin="felt"] { --sat-font-display: var(--sat-font-ui); --sat-track-display: 0; }
 .sat-display, .sat-h1, .sat-h2, .sat-kpi { font-weight: 600; }
-.felt-tile .felt-tile-name, .felt-live-name, .felt-pcard-name, .felt-result-name { font-weight: 600; }
+.felt-tile .felt-tile-name, .felt-live-name, .felt-result-name { font-weight: 600; }
 .sat-wordmark { font-family: var(--sat-font-wordmark); font-weight: 400; }
 .sat-sheet { background: var(--sat-solid-1); }
 

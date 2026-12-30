@@ -340,7 +340,8 @@ function Question({ spot, label, lesson, was, onLesson, onAnswer, next }: {
     <section className="sat-glass sat-card felt-learn-q" aria-label={label}>
       {label && <span className="sat-small sat-muted">{label}</span>}
       {spot.kind === 'hand' && <HandTable s={spot} />}
-      {spot.kind === 'choice' && (spot.hole || spot.board) && <TableCards hole={spot.hole} board={spot.board} />}
+      {spot.kind === 'choice' && spot.hand && <Scene s={{ ...spot.hand, hole: spot.hole, board: spot.board }} />}
+      {spot.kind === 'choice' && !spot.hand && (spot.hole || spot.board) && <TableCards hole={spot.hole} board={spot.board} />}
       {spot.kind === 'choice' && spot.chips && <Piles of={[['In the pot', spot.chips.pot], [spot.chips.call ? 'Their bet' : 'Your bet', spot.chips.bet], ...(spot.chips.call ? [['Your call', spot.chips.bet] as [string, number]] : [])]} />}
       {(spot.kind === 'showdown' || spot.kind === 'better') && (
         <>
@@ -377,13 +378,13 @@ function Question({ spot, label, lesson, was, onLesson, onAnswer, next }: {
 const Lines = ({ of }: { of: string[] }) => <ol className="felt-learn-lines">{of.map((x, i) => <li key={i}><T>{x}</T></li>)}</ol>;
 /** The hand before the decision: the table with the bets, what happened on each street, your cards and the choice in plain words. */
 const HandTable = ({ s }: { s: HandSpot }) => <Scene s={s} say={plainSpot(s)} />;
-function Scene({ s, say }: { s: Omit<HandSpot, 'kind' | 'ask' | 'options'>; say?: string[] }) {
+function Scene({ s, say }: { s: Omit<HandSpot, 'kind' | 'ask' | 'options' | 'hole'> & { hole?: HandSpot['hole'] }; say?: string[] }) {
   const log = s.acts.map((a, i) => ({ street: STREETS[i], lines: streetLines(s, a) })).filter((x) => x.lines.length);
   return (
     <div className="felt-learn-hand">
       <TablePic s={s} />
       {log.length > 0 && <dl className="felt-learn-log">{log.map((x) => <div key={x.street}><dt>{x.street}</dt><dd><Lines of={x.lines} /></dd></div>)}</dl>}
-      {say ? <div className="felt-learn-now"><Cards cards={s.hole} /><Lines of={say} /></div> : <CardSet label="You" cards={s.hole} />}
+      {s.hole && (say ? <div className="felt-learn-now"><Cards cards={s.hole} /><Lines of={say} /></div> : <CardSet label="You" cards={s.hole} />)}
     </div>
   );
 }

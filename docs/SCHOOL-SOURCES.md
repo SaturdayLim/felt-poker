@@ -23,20 +23,41 @@ One agent researched each lesson (30 Dec 2026) and opened these pages. The lesso
 | Pick your seat | [Jonathan Little](https://pokercoaching.com/blog/cash-game-strategy-tips/), [Mike Caro](https://www.poker1.com/archives/4700/choosing-a-winning-seat-scientifically), [Evan Jarvis](https://www.cardplayer.com/cardplayer-poker-magazines/66433-antonio-esfandiari-33-8/articles/23962-how-to-win-more-money-playing-live-poker-four-game-changing-strategies). Doyle Brunson prefers a very wild player on the left |
 | What the size gives away | Ed Miller ([1](https://www.cardplayer.com/cardplayer-poker-magazines/66333-jonathan-little-29-15/articles/22830-three-bet-sizing-tells), [2](https://www.slideshare.net/redChipPoker/bet-sizing-tells)), [PokerNews](https://www.pokernews.com/strategy/10-hold-em-tips-bet-sizing-25443.htm) |
 | Talk, time and hands | Zachary Elwood ([1](https://www.pokernews.com/strategy/poker-tells-general-theory-attention-grabbing-behaviors-1-21128.htm), [2](https://www.pokernews.com/strategy/reading-poker-tells-video-immediate-calls-24532.htm), [3](https://www.pokernews.com/news/2025/11/breaking-down-poker-live-reads-and-tells-49735.htm)) |
-| Learn from your own hands | Jonathan Little ([1](https://cardplayer.com/cardplayer-poker-magazines/66278-talking-stick-resort-27-13/articles/21962-how-to-improve-by-reviewing-your-play), [2](https://cardplayer.com/cardplayer-poker-magazines/66373-guy-klass-wins-2017-cppt-seneca-main-event-31-2/articles/23282-finding-leaks)), [Ed Miller](https://www.cardplayer.com/poker-news/17823-poker-strategy-with-ed-miller-how-to-analyze-hands), [Jared Tendler](https://www.thehendonmob.com/?p=1929) |
+| Learn from your hands | Jonathan Little ([1](https://cardplayer.com/cardplayer-poker-magazines/66278-talking-stick-resort-27-13/articles/21962-how-to-improve-by-reviewing-your-play), [2](https://cardplayer.com/cardplayer-poker-magazines/66373-guy-klass-wins-2017-cppt-seneca-main-event-31-2/articles/23282-finding-leaks)), [Ed Miller](https://www.cardplayer.com/poker-news/17823-poker-strategy-with-ed-miller-how-to-analyze-hands), [Jared Tendler](https://www.thehendonmob.com/?p=1929) |
 
 ## Where a lesson and the gameplay critique differ
 
-The lessons follow the coaches and use a word question in these spots, because the critique gives another grade. A player who follows the lesson can get that grade in a report.
+The lessons follow the coaches and use a word question in these spots, because the critique gives another grade. A player who follows the lesson can get that grade in a report. Every question with a played hand was run through the critique on 30 Dec 2026.
 
-| Spot | Lesson | Critique |
-|---|---|---|
-| Squeeze to 30 with Q-Q after a raise and one call | Good | Blue, 15 to 24 is enough (it does not count the caller) |
-| Raise back with A-5 suited against a loose late raise | Good now and then | Red |
-| Call a small flop bet with two overcards, bet the turn when they check | Good against a player who gives up | Blue, both times |
-| Top pair, a quiet player raises the flop or the turn | Fold | Blue for the fold, green for the call |
-| Q-Q with 200 chips each, raised on the flop, big bet on the turn | Fold | Blue for the fold, green for the call |
-| Three of a kind on a dry flop, bet a third | Good | Blue, bet more |
-| A set on the river, bet 70 into 53 | Good | Blue, 21 to 53 is enough |
-| K-8 on K-7-2 in the BB, raise a flop bet | Avoid | Green |
-| 4-4 on the BTN after limpers | Call | Prefers a raise |
+### The critique does not grade the lesson's answer green
+
+Most of these answers rest on what you know about the player. The critique does not know that, so part of the difference is expected.
+
+| Lesson | Spot | Lesson says | Critique |
+|---|---|---|---|
+| Squeeze play | Q-Q after a raise and two calls, or K-K in the BB after a raise and a call: 36 | Good | Blue, smaller size (it does not count the callers) |
+| Raise back with less | A-5 suited against a loose late raise | Good now and then | Red |
+| How often to call back | Pair of 9s, a wild player bets the full pot on the river | Call | Red, loose call |
+| Call now, take it later | Call a small flop bet with two overcards, bet the turn when they check | Good against a player who gives up | Blue, both times |
+| Kicker trouble, Believe the river raise | Top pair or two pair, a quiet player raises | Fold | Blue, too tight |
+| Thin value on the river | Top pair, a quiet player raises the river | Fold | Blue, too tight |
+| Stack against pot (SPR) | Q-Q with 200 chips each, raised on the flop, big bet on the turn | Fold | Blue, too tight |
+| What the size gives away | Top pair, a bet of twice the pot from a player who had it both times before | Fold | Blue, too tight |
+| Talk, time and hands | Top pair, a player who sounded weak and was strong both times before | Fold | Blue, too tight |
+| Pick your seat | Q-9 suited in the CO with a player behind who often raises again | Fold | Blue, too tight |
+| Pick your bet size | Three of a kind on a dry flop, bet a third | Good | Blue, bet more |
+| Very big or very small | A set on the river, bet 70 into 53 | Good | Blue, 21 to 53 is enough |
+
+### The critique also accepts an answer that the lesson turns down
+
+| Lesson | Spot | Lesson turns down | Critique |
+|---|---|---|---|
+| Kicker trouble | K-8 on K-7-2 in the BB | Raise the flop bet | Green |
+| Pick your bet size | Top pair, wet board, 42 in the pot on the turn | Bet 12 again | Green |
+| Raise the limper | 4-4 on the BTN after two limpers | Raise to 10 | Green |
+| Squeeze play | Q-Q after a raise and two calls | Call | Green |
+| Whose flop is it? | A-J on K-8-2 | Bet the full pot | Green |
+| Whose flop is it? | A-J on 8-6-5 | Bet | Green |
+| Thin value on the river | Top pair, checked to you | Check | Green |
+| Very big or very small | Missed draw, checked to you | Check, or bet 10 into 61 | Green |
+| The right cards to bluff | Missed hand against a player who calls everything | Bet | Green |

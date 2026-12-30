@@ -22,7 +22,7 @@ describe('lessons', () => {
     const at = (id: string) => LESSONS.findIndex((l) => l.id === id);
     for (const w of TERMS) if (w.in) expect(at(w.in), w.w).toBeGreaterThanOrEqual(0);
     const early = LESSONS.flatMap((l, i) => {
-      const spots = l.spots.flatMap((s) => [s.ask, ...(s.kind === 'showdown' || s.kind === 'better' ? [s.why] : s.kind === 'choice' ? [...(s.steps ?? []), ...s.options.flatMap((o) => [o.label, o.why])] : [s.pos, ...s.acts.flatMap((a) => streetLines(s, a)), ...s.options.map((o) => o.why)])]);
+      const spots = l.spots.flatMap((s) => [s.ask, ...(s.kind === 'showdown' || s.kind === 'better' ? [s.why] : s.kind === 'choice' ? [...(s.steps ?? []), ...(s.hand?.acts.flatMap((a) => streetLines(s.hand!, a)) ?? []), ...s.options.flatMap((o) => [o.label, o.why])] : [s.pos, ...s.acts.flatMap((a) => streetLines(s, a)), ...s.options.map((o) => o.why)])]);
       return [l.title, l.idea, ...l.points, l.example?.text ?? '', ...(l.example?.hand?.acts.flatMap((a) => streetLines(l.example!.hand!, a)) ?? []), l.tryIt, ...spots].flatMap((t) => wordsIn(t).filter((w) => w.in && at(w.in) > i).map((w) => `${l.id}: ${w.w} in "${t}"`));
     });
     expect(early).toEqual([]);
@@ -100,7 +100,9 @@ describe('lessons', () => {
   it('the action before each decision is complete and in turn', () => {
     const examples = LESSONS.flatMap((l) => (l.example?.hand && l.example.hole ? [{ id: `${l.id} example`, s: { ...l.example.hand, hole: l.example.hole, board: l.example.board } }] : []));
     expect(examples.length).toBeGreaterThan(10);
-    for (const { id, s } of [...hands, ...examples]) {
+    const choices = all.flatMap(({ id, s }) => (s.kind === 'choice' && s.hand ? [{ id, s: { ...s.hand, board: s.board } }] : []));
+    expect(choices.length).toBe(38);
+    for (const { id, s } of [...hands, ...examples, ...choices]) {
       const seats = seatsOf(s), out = new Set<string>(), pre = [...seats.slice(2), 'SB', 'BB'];
       expect((s.board ?? []).length, id).toBe([0, 3, 4, 5][s.acts.length - 1]);
       s.acts.forEach((street, i) => {

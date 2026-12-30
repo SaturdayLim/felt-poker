@@ -24,7 +24,7 @@ export function finish(id: string, right: number) {
 
 /** A question is known by what it asks, not by its place: a question that changes in a later version leaves the list. */
 export function spotKey(lesson: string, s: Spot): string {
-  const what = JSON.stringify(s.kind === 'hand' ? [s.ask, s.pos, s.hole, s.board, s.acts, s.stacks] : s.kind === 'showdown' || s.kind === 'better' ? [s.ask, s.board, s.a, s.b] : s.steps ? [s.ask, s.steps, s.board] : [s.ask, s.hole, s.board]);
+  const what = JSON.stringify(s.kind === 'hand' ? [s.ask, s.pos, s.hole, s.board, s.acts, s.stacks] : s.kind === 'showdown' || s.kind === 'better' ? [s.ask, s.board, s.a, s.b] : s.hand ? [s.ask, s.hand, s.steps, s.hole, s.board] : s.steps ? [s.ask, s.steps, s.board] : [s.ask, s.hole, s.board]);
   let h = 5381;
   for (let i = 0; i < what.length; i++) h = ((h * 33) ^ what.charCodeAt(i)) >>> 0;
   const key = `${lesson}:${h.toString(36)}`;

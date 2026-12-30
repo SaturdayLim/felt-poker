@@ -4,6 +4,7 @@
 
 Branch `claude/project-thread-xd47dv`, not on main yet. 1.28.0 is on main (pull request 13 merged).
 - Owner: 20 new lessons from what pros teach (people, math, ranges, sizing, blockers), one agent per lesson. School has 83 lessons: 3 new in Basic strategy, 4 in Math, 9 in Advanced strategy, 4 in People.
+- A word question can carry a played hand (`hand` in `ChoiceSpot`): the page then draws the table and one line per action. 38 of the 62 new questions have it.
 - Sources for each lesson, and the spots where a lesson and the gameplay critique differ: `docs/SCHOOL-SOURCES.md`. Open question to the owner: teach the critique these spots, or leave the difference.
 - Basic strategy has two parts now (Before the flop, After the flop). After the flop in Advanced strategy and the whole of People hold 10 lessons, the most for one heading: the next lesson there needs a new part.
 - Old lesson ids, questions and hands did not change, so progress and Review lists stay (checked in a browser with a saved score).

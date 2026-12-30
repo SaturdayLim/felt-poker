@@ -38,7 +38,7 @@ export interface BetterSpot { kind: 'better'; ask: string; board: Card[]; a: [Ca
 export interface Bar { label: string; v: number; tone?: 'good' | 'bad' }
 /** A question about words, seats or numbers. Pictures: `chips` shows the pot and the bet with the question. With the answer
     come `bars`, `seats` (the seats to light), `sum` (piles that add up) and `five` (the five cards of the best hand). */
-export interface ChoiceSpot { kind: 'choice'; ask: string; /** What happened before the question, one line per step. */ steps?: string[]; hole?: [Card, Card]; board?: Card[]; chips?: { pot: number; bet: number; call?: true }; bars?: Bar[]; seats?: string[]; sum?: [string, number][]; five?: Card[]; options: { label: string; right?: boolean; why: string }[] }
+export interface ChoiceSpot { kind: 'choice'; ask: string; /** What happened before the question, one line per step. */ steps?: string[]; /** The played hand: the page draws the table and lists the action, and `steps` then holds what you know about a player. */ hand?: Pick<HandSpot, 'pos' | 'acts' | 'seats' | 'stacks'>; hole?: [Card, Card]; board?: Card[]; chips?: { pot: number; bet: number; call?: true }; bars?: Bar[]; seats?: string[]; sum?: [string, number][]; five?: Card[]; options: { label: string; right?: boolean; why: string }[] }
 export type Spot = HandSpot | ShowdownSpot | BetterSpot | ChoiceSpot;
 
 /** What the table picture needs of a hand. */

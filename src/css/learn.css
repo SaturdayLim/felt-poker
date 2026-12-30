@@ -75,6 +75,7 @@ html[data-calm] .felt-start-learn { animation: none; }
 .felt-learn-check { position: sticky; z-index: 3; bottom: calc(var(--felt-safe-bottom, 0px) + 16px); }
 .felt-learn-check[data-tabs] { bottom: calc(86px + var(--felt-nav-safe, min(var(--felt-safe-bottom), 34px)) + 8px); }
 /* a poker word in a text: soft blue with a dotted line under it, and its touch area is taller than the line */
+.felt-nobreak { white-space: nowrap; }
 .felt-learn-term { position: relative; display: inline; margin: 0; padding: 0; border: 0; background: none; color: var(--sat-accent-text); font: inherit; letter-spacing: inherit; text-align: inherit;
   border-bottom: 1px dotted color-mix(in oklab, currentColor 75%, transparent); line-height: 1.2; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .felt-learn-term::after { content: ''; position: absolute; inset: -10px -4px; }

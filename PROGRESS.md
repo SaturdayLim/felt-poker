@@ -9,10 +9,9 @@ Branch `claude/project-thread-xd47dv`, not on main yet. 1.28.0 is on main (pull 
 - Owner (30 Dec 2026): every board splits into flop, turn and river, in the whole app (`.felt-board`, `boardLine`).
 - Owner (30 Dec 2026): dotted poker words with an example on the cloth, Complete Lesson on the last card, cards also turn with a mouse drag.
 - Owner (30 Dec 2026): lessons keep the tab bar and their place, `< School` and a list of all cards, Check Answer with a verdict, For you as its own card, progress bars per topic, Go to School opens Host on the School tab.
-- The 36 lessons without a longer explanation make their two middle cards from the points, so they repeat in the takeaways. In full for Advanced strategy, People and Exercises fixes that.
 - The lesson `often` was unreachable, because the Look up page had the same address. That page is `learn/chances` now, and a test holds the two apart.
 - A word question can carry a played hand (`hand` in `ChoiceSpot`): the page then draws the table and one line per action. 38 of the 62 new questions have it.
-- Owner (30 Dec 2026): build on each chapter and flesh it out before adding more nuance. So no new advanced lessons and no critique changes until every chapter is fleshed out. Each lesson gets In full (`src/learn/more/<topic>.ts`, 3 parts). Done: Rules (14), Basic strategy (13) and Math (20, `src/learn/more/math.ts`; its figures are held by `lessons.test.ts`). Next: Advanced strategy, People, Exercises.
+- Owner (30 Dec 2026): build on each chapter and flesh it out before adding more nuance. That is done for all 83 lessons. Each lesson gets In full (`src/learn/more/<topic>.ts`, 3 parts). A new lesson needs one too, and `lessons.test.ts` holds the figures.
 - Owner (30 Dec 2026): the 3-1-1 split is about the board (flop, turn, river), always. The tab bar stays evenly spaced.
 - Sources for each lesson, and the spots where a lesson and the gameplay critique differ: `docs/SCHOOL-SOURCES.md`. Open question to the owner: teach the critique these spots, or leave the difference.
 - Basic strategy has two parts now (Before the flop, After the flop). After the flop in Advanced strategy and the whole of People hold 10 lessons, the most for one heading: the next lesson there needs a new part.

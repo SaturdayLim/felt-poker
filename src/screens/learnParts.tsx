@@ -1,5 +1,5 @@
 /* The parts that every page of School shares: poker words with a meaning, a question, a hand on the table and the figures. */
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Fragment, createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Cards, Disclose, Icon, NumericText, Sheet } from '../components/ui';
 import { SPRING, calm, spring } from '../lib/motion';
 import { RANKS, bestHand } from '../lib/cards';
@@ -39,6 +39,10 @@ export function Meanings({ children }: { children: ReactNode }) {
   );
 }
 
+/** Cards such as A-K or 10-9-8 never break at the end of a line. */
+const CARDS_IN_TEXT = /((?:10|[2-9AKQJ])(?:-(?:10|[2-9AKQJ])\b)+)/;
+const whole = (t: string) => t.split(CARDS_IN_TEXT).map((x, i) => (i % 2 ? <span key={i} className="felt-nobreak">{x}</span> : x));
+
 /** A text with its poker words as links. A press opens the meaning in a sheet at the bottom, and the reader keeps the place.
     The words in a meaning are links too, but not the word it explains. */
 export function T({ as: Tag = 'p', className, children, pieces: given, not = [] }: { as?: 'p' | 'h2' | 'span'; className?: string; children: string; pieces?: ReturnType<typeof pieces>; not?: string[] }) {
@@ -46,9 +50,13 @@ export function T({ as: Tag = 'p', className, children, pieces: given, not = [] 
   const parts = useMemo(() => given ?? pieces(children, new Set(own.split(',')), basic), [given, children, basic, own]);
   return (
     <Tag className={className}>
-      {parts.map((p, i) => (p.word
-        ? <button key={i} type="button" className="felt-learn-term" data-press="none" aria-haspopup="dialog" onClick={() => show(p.word!, basic)}>{p.t}</button>
-        : p.t))}
+      {parts.map((p, i) => {
+        // a full stop or a comma stays on the line of the word before it
+        const mark = (k: number) => (parts[k] && !parts[k].word ? /^[.,:?!)]+/.exec(parts[k].t)?.[0] ?? '' : '');
+        if (!p.word) return <Fragment key={i}>{whole(p.t.slice(i && parts[i - 1].word ? mark(i).length : 0))}</Fragment>;
+        const link = <button type="button" className="felt-learn-term" data-press="none" aria-haspopup="dialog" onClick={() => show(p.word!, basic)}>{p.t}</button>;
+        return mark(i + 1) ? <span key={i} className="felt-nobreak">{link}{mark(i + 1)}</span> : <Fragment key={i}>{link}</Fragment>;
+      })}
     </Tag>
   );
 }

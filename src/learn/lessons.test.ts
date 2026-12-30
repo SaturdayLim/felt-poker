@@ -76,9 +76,9 @@ describe('lessons', () => {
   it('use real cards, each one once', () => {
     for (const { id, s } of all) { const c = cardsIn(s); expect(c.every(isValidCard), id).toBe(true); expect(new Set(c).size, id).toBe(c.length); }
   });
-  it('the longer explanations belong to a lesson, cover all of Rules, Basic strategy and Math, and have real cards', () => {
+  it('the longer explanations belong to a lesson, cover every lesson, and have real cards', () => {
     expect(Object.keys(MORE).filter((id) => !LESSONS.some((l) => l.id === id))).toEqual([]);
-    for (const l of TOPICS.filter((t) => ['rules', 'basic', 'math'].includes(t.id)).flatMap((t) => t.lessons)) expect(MORE[l.id]?.length, l.id).toBeGreaterThanOrEqual(3);
+    for (const l of LESSONS) expect(MORE[l.id]?.length, l.id).toBeGreaterThanOrEqual(3);
     for (const [id, ms] of Object.entries(MORE)) for (const m of ms) {
       const c = [...(m.hole ?? []), ...(m.board ?? [])];
       expect(c.every(isValidCard), id).toBe(true); expect(new Set(c).size, id).toBe(c.length);
@@ -142,7 +142,41 @@ describe('lessons', () => {
     expect(score(`Jd Td ${river}`)).toBeGreaterThan(nines);
     expect(tableOf({ ...MORE.lastcall[1].hand!, board: river.split(' ') } as Parameters<typeof tableOf>[0])).toMatchObject({ pot: 37, toCall: 12 });
   });
-  it('the chances of A-J and A-9 in the longer explanations are right', () => {
+  it('the figures in the longer explanations of Advanced strategy and People are right', () => {
+    const near = (a: number, b: number, d = 0.0051) => expect(Math.abs(a - b), `${a} is not about ${b}`).toBeLessThan(d);
+    const left = (seen: string[]) => (DECK as string[]).filter((x) => !seen.includes(x));
+    const score = (cards: string) => bestHand(cards.split(' '))!.score;
+    const ways = (seen: string, x: string, y: string) => { const d = left(seen.split(' ')); return d.flatMap((a, i) => d.slice(i + 1).filter((b) => (a[0] === x && b[0] === y) || (a[0] === y && b[0] === x))).length; };
+    const suit = (seen: string, s: string) => { const n = left(seen.split(' ')).filter((x) => x[1] === s).length; return (n * (n - 1)) / 2; };
+    // reraised, steal, squeeze, lightthree
+    near(12 / 39, 0.31); near(34 / 1326, 1 / 39); near(6 / 9, 0.67); near(30 / 45, 2 / 3); near(170 / 69, 2.5, 0.05); expect(6 * 9 - 4 * 18).toBe(-18);
+    // favour: A-A, K-K and A-K on A-K-4
+    expect(ways('Ah Kd 4c', 'A', 'A') + ways('Ah Kd 4c', 'K', 'K') + ways('Ah Kd 4c', 'A', 'K')).toBe(15);
+    // semibluff, float: a hundred bets and ten tries
+    expect(Math.round((60 * 9) / 46)).toBe(12); expect(40 * 20 + 12 * 30 - 48 * 10).toBe(680); expect(4 * 20 - 4 * 5 - 2 * 18).toBe(24);
+    const helps = left('Qs Js 9s 6d 2c'.split(' ')).filter((x) => 'QJT'.includes(x[0]) || x[1] === 's'); expect(helps).toHaveLength(19);
+    // thin: the ways that call
+    const k = 'Kd Jc Kh 8c 4s 6h 2d', me = score(k), better: [string, string][] = [['K', 'Q'], ['K', '8'], ['8', '8'], ['6', '6'], ['4', '4']], worse: [string, string][] = [['K', 'T'], ['K', '9'], ['T', 'T'], ['9', '9']];
+    const sum = (l: [string, string][]) => l.reduce((n, [x, y]) => n + ways(k, x, y), 0);
+    expect([sum(worse), sum(better), ways(k, 'K', 'T') + ways(k, 'K', '9')]).toEqual([28, 23, 16]);
+    const b = 'Kh 8c 4s 6h 2d'; for (const h of ['Ks Qh', 'Ks 8d', '8s 8d', '6s 6d', '4h 4d']) expect(score(`${h} ${b}`), h).toBeGreaterThan(me); for (const h of ['Ks Th', 'Ks 9h', 'Ts Td', '9s 9d']) expect(score(`${h} ${b}`), h).toBeLessThan(me);
+    // scare, control
+    near(8 / 47, 1 / 6, 0.01); near(1 - (39 * 38) / (47 * 46), 0.315); near(5 / 46, 1 / 9);
+    // riverraise: 7-5 has a straight, and the price
+    expect(bestHand('7c 5d Jh 8h 4c 3s 6h'.split(' '))!.name).toMatch(/straight/i);
+    expect(tableOf({ ...MORE.riverraise[1].hand!, board: MORE.riverraise[1].board } as Parameters<typeof tableOf>[0])).toMatchObject({ pot: 160, toCall: 55 });
+    // bigsmall, blockers, unblock
+    expect(60 / 160).toBe(3 / 8); expect([ways('Ks', 'K', 'Q'), ways('Ks Kd', 'K', 'Q'), ways('As', 'A', 'K'), ways('As Ad', 'A', 'A')]).toEqual([12, 8, 12, 1]);
+    const r = 'Ks 9h 5h 3c 2d'; expect([suit(r, 'h'), suit(`${r} Ah`, 'h'), suit(`${r} Ah 6h`, 'h')]).toEqual([55, 45, 36]); expect([ways(`${r} Qc Jc`, 'K', 'Q'), ways(`${r} Qc Jc`, 'K', 'J')]).toEqual([9, 9]);
+    // crowd, straddle, bounty
+    near(0.8 ** 3, 0.51); near(0.8 ** 4, 0.41); near(8 / 57, 0.14); near(4 / 47, 0.09); near(12 / 19, 0.63); near(6 / 59, 0.1); expect(Math.round(1326 / ways('Ks', '7', '2'))).toBe(83); near(5 / 83, 1 / 17);
+    // players: what three calls bring, from a pot of 13
+    const three = (share: number) => { let pot = 13, won = 0; for (let i = 0; i < 3; i++) { const x = pot * share; won += x; pot += 2 * x; } return won; };
+    near(three(0.5), 45, 1); near(three(0.75), 95, 1);
+    // made: a hand that moves down, and 12 outs against a better queen
+    expect(left('Qh Jh Qc 8h 4h Ac Qs'.split(' ')).filter((x) => score(`Qh Jh Qc 8h 4h ${x}`) > score(`Ac Qs Qc 8h 4h ${x}`)).length).toBeGreaterThanOrEqual(12);
+  });
+  it('the chances of A-J, A-9 and A-10 in the longer explanations are right', () => {
     const suits = ['s', 'h', 'd', 'c'], grid = RANKS.flatMap((a, i) => RANKS.map((b, j) => (i === j ? a + b : i < j ? `${a}${b}s` : `${b}${a}o`)));
     const ways = (h: string) => suits.flatMap((x, i) => suits.flatMap((y, j) => ((h.length === 2 ? i < j : h[2] === 's' ? i === j : i !== j) ? [[h[0] + x, h[1] + y]] : [])));
     let seed = 11; const pick = <X,>(l: readonly X[]) => { seed = (seed * 48271) % 2147483647; return l[seed % l.length]; };
@@ -161,6 +195,7 @@ describe('lessons', () => {
     expect(Math.abs(share(['As', 'Jd'], careful) - a.v)).toBeLessThan(0.03);
     expect(Math.abs(share(['As', 'Jd'], grid.filter((h) => ['early', 'middle', 'late'].includes(openFrom(h)!))) - b.v)).toBeLessThan(0.03);
     expect(Math.abs(share(['Ac', '9d'], grid.filter((h) => h.length === 2 || h.includes('A') || [...h.slice(0, 2)].every((x) => 'KQJT'.includes(x)))) - 0.49)).toBeLessThan(0.03);
+    expect(Math.abs(share(['Ah', 'Tc'], ['AA', 'KK', 'QQ', 'JJ', 'AKs', 'AKo', 'AQs', 'AQo']) - 0.27)).toBeLessThan(0.03);
   }, 30000);
   it('a word question has one right answer', () => {
     for (const { id, s } of all) if (s.kind === 'choice') expect(s.options.filter((o) => o.right).length, id).toBe(1);

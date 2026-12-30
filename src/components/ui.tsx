@@ -661,9 +661,12 @@ export function Disclose({ open, children }: { open: boolean; children: ReactNod
 
 /** A bottom dock whose height changes rises and falls with the new content, so it pushes up instead of appearing.
     Uses `translate` because wide screens centre the dock with `transform`. */
-export function useDockPush() {
+/** `page`: what the page shows (a street). While it stays the same, the page keeps room for the tallest dock so far, so the
+    page never gets shorter under the finger when the keypad closes. */
+export function useDockPush(page?: string) {
   const ref = useRef<HTMLDivElement>(null);
   const last = useRef(0);
+  const room = useRef({ page, h: 0 });
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
@@ -673,7 +676,8 @@ export function useDockPush() {
     }
     last.current = now;
     // the page keeps room for the dock, so the last row can scroll clear of it
-    el.parentElement?.style.setProperty('--felt-dock-h', `${now}px`);
+    room.current = { page, h: room.current.page === page ? Math.max(room.current.h, now) : now };
+    el.parentElement?.style.setProperty('--felt-dock-h', `${room.current.h}px`);
   });
   return ref;
 }

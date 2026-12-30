@@ -10,6 +10,7 @@ import { BASIC } from './topics/basic';
 import { MATH } from './topics/math';
 import { ADVANCED } from './topics/advanced';
 import { PEOPLE } from './topics/people';
+import { DEEP_ADVANCED, DEEP_PEOPLE } from './deep';
 import { EXERCISES } from './topics/exercises';
 
 export type Figure = 'walk' | 'ranks' | 'table' | 'seats' | 'opens' | 'often' | 'sizes';
@@ -37,8 +38,8 @@ export const TOPICS: Topic[] = [
   { id: 'rules', title: 'Rules', icon: 'book', lessons: RULES },
   { id: 'basic', title: 'Basic strategy', icon: 'cards', lessons: BASIC },
   { id: 'math', title: 'Math', icon: 'sigma', lessons: MATH },
-  { id: 'advanced', title: 'Advanced strategy', icon: 'bolt', lessons: ADVANCED },
-  { id: 'people', title: 'People', icon: 'person', lessons: PEOPLE },
+  { id: 'advanced', title: 'Advanced strategy', icon: 'bolt', lessons: [...ADVANCED, ...DEEP_ADVANCED] },
+  { id: 'people', title: 'People', icon: 'person', lessons: [...PEOPLE, ...DEEP_PEOPLE] },
   { id: 'exercises', title: 'Exercises', icon: 'flag', lessons: EXERCISES },
 ];
 

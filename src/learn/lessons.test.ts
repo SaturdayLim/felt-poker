@@ -229,7 +229,7 @@ describe('lessons', () => {
     const examples = LESSONS.flatMap((l) => (l.example?.hand && l.example.hole ? [{ id: `${l.id} example`, s: { ...l.example.hand, hole: l.example.hole, board: l.example.board } }] : []));
     expect(examples.length).toBeGreaterThan(10);
     const choices = all.flatMap(({ id, s }) => (s.kind === 'choice' && s.hand ? [{ id, s: { ...s.hand, board: s.board } }] : []));
-    expect(choices.length).toBe(38);
+    expect(choices.length).toBeGreaterThanOrEqual(38);
     const full = Object.entries(MORE).flatMap(([id, ms]) => ms.flatMap((m) => (m.hand ? [{ id: `${id}, ${m.head}`, s: { ...m.hand, board: m.board } }] : [])));
     for (const { id, s } of [...hands, ...examples, ...choices, ...full]) {
       const seats = postOrder(s), out = new Set<string>(), pre = preOrder(s);

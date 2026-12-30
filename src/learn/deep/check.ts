@@ -60,11 +60,11 @@ const lines = (h?: Pick<HandSpot, 'pos' | 'acts'>) => h?.acts.flatMap((a) => str
 
 export function checkLesson(id: string, l: Lesson, more: More[]) {
   const at = DEEP.find((d) => d.ids.includes(id))!;
-  it('has its place, 2 to 4 questions, an example and 3 or 4 parts of explanation', () => {
+  it('has its place, 2 to 4 questions, an example and 3 parts of explanation', () => {
     expect(l).toMatchObject({ id, part: at.part, since: '1.30.0' });
     expect(l.spots.length).toBeGreaterThanOrEqual(3); expect(l.spots.length).toBeLessThanOrEqual(4);
     expect(l.points.length).toBeGreaterThanOrEqual(3); expect(l.points.length).toBeLessThanOrEqual(5);
-    expect(l.example, 'example').toBeTruthy(); expect([3, 4]).toContain(more.length);
+    expect(l.example, 'example').toBeTruthy(); expect(more.length, 'parts of explanation: a lesson has 7 steps at most').toBe(3);
     expect((l.idea.match(/[.?!](?= |$)/g) ?? []).length, 'sentences in the idea').toBeLessThanOrEqual(2);
     expect(l.title.length, 'title length').toBeLessThanOrEqual(34);
   });

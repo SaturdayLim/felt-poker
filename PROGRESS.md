@@ -1,5 +1,15 @@
 # Nightcap: progress
 
+
+## School, second course (45 lessons, started 31 Dec 2026)
+
+- Roadmap approved by the owner on 30 Dec: one agent for each lesson.
+- Plan and order: `src/learn/deep/plan.ts`. Rules for a lesson: `docs/SCHOOL-WRITING.md`. Checker: `src/learn/deep/check.ts`.
+- Done: Your table (8 lessons), in School through `src/learn/deep/index.ts`.
+- Next, after the usage limit resets: Your hand and the board, Each kind of pot, Turn and river (19). Then Stack sizes, Balance, Know your players (18).
+- Then: headings for the ten older People lessons, sources in `docs/SCHOOL-SOURCES.md`, version 1.30.0 with a changelog, a look at each lesson at phone size, a pull request.
+- One test fails until all 45 are in: the word list names lessons that do not exist yet (4-bet and nine others).
+
 ## Latest (30 Dec 2026): 1.29.0, 20 lessons from the pros
 
 Branch `claude/project-thread-xd47dv`, not on main yet. 1.28.0 is on main (pull request 13 merged).

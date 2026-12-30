@@ -8,7 +8,7 @@ One lesson is one file, `src/learn/deep/<id>.ts`, and one test, `src/learn/deep/
 import type { Lesson } from '../lessons';
 import type { More } from '../more';
 export const LESSON: Lesson = { id, part, since: '1.30.0', title, idea, points, example, spots, tryIt };
-export const MORE: More[] = [ /* 3 or 4 parts */ ];
+export const MORE: More[] = [ /* 3 parts */ ];
 ```
 
 ```ts
@@ -29,7 +29,7 @@ Types: `Lesson` in `src/learn/lessons.ts`, the questions in `src/learn/spots.ts`
 | idea | The one thing to remember, 1 or 2 sentences |
 | points | 3 to 5 sentences, one idea each |
 | example | One played hand with `hole`, `hand` and `text`, about 2 sentences. Always give it |
-| MORE | 3 or 4 parts of 2 to 4 sentences: why it works in chips or chances, a played hand, and when it does not hold |
+| MORE | Exactly 3 parts (a lesson has 7 steps at most) of 2 to 4 sentences: why it works in chips or chances, a played hand, and when it does not hold |
 | spots | 3 or 4 questions with 3 answers each. At least one is about when the answer changes |
 | tryIt | One small thing to do at the next game |
 

@@ -16,7 +16,7 @@ import { mark } from '../learn/review';
 import type { Card } from '../types';
 import { TERMS, pieces } from '../learn/terms';
 import { TWO_WAYS, pictureOf, tagOf, type Picture, type TwoWays } from '../learn/stage';
-import { Piles, TablePic } from './learnPics';
+import { Bars, Piles, TablePic } from './learnPics';
 import { Basic, FIGURE_TITLE, FigureBody, Lines, Meanings, Question, Swap, T, WALK_STEPS, Walk, answersOf } from './learnParts';
 
 /** Lessons left before the end, so a player who comes back goes on at the same card. */
@@ -277,7 +277,8 @@ function Part({ m }: { m: More }) {
       {m.hand ? <Stage><TablePic stage s={{ ...m.hand, board: m.board }} hole={m.hole} /></Stage> : (m.hole || m.board || m.sum) && <Stage><OnFelt p={m} /></Stage>}
       <h2 className="sat-h2">{m.head}</h2>
       {m.steps && <Lines of={m.steps} />}
-      <T className={m.steps ? undefined : 'felt-flow-say'}>{m.text}</T>
+      {m.bars && <Bars of={m.bars} />}
+      <T className={m.steps || m.bars ? undefined : 'felt-flow-say'}>{m.text}</T>
     </div>
   );
 }

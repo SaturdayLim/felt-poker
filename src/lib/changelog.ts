@@ -18,7 +18,7 @@ export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
     'Math: Outs that do not count, Stack against pot (SPR), How often to call back, and Count the bluffs.',
     'Advanced strategy: Raise the limper, Squeeze play, Raise back with less, Whose flop is it, Call now and take it later, Thin value on the river, Believe the river raise, Very big or very small, and The right cards to bluff.',
     'People: Pick your seat, What the size gives away, Talk, time and hands, and Learn from your hands.',
-    'Rules and Basic strategy: each lesson has a longer explanation, step by step, with worked hands.',
+    'Rules, Basic strategy and Math: each lesson has a longer explanation, step by step, with worked hands.',
     'Poker words: 11 new words, for example Squeeze, SPR and Overbet.',
     'Your finished lessons, scores and missed questions stay.',
   ] },

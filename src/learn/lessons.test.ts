@@ -28,7 +28,7 @@ describe('lessons', () => {
     for (const w of TERMS) if (w.in) expect(at(w.in), w.w).toBeGreaterThanOrEqual(0);
     const early = LESSONS.flatMap((l, i) => {
       const spots = l.spots.flatMap((s) => [s.ask, ...(s.kind === 'showdown' || s.kind === 'better' ? [s.why] : s.kind === 'choice' ? [...(s.steps ?? []), ...(s.hand?.acts.flatMap((a) => streetLines(s.hand!, a)) ?? []), ...s.options.flatMap((o) => [o.label, o.why])] : [s.pos, ...s.acts.flatMap((a) => streetLines(s, a)), ...s.options.map((o) => o.why)])]);
-      const more = (MORE[l.id] ?? []).flatMap((m) => [m.head, m.text, ...(m.steps ?? []), ...(m.sum ?? []).map((x) => x[0]), ...(m.hand?.acts.flatMap((a) => streetLines(m.hand!, a)) ?? [])]);
+      const more = (MORE[l.id] ?? []).flatMap((m) => [m.head, m.text, ...(m.steps ?? []), ...(m.sum ?? []).map((x) => x[0]), ...(m.bars ?? []).map((x) => x.label), ...(m.hand?.acts.flatMap((a) => streetLines(m.hand!, a)) ?? [])]);
       return [l.title, l.idea, ...more, ...l.points, l.example?.text ?? '', ...(l.example?.hand?.acts.flatMap((a) => streetLines(l.example!.hand!, a)) ?? []), l.tryIt, ...spots].flatMap((t) => wordsIn(t).filter((w) => w.in && at(w.in) > i).map((w) => `${l.id}: ${w.w} in "${t}"`));
     });
     expect(early).toEqual([]);
@@ -76,13 +76,14 @@ describe('lessons', () => {
   it('use real cards, each one once', () => {
     for (const { id, s } of all) { const c = cardsIn(s); expect(c.every(isValidCard), id).toBe(true); expect(new Set(c).size, id).toBe(c.length); }
   });
-  it('the longer explanations belong to a lesson, cover all of Rules and Basic strategy, and have real cards', () => {
+  it('the longer explanations belong to a lesson, cover all of Rules, Basic strategy and Math, and have real cards', () => {
     expect(Object.keys(MORE).filter((id) => !LESSONS.some((l) => l.id === id))).toEqual([]);
-    for (const l of TOPICS.filter((t) => t.id === 'rules' || t.id === 'basic').flatMap((t) => t.lessons)) expect(MORE[l.id]?.length, l.id).toBeGreaterThanOrEqual(3);
+    for (const l of TOPICS.filter((t) => ['rules', 'basic', 'math'].includes(t.id)).flatMap((t) => t.lessons)) expect(MORE[l.id]?.length, l.id).toBeGreaterThanOrEqual(3);
     for (const [id, ms] of Object.entries(MORE)) for (const m of ms) {
       const c = [...(m.hole ?? []), ...(m.board ?? [])];
       expect(c.every(isValidCard), id).toBe(true); expect(new Set(c).size, id).toBe(c.length);
-      expect(m.text, id).not.toMatch(/[–—;]|n't\b/);
+      if (m.board) expect([3, 4, 5], id).toContain(m.board.length);
+      for (const t of [m.head, m.text, ...(m.steps ?? [])]) expect(t, id).not.toMatch(/[–—;]|n't\b/);
     }
   });
   it('the figures in the longer explanations are right', () => {
@@ -98,6 +99,69 @@ describe('lessons', () => {
     // every straight has a 5 or a 10
     for (let i = 0; i < 10; i++) expect([...'A23456789TJQKA'.slice(i, i + 5)].some((x) => x === '5' || x === 'T')).toBe(true);
   });
+  it('the figures in the longer explanations of Math are right', () => {
+    const c = (n: number, k: number) => { let v = 1; for (let i = 0; i < k; i++) v = (v * (n - i)) / (i + 1); return v; };
+    const near = (a: number, b: number, d = 0.0051) => expect(Math.abs(a - b), `${a} is not about ${b}`).toBeLessThan(d);
+    const byRiver = (outs: number) => 1 - c(47 - outs, 2) / c(47, 2);
+    // often
+    near(1 - c(44, 3) / c(50, 3), 0.32); near(1 - c(44, 5) / c(50, 5), 0.49); expect(1326 / 24).toBeCloseTo(55, 0); near((1 - 1 / 221) ** 200, 0.4);
+    expect(c(50, 3) / c(11, 3)).toBeCloseTo(119, 0); near((c(11, 3) * c(39, 2) + c(11, 4) * 39 + c(11, 5)) / c(50, 5), 0.06);
+    // twofour, implied: the draws
+    near(9 / 47, 0.19); near(byRiver(9), 0.35); near(byRiver(15), 0.54); near(byRiver(12), 0.45); expect(38 / 9).toBeCloseTo(4.2, 1);
+    // foldmath: 10 into 20 with 9 outs on the turn, and no bet on the river
+    const ev = (f: number) => f * 20 + (1 - f) * ((9 / 46) * 30 - (37 / 46) * 10);
+    near(ev(0.1), 0, 0.1); near(0.6 ** 2, 0.36); near(0.6 ** 3, 0.22);
+    // luck
+    const atLeast = (n: number, k: number) => Array.from({ length: n - k + 1 }, (_, i) => c(n, k + i)).reduce((a, b) => a + b, 0) / 2 ** n;
+    near(2 * atLeast(10, 7), 0.34); near(atLeast(5, 4), 0.19); near(atLeast(10, 8), 0.055, 0.001); near(atLeast(20, 16), 1 / 170, 0.0001);
+    // spr: three bets of two thirds of the pot, from 15 in the pot and 194 behind
+    let pot = 15, left = 194; for (let i = 0; i < 3; i++) { const b = (pot * 2) / 3; left -= b; pot += 2 * b; } expect(left / 194).toBeGreaterThan(0.5);
+  });
+  it('the cards in the longer explanations of Math do what the text says', () => {
+    const left = (seen: string[]) => (DECK as string[]).filter((x) => !seen.includes(x));
+    const kind = (cards: string) => bestHand(cards.split(' '))!.name;
+    const score = (cards: string) => bestHand(cards.split(' '))!.score;
+    const pairs = (seen: string[], ok: (a: string, b: string) => boolean) => { const d = left(seen); return d.flatMap((a, i) => d.slice(i + 1).filter((b) => ok(a, b) || ok(b, a))).length; };
+    const is = (x: string, y: string) => (a: string, b: string) => a[0] === x && b[0] === y;
+    // price: 9 hearts, and 6 more kings and eights
+    const outs = left('Qh Jh Th 9s 3h'.split(' ')).filter((x) => /straight|flush/i.test(kind(`Qh Jh Th 9s 3h ${x}`)));
+    expect(outs).toHaveLength(15);
+    // dirty: the same 7 helps J-10 and 10-6 more
+    expect(score('Jc Tc 9h 8s 2d 7c')).toBeGreaterThan(score('6c 5d 9h 8s 2d 7c')); expect(score('Tc 6h 9h 8s 2d 7c')).toBeGreaterThan(score('6c 5d 9h 8s 2d 7c'));
+    // combos
+    const k = 'Kd Qs Kh 7c 2s'.split(' '); expect(pairs(k, is('K', 'K'))).toBe(1); expect(pairs(k, is('A', 'K'))).toBe(8);
+    expect(pairs(['Qh', 'Qc'], is('A', 'K'))).toBe(16); expect(pairs(['Qh', 'Qc'], is('J', 'J'))).toBe(6);
+    // bluffcount: the ways, who is ahead, and that the hearts missed
+    const board = 'Ad Jh 6h 3s 8c', seen = `As 9s ${board}`.split(' '), mine = score(`As 9s ${board}`);
+    expect([is('A', 'Q'), is('A', 'J'), is('8', '8'), is('6', '6'), is('3', '3')].map((f) => pairs(seen, f))).toEqual([8, 6, 3, 3, 3]);
+    for (const h of ['Ac Qc', 'Ac Js', '8s 8d', '6s 6d', '3c 3d']) expect(score(`${h} ${board}`), h).toBeGreaterThan(mine);
+    for (const h of ['Kh Qh', 'Kh Th', 'Qh Th', 'Th 9h', '7h 5h', '5h 4h']) expect(kind(`${h} ${board}`), h).toMatch(/high/i);
+    // lastcall: 9-9 beats an 8 and what missed, and loses to a jack
+    const river = 'Jc 8c 4d 2s 3h', nines = score(`9h 9d ${river}`);
+    for (const h of ['Ts 9c', 'Ac Qc', '8h 7h']) expect(score(`${h} ${river}`), h).toBeLessThan(nines);
+    expect(score(`Jd Td ${river}`)).toBeGreaterThan(nines);
+    expect(tableOf({ ...MORE.lastcall[1].hand!, board: river.split(' ') } as Parameters<typeof tableOf>[0])).toMatchObject({ pot: 37, toCall: 12 });
+  });
+  it('the chances of A-J and A-9 in the longer explanations are right', () => {
+    const suits = ['s', 'h', 'd', 'c'], grid = RANKS.flatMap((a, i) => RANKS.map((b, j) => (i === j ? a + b : i < j ? `${a}${b}s` : `${b}${a}o`)));
+    const ways = (h: string) => suits.flatMap((x, i) => suits.flatMap((y, j) => ((h.length === 2 ? i < j : h[2] === 's' ? i === j : i !== j) ? [[h[0] + x, h[1] + y]] : [])));
+    let seed = 11; const pick = <X,>(l: readonly X[]) => { seed = (seed * 48271) % 2147483647; return l[seed % l.length]; };
+    const share = (me: string[], range: string[]) => {
+      const all2 = range.flatMap(ways).filter((h) => !h.some((x) => me.includes(x))); let w = 0; const n = 5000;
+      for (let i = 0; i < n; i++) {
+        const o = pick(all2), used = new Set([...me, ...o]), b: string[] = [];
+        while (b.length < 5) { const x = pick(DECK); if (!used.has(x)) { used.add(x); b.push(x); } }
+        const r = wins([...me, ...b], [...o, ...b]); w += r === 'a' ? 1 : r === 'split' ? 0.5 : 0;
+      }
+      return w / n;
+    };
+    const careful = ['AA', 'KK', 'QQ', 'JJ', 'TT', '99', '88', '77', 'AKs', 'AKo', 'AQs', 'AQo'];
+    expect(careful.flatMap(ways)).toHaveLength(80);
+    const [a, b] = MORE.ranges[1].bars!;
+    expect(Math.abs(share(['As', 'Jd'], careful) - a.v)).toBeLessThan(0.03);
+    expect(Math.abs(share(['As', 'Jd'], grid.filter((h) => ['early', 'middle', 'late'].includes(openFrom(h)!))) - b.v)).toBeLessThan(0.03);
+    expect(Math.abs(share(['Ac', '9d'], grid.filter((h) => h.length === 2 || h.includes('A') || [...h.slice(0, 2)].every((x) => 'KQJT'.includes(x)))) - 0.49)).toBeLessThan(0.03);
+  }, 30000);
   it('a word question has one right answer', () => {
     for (const { id, s } of all) if (s.kind === 'choice') expect(s.options.filter((o) => o.right).length, id).toBe(1);
   });

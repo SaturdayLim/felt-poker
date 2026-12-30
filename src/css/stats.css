@@ -39,3 +39,29 @@ html[data-calm] .felt-board-more .felt-board-arrow { transition: none; }
 .felt-filter-pad { padding-bottom: 2px; }
 html[data-calm] .felt-filter-slot { transition: none; }
 @keyframes felt-finder-in { from { opacity: 0; transform: translateY(-4px) scale(0.98); } }
+
+/* Player reads (src/components/reads.tsx): the first leak with its likely range, then rows */
+.felt-reads, .felt-read-focus, .felt-read-rows { display: grid; gap: var(--sat-space-3); }
+.felt-reads { gap: var(--sat-space-4); }
+.felt-read-focus { gap: var(--sat-space-2); }
+.felt-read-rows { list-style: none; margin: 0; padding: 0; gap: var(--sat-space-4); }
+.felt-read-rows li { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 8px; align-items: start; }
+.felt-read-rows li > svg { margin-top: 4px; }
+.felt-read-rows .is-strength > svg { color: var(--sat-pos); }
+.felt-read-rows .is-weakness > svg { color: var(--sat-neg); }
+.felt-read-row { display: grid; gap: 4px; }
+.felt-rate { display: grid; gap: 4px; margin: 4px 0; }
+.felt-rate-track { position: relative; height: 16px; margin: 0 8px; }
+.felt-rate-track::before { content: ''; position: absolute; inset: 6px -8px; border-radius: 2px; background: var(--sat-well); }
+.felt-rate-band { position: absolute; top: 4px; bottom: 4px; border-radius: 4px; background: color-mix(in srgb, var(--sat-accent-text) 40%, transparent); }
+.felt-rate-dot { position: absolute; top: 2px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--sat-accent-text); }
+.felt-rate-solid { position: absolute; top: 0; width: 2px; height: 16px; margin-left: -1px; background: var(--sat-text); }
+.felt-rate-key { display: flex; gap: 16px; font-variant-numeric: tabular-nums; }
+.felt-rate-key > span { display: inline-flex; align-items: center; gap: 8px; }
+.felt-rate-key i { position: static; margin: 0; flex: none; }
+.felt-rate-key .felt-rate-solid { height: 12px; }
+.felt-read-hands { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.felt-read-hand { min-width: 44px; min-height: 44px; border: 0; background: none; font: inherit; font-size: var(--sat-fs-small); font-weight: 600; color: var(--sat-accent-text); font-variant-numeric: tabular-nums; cursor: pointer; }
+.felt-read-trend { font-variant-numeric: tabular-nums; }
+.felt-read-trend.is-better { color: var(--sat-pos); }
+.felt-read-trend.is-worse { color: var(--sat-neg); }

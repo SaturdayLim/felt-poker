@@ -20,11 +20,13 @@ import '../src/css/stats.css';
 import './trial-report.css';
 import { Cards, Help, Icon, Info, Toggle } from '../src/components/ui';
 import { bountyFromRules, critiqueFor, streetPots, type CritClose, type CritNote, type HandCrit, type PlayerCrit } from '../src/report/critique';
+import { against, decisionsOf, replays, topReads } from '../src/report/reads';
+import { ReadList, SURE_WORD } from '../src/components/reads';
 import { plainWords } from '../src/report/plain';
 import { BackToBack, CountBars } from '../src/components/charts';
 import { Headline, StatRows } from '../src/components/statRows';
 import type { Luck } from '../src/report/luck';
-import { units } from '../src/lib/format';
+import { niceStep, units } from '../src/lib/format';
 import { RANKS } from '../src/lib/cards';
 import { AWARD_LIST, buildModel, type Award, type HandView, type TrialModel, type TrialPlayer } from '../src/report/model';
 import { ICON_DETAIL, ICON_GRID, ICON_STROKE, awardPaths } from '../src/report/awardIcons';
@@ -447,6 +449,7 @@ function HandBody({ v, me, open, epoch, blinds }: { v: HandView; me?: string; op
 /** Which hands of a list are open, with Expand all and Collapse all. */
 function useHandList(ns: number[]) {
   const [open, setOpen] = useState<Set<number>>(() => new Set());
+  const show = (n: number) => setOpen((s) => new Set(s).add(n));
   const [epoch, setEpoch] = useState(0);
   const all = ns.length > 0 && ns.every((n) => open.has(n));
   const toggle = (n: number) => setOpen((s) => { const x = new Set(s); if (x.has(n)) x.delete(n); else x.add(n); return x; });
@@ -457,7 +460,7 @@ function useHandList(ns: number[]) {
       </button>
     </div>
   );
-  return { isOpen: (n: number) => open.has(n), toggle, epoch, bar };
+  return { isOpen: (n: number) => open.has(n), toggle, show, epoch, bar };
 }
 
 type HandSortKey = 'n' | 'result';
@@ -634,6 +637,20 @@ function PlayerView({ m, p }: { m: TrialModel; p: TrialPlayer }) {
     return v.nets?.[p.name] ?? h?.net ?? (sh ? (sh.won ? sh.got : -sh.pot) : 0);
   };
   const order = useHandSort(p.logs ?? [], (v) => v.n, netOf, 'Result');
+  // the reads: what the hands say about how this player plays (src/report/reads.ts), worked out here so they never sit in the open part
+  const reads = useMemo(() => topReads({ s, vpipTarget: m.target.vpip, decisions: decisionsOf(crit) }), [s, m.target.vpip, crit]);
+  const again = useMemo(() => {
+    const cut = replays(crit), graded = new Set((crit?.hands ?? []).filter((x) => x.status !== 'nocards').map((x) => x.n));
+    // hands without cards keep the plays that the action alone can judge
+    return { graded: cut, plain: (p.advice ?? []).filter((a) => !graded.has(a.n)).slice(0, Math.max(0, 5 - cut.length)) };
+  }, [crit, p.advice]);
+  const plans = useMemo(() => m.players.filter((x) => x.id !== p.id).flatMap((x) => { const a = against({ s: x.s, vpipTarget: m.target.vpip }); return a ? [{ id: x.id, name: x.name, ...a }] : []; }), [m, p.id]);
+  /** Opens one hand of the action log with its grades and brings it into view. */
+  const openHand = (n: number) => {
+    setCritOn(true); setAdvOn(true); list.show(n);
+    // the grade tags and the critique options grow in above the hand: scroll once they have their size
+    setTimeout(() => order.ref.current?.querySelector(`[data-flip="${n}"]`)?.scrollIntoView({ block: 'start', behavior: REDUCED() ? 'auto' : 'smooth' }), REDUCED() ? 50 : 380);
+  };
   const critBy = (n: number) => crit?.hands.find((x) => x.n === n);
   const rate = (a: number, b: number) => (b < 5 ? 'NA' : `${Math.round((a / b) * 100)}%`);
   const lines: [string, string, string, string[]][] = [
@@ -658,17 +675,16 @@ function PlayerView({ m, p }: { m: TrialModel; p: TrialPlayer }) {
         {mine.length > 0 && <div className="trial-awards">{mine.map((a) => <AwardCard key={a.title} m={m} a={a} showWho={false} />)}</div>}
       </section>
 
-      {p.notes.length > 0 && (
-        <Section title="How to Improve" tip={['Strengths and weaknesses from the hands logged, with what to try next game.', 'Each needs at least 5 chances, or 30 chips, behind it.']}>
+      <Section title="How to Improve" tip={HELP.reads.text as unknown as string[]}>
+        <ReadList {...reads} onHand={(h) => openHand(h.n)} />
+        {crit && crit.hands.length > 0 && !crit.hands.some((x) => x.status === 'cards') && <span className="sat-small sat-muted">No cards entered. With your cards, Nightcap also reads your calls, bets and bluffs.</span>}
+      </Section>
+
+      {plans.length > 0 && (
+        <Section title="Against This Table" tip={HELP.readsAgainst.text as unknown as string[]}>
           <ul className="trial-notes">
-            {p.notes.map((n) => (
-              <li key={n.title} className={`is-${n.kind}`}>
-                <Icon name={n.kind === 'strength' ? 'up' : 'down'} size={16} />
-                <span>
-                  <b>{n.kind === 'strength' ? 'Strength' : 'Weakness'}: {n.title}</b> <span className="sat-muted">- {n.stat}</span>
-                  <span className="trial-advice">{n.advice}</span>
-                </span>
-              </li>
+            {plans.map((x) => (
+              <li key={x.id}><Dot m={m} id={x.id} /><span><b>{x.name}: {x.title.charAt(0).toLowerCase() + x.title.slice(1)}</b> <span className="trial-advice">{SURE_WORD[x.sure]}. {x.stat}.</span><span>{x.plan}</span></span></li>
             ))}
           </ul>
         </Section>
@@ -713,10 +729,13 @@ function PlayerView({ m, p }: { m: TrialModel; p: TrialPlayer }) {
 
       <HandRecord p={p} />
 
-      <Section title="Alternate Plays" tip={['Hands where another line was usually better.', 'It uses only what was logged: your cards, your actions and your position.', 'A guide, not a verdict.']}>
-        {p.advice.length === 0
+      <Section title="Alternate Plays" tip={HELP.readsAgain.text as unknown as string[]}>
+        {again.graded.length + again.plain.length === 0
           ? <span className="sat-small sat-muted">Nothing stands out in the hands logged.</span>
-          : <ul className="trial-notes">{p.advice.map((a, i) => <li key={i}><span><b>#{a.n}</b> <span className="trial-advice">{a.text}</span></span></li>)}</ul>}
+          : <ul className="trial-notes trial-again">
+            {again.graded.map((a) => <li key={a.n}><button type="button" className="felt-read-hand" onClick={() => openHand(a.n)} aria-label={`Open hand ${a.n}`}>#{a.n}</button><span><b>{a.label}</b><span className="trial-advice">{jargonOn ? a.text : plainWords(a.text)}</span></span></li>)}
+            {again.plain.map((a, i) => <li key={`p${i}`}><button type="button" className="felt-read-hand" onClick={() => openHand(a.n)} aria-label={`Open hand ${a.n}`}>#{a.n}</button><span className="trial-advice">{a.text}</span></li>)}
+          </ul>}
       </Section>
 
       {p.logs.length > 0 && (
@@ -1267,10 +1286,11 @@ function StackChart({ m, focus }: { m: TrialModel; focus?: TrialPlayer }) {
   const setHover = (i: number | null) => { setHoverNow(i); if (i !== null) setLast(i); };
   const n = m.players[0].dev.length;
   const all = m.players.flatMap((p) => p.dev);
-  const lo = Math.floor(Math.min(0, ...all) / 50) * 50, hi = Math.ceil(Math.max(0, ...all) / 50) * 50;
+  const step = niceStep(Math.max(0, ...all) - Math.min(0, ...all) || 1);
+  const lo = Math.floor(Math.min(0, ...all) / step) * step, hi = Math.ceil(Math.max(0, ...all) / step) * step;
   const x = (i: number) => L + (i / (n - 1)) * (W - L - R);
   const y = (v: number) => T + (1 - (v - lo) / (hi - lo || 1)) * (H - T - B);
-  const ticks = Array.from({ length: (hi - lo) / 50 + 1 }, (_, i) => lo + i * 50);
+  const ticks = Array.from({ length: Math.round((hi - lo) / step) + 1 }, (_, i) => lo + i * step);
   const xt = [0, 10, 20, n - 1].filter((v, i, a) => a.indexOf(v) === i && (v === n - 1 || n - 1 - v >= 4));
   const order = focus ? [...m.players.filter((p) => p !== focus), focus] : m.players;
   const ends = order.map((p) => ({ p, y: y(p.dev[n - 1]) })).sort((a, b) => a.y - b.y);

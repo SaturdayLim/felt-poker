@@ -177,3 +177,9 @@ export function gameCaption(g: Game, group?: string): string {
 export function gameCaptionNarrow(g: Game, group?: string): string {
   return `${dateLabel(g.startedAt)}, ${gameCaption(g, group)}`;
 }
+
+/** A round step (1, 2 or 5 times a power of 10) that gives a chart axis about 5 marks. */
+export const niceStep = (span: number) => {
+  const raw = span / 5, pow = 10 ** Math.floor(Math.log10(raw || 1)), f = raw / pow;
+  return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * pow;
+};

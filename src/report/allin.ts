@@ -1,0 +1,22 @@
+/* How often a starting hand wins against a player who is all-in before the flop. Simulated (2,500 boards for each hand,
+   so a figure can be 1 or 2 points off) against three ranges that this file assumes, not measured from real games:
+   short: about 25% of hands (any pair, any suited ace, A7+, K9s+, KT+, Q9s+, QT+, J9s+, JT, T9s, 98s)
+   medium: about 12% (55+, A8s+, AT+, KTs+, KQ, QJs, JTs)
+   deep: about 6% (99+, AJs+, AQ+, KQs) */
+import type { Card } from '../types';
+
+const R = 'AKQJT98765432';
+/** Two digits (percent) per hand, in rows from A to 2: pairs on the diagonal, suited above it, offsuit below it. */
+const WINS = [
+  '85636160565249474846464544617752504742424242393939386048734742413937393936383655444168423837363735333433534340386340373634323333334941363635583838373432323245373734343656374036333132423734353333355337373336324236353331323335523836353241363332293032333450373633403633322929313333334734324135322929292928303133453141353030282928292931302945',
+  '84605548454239383939383838587344403837373635333533325239673838363433333333323347363460383635353231323233413534345736383233293231303633343334523435343130292936333231313351373431323030353330293032314635333132293431292928303131433431323134292828272828293040333233333130272627263028293931293329282828262626263029402932303027282725252628262640',
+  '84544438343133313134333431516934333231303131323132303831603333313028302928272832313149343130292728282828303127304630313030272928292827272827393329302727262727272627252638303031292729282826272727273731292928262627242426262626373231302829262524252325263036323129282624232422242627303729302828252425222225252827362629262424242223222325232535',
+];
+/** The range behind an all-in: up to 12 BB short, up to 30 BB medium, else deep. A raise before it moves it one step tighter. */
+export const shoveRange = (bbs: number, raisedBefore: boolean) => Math.min(2, (bbs <= 12 ? 0 : bbs <= 30 ? 1 : 2) + (raisedBefore ? 1 : 0));
+/** The share of the pot this hand wins, from 0 to 1. `players`: how many players already have the full bet in. */
+export function allinEquity(hole: Card[], range: number, players = 1): number {
+  const [a, b] = hole.map((c) => R.indexOf(c[0])).sort((x, y) => x - y);
+  const at = hole[0][1] === hole[1][1] ? a * 13 + b : b * 13 + a;
+  return (Number(WINS[range].slice(at * 2, at * 2 + 2)) / 100) ** Math.max(1, players);
+}

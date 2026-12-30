@@ -6,7 +6,6 @@ import { RANKS, bestHand } from '../lib/cards';
 import type { Card } from '../types';
 import type { Figure, Lesson } from '../learn/lessons';
 import { STREETS, openFrom, optionLabel, streetLines, plainSpot, type Grade, type HandSpot, type Spot } from '../learn/spots';
-import { schoolIsTab } from '../router';
 import type { Word } from '../learn/words';
 import { TERMS, pieces } from '../learn/terms';
 import { Often, Piles, Sizes, TablePic, WhyPic, WordPic } from './learnPics';
@@ -130,14 +129,14 @@ export function Question({ spot, label, lesson, was, chosen, onChoose, onLesson,
           </div>
         ))}
       </div>
-      <div role="status" ref={verdict} className="felt-learn-room" data-tabs={schoolIsTab() || undefined}>
+      <div role="status" ref={verdict} className="felt-learn-room">
         <Disclose open={done}>{look !== undefined && <Verdict key={look} spot={spot} answers={answers} at={look} own={look === was} shared={shared} />}</Disclose>
       </div>
       {lesson && <Disclose open={done}>{done && (answers[was].g === 'green'
         ? <p className="sat-small sat-muted">From the lesson: {lesson.title}</p>
         : <button type="button" className="sat-btn sat-btn--block" onClick={onLesson}>Read: {lesson.title}</button>)}</Disclose>}
       {next && (
-        <div className="felt-learn-check" data-tabs={schoolIsTab() || undefined}>
+        <div className="felt-learn-check">
           <button type="button" className="sat-btn sat-btn--primary sat-btn--lg sat-btn--block" aria-disabled={(!done && mark === undefined) || undefined} data-why={!done && mark === undefined ? 'Pick an answer first.' : undefined}
             onClick={() => { if (done) next.run(); else if (mark !== undefined) onAnswer?.(answers[mark].g === 'green', mark); }}>{done ? next.label : 'Check Answer'}</button>
         </div>

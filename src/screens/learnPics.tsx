@@ -56,7 +56,7 @@ export function TablePic({ s, hot = [], stage, hole, show, win, names }: { s: Ta
         return (
           <div key={x.pos} className="felt-learn-at" data-you={you || undefined} data-out={x.out || undefined} data-hot={hot.includes(x.pos) || undefined} data-win={(you && win) || undefined} style={{ left: `${at.x}%`, top: `${at.y}%` }}>
             <b>{you ? 'You' : names?.[x.pos] ?? x.pos}{x.pos === 'BTN' && !names && <i className="felt-learn-d">D</i>}</b>
-            {(x.bet > 0 || x.out || x.act === 'checks') && <span className="sat-num">{x.out ? 'fold' : x.bet > 0 ? <><i className="felt-learn-chip" />{x.bet}</> : 'check'}</span>}
+            {(x.bet > 0 || x.out || x.act === 'checks') && <span>{x.out ? 'fold' : x.bet > 0 ? <><i className="felt-learn-chip" /><span className="sat-num">{x.bet}</span></> : 'check'}</span>}
           </div>
         );
       })}
@@ -64,7 +64,7 @@ export function TablePic({ s, hot = [], stage, hole, show, win, names }: { s: Ta
       {stage && hole && <div className="felt-stage-hole"><Cards cards={hole} /></div>}
       <div className="felt-learn-mid">
         {s.board && <Cards cards={s.board} size="sm" board />}
-        <span className="sat-num">Pot <b><NumericText value={pot} /></b></span>
+        <span>Pot <b className="sat-num"><NumericText value={pot} /></b></span>
       </div>
     </div>
   );

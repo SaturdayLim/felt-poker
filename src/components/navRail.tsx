@@ -104,7 +104,8 @@ function measureSafe(nav: HTMLElement) {
   nav.style.setProperty('--felt-nav-safe', `${Math.min(SAFE_MAX, Math.max(0, Math.round(h)))}px`);
 }
 
-export function NavRail({ tabs, active }: { tabs: NavTab[]; active: string }) {
+/** `gone`: the bar has slid down out of the screen (a group page). It takes no touch and no focus there. */
+export function NavRail({ tabs, active, gone }: { tabs: NavTab[]; active: string; gone?: boolean }) {
   const nav = useRef<HTMLElement>(null);
   const bar = useRef<HTMLDivElement>(null);
   const chip = useRef<HTMLSpanElement>(null);
@@ -239,7 +240,7 @@ export function NavRail({ tabs, active }: { tabs: NavTab[]; active: string }) {
   }, [idx, w]);
 
   return (
-    <nav ref={nav} className="felt-nav" aria-label="Main">
+    <nav ref={nav} className="felt-nav" aria-label="Main" data-gone={gone || undefined} aria-hidden={gone || undefined} {...(gone ? { inert: '' } : {})}>
       <div ref={bar} className="felt-rail">
         <svg className="felt-rail-line" width={w} height={RAIL_H} aria-hidden="true">
           {/* the pocket fills from nothing at the rail, so no flat edge crosses the icon in it */}

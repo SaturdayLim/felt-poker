@@ -1,5 +1,5 @@
 /* Learn: the course for new players (src/screens/Learn.tsx) */
-.felt-start-learn { align-self: center; min-height: 48px; padding: 0 var(--sat-space-4); display: inline-flex; align-items: center; background: none; border: 0; color: var(--sat-accent-text); font: inherit; font-weight: 600;
+.felt-start-learn.felt-start-learn { align-self: center; min-height: 48px; padding: 0 20px; display: inline-flex; align-items: center; gap: var(--sat-space-2); border: 1px solid var(--sat-line-strong); background: var(--sat-accent-soft); color: var(--sat-accent-text); font-size: 1rem; font-weight: 600; white-space: nowrap;
   -webkit-tap-highlight-color: transparent; transition: opacity 160ms ease-out; animation: felt-start-in 280ms ease-out backwards; }
 .felt-start-learn:active { opacity: .6; }
 #felt-boot .felt-start-learn { opacity: 0; animation: none; }
@@ -70,10 +70,8 @@ html[data-calm] .felt-start-learn { animation: none; }
 .felt-learn-verdict > h3 > span { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--g); color: var(--sat-solid-2); }
 .felt-learn-room { scroll-margin: 16px 0 24px; }
 .sat-card > .felt-learn-room { scroll-margin: calc(var(--felt-safe-top, 0px) + 80px) 0 80px; }
-.sat-card > .felt-learn-room[data-tabs] { scroll-margin-bottom: calc(var(--felt-safe-bottom, 0px) + 168px); }
 /* outside a lesson the button stays over the tab bar, so the check is always under the thumb */
 .felt-learn-check { position: sticky; z-index: 3; bottom: calc(var(--felt-safe-bottom, 0px) + 16px); }
-.felt-learn-check[data-tabs] { bottom: calc(86px + var(--felt-nav-safe, min(var(--felt-safe-bottom), 34px)) + 8px); }
 /* a poker word in a text: soft blue with a dotted line under it, and its touch area is taller than the line */
 .felt-nobreak { white-space: nowrap; }
 .felt-learn-term { position: relative; display: inline; margin: 0; padding: 0; border: 0; background: none; color: var(--sat-accent-text); font: inherit; letter-spacing: inherit; text-align: inherit;
@@ -154,9 +152,6 @@ html[data-calm] .felt-learn-answer, html[data-calm] .felt-learn-grid > span { tr
 /* it fills the screen under still bars, so the main button is always under the thumb. The room behind it keeps the page as tall as the screen while the page slides in */
 .felt-flow-room { min-height: 100dvh; }
 .felt-flow { --pad: 24px; --edge: rgba(28,30,33,0.08); position: fixed; inset: 0; z-index: 4; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; background: var(--sat-bg); color: var(--sat-text); }
-/* the tab bar stands under the lesson, and the lesson ends where the bar begins (owner, 30 Dec 2026) */
-.felt-flow[data-tabs] { padding-bottom: calc(86px + var(--felt-nav-safe, min(var(--felt-safe-bottom), 34px))); }
-.felt-flow[data-tabs] > .felt-flow-foot { padding-block: 0 4px; }
 .felt-flow > * { width: 100%; max-width: 520px; margin-inline: auto; }
 .felt-flow-head { display: grid; gap: var(--sat-space-2); padding: calc(var(--felt-safe-top, 0px) + var(--sat-space-2)) var(--sat-gutter-mobile) var(--sat-space-2); }
 .felt-flow-top { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--sat-space-2); min-height: 48px; }

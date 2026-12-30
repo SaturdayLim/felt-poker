@@ -286,7 +286,7 @@ function TournamentFinish({ g }: { g: Game }) {
       <div className="sat-split">
         <div className="sat-cluster" style={gap(2)}>
           <button className="sat-btn sat-iconbtn" aria-disabled={paidPlaces <= 1} data-why="At least one place is paid." onClick={() => paidPlaces > 1 && setPaidPlaces(paidPlaces - 1)} aria-label="Pay one place fewer">−</button>
-          <span className="sat-small sat-num">{paidPlaces} paid</span>
+          <span className="sat-small felt-tnum">{paidPlaces} paid</span>
           <button className="sat-btn sat-iconbtn" aria-disabled={paidPlaces >= g.playerIds.length} data-why="Every player already has a paid place." onClick={() => paidPlaces < g.playerIds.length && setPaidPlaces(paidPlaces + 1)} aria-label="Pay one more place">+</button>
           <button className="sat-btn sat-btn--ghost sat-btn--sm" onClick={() => commit((x) => { x.tournament!.payouts = suggestPayouts(x); x.tournament!.customPayouts = false; })}>Reset</button>
         </div>

@@ -78,6 +78,8 @@ export const paths: Record<string, ReactNode> = {
   replace: <><circle cx="14.5" cy="9.5" r="6" strokeDasharray="1.6 2.4" /><circle cx="9.5" cy="14.5" r="6" /></>,
   /* Messages, Stack: three lines, one message above the other */
   stack: <><path d="M5 7h14" /><path d="M5 12h14" /><path d="M5 17h14" /></>,
+  /** A QR code inside the corners of a viewfinder. */
+  scan: <><path d="M3 8V5a2 2 0 0 1 2-2h3" /><path d="M16 3h3a2 2 0 0 1 2 2v3" /><path d="M21 16v3a2 2 0 0 1-2 2h-3" /><path d="M8 21H5a2 2 0 0 1-2-2v-3" /><rect x="7.5" y="7.5" width="3.5" height="3.5" rx=".6" /><rect x="13" y="7.5" width="3.5" height="3.5" rx=".6" /><rect x="7.5" y="13" width="3.5" height="3.5" rx=".6" /><path d="M13.5 13.5h.01M16.5 13.5h.01M13.5 16.5h.01M16.5 16.5h.01" /></>,
   qr: <><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /><path d="M14 14h3v3h-3z" /><path d="M21 14v.01" /><path d="M21 21h-4v-4" /><path d="M14 21v-.01" /></>,
 };
 
@@ -1276,7 +1278,7 @@ export function withUndo(msg: string, run: () => void) {
 
 /** Bottom elements a message must stay clear of. Each one counts only while it shows. The recorder dock (keypad, picker) and the
     floating card button are in it. */
-const BOTTOM_ITEMS = '.sat-bottombar, .felt-flow-foot, .felt-nav, .felt-ng[data-open="true"], .felt-rec-dock, .felt-fab, .felt-logbtn';
+const BOTTOM_ITEMS = '.sat-bottombar, .felt-flow-foot, .felt-nav:not([data-gone]), .felt-ng[data-open="true"], .felt-rec-dock, .felt-fab, .felt-logbtn';
 /** Measures the top edge of what sits at the bottom of the screen (or the keyboard, whichever is higher) and sets one CSS
     variable, --felt-bottom-stack, in px from the bottom of the screen. While a sheet is open only the keyboard counts: the
     messages sit at the sheet bottom. Measured on each message, on resize, on keyboard changes and every 250 ms while one shows. */

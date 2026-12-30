@@ -2,7 +2,7 @@
    and the takeaways. The bar at the top has a part for each step, and the main button stays under the thumb. A swipe or an
    arrow key turns a card too. The steps and the state are in src/learn/flow.ts; this file draws them. */
 import { useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { backInSchool, go, leftSchool, schoolIsTab } from '../router';
+import { backInSchool, go, leftSchool } from '../router';
 import { CardBack, Cards, Icon, PlayingCard, Sheet } from '../components/ui';
 import { SPRING, calm, spring } from '../lib/motion';
 import { swipeCommits } from '../lib/tabSwipe';
@@ -27,7 +27,7 @@ export default function LessonFlow({ lesson, asked: opened }: { lesson: Lesson; 
   const steps = useMemo(() => stepsOf(lesson, MORE[lesson.id], WALK_STEPS), [lesson]);
   const screens = useMemo(() => screensOf(steps), [steps]);
   const [f, act] = useReducer(useMemo(() => flow(screens), [screens]), lesson.id, (id) => kept.get(id) ?? START);
-  const [asked] = useState(opened), [tabs] = useState(schoolIsTab), [list, setList] = useState(false);
+  const [asked] = useState(opened), [list, setList] = useState(false);
   const shut = useRef<((after?: () => void) => void) | null>(null);
   const n = lesson.spots.length, last = f.at === screens.length - 1, now = screens[f.at], moment = f.frame[f.at] ?? 0;
   const right = (q: number) => f.picks[q] !== undefined && answersOf(lesson.spots[q])[f.picks[q]].g === 'green';
@@ -62,13 +62,13 @@ export default function LessonFlow({ lesson, asked: opened }: { lesson: Lesson; 
   return (
     <Basic.Provider value={topic.id === 'rules'}>
       <div className="felt-flow-room">
-        <div className="felt-flow" data-tabs={tabs || undefined}>
+        <div className="felt-flow">
           <Meanings>
             <header className="felt-flow-head">
               <div className="felt-flow-top">
                 <button type="button" className="sat-btn sat-btn--ghost" onClick={backInSchool}><Icon name="back" size={20} />{asked ? 'Question' : 'School'}</button>
                 <h1>{lesson.title}</h1>
-                <button type="button" className="sat-btn sat-btn--ghost sat-num" aria-haspopup="dialog" aria-label={`Step ${now.step + 1} of ${steps.length}. Show all cards`} onClick={() => setList(true)}>{now.step + 1}/{steps.length}<Icon name="chevron" size={16} /></button>
+                <button type="button" className="sat-btn sat-btn--ghost felt-tnum" aria-haspopup="dialog" aria-label={`Step ${now.step + 1} of ${steps.length}. Show all cards`} onClick={() => setList(true)}>{now.step + 1}/{steps.length}<Icon name="chevron" size={16} /></button>
               </div>
               <div className="felt-flow-bar" role="progressbar" aria-label="Lesson progress" aria-valuemin={1} aria-valuemax={steps.length} aria-valuenow={now.step + 1}>
                 {bar.map((v, i) => <i key={i} style={{ '--v': v } as CSSProperties} />)}
@@ -289,7 +289,7 @@ function Play({ head, frames, at }: { head: string; frames: Frame[]; at: number 
   return (
     <div className="felt-flow-in">
       <Stage>{s.hand ? <TablePic stage s={{ ...s.hand, board: s.board }} hot={s.hot} hole={s.hole} /> : <OnFelt p={s} />}</Stage>
-      <div className="felt-flow-hand"><h2 className="sat-h2">{head}</h2><span className="sat-small sat-muted sat-num">{at + 1} of {frames.length}</span></div>
+      <div className="felt-flow-hand"><h2 className="sat-h2">{head}</h2><span className="sat-small sat-muted felt-tnum">{at + 1} of {frames.length}</span></div>
       <div className="felt-flow-now" aria-live="polite"><Swap key={at} first={at === 0}><T className="felt-flow-say">{s.say}</T></Swap></div>
     </div>
   );
@@ -314,7 +314,7 @@ function Recap({ lesson, score, onward, again, hold }: { lesson: Lesson; score: 
       <h2 className="felt-flow-title">Key takeaways</h2>
       <ul className="felt-learn-points">{[lesson.idea, ...lesson.points].map((p) => <li key={p}><T as="span">{p}</T></li>)}</ul>
       <section className="felt-flow-tip"><Icon name="flag" size={24} /><h3 className="sat-h3">Try at your next game</h3><T>{lesson.tryIt}</T></section>
-      {score !== null && <p className="felt-flow-score sat-num">{score === n && <span aria-hidden="true"><Icon name="check" size={24} stroke={2.6} /></span>}{score} of {n} right{score < n && (n - score === 1 ? '. The one you missed comes back in Review.' : '. The ones you missed come back in Review.')}</p>}
+      {score !== null && <p className="felt-flow-score felt-tnum">{score === n && <span aria-hidden="true"><Icon name="check" size={24} stroke={2.6} /></span>}{score} of {n} right{score < n && (n - score === 1 ? '. The one you missed comes back in Review.' : '. The ones you missed come back in Review.')}</p>}
       {onward && <button type="button" className="sat-btn sat-btn--block" onClick={() => go(onward.to, true)}>{onward.label}</button>}
       {drill && <button type="button" className="sat-btn sat-btn--block" onClick={() => { hold(); go(`learn/practice/${drill.id}`); }}>Practise: {drill.title}</button>}
       <button type="button" className="sat-btn sat-btn--ghost sat-btn--block" onClick={again}>{score === null ? 'Go to the questions' : 'Try the questions again'}</button>

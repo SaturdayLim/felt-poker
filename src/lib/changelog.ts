@@ -1,5 +1,8 @@
 /** Version history shown in Settings. Newest first. Add an entry and bump package.json "version" for each release. */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
+  { version: '1.32.1', date: '31 Dec 2026', notes: [
+    'School, Hands to play: a line shows how many hands you raise from each seat.',
+    ] },
   { version: '1.32.0', date: '31 Dec 2026', notes: [
     'School: 45 new lessons. There are 128 lessons now.',
     'Advanced strategy: 40 lessons in six new parts, which are Your table, Your hand and the board, Each kind of pot, Turn and river, Stack sizes, and Balance.',

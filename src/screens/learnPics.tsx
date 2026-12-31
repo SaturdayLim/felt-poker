@@ -1,11 +1,11 @@
 /* The pictures of School: the table before a decision, and the picture that comes with an answer. A beginner reads the
    seats, the bets and the price here first; the words repeat them in plain sentences (owner, 24 Dec 2026). */
-import { useLayoutEffect, useRef } from 'react';
+import { useLayoutEffect, useRef, type CSSProperties } from 'react';
 import { CardBack, Cards, NumericText, PlayingCard } from '../components/ui';
 import { DRAWER, SPRING, calm, spring } from '../lib/motion';
 import { bestHand } from '../lib/cards';
 import type { Card } from '../types';
-import { handClass, raiseSeats, seatsNow, tableOf, type Bar, type HandSpot, type Spot } from '../learn/spots';
+import { handClass, openShares, raiseSeats, seatsNow, tableOf, type Bar, type HandSpot, type Spot } from '../learn/spots';
 import { madeText } from '../learn/drills';
 import type { More, Move } from '../learn/more';
 import type { Word } from '../learn/words';
@@ -127,6 +127,18 @@ export function Bars({ of }: { of: Bar[] }) {
     <dl className="felt-learn-bars">
       {of.map((b) => <div key={b.label} data-tone={b.tone}><dt>{b.label}</dt><dd className="sat-num">{pct(b.v)}</dd><span aria-hidden="true"><i style={{ width: `${Math.max(1, b.v * 100)}%` }} /></span></div>)}
     </dl>
+  );
+}
+
+/** How many hands each seat raises first with, as a line. Each point stands over its seat in the row below it. */
+export function OpenLine() {
+  const of = openShares(), top = Math.max(...of.map(([, v]) => v)), up = (v: number) => (v / top) * 66;
+  const x = (i: number) => i * (52 + 2 / 3) + 24 + 1 / 3; // six seats with gaps of 4 in a row of 312
+  return (
+    <div className="felt-learn-line">
+      <svg viewBox="0 0 312 100" preserveAspectRatio="none" aria-hidden="true"><polyline points={of.map(([, v], i) => `${x(i)},${100 - up(v)}`).join(' ')} /></svg>
+      <ol aria-label="Hands that each seat raises first with">{of.map(([p, v]) => <li key={p} style={{ '--up': `${up(v)}%` } as CSSProperties}><span className="sat-sr-only">{p} </span><b className="sat-num">{pct(v)}</b></li>)}</ol>
+    </div>
   );
 }
 

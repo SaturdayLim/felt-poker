@@ -36,6 +36,8 @@ export interface More {
   acts?: Move[];
   /** Seats to light up. */
   seats?: string[];
+  /** A line that shows how many hands each seat raises first with. It stands on the row of seats and is worked out from the starting chart. */
+  opens?: boolean;
   /** Shares, 0 to 1, drawn as bars under the title. */
   bars?: Bar[];
 }

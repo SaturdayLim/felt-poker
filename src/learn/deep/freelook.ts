@@ -33,7 +33,7 @@ export const LESSON: Lesson = {
       { do: 'folds', g: 'blue', why: 'Nobody has bet, so you can stay in for nothing. Folding now gives up even the small chance that the next card helps you.' },
     ] },
     { kind: 'choice', ask: 'You paired your queen. A player bets 7 and another calls. What do you do?', hole: ['Qd', '5s'], board: ['Qh', 'Jc', '9s'], hand: { pos: 'BB', acts: [['UTG folds', 'HJ calls', 'CO folds', 'BTN calls', 'SB folds', 'BB checks'], ['BB checks', 'HJ bets 7', 'BTN calls']] }, options: [
-      { label: 'Raise to 30', why: 'Hands that are worse than yours will mostly fold, while two pair and straights are happy that you made the pot bigger.' },
+      { label: 'Raise to 30', why: 'Hands that are worse than yours will mostly fold, while two pair and straights will stay in a bigger pot.' },
       { label: 'Fold', right: true, why: 'Your 5 is a very low side card and the board is close together. When one player bets and another calls, somebody often has a better queen, two pair or a straight.' },
       { label: 'Call 7', why: 'It is the top pair, so it feels good, but you would have to act first again on the turn and on the river, and the next bet will usually be bigger.' },
     ] },
@@ -42,17 +42,17 @@ export const LESSON: Lesson = {
 };
 
 export const MORE: More[] = [
-  { head: 'Why the raise is so big', sum: [['Start', 8], ['First limper', 2], ['Second limper', 2]],
+  { head: 'A bigger raise from the BB', sum: [['Start', 8], ['First limper', 2], ['Second limper', 2]],
     text: 'On the BTN you might make it 10 over two limpers, but in the BB you make it 12.',
     points: ['You will usually act first on the flop, the turn and the river, so you want fewer callers.', 'That is also why you raise fewer hands here than on the BTN.'],
-    key: 'When you have to act first later, raise bigger and with better hands.' },
+    key: 'From the BB, add about 2 chips to the raise you would make on the BTN.' },
   { head: 'Your raise gets a call', hole: ['Ad', 'Qs'], board: ['Ac', '8d', '3s'],
     hand: { pos: 'BB', acts: [['UTG folds', 'HJ calls', 'CO folds', 'BTN calls', 'SB folds', 'BB raises to 12', 'HJ calls', 'BTN folds'], []] },
     text: 'You raised to 12, one player called, and the flop gave you a pair of aces.',
     points: ['Bet about 15 into the 27, because a worse ace can call and pay you.', 'If you had missed on a flop like this, a small bet of 9 would still be fine against one player.'],
     key: 'Check a miss when the flop is low and close together, or when two called.' },
-  { head: 'What a free flop hides', hole: ['7c', '4h'], board: ['7s', '4d', 'Kc'],
+  { head: 'A hidden two pair', hole: ['7c', '4h'], board: ['7s', '4d', 'Kc'],
     text: 'Nobody expects 7-4 from a player who raises, but the BB can have any two cards after a check.',
     points: ['A player with a king will often think that they are ahead and keep calling.', 'So bet most of the pot now, and bet again unless an easy straight or flush gets there.'],
-    key: 'Bet a well hidden hand, because nobody will believe it.' },
+    key: 'Bet two pair from a free flop, because nobody expects you to have it.' },
 ];

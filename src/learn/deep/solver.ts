@@ -8,7 +8,7 @@ export const LESSON: Lesson = {
     'A solver is a program that works out a balanced way to play a spot, which means that neither player can gain by changing their own plan.',
     'It only knows what somebody types in, such as the stacks, the pot, the hands each player can have and the bet sizes that are allowed.',
     'Most answers that you will see are for two players, so a pot with four callers is a very different problem.',
-    'Look at the bet sizes it uses, which hands share a size and why, because those ideas travel to your table much better than its exact figures.',
+    'Look at the bet sizes it uses, which hands share a size and why, because you can use those ideas at your table, while its exact figures seldom fit.',
     'Some solvers are free to try, although you can learn a lot by asking those same questions after a hand.',
   ],
   example: { hole: ['Ah', '5h'], board: ['Kc', '7d', '2s'], hand: { pos: 'BTN', acts: [['UTG folds', 'HJ folds', 'CO folds', 'BTN raises to 6', 'SB folds', 'BB calls'], ['BB checks']] },
@@ -39,16 +39,16 @@ export const LESSON: Lesson = {
 };
 
 export const MORE: More[] = [
-  { head: 'What goes in', steps: ['Somebody types in the stacks, the pot and the hands each player can have.', 'They pick which bet sizes are allowed.', 'The program adjusts both players until neither can gain by changing.'],
+  { head: 'The facts you type in', steps: ['Somebody types in the stacks, the pot and the hands each player can have.', 'They pick which bet sizes are allowed.', 'The program adjusts both players until neither can gain by changing.'],
     text: 'The answer is only as good as the facts that the program was given.',
     points: ['It assumes that both players play perfectly, so nobody in it calls out of habit or shows nerves.', 'Other stacks, hands or sizes give another answer, even with the very same cards.'],
-    key: 'It answers the spot that was typed in, which may not be yours.' },
-  { head: 'Which hands go together', board: ['Kd', '9c', '4s', '7h', '2d'], sets: [['Three 4s', ['4c', '4h']], ['Missed Q-J', ['Qs', 'Jh']]],
+    key: 'Check that the stacks and the number of players match your own table.' },
+  { head: 'Two hands, one bet size', board: ['Kd', '9c', '4s', '7h', '2d'], sets: [['Three 4s', ['4c', '4h']], ['Missed Q-J', ['Qs', 'Jh']]],
     text: 'A solver often gives the same river bet size to hands as different as these two.',
     points: ['Ask what each one wants, which is a call for the three 4s and a fold for the Q-J that missed.', 'A-9 wants neither very much, so it often checks and hopes to win when the cards are shown.'],
-    key: 'Learn what each hand in a group wants before you learn any figure.' },
+    key: 'First learn which hands share a bet, and leave the exact figures for later.' },
   { head: 'Four callers, not one', hole: ['As', 'Ts'], board: ['Qd', '7h', '4c'], hand: { pos: 'HJ', acts: [['UTG folds', 'HJ raises to 6', 'CO calls', 'BTN calls', 'SB calls', 'BB calls'], ['SB checks', 'BB checks']] },
     text: 'Four players called and you missed. Say each one folds to a bet 6 times in 10.',
     points: ['Against one of them a bet of half the pot easily pays, because it only has to win 1 time in 3.', 'All four fold only about 13 times in 100 if each decides alone, so check this one.'],
-    key: 'A plan made for two players does not carry over to a crowd.' },
+    key: 'With four callers, check many of the hands that you would bet against one.' },
 ];

@@ -26,7 +26,7 @@ export const LESSON: Lesson = {
     { kind: 'choice', ask: 'Now the turn bet is small. What do you do?', hole: ['6c', '6d'], board: ['As', 'Ts', '6s', '3s'], hand: { pos: 'BB', acts: [['UTG folds', 'HJ folds', 'CO raises to 6', 'BTN folds', 'SB folds', 'BB calls'], ['BB checks', 'CO bets 6', 'BB calls'], ['BB checks', 'CO bets 6']] }, options: [
       { label: 'Fold', why: 'Folding a set here gives up too much, because you pay only 6 and the board can still pair.' },
       { label: 'Call 6', right: true, why: 'You need to win only about 16 times in 100, and even against a flush the river gives you a full house or better more often.' },
-      { label: 'Raise to 30', why: 'Most hands that you beat will fold to this and a flush will not, so you mostly put in more chips when you are behind.' },
+      { label: 'Raise to 30', why: 'Most hands that you beat will fold to this and a flush will not, so a raise mostly gets paid by flushes.' },
     ] },
     { kind: 'choice', ask: 'The BB bets big on the river. What do you do?', hole: ['Qs', 'Jd'], board: ['Qc', 'Jh', '9d', 'Ts', '3c'], hand: { pos: 'HJ', acts: [['UTG folds', 'HJ raises to 6', 'CO folds', 'BTN folds', 'SB folds', 'BB calls'], ['BB checks', 'HJ bets 8', 'BB calls'], ['BB checks', 'HJ checks'], ['BB bets 30']] }, steps: ['This player seldom bluffs.'], options: [
       { label: 'Call 30', why: 'Your two pair loses to any king and any 8, and a player who seldom bluffs has one of them far too often.' },
@@ -34,14 +34,14 @@ export const LESSON: Lesson = {
       { label: 'Raise to 90', why: 'A straight will not fold to this and worse hands will not call it, so the raise can only cost you more.' },
     ] },
   ],
-  tryIt: 'The next time a fourth card of one suit comes, look at your own cards for that suit before you touch your chips.',
+  tryIt: 'When a fourth card of one suit comes, check your own two cards for that suit first.',
 };
 
 export const MORE: More[] = [
   { head: 'One card is now enough', bars: [{ label: 'Three hearts on the board', v: 0.04 }, { label: 'Four hearts on the board', v: 0.36 }],
     text: 'You hold no heart on the turn. How often does one random hand already have a flush?',
     points: ['It is about 4 times in 100 with three hearts out, because a player needs two of them.', 'With four out it is about 36, and more in a real game, because people stay in with one high heart.'],
-    key: 'After the fourth card, ask what one card can do to your hand.' },
+    key: 'With four of one suit out, any single card of that suit beats a set.' },
   { head: 'The top end or the bottom end', sets: [['With a 9', ['9c', 'Th', 'Jc', 'Qd', 'Ks']], ['With an ace', ['Th', 'Jc', 'Qd', 'Ks', 'Ad']]],
     text: 'On a board of 10, J, Q and K, both a 9 and an ace make a straight.',
     points: ['The ace makes the highest straight, so you can bet big and a player with a 9 may well pay you.', 'The 9 loses to any ace, so with it you would rather check, or call a small bet.'],

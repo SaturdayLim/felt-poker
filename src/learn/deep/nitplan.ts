@@ -20,7 +20,7 @@ export const LESSON: Lesson = {
     { kind: 'hand', ask: 'The BB now calls almost every raise. What do you do?', pos: 'BTN', hole: ['9d', '4c'], acts: [['UTG folds', 'HJ folds', 'CO folds']], options: [
       { do: 'folds', g: 'green', why: 'This BB does not give up, so your raise would be called and you would play a hand that seldom wins at the end.' },
       { do: 'raises to 6', g: 'red', why: 'The quiet SB may fold, but the BB will not, and 9-4 of two suits is a poor hand to take to a flop.' },
-      { do: 'calls', g: 'blue', why: 'It is cheap, but you win nothing by force and you will often be behind when you do hit a pair.' },
+      { do: 'calls', g: 'blue', why: 'It is cheap, but a call cannot win the blinds, and you will often be behind when you do hit a pair.' },
     ] },
     { kind: 'choice', ask: 'The quiet BB called your flop bet and checks again. What now?', hole: ['Qc', 'Jc'], board: ['Kh', '7d', '2s', '4h'], hand: { pos: 'BTN', acts: [['UTG folds', 'HJ folds', 'CO folds', 'BTN raises to 6', 'SB folds', 'BB calls'], ['BB checks', 'BTN bets 6', 'BB calls'], ['BB checks']] }, steps: ['This player folds at once when they miss the flop.', 'When they do call a flop bet, they almost never fold later in the hand.'], options: [
       { label: 'Bet 19 to finish the job', why: 'You need them to fold about 43 times in 100, but this player has a king or a smaller pair by now and seldom lets it go.' },
@@ -29,7 +29,7 @@ export const LESSON: Lesson = {
     ] },
     { kind: 'choice', ask: 'They check and then raise the turn. What do you do?', hole: ['Ad', 'Kc'], board: ['Ks', '8d', '4h', '6c'], hand: { pos: 'CO', acts: [['UTG folds', 'HJ folds', 'CO raises to 6', 'BTN folds', 'SB folds', 'BB calls'], ['BB checks', 'CO bets 9', 'BB calls'], ['BB checks', 'CO bets 20', 'BB raises to 70']] }, steps: ['The BB is very quiet and has not raised after a flop all night.'], options: [
       { label: 'Call 50 and see the river', why: 'You would pay 50 now and probably face a bigger bet on the river, all with one pair against a player who seems to have more.' },
-      { label: 'Go all-in', why: 'Worse kings will fold and two pair or three of a kind will call, so you only get action when you are behind.' },
+      { label: 'Go all-in', why: 'Worse kings will fold and two pair or three of a kind will call, so only better hands would pay you.' },
       { label: 'Fold', right: true, why: 'A player like this mostly raises here with two pair or three of a kind, so your good pair is very likely beaten.' },
     ] },
   ],
@@ -48,5 +48,5 @@ export const MORE: More[] = [
   { head: 'Signs to drop the plan', steps: ['A player who calls a lot is in a blind: go back to your normal hands.', 'The quiet player starts to raise back often: stop raising weak hands.', 'You have a very strong hand: keep betting it.'],
     text: 'The plan works only while the blinds stay quiet, so look at who is there before you raise.',
     points: ['A player who does not fold takes away the chips that your raise was meant to win.', 'People change after a big win or loss, so keep watching how often they give up.'],
-    key: 'Check who is in the blinds before you raise a weak hand.' },
+    key: 'If a caller sits in the blinds, raise only your normal hands.' },
 ];

@@ -25,29 +25,29 @@ export const LESSON: Lesson = {
     ] },
     { kind: 'choice', ask: 'The BB bets and two players call. What do you do?', hole: ['Ac', '6c'], board: ['Ah', 'Th', '9s'], hand: { pos: 'BTN', acts: [['UTG folds', 'HJ raises to 6', 'CO calls', 'BTN calls', 'SB folds', 'BB calls'], ['BB bets 16', 'HJ calls', 'CO calls']] }, options: [
       { label: 'Fold', right: true, why: 'With three players putting chips in, one of them often has an ace with a better side card or two pair, and many cards can still pass you even when you are ahead.' },
-      { label: 'Call 16', why: 'The price looks small, but your 6 will seldom be the better side card, and you will not know what to do when the next bet comes.' },
+      { label: 'Call 16', why: 'Your 6 will seldom be the better side card, and you will not know what to do when the next bet comes.' },
       { label: 'Raise to 70', why: 'Better aces and two pair will not fold, so you mostly get called when you are behind.' },
     ] },
     { kind: 'choice', ask: 'The flop is dry and only the BTN bets, a small bet. What do you do?', hole: ['Ad', '5d'], board: ['Ac', '8h', '3s'], hand: { pos: 'BB', acts: [['UTG folds', 'HJ folds', 'CO raises to 6', 'BTN calls', 'SB folds', 'BB calls'], ['BB checks', 'CO checks', 'BTN bets 6']] }, options: [
       { label: 'Fold', why: 'The CO checked and the BTN bet only a little, so your pair of aces is ahead often enough to go on.' },
-      { label: 'Raise to 30', why: 'Weaker hands would fold and better aces would stay, so the raise mostly costs you chips when you are behind.' },
+      { label: 'Raise to 30', why: 'Weaker hands would fold and better aces would stay, so the raise mostly pays better aces.' },
       { label: 'Call 6', right: true, why: 'There is no raise and no other caller, and you pay little to stay in against weaker pairs and bluffs, so the pot stays small as well.' },
     ] },
   ],
-  tryIt: 'The next time you have top pair with three or more players in, count the raises and the callers before you put in more chips.',
+  tryIt: 'Count the raises and the callers when you have top pair with three or more players in.',
 };
 
 export const MORE: More[] = [
-  { head: 'Why more players change it', bars: [{ label: 'One other player', v: 0.08 }, { label: 'Three other players', v: 0.24 }],
+  { head: 'Kings in other hands', bars: [{ label: 'One other player', v: 0.08 }, { label: 'Three other players', v: 0.24 }],
     text: 'You hold a king and another king is on the board, so two kings are left that you cannot see.',
     points: ['With random cards, one player holds one of them about 8 times in 100, and three players 24 times.', 'In a real game it is more often, because people like to keep their kings.'],
-    key: 'The more players there are, the more your side card matters.' },
+    key: 'With three players in, bet top pair smaller if your side card is weak.' },
   { head: 'A good side card wants a real bet', hole: ['Ks', 'Qc'], board: ['Kc', '8h', '3h'], hand: { pos: 'CO', acts: [['UTG folds', 'HJ folds', 'CO raises to 6', 'BTN calls', 'SB calls', 'BB calls'], ['SB checks', 'BB checks']] },
     text: 'Three players called, you have a pair of kings, and two hearts are on the flop.',
     points: ['Bet 16 into the 24. A player with two hearts pays 16 for a pot of 56, so they need about 29 wins in 100.', 'Their flush comes on the next card only about 19 times in 100.'],
-    key: 'Make the draws pay too much, but think again if somebody raises.' },
+    key: 'Make the draws pay too much to stay in, unless they raise.' },
   { head: 'Let it go, or keep calling', steps: ['A bet and then a raise: fold one pair most of the time.', 'A bet and two calls on a wet board: fold a weak side card.', 'One bet from one player: a call is often fine.'],
     text: 'These rules fit players who mostly raise with strong hands, as most people in a friendly game do.',
     points: ['If somebody raises again and again with a draw or any pair, you can call them more often.', 'A dry board helps too, because fewer draws can pass you.'],
-    key: 'Count the raises and the callers before you put in more chips.' },
+    key: 'One bet is often worth a call, but fold to a raise from a quiet player.' },
 ];

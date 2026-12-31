@@ -16,7 +16,7 @@ export const LESSON: Lesson = {
     { kind: 'choice', ask: 'You have 20 chips and all players fold to you. What is best?', hole: ['Ad', '7c'], hand: { pos: 'BTN', stacks: { BTN: 20, SB: 200, BB: 200 }, acts: [['UTG folds', 'HJ folds', 'CO folds']] }, options: [
       { label: 'Raise to 6', why: 'When a blind goes all-in after this, you have already put in almost a third of your stack, and you face a hard call with a weak side card.' },
       { label: 'All-in for 20', right: true, why: 'Any ace is good enough against two blinds, and they will often fold hands that have a fair chance against you.' },
-      { label: 'Fold', why: 'This feels safe, but the blinds take 3 chips from you each round, and A-7 is already better than most of the hands that you will be dealt.' },
+      { label: 'Fold', why: 'The blinds take 3 chips from you each round, and A-7 is already better than most of the hands that you will be dealt.' },
     ] },
     { kind: 'choice', ask: 'You have 20 chips and act first. What is best?', hole: ['Qh', 'Jc'], hand: { pos: 'UTG', stacks: { UTG: 20 }, acts: [[]] }, options: [
       { label: 'All-in for 20', why: 'On the BTN this would be fine, but here five players act after you, and the ones who call mostly have you beaten.' },
@@ -38,16 +38,16 @@ export const LESSON: Lesson = {
 };
 
 export const MORE: More[] = [
-  { head: 'Why a small raise hurts you', pay: [29, 14],
+  { head: 'The trouble with a small raise', pay: [29, 14],
     text: 'You have 20 chips and raise to 6, then the BTN goes all-in and the blinds fold.',
     points: ['If you fold now, 6 of your 20 chips are gone, and if you call, your whole stack is in anyway.', 'When you go all-in first, they are the ones with the hard choice, and a fold from them pays you.'],
     key: 'With 10 BB, put all of it in first or keep it.' },
-  { head: 'How the blinds pay you', bars: [{ label: 'Both blinds fold', v: 0.79 }, { label: 'K-9 wins after a call', v: 0.36 }],
+  { head: 'Chips from the blinds', bars: [{ label: 'Both blinds fold', v: 0.79 }, { label: 'K-9 wins after a call', v: 0.36 }],
     text: 'Your K-9 of one suit goes all-in from the BTN, and each blind calls with about 1 hand in 9.',
     points: ['Both fold about 4 times in 5 and you win 3 chips, while you lose about 5 chips on average when called.', 'So the small wins add up to more than the losses, although you are behind when somebody calls.'],
     key: 'You make money from their folds, so this needs blinds who can fold.' },
   { head: 'A raise, a loose caller or a rebuy', steps: ['Nobody in the pot: all-in or fold.', 'A raise before you: all-in with strong hands, or fold.', 'Topped up to 200 chips: play your normal game.'],
     text: 'The hand lists assume that other players fold weak hands when you go all-in.',
     points: ['Against a player who calls with almost anything, drop your weakest hands, because folds become rare.', 'A rebuy is allowed between hands in a cash game, so you never have to stay short if you do not like it.'],
-    key: 'The more they call, the better your hand has to be.' },
+    key: 'If the blinds call a lot, go all-in with fewer hands.' },
 ];

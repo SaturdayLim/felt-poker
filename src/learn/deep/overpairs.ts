@@ -21,11 +21,11 @@ export const LESSON: Lesson = {
     { kind: 'choice', ask: 'You bet and two players raise. What do you do?', hole: ['As', 'Ac'], board: ['9h', '8h', '6c'], hand: { pos: 'HJ', acts: [['UTG folds', 'HJ raises to 6', 'CO calls', 'BTN calls', 'SB folds', 'BB calls'], ['BB checks', 'HJ bets 18', 'CO raises to 60', 'BTN raises to 130', 'BB folds']] }, options: [
       { label: 'Call 112', why: 'This puts most of your chips in with one pair, and the rest are likely to follow on the turn.' },
       { label: 'Fold', right: true, why: 'You lose the 24 chips that you put in and keep the other 176, which is a good result when one pair is so likely to be behind.' },
-      { label: 'All-in for 194', why: 'Aces feel too good to give up, but two players have shown great strength on a board where straights, sets and two pair are all possible.' },
+      { label: 'All-in for 194', why: 'Two players have shown great strength on a board where straights, sets and two pair are all possible.' },
     ] },
     { kind: 'hand', ask: 'The BTN bets small on a king flop. What do you do?', pos: 'HJ', hole: ['Qd', 'Qc'], board: ['Ks', '8c', '3d'], acts: [['UTG folds', 'HJ raises to 6', 'CO folds', 'BTN calls', 'SB folds', 'BB folds'], ['HJ checks', 'BTN bets 5']], options: [
       { do: 'calls', g: 'green', why: 'You pay little, and you still beat the 8s, the smaller pairs and the bluffs, so see what they do on the turn.' },
-      { do: 'folds', g: 'blue', why: 'The king looks scary, but many players bet small with all sorts of hands after you check, so this gives up too soon.' },
+      { do: 'folds', g: 'blue', why: 'Many players bet small with all sorts of hands after you check, so this gives up too soon.' },
       { do: 'raises to 30', g: 'blue', why: 'Hands without a king mostly fold to this and hands with a king stay, so you lose more when you are behind.' },
     ] },
     { kind: 'choice', ask: 'The BB started with 40 chips and goes all-in. Why is a call good here?', hole: ['Kh', 'Ks'], board: ['Qs', '7d', '2c'], hand: { pos: 'CO', stacks: { BB: 40 }, acts: [['UTG folds', 'HJ folds', 'CO raises to 6', 'BTN folds', 'SB folds', 'BB calls'], ['BB checks', 'CO bets 8', 'BB is all-in for 34']] }, options: [
@@ -41,11 +41,11 @@ export const MORE: More[] = [
   { head: 'A higher card is normal', bars: [{ label: 'You hold K-K', v: 0.23 }, { label: 'You hold Q-Q', v: 0.41 }, { label: 'You hold J-J', v: 0.57 }, { label: 'You hold 10-10', v: 0.69 }],
     text: 'The bars show how often the flop brings at least one card that is higher than your pair.',
     points: ['With J-J or 10-10 this happens more often than not, so it is no reason to feel unlucky.', 'Your pair drops to a middle hand then, and a middle hand wants a small pot.'],
-    key: 'The lower your pair, the sooner a higher card arrives.' },
-  { head: 'What a raise tells you', hole: ['Kd', 'Kc'], board: ['9h', '8h', '4c'], hand: { pos: 'CO', acts: [['UTG folds', 'HJ folds', 'CO raises to 6', 'BTN folds', 'SB folds', 'BB calls'], ['BB checks', 'CO bets 10', 'BB raises to 32']] },
+    key: 'With J-J or 10-10, expect a higher card on more than half of all flops.' },
+  { head: 'They raise your K-K', hole: ['Kd', 'Kc'], board: ['9h', '8h', '4c'], hand: { pos: 'CO', acts: [['UTG folds', 'HJ folds', 'CO raises to 6', 'BTN folds', 'SB folds', 'BB calls'], ['BB checks', 'CO bets 10', 'BB raises to 32']] },
     text: 'You bet 10 with K-K, and the BB raises to 32.',
     points: ['9-9, 8-8, 4-4 and 9-8 beat you in 18 ways, while 10-10, J-J and Q-Q are 18 ways that you beat.', 'Draws can raise too, so one call is often fine here, but be far more careful with several players in.'],
-    key: 'A raise means they like their hand, so stop putting in more by yourself.' },
+    key: 'Against one player, call the raise once and do not raise again.' },
   { head: 'A king on the flop', hole: ['Js', 'Jd'], board: ['Kc', '7h', '2s'],
     text: 'You hold J-J, and the flop brings a king.',
     points: ['Hands with a king will call, and many of the hands that you beat will fold to a big bet.', 'Only two jacks can make you three of a kind, and one comes next about 4 times in 100.'],

@@ -34,7 +34,7 @@ export const LESSON: Lesson = {
       { label: 'Fold', right: true, why: 'You would need about 24%, and even all 8 outs give only 17%. Everybody is all-in if you call, so there is nothing extra to win later.' },
     ] },
   ],
-  tryIt: 'The next time you have a straight draw, name each card that completes it and ask what else that card could give somebody.',
+  tryIt: 'On your next straight draw, name each card that completes it and ask what else that card could give somebody.',
 };
 
 export const MORE: More[] = [
@@ -45,9 +45,9 @@ export const MORE: More[] = [
   { head: 'Two gaps at once', hole: ['7d', '5d'], board: ['9c', '6h', '3s'],
     text: 'You hold 7-5 and the flop is 9-6-3, which looks like very little at first.',
     points: ['A 4 gives you 3 to 7 and an 8 gives you 5 to 9, so 8 cards complete your straight.', 'Other players do not see it easily, so a big pair will often keep paying when you hit.'],
-    key: 'Look for a second gap before you throw your cards away.' },
+    key: 'Check for a second gap, because it doubles your outs.' },
   { head: 'Cards that also help them', hole: ['8c', '7d'], board: ['Ts', '9s', '2h'],
     text: 'You hold 8-7 and the flop is 10-9-2 with two spades, so a 6 or a jack gives you a straight.',
     points: ['With a jack your straight is the low end, because K-Q and Q-8 both make a higher one.', 'A spade can give somebody a flush, so two of your 8 cards are doubtful even when they complete you.'],
-    key: 'Take off the cards that can help them more than they help you.' },
+    key: 'Do not count a card in full if it can also give them a better hand.' },
 ];

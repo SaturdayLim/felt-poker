@@ -22,7 +22,7 @@ export const LESSON: Lesson = {
       { do: 'is all-in for 200', g: 'blue', why: 'You would push 194 more chips into a pot of 27, so most worse hands fold and you miss what they would have paid to a smaller raise.' },
     ] },
     { kind: 'choice', ask: 'A careful player makes it 42. What do you do?', hole: ['Ad', 'Qc'], hand: { pos: 'BTN', acts: [['UTG folds', 'HJ folds', 'CO raises to 6', 'BTN raises to 18', 'SB folds', 'BB folds', 'CO raises to 42']] }, steps: ['You have only seen the CO raise this far with Q-Q, K-K, A-A or A-K.'], options: [
-      { label: 'Call 24', why: 'The price looks small, but every one of those hands is ahead of you, and a queen or an ace on the flop can cost you a lot more.' },
+      { label: 'Call 24', why: 'Every one of those hands is ahead of you, and a queen or an ace on the flop can cost you a lot more.' },
       { label: 'Fold', right: true, why: 'Your A-Q is behind all four hands, so you give up the 18 chips and keep the other 182.' },
       { label: 'Go all-in for 200', why: 'The hands that this player raises with are not going to fold, so you put in 200 chips while you are far behind.' },
     ] },
@@ -37,14 +37,14 @@ export const LESSON: Lesson = {
       { label: 'Fold, and wait for aces', why: 'Aces come about once in 221 hands, and a player this loose gives you good spots long before that.' },
     ] },
   ],
-  tryIt: 'The next time you see a 4-bet at your table, remember the cards if they are shown, so you know what that player does it with.',
+  tryIt: 'Watch for a 4-bet at your table and remember the cards if they are shown, so you know what that player does it with.',
 };
 
 export const MORE: More[] = [
-  { head: 'How it gets to all-in', sum: [['CO raises', 6], ['BTN, the 3-bet', 18], ['CO, the 4-bet', 42], ['BTN, all-in', 200]],
+  { head: 'Four raises to all-in', sum: [['CO raises', 6], ['BTN, the 3-bet', 18], ['CO, the 4-bet', 42], ['BTN, all-in', 200]],
     text: 'Each raise is around 2 or 3 times the one before, until the only big step left is all your chips.',
     points: ['A normal raise over 42 would be around 100, half your stack, so many players just put in everything.', 'Few people risk that much with a medium hand, so each step leaves fewer weak hands.'],
-    key: 'The more raises there are, the better your cards need to be.' },
+    key: 'Against a 4-bet, most hands fold, even good ones such as A-Q.' },
   { head: 'A-K against three players', bars: [{ label: 'Only A-A or K-K', v: 0.19, tone: 'bad' }, { label: 'Q-Q or better, and A-K', v: 0.39 }, { label: '10-10 or better, A-Q, A-K', v: 0.49, tone: 'good' }],
     text: 'These are examples of what a player can go all-in with, and you need about 39 in 100 to call.',
     points: ['Your ace and king leave only 3 ways each to hold A-A or K-K, where there are normally 6.', 'That helps, but against somebody who only has those two pairs it is still a clear fold.'],
@@ -52,5 +52,5 @@ export const MORE: More[] = [
   { head: 'Short stacks and loose players', pay: [245, 158],
     text: 'You made it 42 and they are all-in, so you pay 158 to win the 245 that is out there.',
     points: ['With 100 chips each you would pay 58 to win 145, and then 29 wins in 100 are enough.', 'So with short stacks, or against a loose player, Q-Q and A-K go all-in much more happily.'],
-    key: 'Look at the stacks and the player before you decide.' },
+    key: 'With 100 chips or a loose player, Q-Q and A-K can go all-in.' },
 ];

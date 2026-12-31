@@ -34,20 +34,20 @@ export const LESSON: Lesson = {
       { label: 'Raise to 40', why: 'Their empty hands fold to a raise and an ace stays, so you lose the bluffs that you wanted to catch.' },
     ] },
   ],
-  tryIt: 'The next time you call a flop bet with a middle pair, decide what you will do if they bet the turn.',
+  tryIt: 'When you call a flop bet with a middle pair, decide at once what you will do if they bet the turn.',
 };
 
 export const MORE: More[] = [
-  { head: 'Why a raise goes wrong', sets: [['Folds to your raise', ['Qh', 'Jd']], ['Stays in', ['Ks', 'Td']]],
+  { head: 'A raise keeps the wrong hands', sets: [['Folds to your raise', ['Qh', 'Jd']], ['Stays in', ['Ks', 'Td']]],
     text: 'You hold A-7, the flop is K-7-2 and they bet. Look at who goes on after a raise.',
     points: ['Q-J has no pair and mostly folds, so a raise wins no more chips from the hand that you beat.', 'A king mostly stays, so your extra chips go in against a hand that is ahead of you.'],
     key: 'With a middle pair, call or fold, and leave the raise alone.' },
   { head: 'A cheap road to the showdown', hole: ['7h', '7d'], board: ['Kc', '9s', '4d', '2h', 'Jc'], hand: { pos: 'BB', acts: [['UTG folds', 'HJ folds', 'CO folds', 'BTN raises to 6', 'SB folds', 'BB calls'], ['BB checks', 'BTN bets 5', 'BB calls'], ['BB checks', 'BTN checks'], []] },
     text: 'You called one small bet with 7-7, and then the turn was checked.',
     points: ['A check on the turn often means that they have little, so your 7s can well be the best hand.', 'Check the river too, because a bet from you would mostly be called by hands that beat you.'],
-    key: 'When the pot has stayed small, let the showdown come.' },
+    key: 'If the pot has stayed small, check the river and show your cards.' },
   { head: 'Some players bet every street', steps: ['They often bet with nothing: call a second time.', 'A very big bet, or two other players still in: fold sooner.', 'Nobody has bet and draws are possible: a small bet of your own can be good.'],
     text: 'One call and then a fold fits players who mostly bet twice with a good hand.',
     points: ['Some players bet every street, and against them a second call wins more than a fold does.', 'With two players still in, it is much more likely that one of them has you beaten.'],
-    key: 'Watch who is betting before you decide how far to go.' },
+    key: 'Call a second bet only from players who often bet with nothing.' },
 ];

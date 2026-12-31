@@ -25,7 +25,7 @@ export const LESSON: Lesson = {
     ] },
     { kind: 'choice', ask: 'A third heart comes and the BB checks. What do you do with your aces?', hole: ['Ac', 'Ad'], board: ['9h', '8h', '3c', '7h'], hand: TURN, options: [
       { label: 'Check', right: true, why: 'This card can finish a flush and a straight, and you have no heart, so fewer worse hands can pay you. Keep the pot small and see the river.' },
-      { label: 'Bet 58, twice the pot', why: 'A single 9 or 8 would mostly fold to this, while a flush or a straight is happy to call or raise.' },
+      { label: 'Bet 58, twice the pot', why: 'A single 9 or 8 would mostly fold to this, while a flush or a straight will call or raise.' },
       { label: 'All-in for 186', why: 'You risk your whole stack with one pair, and the hands that call so much have mostly passed you.' },
     ] },
     { kind: 'choice', ask: 'The turn brings a second 9. You have nothing. What do you do?', hole: ['7c', '6c'], board: ['Ks', '9d', '4h', '9c'], hand: TURN, steps: ['This player seldom folds a king or a 9.'], options: [
@@ -39,20 +39,20 @@ export const LESSON: Lesson = {
       { label: 'Bet 58', why: 'A bigger bet does not move a player who never folds a pair, and it only makes the mistake more expensive.' },
     ] },
   ],
-  tryIt: 'The next time your flop bet is called, sort the turn card into good for you, no change or good for them.',
+  tryIt: 'When your flop bet gets a call, sort the turn card into good for you, no change or good for them.',
 };
 
 export const MORE: More[] = [
   { head: 'Ask who the card helps', sets: [['Helps you', ['Kc']], ['Changes little', ['3s']], ['Helps them', ['7s']]],
     text: 'The flop was J-7-2, you bet and one player called. Here are three turn cards.',
     points: ['The king fits your raise, and it is higher than a pair of jacks, so a player with a jack starts to worry.', 'The 3 leaves their pair as it was, while the 7 gives three of a kind to anybody who called with a 7.'],
-    key: 'Sort the card before you touch your chips.' },
+    key: 'Bet again when the card helps you, and check more when it helps them.' },
   { head: 'A quiet card, a good hand', hole: ['Ac', 'Jc'], board: ['Jh', '7c', '2d', '3s'], hand: TURN,
     text: 'Your flop bet got one call, and the turn is a 3 that changes little.',
     points: ['Bet 18 into the 29, because a worse jack, a 7 or a pair of 9s can still call and pay you.', 'With no pair and no draw you would mostly check, because a pair that liked the flop still likes it now.'],
-    key: 'A card that changes nothing is a good time to bet a strong hand.' },
+    key: 'On a card that changes nothing, bet a strong hand again.' },
   { head: 'The caller and your hand count too', steps: ['They call with any pair: bet your good hands and stop bluffing.', 'Two players called: bet only your better hands.', 'You picked up a draw: a bluff can still be fine.'],
     text: 'The card is only half of it, because the players and your own hand count too.',
     points: ['With two callers it is more likely that the card helped one of them, and both have to fold to a bluff.', 'A draw of your own gives you a second way to win, since the river can still help you after a call.'],
-    key: 'Look at the card, the caller and your own hand.' },
+    key: 'Against a player who never folds a pair, bet good hands only.' },
 ];

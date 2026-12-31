@@ -19,7 +19,7 @@ export const LESSON: Lesson = {
   },
   spots: [
     { kind: 'hand', ask: 'Nobody raised, and the two players before you check. What do you do?', pos: 'CO', hole: ['8s', '7s'], board: ['8d', '7c', '2h'], acts: [['UTG folds', 'HJ calls', 'CO calls', 'BTN calls', 'SB folds', 'BB checks'], ['BB checks', 'HJ checks']], options: [
-      { do: 'checks', g: 'blue', why: 'A check feels clever, but it gives a free card to anyone who holds a 9, a 6 or a high card, and the pot stays tiny.' },
+      { do: 'checks', g: 'blue', why: 'A check gives a free card to anyone who holds a 9, a 6 or a high card, and the pot stays tiny.' },
       { do: 'bets 6', g: 'green', why: 'Players with an 8, a 7 or a straight draw will call, and you are ahead of them now.' },
       { do: 'bets 30', g: 'blue', why: 'A bet of more than three times the pot sends away the single pairs, which are the hands that would have paid you.' },
     ] },
@@ -36,23 +36,23 @@ export const LESSON: Lesson = {
     { kind: 'choice', ask: 'When would you stop folding your top pair to a raise?', options: [
       { label: 'When the pot is bigger because you bet more', why: 'A bigger pot does not make one pair any better, and it only means that the mistake costs more.' },
       { label: 'When the player raises with draws a lot and the board has some', right: true, why: 'Now many of the raises are hands that still need a card, and your pair is ahead of those.' },
-      { label: 'When you have folded a few times in a row', why: 'The cards do not know what you did before, so your earlier folds are no reason to call.' },
+      { label: 'When you have folded a few times in a row', why: 'Your earlier folds say nothing about this hand, so they are no reason to call.' },
     ] },
   ],
   tryIt: 'In the next pot with no raise, look at the flop and name two odd hands that could make two pair on it.',
 };
 
 export const MORE: More[] = [
-  { head: 'Why the odd hands are there', board: ['9c', '6d', '3s'],
+  { head: 'Odd hands in the BB', board: ['9c', '6d', '3s'],
     text: 'On this flop there are 27 ways to hold two pair, as 9-6, 9-3 or 6-3, and 9 ways to hold three of a kind.',
     points: ['After a raise, most players have already thrown away 9-3 and 6-3.', 'With no raise the BB still has every one of them, because the flop was free.'],
-    key: 'No raise means that nobody has told you anything yet.' },
+    key: 'Without a raise, assume that the BB can have any two cards.' },
   { head: 'Start building on the flop', sum: [['Bet the flop, turn and river', 120], ['Check the flop, then bet twice', 50]],
     text: 'There are 8 chips in the pot, and one player calls each of your bets.',
     points: ['Bets of 6, 15 and 35 take the pot to 20, then 50, then 120.', 'If you check the flop and then bet 6 and 15, you finish with only 50.'],
-    key: 'With a strong hand in a small pot, start betting right away.' },
+    key: 'With two pair or better, bet the flop and keep betting, unless they raise.' },
   { head: 'The low end of a straight', hole: ['5d', '4c'], board: ['6h', '7s', '8c'],
     text: 'You have a straight from 4 to 8, but 9-5 makes a higher one and 10-9 an even higher one.',
-    points: ['Players can easily hold both, because nobody raised before the flop.', 'Bet when nobody else has, but call rather than raise when somebody bets.'],
+    points: ['Players can easily hold both, because nobody raised before the flop.', 'Bet it, but if they raise, call once and do not raise again. Do the same with two pair.'],
     key: 'With the low end of a straight, fold if the betting gets very big.' },
 ];

@@ -34,14 +34,14 @@ export const LESSON: Lesson = {
       { label: 'About 35 times in 100', why: 'That is a full flush draw on the flop with two cards to come, which needs two hearts on the board.' },
     ] },
   ],
-  tryIt: 'The next time you have a flush draw, ask where the ace of that suit is before you decide how big the pot can get.',
+  tryIt: 'With your next flush draw, find out where the ace of that suit can be, and then decide how big the pot can get.',
 };
 
 export const MORE: More[] = [
   { head: 'Same draw, very different hand', sets: [['Ace draw', ['Ac', 'Jc']], ['Low draw', ['6c', '5c']], ['Flop', ['Kc', '8c', '2d']]],
     text: 'Each of these hands is waiting for a club, but only one of them can make the best flush.',
     points: ['If both are in, a third club gives both a flush, and the ace takes the chips.', 'On this flop 6-5 wins only about 1 time in 5 against the ace draw.'],
-    key: 'Two flush draws in one suit are very bad news for the lower one.' },
+    key: 'With a low flush draw, remember that somebody can hold a higher one.' },
   { head: 'Your low flush arrives', hand: { pos: 'BTN', acts: [['UTG folds', 'HJ folds', 'CO raises to 6', 'BTN calls', 'SB folds', 'BB folds'], ['CO bets 8', 'BTN calls'], ['CO bets 18']] }, hole: ['7h', '6h'], board: ['Ah', 'Jh', '4c', '2h'],
     text: 'The third heart comes on the turn, and the CO bets 18.',
     points: ['Call, because a raise sends away many weaker hands and higher flushes are happy to put more in.', 'A call keeps their weaker hands betting, and you lose less when yours is second best.'],
@@ -49,5 +49,5 @@ export const MORE: More[] = [
   { head: 'The draw that needs two cards', bars: [{ label: 'Flush draw on the flop', v: 0.35 }, { label: 'Backdoor draw on the flop', v: 0.04 }],
     text: 'With only three of one suit after the flop you have a backdoor draw, which needs turn and river.',
     points: ['Alone it is too small to pay for, but it can tip a close choice when you have something else.', 'If the turn brings your suit, you then have 9 cards that finish the flush on the river.'],
-    key: 'A backdoor draw is a bonus, and never the whole reason.' },
+    key: 'Never call a bet only because you have a backdoor draw.' },
 ];

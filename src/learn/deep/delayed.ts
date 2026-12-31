@@ -26,7 +26,7 @@ export const LESSON: Lesson = {
     { kind: 'choice', ask: 'The turn is an ace and the BB checks again. What is best?', hole: ['Jh', 'Th'], board: ['7c', '4d', '2s', 'Ah'], hand: { pos: 'BTN', acts: [['UTG folds', 'HJ folds', 'CO folds', 'BTN raises to 6', 'SB folds', 'BB calls'], ['BB checks', 'BTN checks'], ['BB checks']] }, options: [
       { label: 'Bet 7', right: true, why: 'You raised before the flop, so an ace fits you well, and small pairs often give up when you bet it.' },
       { label: 'Check', why: 'This loses nothing extra right now, but jack high seldom wins at the end and the ace was a good chance to take the pot.' },
-      { label: 'Bet 40', why: 'The hands that fold to 40 would mostly fold to 7 as well, and a player with an ace is happy to call.' },
+      { label: 'Bet 40', why: 'The hands that fold to 40 would mostly fold to 7 as well, and a player with an ace will call.' },
     ] },
     { kind: 'choice', ask: 'You only ever check the flop when you have missed. What goes wrong?', options: [
       { label: 'Nothing, since a check gives no chips away', why: 'The check itself is free, but it tells a watchful player what you have, and they use that on the next street.' },
@@ -38,16 +38,16 @@ export const LESSON: Lesson = {
 };
 
 export const MORE: More[] = [
-  { head: 'What two checks tell you', pay: [13, 7, 'It'],
+  { head: 'Two checks from the BB', pay: [13, 7, 'It'],
     text: 'The BB checks the flop, you check too, and they check the turn. You can bet 7 into 13.',
     points: ['Most players have bet a strong hand by now, so two checks often mean a weak pair or nothing.', 'A bet with nothing pays for itself if they fold more than 35 times in 100.'],
     key: 'Two checks invite you to bet, as long as this player can fold.' },
   { head: 'A good hand can check the flop', hole: ['Kc', '9c'], board: ['Kh', '7s', '2d'],
     text: 'You raised, the BB called, and your pair of kings has a 9 as its side card.',
     points: ['This board has no flush or straight draw to speak of, so giving a free card costs you little.', 'Your check looks like a miss, so a lower pair will often call your bet on the turn.'],
-    key: 'Check some good hands, so that your check can be trusted.' },
+    key: 'If you check some good hands too, your check gives nothing away.' },
   { head: 'Players and cards that spoil the bet', steps: ['A player who calls with any pair: do not bet a missed hand.', 'Two or three other players: one of them often has something.', 'A turn card that completes a likely draw: check more often.'],
     text: 'A delayed bet with nothing only works when the others are able to fold.',
     points: ['Each extra player is one more person who has to fold before you win the pot.', 'Your good pairs can still bet at a player who calls a lot, because worse hands pay them.'],
-    key: 'Bet your missed hands only at somebody who can let go.' },
+    key: 'Bet a missed hand only against players who do fold.' },
 ];

@@ -37,16 +37,16 @@ export const LESSON: Lesson = {
 };
 
 export const MORE: More[] = [
-  { head: 'How big three bets get', sum: [['Flop bet', 15], ['Turn bet', 45], ['River bet', 135]],
+  { head: 'Three bets the size of the pot', sum: [['Flop bet', 15], ['Turn bet', 45], ['River bet', 135]],
     text: 'A raise to 6 and your call make a pot of 15, and here each bet is the size of the pot.',
     points: ['A called bet makes the pot 3 times as big, so the bets grow from 15 to 45 and then to 135.', 'With the raise that is 201 chips, so a stack of 200 goes in, but from 500 you would still have 299.'],
     key: 'When stacks are deep, getting it all in takes a raise or bets above the pot.' },
-  { head: 'Why acting last is worth more', hole: ['Ks', 'Qd'], board: ['Qc', '8s', '4h', '2d'], hand: { pos: 'BTN', acts: [['UTG folds', 'HJ folds', 'CO raises to 6', 'BTN calls', 'SB folds', 'BB folds'], ['CO checks', 'BTN bets 10', 'CO calls'], ['CO checks']], stacks: { CO: 500, BTN: 500 } },
+  { head: 'Acting last with 500 chips', hole: ['Ks', 'Qd'], board: ['Qc', '8s', '4h', '2d'], hand: { pos: 'BTN', acts: [['UTG folds', 'HJ folds', 'CO raises to 6', 'BTN calls', 'SB folds', 'BB folds'], ['CO checks', 'BTN bets 10', 'CO calls'], ['CO checks']], stacks: { CO: 500, BTN: 500 } },
     text: 'You both started with 500, the pot is 35 and they check the turn to you.',
     points: ['If you bet 35 and they call, the pot is 105, and a river bet of that size would be hard to call.', 'You act last, so you can check and keep the pot at a size that one pair can handle.'],
-    key: 'Acting last lets you decide whether the pot grows.' },
+    key: 'If you act last, check one pair when you want the pot to stay small.' },
   { head: 'Deep against one, short against another', sum: [['Their stack', 80], ['Out of their reach', 520]],
     text: 'You have 600 chips, but the other player has only 80, so 80 is the most that you can lose to them.',
     points: ['You are not deep against this player, so a big pair or top pair can often play for all of their chips.', 'A player who often bets huge with weak hands changes things too, and you can call them more.'],
-    key: 'Look at both stacks before you decide how deep you are.' },
+    key: 'Count the smaller stack, because that is all you can win or lose.' },
 ];

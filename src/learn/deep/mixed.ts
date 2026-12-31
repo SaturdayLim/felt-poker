@@ -19,7 +19,7 @@ export const LESSON: Lesson = {
     { kind: 'choice', ask: 'The BTN bets the full pot, and you know that they bluff 1 time in 3 here and beat you the rest of the time. What is a call worth?', hole: ['Ts', '9s'], board: ['Qd', '9h', '4c', '2s', '6d'], hand: { pos: 'BB', acts: [['UTG folds', 'HJ folds', 'CO folds', 'BTN raises to 6', 'SB folds', 'BB calls'], ['BB checks', 'BTN bets 6', 'BB calls'], ['BB checks', 'BTN checks'], ['BB checks', 'BTN bets 25']] }, options: [
       { label: 'It loses chips', why: 'You do lose more often than you win, but the one win brings 50 chips and the two losses cost 25 each, so it comes out level.' },
       { label: 'The same as a fold', right: true, why: 'In 3 of these hands you win 50 once and lose 25 twice, which adds up to 0, and a fold is worth 0 as well.' },
-      { label: 'It wins chips', why: 'The pot looks big, but with 1 bluff in 3 the chips that you win only pay back the chips that you lose.' },
+      { label: 'It wins chips', why: 'With 1 bluff in 3 the chips that you win only pay back the chips that you lose.' },
     ] },
     { kind: 'choice', ask: 'This player is quiet, and every river bet they have shown you was two pair or better. What do you do?', hole: ['Qh', 'Jd'], board: ['Qs', '8c', '5c', '3d', '2h'], hand: RIVER, options: [
       { label: 'Fold', right: true, why: 'With far fewer than 1 bluff in 4, a call loses chips on average, so there is nothing to mix and you can fold every time.' },
@@ -41,14 +41,14 @@ export const LESSON: Lesson = {
 };
 
 export const MORE: More[] = [
-  { head: 'Why they come out equal', pay: [45, 15],
+  { head: 'Adding up a call and a fold', pay: [45, 15],
     text: 'They bet 15 into 30, and they are bluffing 1 time in 4.',
     points: ['In 4 such hands you win 45 chips once and you lose 15 chips three times, so you end up level.', 'A fold wins and loses nothing from here, because the chips that you put in earlier are in the pot either way.'],
     key: 'At exactly that share of bluffs, a call and a fold are worth the same.' },
-  { head: 'Why good players do both', hole: ['Qc', 'Tc'], board: ['Qd', '7s', '4h', '3c', '2d'], hand: RIVER,
+  { head: 'A habit they can use', hole: ['Qc', 'Tc'], board: ['Qd', '7s', '4h', '3c', '2d'], hand: RIVER,
     text: 'The seconds on the clock say 12, and your rule is to call under 30, so you call.',
     points: ['If you always folded here, a player who noticed could bluff you more and win chips from it.', 'If you always called, they could stop bluffing and bet only hands that beat you, so you do some of each.'],
-    key: 'Mix so that a watching player has no habit to use against you.' },
+    key: 'If a player is watching you, mix your calls and folds in a close spot.' },
   { head: 'Most players tip the balance', steps: ['They bluff 1 time in 10: a call loses 9 chips on average, so fold.', 'They bluff 1 time in 4: a call and a fold are level, so either is fine.', 'They bluff 1 time in 2: a call wins 15 chips on average, so call.'],
     text: 'The bet is still 15 into 30, and only the player changes.',
     points: ['Most players at a home game are far from 1 in 4, and many of them seldom bluff on the river.', 'They also tend not to study your habits, so mixing gains you little against them.'],

@@ -37,10 +37,10 @@ export const LESSON: Lesson = {
 };
 
 export const MORE: More[] = [
-  { head: 'Why the flop bet matters', sum: [['Flop bet', 18], ['Turn bet', 45], ['River all-in', 131]],
+  { head: 'Room for the whole stack', sum: [['Flop bet', 18], ['Turn bet', 45], ['River all-in', 131]],
     text: 'Four of you see the flop, so the pot is 24 and you have 194 chips left.',
     points: ['Bet three quarters of the pot twice, and the last 131 is less than the pot of 150 on the river.', 'One caller on each street is enough for this, so you do not need the whole table to stay.'],
-    key: 'Start building on the flop so that the last bet fits.' },
+    key: 'Bet the flop, so that your last bet on the river is no bigger than the pot.' },
   { head: 'The dry board check', hole: ['Ac', 'Ad'], board: ['Ah', '8c', '3d'],
     text: 'You hold two aces and see the third, so only one ace is left for anybody else.',
     points: ['They will seldom have much to call with, so one check gives them time to catch something.', 'With 8-8 on this flop you would bet, because three aces are left and an ace will often call you.'],

@@ -34,18 +34,18 @@ export const LESSON: Lesson = {
       { label: 'All-in for 194', why: 'Even this player would fold most weaker hands to such a bet, so you would mostly be called by two pair or three of a kind, which are far ahead of you.' },
     ] },
   ],
-  tryIt: 'The next time you want to bet into the player who raised, count the players in the hand before you do it.',
+  tryIt: 'Count the players in the hand when you next want to bet into the raiser.',
 };
 
 export const MORE: More[] = [
-  { head: 'Why one player gets a check', hole: ['Th', '9h'], board: ['9d', '5c', '2s'], hand: { pos: 'BB', acts: [['UTG folds', 'HJ folds', 'CO raises to 6', 'BTN folds', 'SB folds', 'BB calls'], []] },
+  { head: 'Check to one raiser', hole: ['Th', '9h'], board: ['9d', '5c', '2s'], hand: { pos: 'BB', acts: [['UTG folds', 'HJ folds', 'CO raises to 6', 'BTN folds', 'SB folds', 'BB calls'], []] },
     text: 'You flopped a pair of 9s against the one player who raised, and you act first.',
     points: ['Check, because cards such as Q-J give up after a bet, although they might have bet after your check.', 'A better pair such as 10-10 stays in, so your lead loses many weaker hands and keeps the ones that beat you.'],
     key: 'Against one player, let the raiser do the betting.' },
-  { head: 'What makes a lead good', steps: ['Three or more players: the raiser bets their misses less often.', 'Many draws: a free card can cost you the pot.', 'A low card that fits your call: they may well check.'],
+  { head: 'Good spots for a lead', steps: ['Three or more players: the raiser bets their misses less often.', 'Many draws: a free card can cost you the pot.', 'A low card that fits your call: they may well check.'],
     text: 'A lead pays most when the raiser would have checked and you have a hand that wants chips in the pot.',
     points: ['A check that goes all the way round wins nothing and lets every draw see the next card.', 'An ace or a king suits the raiser, so check those cards to a player who bets nearly every time.'],
-    key: 'Before you check, ask yourself whether they are likely to bet.' },
+    key: 'If they are likely to bet anyway, check and let them.' },
   { head: 'A bet into your raise', sets: [['A weak king', ['Kd', '5d']], ['A middle pair', ['Ts', '9s']]],
     text: 'The flop is K, 9 and 4, and a casual player bets small into your raise. Hands like these are common.',
     points: ['Many of them bet to find out where they stand, or because they do not want to give you a free card.', 'A big bet from a player who mostly checks is different, so give it more respect.'],

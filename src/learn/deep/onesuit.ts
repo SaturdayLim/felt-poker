@@ -20,7 +20,7 @@ export const LESSON: Lesson = {
     ] },
     { kind: 'choice', ask: 'A fourth diamond comes and the CO bets the whole pot. What do you do?', hole: ['7d', '6d'], board: ['Qd', '9d', '2d', 'Kd'], hand: { pos: 'BTN', acts: [['UTG folds', 'HJ folds', 'CO raises to 6', 'BTN calls', 'SB folds', 'BB folds'], ['CO checks', 'BTN bets 5', 'CO calls'], ['CO bets 25']] }, options: [
       { label: 'Call 25', why: 'Your flush was strong on the flop, but now the ace, jack, 10 or 8 of diamonds alone beats it, and those are cards that people call a flop bet with.' },
-      { label: 'Raise to 90', why: 'A hand without a higher diamond would mostly fold, so you get action when you are behind.' },
+      { label: 'Raise to 90', why: 'A hand without a higher diamond would mostly fold, so mostly better flushes would call you.' },
       { label: 'Fold', right: true, why: 'One higher diamond is enough to beat you now, and a bet this big after a call often means that they have it.' },
     ] },
     { kind: 'choice', ask: 'You bet top pair and the BB raises big. What do you do?', hole: ['Kd', 'Qc'], board: ['Ks', '8s', '4s'], hand: { pos: 'CO', acts: [['UTG folds', 'HJ folds', 'CO raises to 6', 'BTN folds', 'SB folds', 'BB calls'], ['BB checks', 'CO bets 4', 'BB raises to 30']] }, steps: ['You have played with this player for a long time, and they raise a flop only with a flush or a set.'], options: [
@@ -38,14 +38,14 @@ export const LESSON: Lesson = {
 };
 
 export const MORE: More[] = [
-  { head: 'How often they have it', bars: [{ label: 'One other player', v: 0.04 }, { label: 'Three other players', v: 0.12 }, { label: 'Five other players', v: 0.2 }],
+  { head: 'The chance of a flush', bars: [{ label: 'One other player', v: 0.04 }, { label: 'Three other players', v: 0.12 }, { label: 'Five other players', v: 0.2 }],
     text: 'The flop is all hearts and you hold none. These are the chances that somebody has a flush already.',
     points: ['The figures count random cards, as if nobody had folded before the flop.', 'People like to keep two cards of one suit, so at a real table it happens somewhat more often.'],
-    key: 'The more players see the flop, the more you should respect a big bet.' },
+    key: 'With several players in, believe a big bet on a flop of one suit.' },
   { head: 'The ace of the suit', hole: ['Ac', 'Jd'], board: ['Tc', '6c', '2c'],
     text: 'You have only ace high, but your ace is a club.',
     points: ['One more club gives you the best flush, and by the river that happens about 35 times in 100.', 'The king of clubs is nearly as good, because only a flush with the ace can then beat yours.'],
-    key: 'With the ace of the suit, a hand with no pair can still go on.' },
+    key: 'With the ace of the suit, you can call a small bet even without a pair.' },
   { head: 'A small flush', hole: ['5s', '4s'], board: ['Js', '9s', '2s'],
     text: 'You have a flush, but almost the lowest one there is.',
     points: ['Bet it small, so that pairs and draws still pay you and a bigger flush wins less from you.', 'When a fourth spade comes, any higher spade beats you, so check and think hard before you pay a big bet.'],

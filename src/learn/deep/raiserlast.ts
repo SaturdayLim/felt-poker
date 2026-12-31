@@ -3,7 +3,7 @@ import type { More } from '../more';
 
 export const LESSON: Lesson = {
   id: 'raiserlast', part: 'Each kind of pot', since: '1.31.0', title: 'You raised and act last',
-  idea: 'When the BB calls your raise and you act last, decide on the flop how many bets your hand can win. Bet when the bet has a job to do, and take the free card when it has none.',
+  idea: 'When the BB calls your raise and you act last, decide on the flop how many bets your hand can win. Bet when worse hands can call or better hands can fold, and otherwise take the free card.',
   points: [
     'On a flop with one high card and nothing close, such as K-7-2, a bet of about a third of the pot works with most of your hands, even the ones that missed.',
     'When you have a strong top pair or better and draws are possible, bet about two thirds of the pot, so that the draws pay to stay in.',
@@ -38,14 +38,14 @@ export const LESSON: Lesson = {
       { do: 'folds', g: 'blue', why: 'Nobody has bet, so you can see the cards for nothing, and a pair of 8s wins often enough to be worth a look.' },
     ] },
   ],
-  tryIt: 'The next time you raise on the BTN or in the CO and the BB calls, say on the flop how many bets your hand can win.',
+  tryIt: 'After your next raise from the BTN or the CO that only the BB calls, say on the flop how many bets your hand can win.',
 };
 
 export const MORE: More[] = [
   { head: 'Three bets make a big pot', sum: [['Before the flop', 13], ['Flop, 8 each', 16], ['Turn, 20 each', 40], ['River, 40 each', 80]],
     text: 'Each bet that is called makes the next one bigger, so count the bets before you start.',
     points: ['Three big bets take the pot from 13 to 149 chips, which mostly suits two pair or better.', 'One small bet and then two checks leave it at 21, which suits one weak pair.'],
-    key: 'The stronger your hand, the more bets you can put in.' },
+    key: 'Two pair can bet three times, while one weak pair can bet once.' },
   { head: 'A second pair likes a free card', hole: ['As', '8s'], board: ['Qd', '8c', '3h', '2s'],
     hand: { pos: 'BTN', acts: [['UTG folds', 'HJ folds', 'CO folds', 'BTN raises to 6', 'SB folds', 'BB calls'], ['BB checks', 'BTN bets 4', 'BB calls'], ['BB checks']] },
     text: 'You have a pair of 8s under a queen, the BB called your flop bet, and now they check again.',
@@ -54,5 +54,5 @@ export const MORE: More[] = [
   { head: 'Callers who change the plan', steps: ['The BB calls almost any bet: stop bluffing, and bet your good hands bigger.', 'The BB raises your small bet: let your misses go.', 'Two players called you: bet less often, with a real hand or a big draw.'],
     text: 'This plan is made for one caller who folds when the flop misses them.',
     points: ['Your small bet earns its money from folds, so it needs a player who can fold.', 'With more players still in, somebody has usually found a pair or a draw.'],
-    key: 'Look at who called before you follow the plan.' },
+    key: 'Against a caller who does not fold, leave out the bluffs.' },
 ];

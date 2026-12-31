@@ -34,7 +34,7 @@ export const LESSON: Lesson = {
       { label: 'Go all-in', why: 'With a normal stack that is 180 chips into a pot of 61, so most of the worse hands fold and you are paid very little.' },
     ] },
   ],
-  tryIt: 'The next time somebody is all-in, say to yourself how many chips are in the side pot before you bet.',
+  tryIt: 'When somebody is all-in, say to yourself how many chips are in the side pot, and then decide on a bet.',
 };
 
 export const MORE: More[] = [
@@ -42,10 +42,10 @@ export const MORE: More[] = [
     text: 'A short player is all-in for 30, and you and the BB have each put in 80.',
     points: ['The short player can win 90 at most, because they can only take 30 from each of you.', 'The other 100 chips are a second contest, and only you and the BB are in it.'],
     key: 'Against each player, the smaller stack sets the limit.' },
-  { head: 'Why the bluff wins nothing', hole: ['6s', '5s'], board: ['As', 'Ts', '4d', 'Jc', '2h'],
+  { head: 'A bluff that wins nothing', hole: ['6s', '5s'], board: ['As', 'Ts', '4d', 'Jc', '2h'],
     text: 'A short player is all-in, the BB checks the river to you, and your flush draw has missed.',
     points: ['If the BB folds, you still have to beat the all-in player, which a missed draw will seldom do.', 'If the BB calls with a better hand, the chips you bet are lost on top of the rest.'],
-    key: 'With nothing in the side pot, a bluff has nothing to win.' },
+    key: 'While the side pot is empty, do not bluff the third player.' },
   { head: 'A bet that protects your hand', hole: ['8h', '8c'], board: ['7d', '4s', '2c'], hand: { pos: 'CO', acts: [['UTG folds', 'HJ folds', 'CO raises to 6', 'BTN is all-in for 20', 'SB folds', 'BB calls', 'CO calls'], ['BB checks']] },
     text: 'Your pair may well be ahead of the all-in player, and the BB checks to you.',
     points: ['If the BB folds two high cards like K-Q, they lose their chance of about 1 in 4 to pass you.', 'That makes the main pot more often yours, although a better hand will not fold and takes your bet.'],

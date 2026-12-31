@@ -14,7 +14,7 @@ export const LESSON: Lesson = {
   example: { hole: ['Ad', '6c'], board: ['Ah', '9d', '4s', '2h'], hand: { pos: 'BB', acts: [['UTG folds', 'HJ folds', 'CO folds', 'BTN raises to 6', 'SB folds', 'BB calls'], ['BB checks', 'BTN bets 6', 'BB calls'], []] }, text: 'You have a pair of aces, but many other aces have a better side card than your 6, so check again. If they bet about half of the pot you can call, and the pot stays at a size that does not hurt much when you are behind.' },
   spots: [
     { kind: 'choice', ask: 'The BB goes all-in on the river. What do you do?', hole: ['6s', '5s'], board: ['Ks', '9d', '4s', '2s', 'Jd'], hand: { pos: 'BTN', acts: [['UTG folds', 'HJ folds', 'CO folds', 'BTN raises to 6', 'SB folds', 'BB calls'], ['BB checks', 'BTN bets 6', 'BB calls'], ['BB checks', 'BTN bets 16', 'BB calls'], ['BB is all-in for 172']] }, steps: ['The BB is a careful player who has not bluffed all night.'], options: [
-      { label: 'Call 172, as you have a flush', why: 'A flush looks like a great hand, but your highest spade is only a 6, and a careful player seldom puts in this much without a higher one.' },
+      { label: 'Call 172, as you have a flush', why: 'Your highest spade is only a 6, and a careful player seldom puts in this much without a higher one.' },
       { label: 'Call 172 in case it is a bluff', why: 'This player has not bluffed all night, and you would risk 172 chips to win the 229 in the middle on a hope.' },
       { label: 'Fold', right: true, why: 'The bet is three times the pot, and the hands that make it here are mostly higher flushes, so you lose 28 chips and keep the other 172.' },
     ] },
@@ -34,20 +34,20 @@ export const LESSON: Lesson = {
       { label: 'A pair of 4s on a board with an ace and a king', why: 'This hand is often beaten too, but you can see that it is weak, so you mostly let it go before it costs much.' },
     ] },
   ],
-  tryIt: 'The next time you hit a flush or a straight, name the higher one that somebody could have before you raise.',
+  tryIt: 'After you hit your next flush or straight, name the higher one that somebody could have.',
 };
 
 export const MORE: More[] = [
   { head: 'Deeper stacks, bigger risk', sum: [['Still at risk from 40', 34], ['Still at risk from 200', 194]],
     text: 'Reverse implied odds are what you can still lose later, after you hit and somebody has better.',
     points: ['Both players put in 6 before the flop, so these are the most that the hand can still take from you.', 'A weak hand that is fine with short stacks needs much more care when both players are deep.'],
-    key: 'The more chips behind, the more second best can cost.' },
+    key: 'With deep stacks, keep the pot small when you may be second best.' },
   { head: 'Call the raise, and stop there', hole: ['7h', '6h'], board: ['9d', '8s', '2c', 'Th', '3s'], hand: { pos: 'BB', acts: [['UTG folds', 'HJ folds', 'CO raises to 6', 'BTN folds', 'SB folds', 'BB calls'], ['BB checks', 'CO bets 6', 'BB calls'], ['BB checks', 'CO checks'], ['BB bets 16', 'CO raises to 50']] },
     text: 'You bet your straight from 6 to 10 on the river and they raised to 50.',
-    points: ['J-7 and Q-J make a higher straight, but sets and two pair may raise too, so a call is often fine.', 'If you raise again, most worse hands fold, and a higher straight is happy to put in every chip.'],
+    points: ['J-7 and Q-J make a higher straight, but sets and two pair may raise too, so a call is often fine.', 'If you raise again, most worse hands fold, and a higher straight will put in every chip.'],
     key: 'With the low end of a straight, do not raise a raise.' },
   { head: 'Times to go ahead', steps: ['Short stacks: two low pair or a pair of aces is often enough to go all-in.', 'The best hand possible: bet big, because nothing beats it.', 'A player who raises with weak hands: call them more often.'],
     text: 'The risk is large only when many chips are left and better hands are the ones putting them in.',
     points: ['With few chips behind you lose little when beaten, and waiting for a better hand costs blinds.', 'A careful player who raises big is the worst news, while a wild one can do it with almost anything.'],
-    key: 'Ask how much is left and who is putting it in.' },
+    key: 'Go ahead with short stacks, and slow down when a careful player raises big.' },
 ];

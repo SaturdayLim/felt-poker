@@ -14,7 +14,7 @@ export const LESSON: Lesson = {
     text: 'You have three 9s and there are two hearts on the board, so bet 18 into 24. The BTN has to win 30% of the time to call, and even if the SB calls too, the BB still needs about 19%.' },
   spots: [
     { kind: 'hand', ask: 'Three players called your raise, and the two who have acted check. What do you do?', pos: 'CO', hole: ['Jc', 'Tc'], board: ['Jh', 'Th', '5s'], acts: [['UTG folds', 'HJ folds', 'CO raises to 6', 'BTN calls', 'SB calls', 'BB calls'], ['SB checks', 'BB checks']], options: [
-      { do: 'bets 5', g: 'blue', why: 'A small bet feels safe, but the first caller pays 5 into a pot that becomes 34 and the later ones get an even better price, so every draw comes along cheaply.' },
+      { do: 'bets 5', g: 'blue', why: 'The first caller pays 5 into a pot that becomes 34 and the later ones get an even better price, so every draw comes along cheaply.' },
       { do: 'bets 18', g: 'green', why: 'You have two pair and there are many draws here, so make them pay. A player with a jack or two hearts will often call, and you are ahead of them now.' },
       { do: 'checks', g: 'blue', why: 'Waiting to trap is tempting, but if everybody checks, three players see the next card for free and some of those cards can beat you.' },
     ] },
@@ -45,8 +45,8 @@ export const MORE: More[] = [
   { head: 'Size for the last one', bars: [{ label: 'Third caller, bet of 12', v: 1 / 6 }, { label: 'Third caller, bet of 18', v: 18 / 96 }, { label: 'Third caller, bet of 24', v: 0.2 }],
     text: 'A flush draw hits the next card about 19% of the time, and the pot is 24.',
     points: ['A bet of 12 lets the third caller in with a small profit, and 18 brings them to about even.', 'A bet of 24 makes them pay a little too much.'],
-    key: 'The stronger your hand and the wetter the board, the bigger the bet.' },
-  { head: 'Why the bluff stops working', bars: [{ label: 'One player folds', v: 0.5 }, { label: 'Two players both fold', v: 0.25 }, { label: 'All three fold', v: 0.125 }],
+    key: 'With a strong hand on a wet board, bet three quarters of the pot or more.' },
+  { head: 'One bluff, three players', bars: [{ label: 'One player folds', v: 0.5 }, { label: 'Two players both fold', v: 0.25 }, { label: 'All three fold', v: 0.125 }],
     text: 'Say that each player folds half of the time and decides on their own.',
     points: ['A bet of half the pot has to work 1 time in 3, which is fine against one player.', 'Against two players it works only 1 time in 4, so you lose chips with it.'],
     key: 'In a crowd, bluff only with a big draw that can still win.' },

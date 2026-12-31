@@ -15,7 +15,7 @@ export const LESSON: Lesson = {
   spots: [
     { kind: 'hand', ask: 'You are under the gun and first to act. What do you do?', pos: 'UTG', hole: ['Kc', 'Jd'], acts: [[]], options: [
       { do: 'raises to 6', g: 'red', why: 'Five players act after you, and the ones who go on often hold A-K, A-J or K-Q, which are ahead of you.' },
-      { do: 'folds', g: 'green', why: 'K-J of two suits looks nice, but from this seat you would often play it first on every street against a better hand.' },
+      { do: 'folds', g: 'green', why: 'From this seat you would often play K-J first on every street against a better hand.' },
       { do: 'calls', g: 'blue', why: 'It costs only 2, but anybody behind you can now raise, and you would still be acting first with a weak second card.' },
     ] },
     { kind: 'choice', ask: 'The BTN called your raise. You act first. What is best?', hole: ['Ac', 'Kd'], board: ['8d', '7c', '4h'], hand: { pos: 'UTG', acts: [['UTG raises to 6', 'HJ folds', 'CO folds', 'BTN calls', 'SB folds', 'BB folds'], []] }, options: [
@@ -38,10 +38,10 @@ export const LESSON: Lesson = {
 };
 
 export const MORE: More[] = [
-  { head: 'Why early seats raise less', seats: ['UTG', 'BTN'], bars: [{ label: 'Raised from UTG', v: 0.084 }, { label: 'Raised from the BTN', v: 0.354 }],
+  { head: 'Fewer hands from UTG', seats: ['UTG', 'BTN'], bars: [{ label: 'Raised from UTG', v: 0.084 }, { label: 'Raised from the BTN', v: 0.354 }],
     text: 'The starting chart raises about 8 hands in 100 from UTG and about 35 in 100 from the BTN.',
     points: ['From UTG, five players still act, so one of them can easily hold a better hand or call and act after you.', 'On the BTN only the blinds are left, and they have to act before you on every later street.'],
-    key: 'The more players behind you, the better your hand has to be.' },
+    key: 'From UTG, fold the hands that you would only raise on the BTN.' },
   { head: 'A middle hand checks and calls', hole: ['Jh', 'Jd'], board: ['Kc', '8s', '3d'], hand: { pos: 'UTG', acts: [['UTG raises to 6', 'HJ folds', 'CO folds', 'BTN calls', 'SB folds', 'BB folds'], ['UTG checks', 'BTN bets 7']] },
     text: 'A king came while you hold two jacks, so you checked, and the BTN bets 7.',
     points: ['If you had bet, many hands that you beat could fold, while a king would almost always stay in.', 'When you call, their bluffs can keep putting chips in, and the pot does not grow too fast.'],

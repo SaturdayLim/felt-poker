@@ -49,5 +49,5 @@ export const MORE: More[] = [
   { head: 'Your seat and your hand change it', steps: ['You act last: you often collect more.', 'You have a strong draw: you often collect more.', 'You have a weak pair and act first: you often collect less.', 'Nobody can bet again: you get your share.'],
     text: 'Think of these as habits that hands have, since any one night can go the other way.',
     points: ['A weak draw can hit and still lose, so it may collect less than its share even from the last seat.', 'After an all-in your seat stops mattering, so you only compare your share with the price.'],
-    key: 'Ask how the betting will go before you trust your share.' },
+    key: 'Act last or hold a strong draw, and you will often collect more.' },
 ];

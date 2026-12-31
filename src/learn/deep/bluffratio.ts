@@ -29,7 +29,7 @@ export const LESSON: Lesson = {
       { label: 'Check and give up the pot', right: true, why: 'A bluff needs folds and you will get very few here, so keep your chips and save the bets for your good hands.' },
     ] },
     { kind: 'choice', ask: 'A thinking player has noticed that half of your pot size bets on the river are missed draws. What should they do?', options: [
-      { label: 'Fold more, because you bet so big', why: 'The size looks scary, but half of your bets are bluffs, so each fold hands you a pot that they should have fought for.' },
+      { label: 'Fold more, because you bet so big', why: 'Half of your bets are bluffs, so each fold hands you a pot that they should have fought for.' },
       { label: 'Call with more hands that beat a bluff', right: true, why: 'They need to win only 1 time in 3 and now they win half of the time, so every one of those calls earns them chips.' },
       { label: 'Nothing, because no call can gain', why: 'That is true when 1 bet in 3 is a bluff, but you bluff much more than that, so calling has become the better play.' },
     ] },
@@ -38,7 +38,7 @@ export const LESSON: Lesson = {
 };
 
 export const MORE: More[] = [
-  { head: 'Why 2 good hands carry 1 bluff', pay: [120, 60, 'They'],
+  { head: 'Two good hands and one bluff', pay: [120, 60, 'They'],
     text: 'You bet 60 into 60, and they hold a hand that beats your bluffs and loses to your good hands.',
     points: ['With 1 bluff and 2 good hands, calling all three wins them 120 once and loses them 60 twice.', 'That comes to nothing, the same as folding, so it does not matter which of the two they choose.'],
     key: 'If they call well, bet the pot with 1 bluff for every 2 good hands.' },

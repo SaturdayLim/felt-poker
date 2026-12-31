@@ -24,7 +24,7 @@ export const LESSON: Lesson = {
       steps: ['You have folded almost every hand for an hour.', 'The BB has been watching, and joked that you only play aces.', 'The BB can fold a pair.'], options: [
         { label: 'Check', why: 'You have no pair, so you will seldom win if the cards are shown, and a check gives up a pot that you could often take.' },
         { label: 'Bet 20', right: true, why: 'The BB thinks that you have a good hand when you bet, and a king is easy to believe, so a pair of 9s will often fold.' },
-        { label: 'Bet 90', why: 'This risks far more chips to win the same 29, and a smaller bet already tells the story of a king.' },
+        { label: 'Bet 90', why: 'This risks far more chips to win the same 29, and a smaller bet is just as easy to believe.' },
       ] },
     { kind: 'choice', ask: 'Your flush did not come. What do you do on the river?', hole: ['Qs', 'Js'], board: ['8s', '7s', '2d', '3h', 'Kc'], hand: TO_RIVER,
       steps: ['Ten minutes ago you showed a big bluff.', 'The BB saw it and laughed about it.'], options: [
@@ -52,7 +52,7 @@ export const MORE: More[] = [
   { head: 'A bluff needs enough folds', pay: [24, 12, 'It'],
     text: 'You bet 12 into a pot of 24 with a hand that cannot win if they call.',
     points: ['The bluff makes chips when they fold more than 1 time in 3, because you risk 12 to win 24.', 'Somebody who saw you fold all night may fold more often than that, and after your bluff, less often.'],
-    key: 'What they saw you do changes how often they fold.' },
+    key: 'Bluff more after a quiet hour, and less after they catch you.' },
   { head: 'A quiet hour, then a bet', hole: ['7h', '6h'], board: ['Kc', '9s', '4d'], hand: { pos: 'HJ', acts: [HEADSUP('HJ'), ['BB checks']] },
     text: 'You have folded for an hour and the BB has noticed. You raise, miss the flop, and bet 6 when checked to.',
     points: ['A king is easy to believe from you now, so a pair of 4s will often fold, and sometimes a 9 does too.', 'If the BB raises, believe them and fold, because they expected a good hand from you and still raised.'],
@@ -60,5 +60,5 @@ export const MORE: More[] = [
   { head: 'Players who do not care', steps: ['They were not looking, or they sat down later.', 'They call with any pair, whatever you have shown.', 'Several players are still in, and one of them may have a hand.'],
     text: 'Your past hands matter only to somebody who saw them and thinks about them.',
     points: ['Watch who looks up when cards are shown, and listen for what they say about the way you play.', 'Each new hand that they see can change their idea of you, so an old bluff counts for less over time.'],
-    key: 'Ask what this one player has seen.' },
+    key: 'If this player was not watching, play your normal game.' },
 ];

@@ -49,5 +49,5 @@ export const MORE: More[] = [
   { head: 'Other players, other counts', board: ['Ah', 'Kd', '9c'],
     text: 'A count is only as good as your idea of what the other player would do before the flop.',
     points: ['If the BB only calls with A-A, K-K and A-K, they have 22 ways here and you have 20.', 'On a later street a new card can finish a straight or pair the board, so count again.'],
-    key: 'Count for the player in front of you, on the board in front of you.' },
+    key: 'Count again for each player, and again when a new card comes.' },
 ];

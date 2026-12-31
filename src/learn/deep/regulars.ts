@@ -49,5 +49,5 @@ export const MORE: More[] = [
   { head: 'Two hands prove little', bars: [{ label: 'One river bet is a bluff', v: 1 / 3 }, { label: 'Two real hands in a row', v: 4 / 9 }],
     text: 'Your notes say that a friend bluffs 1 river bet in 3, but tonight you saw two real hands.',
     points: ['A player with that habit still shows two real hands in a row 4 times in 9, which is often.', 'So your note can still be right, and you need many more hands before you say they changed.'],
-    key: 'Wait for a pattern over several nights before you change your note.' },
+    key: 'Change a note only when you have seen the same thing on several nights.' },
 ];

@@ -39,14 +39,14 @@ export const LESSON: Lesson = {
 };
 
 export const MORE: More[] = [
-  { head: 'How much bigger', sum: [['Your usual raise', 6], ['For two limpers', 4], ['Because they call so much', 4]],
+  { head: 'A bigger raise, in steps', sum: [['Your usual raise', 6], ['For two limpers', 4], ['Because they call so much', 4]],
     text: 'Go up a couple of chips at a time for as long as weaker hands keep calling, and stay at that size.',
     points: ['Use it with your good hands, and fold the weak ones that you might try at a quieter table.', 'If the table starts folding, go back to your usual size.'],
     key: 'The right size is the biggest one that worse hands still call.' },
   { head: 'Aces lose more and earn more', hole: ['As', 'Ah'], bars: [{ label: 'Against 1 player', v: 0.85 }, { label: 'Against 3 players', v: 0.64 }, { label: 'Against 4 players', v: 0.56 }],
     text: 'The bars show how often A-A wins against random hands when all the cards are dealt.',
     points: ['If everybody puts in 10, you gain about 7 chips on average against one, 16 against three and 18 against four.', 'Real callers hold better hands than random ones, so expect a little less.'],
-    key: 'More callers beat you more often, but they also pay you more.' },
+    key: 'Raise aces into a crowd, even though they lose more often there.' },
   { head: 'Losing with aces is normal', bars: [{ label: 'A-A loses to four random hands', v: 0.44, tone: 'bad' }, { label: 'Two times in a row', v: 0.19, tone: 'bad' }],
     text: 'Against four random hands, aces lose 44 times in 100, and two times in a row about 1 time in 5.',
     points: ['Keep raising them, because the players who beat you today pay too much on all the other days.', 'What you can change is how you play after the flop.'],

@@ -51,14 +51,17 @@ Types: `Lesson` in `src/learn/lessons.ts`, the questions in `src/learn/spots.ts`
 
 - `text` says only what happens at the table: the cards, the bets and who acts. The advice starts in `points`, with the move first ("Bet 7 into the 13, because").
 - Bets in a row, a raise over a raise and a stack that shrinks get piles of chips (`sum`) or a played `hand`. A rule about position lights up the seats (`seats`).
-- A rule that has a common exception names it on the same card, in a point or in `key`. The third card is for special cases.
-- A title never has the form "When X is Y". Name the thing: "An ace on the flop", "Check to a bluffer".
+- A rule that has a common exception names it on the same card in a few words, such as "unless they raise". The next card explains it in detail: what to do if they raise.
+- A card title never starts with When, Why, What, How or Which. Name the thing: "An ace on the flop", "A hidden two pair".
+- `key` is something the reader can do at the table, with a size, a hand or a number where there is one. "The more X, the more Y", "Look at X before you Y" and sayings ("a small bet does the job of a big one") are out.
 - A sentence such as "Only the last raise counts" says what it counts for.
 
 ## Voice
 
 Write as a friend who plays well and talks to a newer player: connected sentences of different lengths, with because, so, but, while and when.
 
+- Check the text with the `stop-slop` and `humanizer` skills. Read one block of all lessons in a row (all titles, all keys, all tips), because a repeated shape does not show inside one lesson.
+- An answer starts with its reason. "It looks good, but" and "It feels safe, but" are run-ups, so use them once in a while at most. The same holds for tips that open with "The next time you".
 - No contractions, no dashes, no semicolons. No row of short separate sentences, no fragments, no punchy last line.
 - No "not X but Y" pattern, no lists of three for effect, no words such as crucial, key, simply.
 - Use "they" for a player. No real player names.

@@ -24,7 +24,7 @@ export const LESSON: Lesson = {
       { label: 'Call 12', right: true, why: 'You keep A-K and the bluffs in the hand, and you can decide about the turn when you see what they do.' },
     ] },
     { kind: 'choice', ask: 'The flop has missed you and the BB bets 12. What do you do?', hole: ['Kh', 'Qh'], board: ['As', '8c', '3d'], hand: { pos: 'CO', acts: [['UTG folds', 'HJ folds', 'CO raises to 6', 'BTN folds', 'SB folds', 'BB raises to 18', 'CO calls'], ['BB bets 12']] }, options: [
-      { label: 'Call 12', why: 'It looks cheap, but you have no pair and no real draw, and the ace fits the hands that raise back.' },
+      { label: 'Call 12', why: 'You have no pair and no real draw, and the ace fits the hands that raise back.' },
       { label: 'Raise to 40', why: 'Somebody with an ace is not going to fold to this, so you mostly give away 40 chips.' },
       { label: 'Fold', right: true, why: 'Your hand has nothing on this flop, so you let the 18 chips go and keep the other 182.' },
     ] },
@@ -34,15 +34,15 @@ export const LESSON: Lesson = {
       { label: 'Fold, and wait for three of a kind', why: 'Three of a kind does not come often enough to wait for, and you would give up many pots that you were going to win.' },
     ] },
   ],
-  tryIt: 'The next time you call a second raise, divide the chips you have left by the pot when the flop comes.',
+  tryIt: 'After you call a second raise, divide the chips you have left by the pot on the flop.',
 };
 
 export const MORE: More[] = [
-  { head: 'Why a good pair grows', sum: [['Pot after one raise and a call', 13], ['Pot after a second raise and a call', 37]],
+  { head: 'A pot of 37 chips', sum: [['Pot after one raise and a call', 13], ['Pot after a second raise and a call', 37]],
     text: 'You start with 200 chips. After the second raise the pot is 37, and you have 182 left.',
     points: ['With one raise it is 13 with 194 left, so the SPR is about 15, and here it is about 5.', 'Bets of 25, 60 and then 97 put all your chips in, so each bet here takes a big part of your stack.'],
-    key: 'The smaller the SPR, the more one good pair is worth.' },
-  { head: 'Which hands like to call', sets: [['Good call', ['Jh', 'Js']], ['Good call', ['Ac', 'Qc']], ['Let it go', ['Kd', 'Th']]],
+    key: 'At an SPR of about 5, a good top pair is worth a call on the flop.' },
+  { head: 'Hands for a call', sets: [['Good call', ['Jh', 'Js']], ['Good call', ['Ac', 'Qc']], ['Let it go', ['Kd', 'Th']]],
     text: 'Big cards of one suit and big pairs do well here, and a weak side card does badly.',
     points: ['A-Q of one suit can make a strong top pair, and now and then it makes a flush as well.', 'A small pair mostly needs three of a kind, which flops about 1 time in 8, so it wants deep stacks.'],
     key: 'Let go when your top pair would often have the weaker side card.' },

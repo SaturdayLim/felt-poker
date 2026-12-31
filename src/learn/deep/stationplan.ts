@@ -19,7 +19,7 @@ export const LESSON: Lesson = {
       { do: 'folds', g: 'blue', why: 'An ace and a jack of one suit is a strong hand against somebody who plays nearly any two cards, so folding it gives up a good chance.' },
     ] },
     { kind: 'hand', ask: 'The BB called your flop bet, as they nearly always do, and checks the turn. What do you do?', pos: 'CO', hole: ['Kh', 'Jc'], board: ['Kd', '8s', '4c', '2h'], read: { pos: 'BB', is: 'station' }, acts: [['UTG folds', 'HJ folds', 'CO raises to 10', 'BTN folds', 'SB folds', 'BB calls'], ['BB checks', 'CO bets 14', 'BB calls'], ['BB checks']], options: [
-      { do: 'checks', g: 'blue', why: 'It feels safe, but a weaker king or an 8 would have paid you here, and you do not get this street back.' },
+      { do: 'checks', g: 'blue', why: 'A weaker king or an 8 would have paid you here, and you do not get this street back.' },
       { do: 'bets 32', g: 'green', why: 'This is about two thirds of the pot, and the 2 is unlikely to have helped them, so the hands that called the flop can pay again.' },
       { do: 'bets 100', g: 'blue', why: 'This is about twice the pot, and even a player who likes to call may let a small pair go, which leaves mostly the better hands.' },
     ] },
@@ -30,7 +30,7 @@ export const LESSON: Lesson = {
     ] },
     { kind: 'hand', ask: 'You raise their 2 to 10, and this time they raise to 40. What do you do?', pos: 'BTN', hole: ['As', 'Jd'], read: { pos: 'HJ', is: 'station' }, acts: [['UTG folds', 'HJ calls', 'CO folds', 'BTN raises to 10', 'SB folds', 'BB folds', 'HJ raises to 40']], options: [
       { do: 'calls', g: 'red', why: 'You would pay 30 more with a hand that is usually far behind here, because somebody who nearly always calls seldom raises again without a very big hand.' },
-      { do: 'folds', g: 'green', why: 'Your raise was good a moment ago, but their answer has changed the picture, and giving up now costs you only the 10.' },
+      { do: 'folds', g: 'green', why: 'Your raise was good a moment ago, but their raise says that you are behind now, and giving up costs you only the 10.' },
       { do: 'raises to 120', g: 'red', why: 'This player does not like folding, so a big pair or an ace with a king stays in and you are far behind with much more in the pot.' },
     ] },
   ],
@@ -38,16 +38,16 @@ export const LESSON: Lesson = {
 };
 
 export const MORE: More[] = [
-  { head: 'Why a bluff stops working', bars: [{ label: 'Folds that you need', v: 1 / 3 }, { label: 'Folds that you get', v: 0.1, tone: 'bad' }],
+  { head: 'A bluff without folds', bars: [{ label: 'Folds that you need', v: 1 / 3 }, { label: 'Folds that you get', v: 0.1, tone: 'bad' }],
     text: 'You bet 10 into a pot of 20 with nothing, and say this player folds 1 time in 10.',
     points: ['You risk 10 to win 20, so this bet only breaks even when they fold 1 time in 3.', 'In ten tries you win 20 once and lose 10 nine times, which leaves you 70 chips worse off.'],
-    key: 'A bet with nothing needs folds, and this player gives you few.' },
+    key: 'Do not bluff a player who calls nine times out of ten.' },
   { head: 'Let the bets grow', hole: ['Ad', 'Kc'], board: ['Kh', '9s', '4c', '6h', '2d'], hand: { pos: 'BTN', acts: [['UTG folds', 'HJ calls', 'CO folds', 'BTN raises to 10', 'SB folds', 'BB folds', 'HJ calls'], ['HJ checks', 'BTN bets 16', 'HJ calls'], ['HJ checks', 'BTN bets 40', 'HJ calls'], ['HJ checks']] },
     text: 'They called you on the flop and the turn, the pot is 135 and they check again.',
     points: ['A weaker king or a 9 can still call, so bet again, and 90 is a good size here.', 'You bet 16, then 40 and now 90, and each call made the pot ready for a bigger bet.'],
-    key: 'Keep betting while a worse hand can pay, and stop if they raise.' },
+    key: 'Keep betting while a worse hand can pay, unless they raise.' },
   { head: 'A raise, or a careful player', steps: ['They only call: keep betting while worse hands can pay.', 'They make a big raise late in the hand: fold one pair.', 'A careful player is in too: bet your medium hands less often.'],
     text: 'The plan is for a player who calls a lot and raises very little, so watch for both.',
     points: ['If you have seen them raise with weak pairs, their raise tells you less and you can call more.', 'A careful player folds the weak hands and stays with the good ones, so a medium hand earns less.'],
-    key: 'Their call tells you little, and their raise tells you a lot.' },
+    key: 'Go on betting after their call, but fold one pair to a big late raise.' },
 ];

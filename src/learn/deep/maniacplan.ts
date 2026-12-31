@@ -6,10 +6,10 @@ export const LESSON: Lesson = {
   idea: 'When a player bets and raises with almost anything, call them with more of your pairs and let them put the chips in. You seldom need to bluff them, because they do the betting for you.',
   points: [
     'Call them with pairs that you would fold to a quiet player, such as a middle pair, because so many of their bets have nothing behind them.',
-    'With a strong hand on a board with few draws, check or just call, so that the weak hands they are betting do not run away.',
+    'With a strong hand on a board with few draws, check or just call, so that the weak hands they are betting do not fold.',
     'Sit with them on your right if you can, so that you usually see what they do before you decide.',
     'The pots get much bigger this way and you will lose some large ones, so play only for chips that you can lose calmly.',
-    'A raise from anybody else still means what it always meant, so give up your weaker pairs when a quiet player wakes up.',
+    'Give up your weaker pairs when a quiet player raises, because that raise still means a strong hand.',
   ],
   example: { hole: ['Jh', 'Th'], board: ['Jc', '7d', '2s', '4h', '9c'], hand: { pos: 'CO', acts: [['UTG folds', 'HJ raises to 6', 'CO calls', 'BTN folds', 'SB folds', 'BB folds'], ['HJ bets 10', 'CO calls'], ['HJ bets 24', 'CO calls'], ['HJ bets 60']] }, text: 'Three times tonight the HJ has bet like this and then shown nothing, so you call again and put in 100 chips. If you had raised earlier, their weak hands would have folded and stopped paying you.' },
   spots: [
@@ -38,14 +38,14 @@ export const LESSON: Lesson = {
 };
 
 export const MORE: More[] = [
-  { head: 'Why a middle pair can call', pay: [25, 10],
+  { head: 'Calling with a middle pair', pay: [25, 10],
     text: 'They bet 10 into a pot of 15, and you hold a middle pair.',
     points: ['You call 10 to play for a pot of 35, so for this bet alone you need to win about 29 times in 100.', 'Somebody who bets with almost anything has a worse hand more often than that, but look again at each new bet.'],
-    key: 'Count what they can have, and call with more of your pairs.' },
+    key: 'Call one bet with a middle pair, and decide again on the next street.' },
   { head: 'Let them bet for you', hole: ['Ad', 'Ts'], board: ['Ah', '9c', '4d', '2s'], hand: { pos: 'BB', acts: [['UTG folds', 'HJ folds', 'CO folds', 'BTN raises to 6', 'SB folds', 'BB calls'], ['BB checks', 'BTN bets 8', 'BB calls'], ['BB checks', 'BTN bets 20']] },
     text: 'You have a pair of aces and you act first, so you check and then call.',
     points: ['If you bet or raise, the hands with nothing mostly fold, and you win only what is already there.', 'When you call, they can bet again with the same weak cards, so call the 20 as well.'],
-    key: 'With a strong hand, give them room to keep betting.' },
+    key: 'With a strong hand, call and let them bet again.' },
   { head: 'Know who you are calling', steps: ['A quiet player raises: give up your weaker pairs.', 'They call your raises too: raise your strong hands at once.', 'You have not seen them bet with nothing yet: play as usual.'],
     text: 'Wide calls are meant for a player you have watched, and only for their bets.',
     points: ['Some players raise a lot before the flop and then slow down, so their later bets can be real.', 'A second player in the pot changes things too, because now two hands have to be worse than yours.'],

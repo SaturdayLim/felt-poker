@@ -39,11 +39,11 @@ export const LESSON: Lesson = {
 };
 
 export const MORE: More[] = [
-  { head: 'Why you raise so much', sum: [['Your SB', 1], ['The BB', 2]],
+  { head: 'The BTN raises most hands', sum: [['Your SB', 1], ['The BB', 2]],
     text: 'A raise to 6 costs you 5 more and can win the 3 chips that are already there.',
     points: ['Even with nothing it pays when the BB folds more than 5 times in 8.', 'When they call, you still act last, and their two cards pair nothing on about 2 flops in 3.'],
-    key: 'On the BTN against one player, raising is the normal play.' },
-  { head: 'What the BB has to think about', sum: [['The raise', 6], ['Your blind', 2], ['Your call', 4]],
+    key: 'On the BTN against one player, raise most hands and fold only the worst.' },
+  { head: 'A cheap call in the BB', sum: [['The raise', 6], ['Your blind', 2], ['Your call', 4]],
     text: 'You add 4 to a pot that becomes 12, which is a good price, but you act first on every street after that.',
     points: ['Keep aces, kings and pairs, and also cards that are close together or of one suit.', 'Low cards that are far apart can go, and with A-A or A-K you raise again.'],
     key: 'Defend more hands in the BB, since the price is good.' },

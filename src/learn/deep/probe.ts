@@ -38,7 +38,7 @@ export const LESSON: Lesson = {
 };
 
 export const MORE: More[] = [
-  { head: 'How often it has to work', pay: [13, 7, 'It'],
+  { head: 'The price of a probe bet', pay: [13, 7, 'It'],
     text: 'The pot is 13, the flop was checked, and you make a probe bet of 7 on the turn with nothing.',
     points: ['You risk 7 to win 13, so the bet pays for itself when they fold more than 35 times in 100.', 'A bet of 4 only needs 24 times in 100, but it is also cheaper for them to call.'],
     key: 'A bluff of half the pot has to work about 1 time in 3.' },

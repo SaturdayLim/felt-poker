@@ -38,7 +38,7 @@ export const LESSON: Lesson = {
 };
 
 export const MORE: More[] = [
-  { head: 'Why 7.5 is only the start', sum: [['Pot now', 9], ['Needed later', 36]],
+  { head: 'The pot alone is not enough', sum: [['Pot now', 9], ['Needed later', 36]],
     text: 'You miss about 7.5 times for each hit, so a call of 6 has to win 45 when you hit just to break even.',
     points: ['The pot of 9 gives you part of that, and the other 36 have to come from bets after the flop.', 'You will not collect every time and a set can lose, so you need far more than 36 behind.'],
     key: 'Look for 10 to 20 times your call in the shorter stack.' },

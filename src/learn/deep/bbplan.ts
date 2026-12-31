@@ -16,7 +16,7 @@ export const LESSON: Lesson = {
     { kind: 'hand', ask: 'The CO bets a small amount after your check. What do you do?', pos: 'BB', hole: ['Jd', '9d'], board: ['Ks', '9s', '4c'], acts: [['UTG folds', 'HJ folds', 'CO raises to 6', 'BTN folds', 'SB folds', 'BB calls'], ['BB checks', 'CO bets 4']], options: [
       { do: 'folds', g: 'blue', why: 'You pay only 4 to play for a pot of 21, and your pair of 9s is ahead whenever they bet with cards that missed.' },
       { do: 'calls', g: 'green', why: 'The price is small and your pair beats the hands that missed, so you stay in and see what they do on the next card.' },
-      { do: 'raises to 14', g: 'blue', why: 'The hands that you beat would mostly fold, while a king is happy to carry on, so you put in more chips when you are behind.' },
+      { do: 'raises to 14', g: 'blue', why: 'The hands that you beat would mostly fold, while a king stays in, so a raise mostly gets paid by kings.' },
     ] },
     { kind: 'hand', ask: 'This time the CO bets the whole pot. What do you do?', pos: 'BB', hole: ['Ts', '8s'], board: ['Qd', '8c', '3h'], acts: [['UTG folds', 'HJ folds', 'CO raises to 6', 'BTN folds', 'SB folds', 'BB calls'], ['BB checks', 'CO bets 13']], options: [
       { do: 'calls', g: 'red', why: 'You would pay 13 with the second pair, and players who bet this much often have a queen or better.' },
@@ -34,20 +34,20 @@ export const LESSON: Lesson = {
       { do: 'bets 30', g: 'blue', why: 'A bet far bigger than the pot sends the weaker hands away, and the ones that stay tend to have you beaten.' },
     ] },
   ],
-  tryIt: 'The next time you call a raise in the BB, check the flop and compare their bet with the pot before you decide.',
+  tryIt: 'Call a raise in the BB, check the flop, and compare their bet with the pot.',
 };
 
 export const MORE: More[] = [
-  { head: 'Why you check to them', hole: ['Ah', 'Qd'], board: ['Jc', '7s', '3d'],
+  { head: 'Check to the raiser', hole: ['Ah', 'Qd'], board: ['Jc', '7s', '3d'],
     text: 'Say the player who raised holds these cards. They have found nothing on this flop.',
     points: ['Two cards of different ranks find no pair on the flop about 2 times in 3, so there is often little to fear.', 'Many players still bet after your check, so you can let them put in chips with a hand like this.'],
-    key: 'Check first, and let the player who raised show what they want to do.' },
+    key: 'Check the flop to the raiser, and wait to see if they bet.' },
   { head: 'The size sets the price', bars: [{ label: 'Bet of 4 into 13', v: 0.19 }, { label: 'Bet of 13 into 13', v: 0.33 }],
     text: 'The bars show how often you need to win for your call to pay, when no more bets come.',
     points: ['You pay 4 for a pot of 21 after a small bet, but 13 for a pot of 39 after a big one.', 'Most players also bet big with better hands, so your weak pair wins less often just when you need more.'],
-    key: 'The bigger the bet, the better your hand has to be.' },
+    key: 'Call a small bet with any pair, but fold weak pairs to a bet of the whole pot.' },
   { head: 'They check after you', hole: ['Qs', 'Tc'], board: ['Ts', '7d', '3h', '2c'], hand: { pos: 'BB', acts: [['UTG folds', 'HJ folds', 'CO folds', 'BTN raises to 6', 'SB folds', 'BB calls'], ['BB checks', 'BTN checks'], []] },
     text: 'You called before the flop, the flop was checked, and your pair of 10s acts first on the turn.',
     points: ['Bet 7 into the 13, because most players bet a strong hand on the flop, so your 10s are often the best hand.', 'Some players check a strong hand as a trap, so if one of those raises you now, you should slow down.'],
-    key: 'A check from the player who raised often means it is your turn to bet.' },
+    key: 'If your pair is likely to be best, bet the turn after they check the flop.' },
 ];

@@ -21,7 +21,7 @@ export const LESSON: Lesson = {
       { do: 'is all-in for 200', g: 'blue', why: 'You would risk 199 more chips to win 3, and the hands that call you are mostly better than A-5.' },
     ] },
     { kind: 'choice', ask: 'The SB raises. What do you do?', hole: ['7s', '5s'], hand: { pos: 'BB', acts: [['UTG folds', 'HJ folds', 'CO folds', 'BTN folds', 'SB raises to 6']] }, options: [
-      { label: 'Fold', why: 'The cards look small, but the SB raises with many hands here, and if you fold this much they can collect your blind again and again.' },
+      { label: 'Fold', why: 'The SB raises with many hands here, and if you fold this much they can collect your blind again and again.' },
       { label: 'Call 4', right: true, why: 'You pay 4 for a pot of 12, your cards can make a flush or a straight, and you act last on each street that follows.' },
       { label: 'All-in for 200', why: 'The weak hands fold, so a player who calls you mostly has a big pair or a big ace, and you risk your whole stack with 7 high.' },
     ] },
@@ -32,7 +32,7 @@ export const LESSON: Lesson = {
     ] },
     { kind: 'hand', ask: 'You called the raise, and now the SB bets 6. What do you do?', pos: 'BB', hole: ['9d', '9h'], board: ['Qh', '6c', '3d'], acts: [['UTG folds', 'HJ folds', 'CO folds', 'BTN folds', 'SB raises to 6', 'BB calls'], ['SB bets 6']], options: [
       { do: 'folds', g: 'blue', why: 'The queen is a worry, but the SB raised with many hands and most of them have no queen, so you would give up too often.' },
-      { do: 'raises to 20', g: 'blue', why: 'Hands with a queen stay in and the hands that missed fold, so you mostly put in more chips when you are behind.' },
+      { do: 'raises to 20', g: 'blue', why: 'Hands with a queen stay in and the hands that missed fold, so a raise mostly gets paid by queens.' },
       { do: 'calls', g: 'green', why: 'The bet is small, your pair beats the hands that missed, and you get to see what they do on the turn before you put in more.' },
     ] },
   ],
@@ -40,16 +40,16 @@ export const LESSON: Lesson = {
 };
 
 export const MORE: More[] = [
-  { head: 'Why the SB raises or folds', seats: ['SB', 'BB'],
+  { head: 'The SB raises or folds', seats: ['SB', 'BB'],
     text: 'Only the BB is left to beat, but they act after you on the flop, the turn and the river.',
     points: ['One player is much easier to beat than five, so far more hands are worth a raise than in an early seat.', 'The very weak hands still lose chips, because you have to guess first on every street, so fold those.'],
     key: 'In the SB, raise many hands, fold the weak ones and seldom limp.' },
   { head: 'Playing the flop from the SB', hole: ['Kh', 'Tc'], board: ['Kd', '8s', '3h'], hand: { pos: 'SB', acts: [['UTG folds', 'HJ folds', 'CO folds', 'BTN folds', 'SB raises to 6', 'BB calls'], []] },
     text: 'You raised, the BB called and you hit a king, so you bet 6 into the 12 before they do anything.',
     points: ['A worse king or an 8 can call you, and a hand that missed mostly folds, so both results are fine.', 'If they raise, you must act first again on the turn, so let one pair go against a player who seldom raises.'],
-    key: 'The SB has to speak first, so keep the pot small with one pair.' },
+    key: 'You act first in the SB, so keep the pot small with one pair.' },
   { head: 'A middle pair is worth more', bars: [{ label: 'Against many kinds of hand', v: 0.59 }, { label: 'Against strong hands only', v: 0.4 }],
     text: 'This is how often 8-8 wins when all the cards are dealt, against two kinds of player.',
     points: ['A wide raiser has all sorts of high cards and small pairs, so your 8s are ahead of them more often than not.', 'If the SB almost never raises, believe them when they do, and go on with care.'],
-    key: 'The wider they raise, the more your middle pair is worth.' },
+    key: 'Against a player who raises a lot, do not give up a middle pair early.' },
 ];

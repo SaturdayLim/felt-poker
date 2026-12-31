@@ -23,10 +23,10 @@ export const LESSON: Lesson = {
       { label: 'A set comes less often than that', why: 'The figure of 1 in 8.5 is right, which means about 7.5 misses for each hit. The trouble is what happens after you hit.' },
       { label: 'It is enough, because it covers the misses', why: 'It would cover them if you won every chip behind each time you hit and never lost with a set, but real hands do not go like that.' },
     ] },
-    { kind: 'choice', ask: 'You raise to 6 and the BB re-raises to 24. What do you do?', hole: ['3s', '3c'], hand: { pos: 'CO', acts: [['UTG folds', 'HJ folds', 'CO raises to 6', 'BTN folds', 'SB folds', 'BB raises to 24']], stacks: { CO: 200, BB: 120 } }, steps: ['The BB started the hand with 120 chips and seldom re-raises.'], options: [
-      { label: 'Call 18', why: 'The BB has 96 left, only about 5 times your call, so even winning all of it every time you hit would not pay for the misses.' },
-      { label: 'Raise to 60', why: 'A player who seldom re-raises tends to have a big hand here, and they will not fold it for this.' },
-      { label: 'Fold', right: true, why: 'You would pay 18 with only 96 behind it, which is far too little for a hand that mostly needs a third 3.' },
+    { kind: 'hand', ask: 'You raise to 6 and the BB, who started with 120, re-raises to 24. What do you do?', hole: ['3s', '3c'], pos: 'CO', acts: [['UTG folds', 'HJ folds', 'CO raises to 6', 'BTN folds', 'SB folds', 'BB raises to 24']], stacks: { CO: 200, BB: 120 }, options: [
+      { do: 'calls', g: 'red', why: 'The BB has 96 left, only about 5 times your call, so even winning all of it every time you hit would not pay for the misses.' },
+      { do: 'raises to 60', g: 'red', why: 'A player who raises back often has a big hand here, and they will not fold it for this.' },
+      { do: 'folds', g: 'green', why: 'You would pay 18 with only 96 behind it, which is far too little for a hand that mostly needs a third 3.' },
     ] },
     { kind: 'choice', ask: 'You have only 40 chips and the CO has 500. Is it a good call just to hit a set?', hole: ['2h', '2c'], hand: { pos: 'BTN', acts: [['UTG folds', 'HJ folds', 'CO raises to 6']], stacks: { CO: 500, BTN: 40 } }, options: [
       { label: 'Yes, the CO has 500 to pay you with', why: 'You can only win as many chips from them as you have yourself, so most of their 500 is out of reach.' },

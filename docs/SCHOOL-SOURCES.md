@@ -62,6 +62,16 @@ Most of these answers rest on what you know about the player. The critique does 
 | Very big or very small | Missed draw, checked to you | Check, or bet 10 into 61 | Green |
 | The right cards to bluff | Missed hand against a player who calls everything | Bet | Green |
 
+## Stacks and four-card boards in the critique (1.34.0)
+
+The critique follows the lessons in these spots. It needs exact stacks for the first four, so a hand with an unknown stack is graded as before.
+
+- 12 BB or fewer and nobody has entered: all-in or fold, with the hands of "All-in or fold with 20 chips". A small raise is still fine with the strongest hands.
+- A call of a raise with 2-2 to 9-9 needs 10 times the call behind. Between 10 and 15 times, a call and a fold are both fine. From 8-8 up, an all-in or a call is fine with fewer chips.
+- A strong hand may go all-in when 1.5 times the pot or less is left behind.
+- One pair that is raised on the turn or the river with 100 BB or more left behind: a fold is fine too.
+- Four cards of one suit or to a straight on the board, and four cards or more that each beat your hand: fold or call a big bet with two pair or better, fold one pair, call a small bet, and do not raise.
+
 ## The list for the BTN (31 Dec 2026)
 
 The BTN raises eight hands that no other seat raises first with: K-9, Q-9 and 9-8 of two suits, and J-8, 10-7, 9-6, 6-4 and 5-4 of one suit. That takes the BTN from 35.4% to 39.7% of all hands.
@@ -147,8 +157,7 @@ The lessons use a word question in these spots, so School shows no grade that di
 | A player who never folds, or what you showed earlier | Do not bluff | Bluff green | bluffratio, secondbet, image, regulars |
 | Blinds that fold to almost every raise | Raise Q-6 | Raise red | nitplan |
 | How many players are in or still to act | Fold more hands in the middle | Call | toppair, sandwich, overpairs |
-| Short or deep chips | No call to hit a set with short chips, all-in with 20 chips or fewer | Call green, all-in blue | setprice, tenbb, deep |
-| Four cards of one suit or to a straight on the board | Fold a set, a low flush or a low straight to a big bet | Fold blue, call or raise green | sets, fourup, onesuit, secondbest |
+| Four cards of one suit or to a straight on the board | Fold a set, a low flush or a low straight to a big bet from a careful player | Fold green, and call green too (it does not know the player) | sets, fourup, onesuit |
 | The size of a bluff | A bluff of 3 times the pot is wrong | Green | threebetraiser, raiserfirst, secondbet |
 | Which card came on the turn | An ace is a poor card for a bluff into the raiser | Green on any card | probe |
 | An empty side pot | Do not bluff when a player is all-in | Bet is the main line | uneven |

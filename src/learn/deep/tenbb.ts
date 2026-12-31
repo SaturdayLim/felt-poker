@@ -13,10 +13,10 @@ export const LESSON: Lesson = {
   ],
   example: { hole: ['Ks', '9s'], hand: { pos: 'BTN', stacks: { BTN: 20, SB: 200, BB: 200 }, acts: [['UTG folds', 'HJ folds', 'CO folds']] }, text: 'Go all-in for 20, because only the two blinds can call and they will often fold, which gives you 3 chips. When one of them does call, you will see all five cards, and your king and your two cards of one suit can still win.' },
   spots: [
-    { kind: 'choice', ask: 'You have 20 chips and all players fold to you. What is best?', hole: ['Ad', '7c'], hand: { pos: 'BTN', stacks: { BTN: 20, SB: 200, BB: 200 }, acts: [['UTG folds', 'HJ folds', 'CO folds']] }, options: [
-      { label: 'Raise to 6', why: 'When a blind goes all-in after this, you have already put in almost a third of your stack, and you face a hard call with a weak side card.' },
-      { label: 'All-in for 20', right: true, why: 'Any ace is good enough against two blinds, and they will often fold hands that have a fair chance against you.' },
-      { label: 'Fold', why: 'The blinds take 3 chips from you each round, and A-7 is already better than most of the hands that you will be dealt.' },
+    { kind: 'hand', ask: 'You have 20 chips and all players fold to you. What is best?', hole: ['Ad', '7c'], pos: 'BTN', stacks: { BTN: 20, SB: 200, BB: 200 }, acts: [['UTG folds', 'HJ folds', 'CO folds']], options: [
+      { do: 'raises to 6', g: 'blue', why: 'When a blind goes all-in after this, you have already put in almost a third of your stack, and you face a hard call with a weak side card.' },
+      { do: 'is all-in for 20', g: 'green', why: 'Any ace is good enough against two blinds, and they will often fold hands that have a fair chance against you.' },
+      { do: 'folds', g: 'blue', why: 'The blinds take 3 chips from you each round, and A-7 is already better than most of the hands that you will be dealt.' },
     ] },
     { kind: 'choice', ask: 'You have 20 chips and act first. What is best?', hole: ['Qh', 'Jc'], hand: { pos: 'UTG', stacks: { UTG: 20 }, acts: [[]] }, options: [
       { label: 'All-in for 20', why: 'On the BTN this would be fine, but here five players act after you, and the ones who call mostly have you beaten.' },

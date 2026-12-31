@@ -8,7 +8,7 @@ const price = (s: Parameters<typeof tableOf>[0]) => { const t = tableOf(s); retu
 describe('fourup', () => {
   checkLesson('fourup', LESSON, MORE);
   it('the figures are right', () => {
-    const [q1, q2, q3, q4] = LESSON.spots as [ChoiceSpot, HandSpot, ChoiceSpot, ChoiceSpot];
+    const [q1, q2, q3, q4] = LESSON.spots as [ChoiceSpot, HandSpot, HandSpot, ChoiceSpot];
     // the example: 15 into 21, and no other hand beats the ace of spades flush
     expect(tableOf(LESSON.example!.hand!).pot).toBe(21);
     const others = nextCards('As Jd Ks 9s 4s 2s', () => true);
@@ -26,8 +26,8 @@ describe('fourup', () => {
     expect(rest.some((a) => rest.some((b) => a !== b && score(`${a} ${b} Qh 8h 3c 5h 2h`) > nuts2))).toBe(false);
     expect(tableOf(q2).pot).toBe(25);
     // question 3: 6 to call, about 16 in 100, and the same 10 cards
-    expect(tableOf(q3.hand!)).toMatchObject({ pot: 31, toCall: 6 });
-    near(price(q3.hand!), 0.16);
+    expect(tableOf(q3)).toMatchObject({ pot: 31, toCall: 6 });
+    near(price(q3), 0.16);
     expect(boat('6c 6d As Ts 6s 3s', '6c 6d', 'As Ts 6s 3s')).toHaveLength(10);
     // question 4: any king or any 8 beats the two pair
     expect(tableOf(q4.hand!)).toMatchObject({ pot: 59, toCall: 30 });

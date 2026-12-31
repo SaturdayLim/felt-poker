@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { tableOf, type ChoiceSpot } from '../spots';
+import { tableOf, type ChoiceSpot, type HandSpot } from '../spots';
 import { checkLesson, choose, equityOf, near, ways } from './check';
 import { LESSON, MORE } from './tenbb';
 
@@ -14,12 +14,12 @@ const CALLS = [...pairs('5'), 'AK', 'AQ', 'AJ', 'AT', 'A9s', 'A8s', 'A7s', 'KQs'
 describe('tenbb', () => {
   checkLesson('tenbb', LESSON, MORE);
   it('the figures are right', () => {
-    const [q1, q2, q3, q4] = LESSON.spots as [ChoiceSpot, ChoiceSpot, ChoiceSpot, ChoiceSpot];
+    const [q1, q2, q3, q4] = LESSON.spots as [HandSpot, ChoiceSpot, ChoiceSpot, ChoiceSpot];
     // 20 chips are 10 BB, a raise to 6 is almost a third, and the blinds are 3 chips
     expect(20 / 2).toBe(10);
     near(6 / 20, 0.3);
     expect(tableOf(LESSON.example!.hand!).pot).toBe(3);
-    expect(tableOf(q1.hand!)).toMatchObject({ pot: 3 });
+    expect(tableOf(q1)).toMatchObject({ pot: 3 });
     // question 2: five players act after UTG
     expect(tableOf(q2.hand!).live).toHaveLength(6);
     // question 3: 18 to call, 44 in 100, and A-9 wins about half against a wide BTN

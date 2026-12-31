@@ -1,6 +1,6 @@
 # Nightcap: progress
 
-## Crash on a page change in WebKit (1.33.1, 31 Dec 2026)
+## Crash on a page change in WebKit (1.34.1, 31 Dec 2026)
 
 - Cause: WebKit 26.6 (Playwright on Windows) crashes when `document.startViewTransition` swaps in a large page while any CSS animation or transition runs. With a live game, the pulsing dot on Home was enough: Home to New Game crashed 3 of 3. A page of 12 lines with no Felt code crashes too.
 - Fix: `whenStill` (`src/lib/viewSwap.ts`). On WebKit, running animations end two frames before the transition starts, and a loop on a part that stays starts again. Use it for every new `startViewTransition` call.
@@ -8,7 +8,7 @@
 
 ## School, second course (45 lessons, 1.32.0, 31 Dec 2026)
 
-- 1.32.0 is on main (pull requests 16 and 18). 1.32.1: Hands to play has a line of the share each seat raises (`opens` in `src/learn/more.ts`, worked out by `openShares`). 1.33.0: the BTN has eight hands of its own (`BTN_ONLY` in `src/report/critique.ts`, source in `docs/SCHOOL-SOURCES.md`), in the chart, the practice and the critique; the CO and SB keep one list. Next: the critique for short stacks and for boards with four cards of one suit.
+- 1.32.0 is on main (pull requests 16 and 18). 1.32.1: Hands to play has a line of the share each seat raises (`opens` in `src/learn/more.ts`, worked out by `openShares`). 1.33.0: the BTN has eight hands of its own (`BTN_ONLY` in `src/report/critique.ts`, source in `docs/SCHOOL-SOURCES.md`), in the chart, the practice and the critique; the CO and SB keep one list. 1.34.0: the critique sees short and deep stacks and boards with four cards of one suit or to a straight (rules in `docs/SCHOOL-SOURCES.md`, tests in `src/report/stacks4.test.ts`).
 - Roadmap approved by the owner on 30 Dec: one agent for each lesson.
 - Plan and order: `src/learn/deep/plan.ts`. Rules for a lesson: `docs/SCHOOL-WRITING.md`. Checker: `src/learn/deep/check.ts`.
 - State, 31 Dec: done. All 45 lessons are written, reviewed, wired and seen at 375 x 760 (every card). 86 lessons have checked sources, which are all Advanced strategy and People lessons and some Math and Basic strategy lessons. Version 1.32.0, pull request 16, with main (pull request 17) merged in. The language of all 45 was reviewed against the stop-slop and humanizer rules. Next: the owner merges it. Not done: teach the critique the spots in `docs/SCHOOL-SOURCES.md`.
@@ -22,7 +22,7 @@ Branch `claude/project-thread-ntkw0u`, on main (pull request 17 merged).
 - Rules that the brief replaced are changed in CLAUDE.md and the felt-ui skill.
 - Checked: all tests, the build, all 249 explanation cards (Chrome 375x667, WebKit 390x844), and the questions and takeaways of 6 lessons (375x667, dark and light). An arrow shows that there is more.
 - Owner notes on School (31 Dec 2026): action on the cloth (`acts`), a `note` for the exception, a line per sentence, new titles, chips for words about chips, new words Slow roll and Short all-in, one more card in `raises` (250 cards; 27 have no picture). Rules in CLAUDE.md, sources in `docs/SCHOOL-SOURCES.md`. Fit without a scroll: 247 of 250 at 390x844, 134 of 250 at 375x667.
-- The WebKit crash on the way to Home that was open here: see 1.33.1.
+- The WebKit crash on the way to Home that was open here: see 1.34.1.
 
 ## Earlier (31 Dec 2026): 1.30.0, seven more kinds of practice
 

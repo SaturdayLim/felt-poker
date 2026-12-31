@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { tableOf, type ChoiceSpot } from '../spots';
+import { tableOf, type ChoiceSpot, type HandSpot } from '../spots';
 import { checkLesson, choose, equityOf, near } from './check';
 import { LESSON, MORE } from './setprice';
 
@@ -9,7 +9,7 @@ const hit = 1 - choose(48, 3) / choose(50, 3);
 describe('setprice', () => {
   checkLesson('setprice', LESSON, MORE);
   it('the figures are right', () => {
-    const [q1, , q3, q4] = LESSON.spots as [ChoiceSpot, ChoiceSpot, ChoiceSpot, ChoiceSpot];
+    const [q1, , q3, q4] = LESSON.spots as [ChoiceSpot, ChoiceSpot, HandSpot, ChoiceSpot];
     // 1 flop in 8.5, so 7.5 misses for each hit
     near(1 / hit, 8.5, 0.05);
     near((1 - hit) / hit, 7.5, 0.05);
@@ -23,8 +23,8 @@ describe('setprice', () => {
     expect(7.5 + 9 / 6).toBeGreaterThan((1 - hit) / hit);
     expect(7.5 / 2 + 9 / 6).toBeLessThan((1 - hit) / hit);
     // question 3: 18 to call, 96 behind, about 5 times; all of it every time is still under 7.5
-    expect(tableOf(q3.hand!)).toMatchObject({ pot: 31, toCall: 18 });
-    expect(q3.hand!.stacks!.BB - 24).toBe(96);
+    expect(tableOf(q3)).toMatchObject({ pot: 31, toCall: 18 });
+    expect(q3.stacks!.BB - 24).toBe(96);
     near(96 / 18, 5, 0.5);
     expect((31 + 96) / 18).toBeLessThan((1 - hit) / hit);
     // question 4: 34 left, under 6 times, and too little even when all of it is won

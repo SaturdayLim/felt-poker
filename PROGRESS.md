@@ -1,12 +1,22 @@
 # Nightcap: progress
 
-## In progress (31 Dec 2026): mobile refactor, seven areas (owner brief)
+## Latest (31 Dec 2026): 1.31.0, mobile refactor in seven areas (owner brief)
 
-Branch `claude/project-thread-ntkw0u`, on top of `claude/project-thread-xd47dv` (pull request 14). Paused at 79% of the 5-hour usage.
-- Built: font roles, no load screen in a live game, tab bar on main tabs only, live player cards with a sheet, recorder preview and fixed keypad, Settle Up copy and backup, School cards in four blocks.
-- School cards: `More` in `src/learn/more.ts` holds `head`, `text`, one picture, `points` (two) and `key`. `lessons.test.ts` holds the lengths. All 249 cards are rewritten; 41 have no picture, because nothing true can be drawn.
-- Next: check School cards in a browser at 375x667 (light, dark, last moment of a played hand, `sets`, `seats`, cards that scroll), check the recorder and Settle Up bar again, WebKit, full tests, `npm run build` and the opening screen against Start.
-- Then: version and changelog, CLAUDE.md and the felt-ui skill (rules that the brief replaces), draft pull request.
+Branch `claude/project-thread-ntkw0u`, not on main yet. 1.30.0 is on main (pull request 15 merged).
+- Built: font roles, no opening screen in a live game, Host and Player cards, tab bar on main tabs only, live player cards with a sheet, recorder preview and a keypad of one height, Settle Up copy and backup, School cards in four blocks.
+- School cards: `More` in `src/learn/more.ts` holds `head`, `text`, one picture, `points` (two) and `key`. New lessons need `points` and `key` too; `lessons.test.ts` holds the lengths. All 249 cards are rewritten; 41 have no picture, because nothing true can be drawn.
+- Rules that the brief replaced are changed in CLAUDE.md and the felt-ui skill.
+- Checked: all tests, the build, all 83 lessons stepped through (Chrome 375x667, WebKit 390x844). At 390x844, 247 of the 249 cards fit without a scroll; on a small phone an arrow shows that there is more.
+- Open: in the WebKit test browser on Windows, going from a game to Home crashes the page. Main does the same, and it stops with view transitions off. Not seen on a real iPhone yet, so test it there.
+
+## Earlier (31 Dec 2026): 1.30.0, seven more kinds of practice
+
+Branch `claude/school-more-practice`, on main (pull request 15 merged).
+- Owner: "keep building content". The seven endless exercises planned on 25 Dec are built, 15 kinds in all.
+- Practice: `facing`, `bet`, `size`. Exercises: `turn`, `sides`, `outs`, `ways`. They sit in `src/learn/drillsMore.ts`; `src/learn/drillKit.ts` holds what all practice shares (dealing, number answers, hand names).
+- The critique grades the three choices, and each question has exactly one green answer. Left out on purpose: hands good players argue about, and the spots in `docs/SCHOOL-SOURCES.md` where a lesson and the critique differ. So `size` deals top pair and overpairs only, and `facing` deals no premium hand after a raise and a call.
+- Counts are checked a second way in `drills.test.ts` (chips add up, outs and ways counted from the deck, the turn read from the bets).
+- Review keys: `drill:<id>`, so a missed question comes back with new cards.
 
 ## Earlier (30 Dec 2026): 1.29.0, 20 lessons from the pros
 
@@ -47,7 +57,7 @@ Next, planned and not started:
 - Math: what flops look like, the EV of a bet with a draw, swings.
 - Advanced: paired and one-suit flops, pots after a re-raise, run it two times.
 - People: play with friends, winning or tired, tricks of your own mind.
-- Endless exercises with worked-out answers: facing a raise, bet or check, side pots, who acts first, count the outs, count the ways, size your bet. The Practice row says "5 kinds" in the code (src/screens/Learn.tsx).
+- Endless exercises: built in 1.30.0.
 - Test each new figure, and ask the critique for a grade before writing the text of a hand question.
 
 ## Earlier (24 Dec 2026): 1.26.0, School closes the loop

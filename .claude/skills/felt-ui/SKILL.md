@@ -33,7 +33,7 @@ description: Felt UI principles. Use when adding or changing any screen, button,
 - Check every element against the Unslop list in the global CLAUDE.md. Mark each hit as value-adding, with its job, or remove it.
 - Sentence case labels, with no eyebrow above a heading.
 - A status line under a row title (for example Check these cards) sits on its own line, 2 px below the title. Never run it on beside the title.
-- Instrument Serif is for the Felt wordmark only.
+- Instrument Serif is for the Nightcap title, screen titles and the Settle Up totals only. Geist (500 or 600) is for controls and names, and Geist Mono for chips and money.
 
 ## Elevation
 

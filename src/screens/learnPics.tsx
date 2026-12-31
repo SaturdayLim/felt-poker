@@ -76,8 +76,8 @@ export function Piles({ of }: { of: [string, number][] }) {
   const top = Math.max(...of.map((x) => x[1]));
   return (
     <ul className="felt-learn-piles">
-      {of.map(([label, n]) => (
-        <li key={label}>
+      {of.map(([label, n], k) => (
+        <li key={k}>
           <span className="felt-learn-pile" aria-hidden="true">{Array.from({ length: Math.max(1, Math.round((n / top) * 7)) }, (_, i) => <i key={i} />)}</span>
           <b className="sat-num">{n}</b><span className="sat-small sat-muted">{label}</span>
         </li>

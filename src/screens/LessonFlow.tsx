@@ -1,7 +1,7 @@
 /* A lesson as a row of cards (owner, 30 Dec 2026): the idea, the explanation, a hand to play through, the questions one by one,
    and the takeaways. The bar at the top has a part for each step, and the main button stays under the thumb. A swipe or an
    arrow key turns a card too. The steps and the state are in src/learn/flow.ts; this file draws them. */
-import { useContext, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useContext, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
 import { backInSchool, go, leftSchool } from '../router';
 import { CardBack, Cards, Icon, PlayingCard, Sheet } from '../components/ui';
 import { SPRING, calm, spring } from '../lib/motion';
@@ -58,7 +58,7 @@ export default function LessonFlow({ lesson, asked: opened }: { lesson: Lesson; 
   const view = useCards(f, act, (by) => canTurn(f, screens, by));
   // the cards beside the open one are ready, so a drag shows them; the one that leaves stays until it is out
   const near = [...new Set([f.at - 1, f.at, f.at + 1, f.from])].filter((i) => i >= 0 && i < screens.length).sort((a, b) => a - b);
-  const bar = progressOf(f, screens);
+  const bar = progressOf(f, screens), more = useMore(view, `${f.at} ${moment} ${now.q === undefined ? '' : f.picks[now.q]}`);
   return (
     <Basic.Provider value={topic.id === 'rules'}>
       <div className="felt-flow-room">
@@ -74,7 +74,7 @@ export default function LessonFlow({ lesson, asked: opened }: { lesson: Lesson; 
                 {bar.map((v, i) => <i key={i} style={{ '--v': v } as CSSProperties} />)}
               </div>
             </header>
-            <main className="felt-flow-view" ref={view}>
+            <main className="felt-flow-view" ref={view} data-more={more || undefined}>
               {near.map((i) => {
                 const on = i === f.at, s = screens[i], step = steps[s.step];
                 return (
@@ -270,6 +270,23 @@ function Hook({ lesson, topic, on }: { lesson: Lesson; topic: string; on: boolea
   );
 }
 
+/** True while the open card has more below, so the page can show it: a card may look complete where the screen cuts it off. */
+function useMore(view: RefObject<HTMLElement>, key: string) {
+  const [more, setMore] = useState(false);
+  useEffect(() => {
+    const card = view.current?.querySelector<HTMLElement>('.felt-flow-card[data-on]');
+    if (!card) return;
+    const read = () => setMore(card.scrollHeight - card.clientHeight - card.scrollTop > 12);
+    read();
+    const size = new ResizeObserver(read);
+    size.observe(card);
+    if (card.firstElementChild) size.observe(card.firstElementChild);
+    card.addEventListener('scroll', read, { passive: true });
+    return () => { size.disconnect(); card.removeEventListener('scroll', read); };
+  }, [view, key]);
+  return more;
+}
+
 /** Each poker word is a link once on a card, so the blocks share the words that they have linked. */
 function useCardWords(m: More | undefined) {
   const basic = useContext(Basic);
@@ -289,7 +306,7 @@ function Part({ m }: { m: More }) {
     <div className="felt-flow-in felt-flow-part">
       <h2 className="sat-h2">{m.head}</h2>
       <T bold className="felt-flow-say" pieces={words[0]}>{m.text}</T>
-      {m.hand ? <Stage><TablePic stage s={{ ...m.hand, board: m.board }} hole={m.hole} /></Stage> : (m.hole || m.board || m.sum || m.sets) && <Stage><OnFelt p={m} /></Stage>}
+      {m.hand ? <Stage><TablePic stage s={{ ...m.hand, board: m.board }} hole={m.hole} /></Stage> : !m.pay && (m.hole || m.board || m.sum || m.sets) && <Stage><OnFelt p={m} /></Stage>}
       {m.pay && <Stage><PotPic of={m.pay} /></Stage>}
       {m.seats && <SeatRow on={m.seats} />}
       {m.steps && <Lines of={m.steps} />}

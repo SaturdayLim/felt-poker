@@ -1,5 +1,22 @@
 /** Version history shown in Settings. Newest first. Add an entry and bump package.json "version" for each release. */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
+  { version: '1.31.0', date: '31 Dec 2026', notes: [
+    'Nightcap opens at once while a game is live: no opening screen, and Home shows the game.',
+    'Host and Player are two large cards on the first view, with Go to School under them.',
+    'The tab bar shows on the main screens only. Lessons, practice and quizzes have the full screen.',
+    'Live game: a player card has two controls, the + for a buy-in and the light. Press the card for name, buy-ins, chip count, seat, code and stats.',
+    'Live game: press Edit Seats to move players. A tip explains a stack that shows as a range.',
+    'Hand recorder: hold a box to see what the skipped boxes above it become. The keypad keeps one height.',
+    'Settle Up: Copy Summary copies the payments as text for a chat, and Save Backup saves your games.',
+    'School: each explanation card has a short setup, a picture, two points and the rule to remember.',
+    'Chips and money have figures of one width, so columns line up.',
+  ] },
+  { version: '1.30.0', date: '31 Dec 2026', notes: [
+    'School: seven new kinds of endless practice, so there are 15 now. Many of the hands have three or more players.',
+    'Practice: Facing a raise, Bet or check, and Size your bet.',
+    'Exercises: Whose turn is it, Split the side pots, Count the outs, and Count the ways.',
+    'More lessons offer a practice with new cards on their last card.',
+  ] },
   { version: '1.29.0', date: '30 Dec 2026', notes: [
     'School: a lesson is a row of cards now, with a bar at the top that shows how far you are. Swipe, or press the button at the bottom.',
     'Each lesson opens on a felt table with cards or chips. In How to play and Bet your big draws, two tabs play the two ways to win the pot.',

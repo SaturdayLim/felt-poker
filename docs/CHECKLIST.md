@@ -18,12 +18,13 @@ Sources: the Fable advisor review (11 Nov 2026, IDs A1 to A25), agent reports fo
 
 ## Not built
 
-- [ ] Any game > Players and Hands tabs, recorder stages, player view tabs: these use words, and the rule says that sub-navigation is icons. Asked the owner on 31 Dec 2026.
+Nothing open.
 
 ## Settled (31 Dec 2026)
 
 Lines that are by design, or that another rule already answers. Do not open them again without the owner.
 
+- Tabs inside a game (Players and Hands, recorder stages, player view) keep words. Icons are for the views of the main tabs (owner, 31 Dec 2026).
 - Switches: there are two kinds, not three. `Toggle` is `LiquidToggle` without marks. The live link keeps its own switch, because the owner wants it to glow green or red (CLAUDE.md).
 - Hand editors: `HandRecorder` logs a hand street by street. `HandEditorClassic` opens the old hands that have no action log.
 - Action tables: `ActionTable` has pass columns and takes input. `StepTable` shows the viewer one step for each action, in time order. Both layouts are owner rules.

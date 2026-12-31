@@ -1,5 +1,12 @@
 # Nightcap: progress
 
+## School, tournaments (8 lessons, 1.35.0, in progress 31 Dec 2026)
+
+- Local branch `local/tournaments`, on top of 1.34.0 (pull request 21). Not pushed.
+- Order and heading: part Tournaments in `src/learn/deep/plan.ts`: levels, antes, shovechart, callshove, icm, bubble, finaltable, winheadsup. One file and one test each in `src/learn/deep`.
+- `icm(stacks, prizes)` in `src/learn/deep/check.ts` gives what a stack is worth. New words: Ante, Bubble.
+- Still to do when a session takes over: wire the lessons in `src/learn/deep/index.ts`, add the sources to `src/learn/credits.ts`, review the text of all eight in a row, shorten slow tests, view every card at 390 x 844 and 375 x 667, version 1.35.0, pull request.
+
 ## School, second course (45 lessons, 1.32.0, 31 Dec 2026)
 
 - 1.32.0 is on main (pull requests 16 and 18). 1.32.1: Hands to play has a line of the share each seat raises (`opens` in `src/learn/more.ts`, worked out by `openShares`). 1.33.0: the BTN has eight hands of its own (`BTN_ONLY` in `src/report/critique.ts`, source in `docs/SCHOOL-SOURCES.md`), in the chart, the practice and the critique; the CO and SB keep one list. 1.34.0: the critique sees short and deep stacks and boards with four cards of one suit or to a straight (rules in `docs/SCHOOL-SOURCES.md`, tests in `src/report/stacks4.test.ts`).

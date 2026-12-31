@@ -40,6 +40,18 @@ export function equityOf(me: string, range: string[], board = '', n = 6000): num
   }
   return w / n;
 }
+/** The share of the prize money each stack is worth (Independent Chip Model): the chance to finish first is the share of
+    the chips, and so on for the places below. `prizes` in any unit, for example [50, 30, 20]. */
+export function icm(stacks: number[], prizes: number[]): number[] {
+  const out = stacks.map(() => 0);
+  const go = (left: number[], p: number, place: number) => {
+    if (place >= prizes.length || !left.length) return;
+    const sum = left.reduce((n, i) => n + stacks[i], 0);
+    for (const i of left) { const q = p * (stacks[i] / sum); if (q > 0) { out[i] += q * prizes[place]; go(left.filter((x) => x !== i), q, place + 1); } }
+  };
+  go(stacks.map((_, i) => i), 1, 0);
+  return out;
+}
 export const near = (a: number, b: number, d = 0.0051) => expect(Math.abs(a - b), `${a} is not about ${b}`).toBeLessThan(d);
 
 const cardsIn = (s: Spot) => (s.kind === 'showdown' || s.kind === 'better' ? [...s.board, ...s.a, ...s.b] : [...(s.hole ?? []), ...(s.board ?? [])]);
@@ -61,7 +73,7 @@ const lines = (h?: Pick<HandSpot, 'pos' | 'acts'>) => h?.acts.flatMap((a) => str
 export function checkLesson(id: string, l: Lesson, more: More[]) {
   const at = DEEP.find((d) => d.ids.includes(id))!;
   it('has its place, 2 to 4 questions, an example and 3 parts of explanation', () => {
-    expect(l).toMatchObject({ id, part: at.part, since: '1.32.0' });
+    expect(l).toMatchObject({ id, part: at.part, since: at.since ?? '1.32.0' });
     expect(l.spots.length).toBeGreaterThanOrEqual(3); expect(l.spots.length).toBeLessThanOrEqual(4);
     expect(l.points.length).toBeGreaterThanOrEqual(3); expect(l.points.length).toBeLessThanOrEqual(5);
     expect(l.example, 'example').toBeTruthy(); expect(more.length, 'parts of explanation: a lesson has 7 steps at most').toBe(3);

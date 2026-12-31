@@ -8,6 +8,7 @@
 - Done: Your table (8 lessons), in School through `src/learn/deep/index.ts`.
 - Next, one heading at a time with a usage check between them (stop near 65%, the design thread shares the window): Your hand and the board (8), Each kind of pot (6), Turn and river (5), Stack sizes (7), Balance (6), Know your players (5).
 - This branch contains `claude/project-thread-ntkw0u` (merged 31 Dec) for the School card format, so its pull request comes after that one.
+- After the 45: credits for higher-level lessons (owner, 31 Dec 2026). Data in `src/learn/credits.ts` by lesson: person, site, link, the one idea it supports, date checked. The last card has a "Learn more" row that opens a sheet, and each credit links with "Learn more at PokerNews" to the exact article. Links use the text colour with a dotted line, never web blue. The owner refused the heading "Where this comes from" as AI language. Credit only what is on a page that was opened, with the author named there. The rest says "No source found", and the owner gets that list. Scope: Advanced strategy, People, the 45 new lessons, and the 4 Math lessons with sources.
 - Then: headings for the ten older People lessons, sources in `docs/SCHOOL-SOURCES.md`, version 1.30.0 with a changelog, a look at each lesson at phone size, a pull request.
 - One test fails until all 45 are in: the word list names lessons that do not exist yet (4-bet and nine others).
 

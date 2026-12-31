@@ -23,10 +23,10 @@ export const LESSON: Lesson = {
       { do: 'bets 5', g: 'blue', why: 'You will get called, but this is very little for the best flush, and many smaller hearts would pay much more.' },
       { do: 'bets 20', g: 'green', why: 'No other flush can beat your ace, so ask for a real price, because a smaller heart often finds it hard to fold.' },
     ] },
-    { kind: 'choice', ask: 'Now the turn bet is small. What do you do?', hole: ['6c', '6d'], board: ['As', 'Ts', '6s', '3s'], hand: { pos: 'BB', acts: [['UTG folds', 'HJ folds', 'CO raises to 6', 'BTN folds', 'SB folds', 'BB calls'], ['BB checks', 'CO bets 6', 'BB calls'], ['BB checks', 'CO bets 6']] }, options: [
-      { label: 'Fold', why: 'Folding a set here gives up too much, because you pay only 6 and the board can still pair.' },
-      { label: 'Call 6', right: true, why: 'You need to win only about 16 times in 100, and even against a flush the river gives you a full house or better more often.' },
-      { label: 'Raise to 30', why: 'Most hands that you beat will fold to this and a flush will not, so a raise mostly gets paid by flushes.' },
+    { kind: 'hand', ask: 'Now the turn bet is small. What do you do?', hole: ['6c', '6d'], board: ['As', 'Ts', '6s', '3s'], pos: 'BB', acts: [['UTG folds', 'HJ folds', 'CO raises to 6', 'BTN folds', 'SB folds', 'BB calls'], ['BB checks', 'CO bets 6', 'BB calls'], ['BB checks', 'CO bets 6']], options: [
+      { do: 'folds', g: 'blue', why: 'Folding a set here gives up too much, because you pay only 6 and the board can still pair.' },
+      { do: 'calls', g: 'green', why: 'You need to win only about 16 times in 100, and even against a flush the river gives you a full house or better more often.' },
+      { do: 'raises to 30', g: 'blue', why: 'Most hands that you beat will fold to this and a flush will not, so a raise mostly gets paid by flushes.' },
     ] },
     { kind: 'choice', ask: 'The BB bets big on the river. What do you do?', hole: ['Qs', 'Jd'], board: ['Qc', 'Jh', '9d', 'Ts', '3c'], hand: { pos: 'HJ', acts: [['UTG folds', 'HJ raises to 6', 'CO folds', 'BTN folds', 'SB folds', 'BB calls'], ['BB checks', 'HJ bets 8', 'BB calls'], ['BB checks', 'HJ checks'], ['BB bets 30']] }, steps: ['This player seldom bluffs.'], options: [
       { label: 'Call 30', why: 'Your two pair loses to any king and any 8, and a player who seldom bluffs has one of them far too often.' },

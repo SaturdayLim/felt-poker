@@ -189,13 +189,15 @@ function steal({ hi, lo }: { hi: number; lo: number }): 'yes' | 'close' | 'no' {
 /** The hands that only the BTN raises first with: two published charts for the BTN have all of them (docs/SCHOOL-SOURCES.md). */
 export const BTN_ONLY = ['K9o', 'Q9o', '98o', 'J8s', 'T7s', '96s', '64s', '54s'];
 /** All-in or fold with about 10 BB, when nobody has entered (School, "All-in or fold with 20 chips"): the hands to go
-    all-in with. `close` = from the seats between UTG and the CO, where a fold is fine too. */
+    all-in with. `close` = a fold is fine too: the hands that are only good enough with 100 BB, and about half of all hands
+    from the SB, where only the BB is left. */
 function shove(t: ReturnType<typeof tier>, pos: string, dealt: number): 'yes' | 'close' | 'no' {
   const { pair, suited, hi, lo } = t, gap = hi - lo;
   if ((pair && hi >= 5) || (hi === 14 && lo >= 10) || (suited && hi === 13 && lo === 12)) return 'yes';
   if (early(pos, dealt)) return 'no';
   if (pair || (hi === 14 && (suited || lo >= 8)) || (hi === 13 && lo === 12) || (suited && lo >= 10 && (gap === 1 || hi === 13 && lo === 11))) return late(pos, dealt) || pos === 'SB' ? 'yes' : 'close';
   if ((pos === 'BTN' || pos === 'SB') && (hi === 14 || lo >= 10 || (suited && (hi === 13 || (gap === 1 && lo >= 5))))) return 'yes';
+  if (pos === 'SB' && (hi >= 13 || (hi === 12 && lo >= 6) || (hi === 11 && lo >= 8) || (hi === 10 && lo >= 7) || (hi <= 9 && lo >= 6 && gap <= 2))) return 'close';
   return 'no';
 }
 /** How many single cards in another hand beat mine, when four cards of one suit or to a straight lie on the board. */
@@ -545,6 +547,8 @@ interface Spot {
   /** Players dealt into the hand. */
   dealt: number;
   bb: number;
+  /** The street total that the last player to raise can reach. */
+  raiserMax: number;
 }
 /** A raise never goes past what the stacks allow: the player's own chips, or the most the deepest other player can
     match (a bigger bet adds nothing). With no room for a raise, the answer is a call (or a check). */
@@ -583,10 +587,11 @@ function decidePre(x: Spot): Rec {
       : { k: 'raise', ...again, ok: ['call'], why: `Against a wider raising range ${t.cls} is ahead.` };
     if (pos === 'BB' && c.toCall <= 2 * L && t.t <= 3) return { k: 'call', why: `${t.cls} in the BB gets a good price: you need only ${pct(c.need)}.` };
     // a small pair wants a set, and a set must win 10 times the call or more (School, "Calling with a small pair")
-    const times = (Math.min(x.myMax, x.oppMax) - c.high) / c.toCall;
+    const times = (Math.min(x.myMax, x.raiserMax) - c.high) / c.toCall;
+    if (t.t === 2 && t.pair && t.hi >= 5 && x.myMax <= 12 * x.bb) return { k: 'raise', to: Math.round(x.myMax), lo: Math.round(x.myMax), hi: Math.round(x.myMax), allin: true, ok: ['fold'], why: `With ${Math.round(x.myMax / x.bb)} BB, go all-in or fold. A call for a set needs far more chips behind.` };
     if (t.t === 2 && t.pair && times < 10) return t.hi >= 8
       ? { k: 'call', ok: ['raise', 'fold'], why: `Only about ${Math.max(0, Math.floor(times))} times the call is left behind, too little to call for a set. ${t.cls} can still win without one, so an all-in or a fold is fine too.` }
-      : { k: 'fold', why: `A set comes on about 1 flop in 8.5, and only about ${Math.max(0, Math.floor(times))} times the call is left behind. Look for 10 to 20 times.` };
+      : { k: 'fold', ...(t.hi >= 5 && x.myMax <= 25 * x.bb ? { ok: ['raise' as const] } : {}), why: `A set comes on about 1 flop in 8.5, and only about ${Math.max(0, Math.floor(times))} times the call is left behind. Look for 10 to 20 times.` };
     if (t.t === 2 && t.pair && times < 15) return { k: 'call', ok: ['fold'], why: `About ${Math.floor(times)} times the call is left behind, which is close for a set. A fold is fine too.` };
     if (t.t === 2 && (t.pair || c.need <= 0.3)) return { k: 'call', why: `The price is ${pct(c.need)}, and ${t.pair ? 'a set' : 'a straight or flush'} can win a big pot.` };
     if (t.t === 3 && t.suited && (late(pos, dealt) || pos === 'BB') && c.raises === 1 && c.need <= 0.3) return { k: 'fold', ok: ['call'], why: `${t.cls} is behind a raising range, but in position a suited hand can call a single raise and hope for a flush or a straight.` };
@@ -599,9 +604,9 @@ function decidePre(x: Spot): Rec {
     const edge = early(pos, dealt) && t.t === 2 && (t.pair ? t.hi >= 7 : t.suited && t.lo >= 10);
     const opens = early(pos, dealt) ? t.t <= 1 || edge : wide ? t.t <= 2 || t.t === 3 && (!t.suited || steal(t) === 'yes') : t.t <= 2;
     if (x.myMax <= 12 * L) {
-      const go = shove(t, pos, dealt), left = Math.round(x.myMax), bbs = `${Math.round(x.myMax / L)} BB`;
-      if (go !== 'no') return { k: 'raise', to: left, lo: t.t <= 1 ? Math.round(2.2 * L) : left, hi: left, allin: true, ...(go === 'close' ? { ok: ['fold' as const] } : {}), why: `With ${bbs}, go all-in or fold. ${t.cls} is good enough from ${pos}, and a smaller raise costs too much of your stack to fold later.` };
-      return { k: 'fold', ...(opens || pos === 'SB' && t.t <= 3 ? { ok: ['raise' as const] } : {}), why: `With ${bbs}, go all-in or fold. ${t.cls} is too weak for an all-in from ${pos}.` };
+      const go = opens && shove(t, pos, dealt) === 'no' || pos === 'BTN' && BTN_ONLY.includes(t.cls) ? 'close' : shove(t, pos, dealt), left = Math.round(x.myMax), bbs = `${Math.round(x.myMax / L)} BB`;
+      if (go !== 'no') return { k: 'raise', to: left, lo: t.t <= 1 ? Math.round(2.2 * L) : left, hi: left, allin: true, ...(go === 'close' ? { ok: ['fold' as const] } : {}), why: `With ${bbs}, go all-in or fold. ${t.cls} is ${go === 'close' ? 'close' : 'good enough'} from ${pos}, and a smaller raise costs too much of your stack to fold later.` };
+      return { k: 'fold', why: `With ${bbs}, go all-in or fold. ${t.cls} is too weak for an all-in from ${pos}.` };
     }
     if (pos === 'BTN' && BTN_ONLY.includes(t.cls)) return { k: 'raise', ok: ['fold'], ...sized(3 * L, 2.2 * L, 4.5 * L), why: `${t.cls} is one of the weakest hands to open, and only from the BTN: just the blinds are left, and you act last after the flop. A fold is fine too.` };
     if (!opens && wide && t.t === 3 && steal(t) === 'close') return { k: 'fold', ok: ['raise'], ...sized(3 * L, 2.2 * L, 4.5 * L), why: `${t.cls} is a close steal from ${pos}: it wins mostly when everyone folds.` };
@@ -635,14 +640,16 @@ function decidePost(x: Spot): Rec {
   const band = (a: number, b: number) => sized(pot * ((a + b) / 2 + up), Math.max(1, pot * a), pot * (b + up));
   // on the river a straight, a set or better may bet more than the pot: only strong hands call, and no draw is left
   const big = river && (s === 'monster' || s === 'strong' && x.hole[0][0] === x.hole[1][0]);
-  const ranks = oneCardBeats(x.hole, c.st.board), scary = ranks >= 4 && s !== 'none' && s !== null;
+  const ranks = oneCardBeats(x.hole, c.st.board), scary = ranks >= 4 && (value || s === 'overpair' || s === 'top');
   const run = scary ? `The board has four cards ${fourSuit(c.st.board) ? 'of one suit' : 'to a straight'}, so one card is enough to beat you (${ranks} cards do).` : '';
   // few chips behind: a strong hand can put them all in
   const room = Math.min(x.myMax, x.oppMax), short = room <= 1.5 * pot + c.high;
   const strongLo = river ? 0.4 : x.wet ? 0.45 : 0.25, strongHi = big ? 1.5 : x.wet || river ? 1 : 0.75;
   if (scary) {
-    if (c.toCall === 0) return { k: 'raise', ...band(0.2, 0.5), ok: ['check'], why: `${run} Keep the pot small with a small bet or a check.` };
-    if (c.need > 0.25) return { k: 'fold', ...(value ? { ok: ['call' as const] } : {}), why: `${run} You need ${pct(c.need)} against a big bet.${value ? ' A call is fine against a player who bluffs.' : ''}` };
+    if (c.toCall === 0) return value
+      ? { k: 'raise', ...band(0.2, 0.5), ok: ['check'], why: `${run} Keep the pot small with a small bet or a check.` }
+      : { k: 'check', ok: ['raise'], ...band(0.2, 0.5), why: `${run} Check, or bet small.` };
+    if (c.need > 0.25) return { k: 'fold', ...(value || ranks < 7 ? { ok: ['call' as const] } : {}), why: `${run} You need ${pct(c.need)} against a big bet.${value || ranks < 7 ? ' A call is fine against a player who bluffs.' : ''}` };
     return { k: 'call', noUp: 'Better hands call a raise and weaker hands fold.', why: `${run} The price is small (${pct(c.need)}), so call and do not raise.` };
   }
   if (c.toCall === 0) {
@@ -674,7 +681,7 @@ function decidePost(x: Spot): Rec {
     ? { k: 'call', why: `${cap(x.word)} beats most all-in ranges. A raise is not possible: call.` }
     : { k: 'raise', ...sized(3 * c.high, 2.5 * c.high, 4 * c.high), ok: ['call'], why: `${cap(x.word)} beats most betting ranges. Raise to build the pot; a call to trap is fine too.` };
   // very deep, one pair, my bet was raised on the turn or the river: the raise is often two pair or better
-  if ((s === 'overpair' || s === 'top') && c.raises >= 1 && c.st.key !== 'flop' && c.need > 0.2 && Number.isFinite(room) && room - c.high >= 100 * x.bb) return { k: 'call', ok: ['fold'], why: `${cap(x.word)} beats the bluffs, but a raise this late is often two pair or better, and with this many chips behind the next bet can be much bigger. A fold is fine too.` };
+  if ((s === 'overpair' || s === 'top') && c.raises >= 1 && c.st.key !== 'flop' && c.need > 0.2 && Number.isFinite(room) && room - c.high >= 100 * x.bb) return { k: 'call', ok: ['fold'], noUp: 'Better hands call a raise and weaker hands fold.', why: `${cap(x.word)} beats the bluffs, but a raise this late is often two pair or better, and with this many chips behind the next bet can be much bigger. A fold is fine too.` };
   if (s === 'overpair' || s === 'top') return { k: 'call', ok: !river && !x.noRaise ? ['raise'] : [], why: `${cap(x.word)} beats the bluffs and some value bets${c.need > 0.4 ? ', but fold to a second big bet' : ''}.` };
   if (s === 'weak' && x.huntBet && c.need <= 0.33) return { k: 'call', why: `A weak pair beats a 7-2 bluff, and the bettor may be going for the bounty.` };
   if (s === 'weak') return c.need <= 0.25 ? { k: 'call', why: 'The price is small, and a weak pair beats a bluff.' } : { k: 'fold', why: `A weak pair beats only bluffs, and you need ${pct(c.need)}.` };
@@ -765,6 +772,8 @@ function closingFor(o: { did: Move; to: number; c: Ctx; x: Spot | null; rec: Rec
       else { g = 'green'; v = `Good ${word}`; why = o.bluff || x?.mine72 ? rec.why : did === 'raise' && rec.to ? `Good size too. ${often.raise}` : often[did]; }
     } else if (rec.ok?.includes(did) && did === 'raise' && !o.allin && rec.altTo && o.to && o.to < rec.altTo * 0.75 && rec.altTo * 0.75 - o.to >= o.bb) {
       g = 'blue'; miss = 'small'; v = 'Raise a bit more'; why = `A raise is fine, but aim for about ${rec.altTo} (${Math.round(rec.altTo * 0.75)} to ${Math.round(rec.altTo * 1.6)}): a small raise gets called by every limper. ${next} is the main line: ${low(rec.why)}`;
+    } else if (rec.ok?.includes(did) && did === 'raise' && rec.k === 'check' && rec.hi !== undefined && o.to - rec.hi >= slack) {
+      g = 'blue'; miss = 'big'; v = 'Smaller size'; why = `${rec.why} Aim for ${aim}.`;
     } else if (rec.ok?.includes(did)) {
       g = 'green'; v = o.bluff && x?.story ? 'Consistent story' : 'Reasonable'; why = `${next} is the main line: ${low(rec.why)} Your ${word} works too.`;
     } else if (did === 'fold' && rec.k === 'check') {
@@ -897,7 +906,7 @@ function thinkHand(p: Parsed, me: string, hole: Card[] | null, habits: Record<st
         story: st.key !== 'flop' && st.key !== 'preflop' && c.prevAgg === me, cbet: st.key === 'flop' && c.raiserPre === me && !c.firstBet,
         stab: c.prevChecked && c.toCall === 0, wet: !!tx?.wet, multi: others.length > 1, raiserPos: c.highBy ? p.posOf[c.highBy] ?? '' : '',
         bounty, prize, mine72, huntBet: !!bounty && bounty.win !== 'shown' && c.toCall > 0 && !!c.highBy && chaser(habits[c.highBy]),
-        myMax: room(me), oppMax: deep ? deep[1] : Infinity, oppMaxBy: deep ? label(deep[0]) : '', dealt, bb,
+        myMax: room(me), oppMax: deep ? deep[1] : Infinity, oppMaxBy: deep ? label(deep[0]) : '', dealt, bb, raiserMax: c.highBy ? room(c.highBy) : Infinity,
       } : null;
       if (mine72 && !toldBounty) { toldBounty = true; tell(st.i, a.line, `You hold 7-2 with the bounty on. It pays ${prize} (${bounty!.amount} from each of ${dealt - 1} players) ${BOUNTY_PAYS[bounty!.win]}.`); }
       const rec: Rec | null = x ? fit(st.key === 'preflop' ? decidePre(x) : decidePost(x), x) : null;

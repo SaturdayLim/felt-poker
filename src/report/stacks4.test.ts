@@ -21,14 +21,25 @@ describe('short and deep stacks', () => {
     expect(g(open('BTN', 'Ad 7c', 200), 'raises to 6', 'is all-in for 200')).toEqual(['green', 'blue']);
   });
   it('calls for a set only with enough chips behind', () => {
-    const face = (chips: number) => spot('BTN', '2h 2c', [['UTG folds', 'HJ folds', 'CO raises to 6']], '', { CO: chips, BTN: 200, SB: chips, BB: chips });
+    const face = (chips: number) => spot('BTN', '2h 2c', [['UTG folds', 'HJ folds', 'CO raises to 6']], '', { CO: chips, BTN: 200, SB: 200, BB: 200 });
     expect(g(face(200), 'calls', 'folds')).toEqual(['green', 'blue']);
     expect(g(face(84), 'calls', 'folds')).toEqual(['green', 'green']);
     expect(g(face(40), 'calls', 'folds')).toEqual(['red', 'green']);
   });
+  it('lets a small pair go all-in over a raise with few chips', () => {
+    const s = (hole: string, n: number) => spot('SB', hole, [['UTG folds', 'HJ folds', 'CO folds', 'BTN raises to 6']], '', { SB: n, BTN: 200, BB: 200 });
+    expect(g(s('7s 7d', 20), 'is all-in for 20', 'folds')).toEqual(['green', 'green']);
+    expect(g(s('7s 7d', 40), 'is all-in for 40', 'folds')).toEqual(['green', 'green']);
+    expect(g(s('2s 2d', 40), 'is all-in for 40', 'folds')).toEqual(['red', 'green']);
+  });
+  it('goes all-in with about half of all hands from the SB, and accepts only the all-in with a close hand', () => {
+    for (const h of ['Qh 6d', 'Jh 8d', 'Th 7d']) expect(g(open('SB', h, 20), 'is all-in for 20', 'folds'), h).toEqual(['green', 'green']);
+    expect(g(open('SB', '9h 2d', 20), 'is all-in for 20', 'folds')).toEqual(['red', 'green']);
+    for (const [p, h] of [['CO', 'Ks Ts'], ['BTN', 'Ks 9d']]) expect(g(open(p, h, 20), 'is all-in for 20', 'folds', 'raises to 6'), h).toEqual(['green', 'green', 'blue']);
+  });
   it('accepts a fold of one pair to a late raise only when the stacks are very deep', () => {
     const turn = (n: number) => spot('CO', 'As Ah', [['UTG folds', 'HJ folds', 'CO raises to 6', 'BTN folds', 'SB folds', 'BB calls'], ['BB checks', 'CO bets 9', 'BB calls'], ['BB checks', 'CO bets 24', 'BB raises to 90']], 'Jd 7s 3c 6d', { CO: n, BB: n });
-    expect(g(turn(500), 'folds', 'calls')).toEqual(['green', 'green']);
+    expect(g(turn(500), 'folds', 'calls', 'is all-in for 485')).toEqual(['green', 'green', 'blue']);
     expect(g(turn(200), 'folds', 'calls')).toEqual(['blue', 'green']);
   });
   it('accepts an all-in with a strong hand and few chips behind', () => {
@@ -45,6 +56,15 @@ describe('four cards of one suit or to a straight on the board', () => {
       expect(g(river(h, b, 31), 'folds', 'calls', 'raises to 100'), h).toEqual(['green', 'green', 'red']);
   });
   it('folds one pair to a big bet', () => { expect(g(river('Ks Qd', 'Tc 6h 2h Kh 4h', 31), 'folds', 'calls')).toEqual(['green', 'red']); });
+  it('may call with one pair when only one rank makes the straight', () => {
+    const s = (bet: number) => spot('CO', 'As Ah', [pre, ['BB checks', 'CO bets 9', 'BB calls'], ['BB checks', 'CO checks'], [`BB bets ${bet}`]], '9c 8h 6d 5s 2c');
+    expect(g(s(20), 'calls', 'folds')).toEqual(['green', 'green']);
+  });
+  it('checks one pair on such a board', () => {
+    const last = (hole: string) => spot('CO', hole, [pre, ['BB checks', 'CO bets 9', 'BB calls'], ['BB checks', 'CO checks'], ['BB checks']], 'Tc 6h 2h Kh 4h');
+    expect(g(last('7s 7d'), 'checks', 'bets 10')).toEqual(['green', 'blue']);
+    expect(g(last('Ks Qd'), 'checks', 'bets 10', 'bets 60')).toEqual(['green', 'green', 'blue']);
+  });
   it('calls a small bet and does not raise it', () => { expect(g(river('Ts Td', 'Tc 6h 2h Kh 4h', 8), 'calls', 'folds', 'raises to 40')).toEqual(['green', 'blue', 'blue']); });
   it('still raises with the best flush, the best straight and a full house', () => {
     for (const [h, b] of [['Ah Tc', 'Qc 6h 2h Kh 4h'], ['Ks Ad', 'Qc Jh 9d Ts 3c'], ['Ts Td', 'Tc 6h 2h 6d 4h']])

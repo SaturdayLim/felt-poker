@@ -160,7 +160,8 @@ export function TableFelt({ hand, k, animate, me, ownUp, turned }: { hand: FeltH
             return i < 0 ? null : <Fly key={`${hand.n}-${p.id}`} amount={p.amount} bb={hand.bb} from={{ x: pots.x - j * M * 16, y: pots.y }} to={spots[i].stack(0)} wait={j * 450} animate={animate} />;
           })}
 
-          {btn >= 0 && !none && <span className="tf-at tf-dealer" style={{ left: spots[btn].dealer.x, top: spots[btn].dealer.y }} aria-label={`Button: ${nameOf[hand.button ?? ''] ?? ''}`}>D</span>}
+          {/* a new table size places the button again, with no glide */}
+          {btn >= 0 && !none && <span key={box.h} className="tf-at tf-dealer" style={{ left: spots[btn].dealer.x, top: spots[btn].dealer.y }} aria-label={`Button: ${nameOf[hand.button ?? ''] ?? ''}`}>D</span>}
 
           {hand.players.map((p, i) => {
             const sp = spots[i], inHand = hand.dealt.includes(p.id), out = s.folded.includes(p.id), idle = !none && !inHand;

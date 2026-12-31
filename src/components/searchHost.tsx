@@ -2,7 +2,8 @@ import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } fr
 import { Avatar, Icon, toast } from './ui';
 import { titleCase } from './players';
 import { useStore } from '../store';
-import { navMs } from '../lib/motion';
+import { calm, navMs } from '../lib/motion';
+import { NAV_DRAG, type NavDrag } from '../lib/tabSwipe';
 import { playersMatching, type SearchMode } from '../lib/searchFilter';
 import type { Player } from '../types';
 
@@ -85,6 +86,21 @@ export function SearchHost({ page }: { page: SearchPage }) {
     window.addEventListener('resize', place);
     return () => { t.forEach((x) => window.clearTimeout(x)); window.removeEventListener('resize', place); };
   }, [show, page]);
+
+  // a drag toward a tab with no search bar (Home, School): the bar fades out in step with the finger, so it never lies over that page
+  useEffect(() => {
+    const el = root.current;
+    const away = page === 'games' ? -1 : page === 'players' ? 1 : 0;
+    if (!el || !away) return;
+    const on = (e: Event) => {
+      const { p, dir, end } = (e as CustomEvent<NavDrag>).detail;
+      if (end === 'commit' || calm() || navMs() === 0) return;
+      el.style.transition = end ? 'opacity 200ms ease-out' : 'none';
+      el.style.opacity = end || dir !== away ? '' : String(Math.max(0, 1 - p * 3));
+    };
+    window.addEventListener(NAV_DRAG, on);
+    return () => { window.removeEventListener(NAV_DRAG, on); el.style.opacity = el.style.transition = ''; };
+  }, [page]);
 
   const pick = (p: Player) => { setOpen(false); setSearch({ text: '' }); input.current?.blur(); playersApi?.pick(p); };
   const add = () => {

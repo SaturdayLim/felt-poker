@@ -111,6 +111,28 @@ describe('game time, one clock with the players', () => {
     expect(runningLabel(g, 9999 * min)).toBe('1h 29m');
   });
 
+  describe('a game reopened before the closed time was recorded (1.7.1)', () => {
+    const ev = (at: number, status: string, playerId: string) => ({ at, status, playerId }) as Game['statusEvents'][number];
+    const seated = [ev(0, 'playing', 'a'), ev(0, 'playing', 'b')];
+    // last hand at 60, Close game pressed at 90, opened again and played from 1000 to 1030
+    const again = { hands: [hand(0, 60 * min), hand(1005 * min, 1030 * min)], buyIns: [buy(0)], status: 'closed' as const, endedAt: 1040 * min,
+      statusEvents: [...seated, ev(90 * min, 'out', 'a'), ev(90 * min + 1, 'out', 'b'), ev(1000 * min, 'playing', 'a'), ev(1000 * min, 'playing', 'b'), ev(1040 * min, 'out', 'a'), ev(1040 * min, 'out', 'b')] };
+    it('leaves the closed time out', () => { expect(runningMs(again, 9999 * min)).toBe(90 * min); });
+    it('leaves it out while the game is live again', () => {
+      expect(runningMs({ ...again, status: 'live', endedAt: undefined, statusEvents: again.statusEvents.slice(0, 6) }, 1050 * min)).toBe(110 * min);
+    });
+    it('keeps the length when nothing was played after the reopen', () => {
+      expect(runningMs({ ...again, hands: [hand(0, 60 * min)], endedAt: 1040 * min, statusEvents: again.statusEvents.slice(0, 4) }, 9999 * min)).toBe(60 * min);
+    });
+    it('does not count a recorded close twice', () => {
+      expect(runningMs({ ...again, pauses: [{ from: 90 * min + 1, to: 1000 * min }] }, 9999 * min)).toBe(90 * min);
+    });
+    it('reads one player who leaves as play, not as a close', () => {
+      const left = { hands: [hand(0, 60 * min), hand(200 * min, 240 * min)], buyIns: [buy(0)], status: 'closed' as const, endedAt: 250 * min, statusEvents: [...seated, ev(100 * min, 'out', 'a')] };
+      expect(runningMs(left, 9999 * min)).toBe(240 * min);
+    });
+  });
+
   it('hands per hour use this same span', () => {
     const g = { hands: [hand(0, 10 * min)], buyIns: [buy(0)], status: 'closed' as const, endedAt: 700 * min };
     expect(runningMs(g)).toBe(10 * min);

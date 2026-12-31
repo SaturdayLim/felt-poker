@@ -1,5 +1,12 @@
 /** Version history shown in Settings. Newest first. Add an entry and bump package.json "version" for each release. */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
+  { version: '1.35.0', date: '31 Dec 2026', notes: [
+    'Swipe between tabs: the next page comes in with your finger. Before, that side of the screen was empty until you let go.',
+    'Hands won means the same on the Players list and on the player card. Hands saved with no action log count on both.',
+    'Game time: a game opened again before version 1.7.1 no longer counts the time it sat closed.',
+    'Quick hand editor: Button and Work out from all-ins show the players again in a closed game.',
+    'Table: the dealer button slides to the next player when the hand changes.',
+    ] },
   { version: '1.34.0', date: '31 Dec 2026', notes: [
     'Gameplay critique: with few chips it accepts an all-in, and it asks for enough chips behind before a call with a small pair.',
     'Gameplay critique: with four cards of one suit or to a straight on the board, it accepts a fold of a set, a low flush or a low straight.',

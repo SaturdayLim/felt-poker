@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useStore } from '../store';
 import { go } from '../router';
 import { Avatar, Caption, Delta, Disclose, Header, Icon, Toggle, SlidePane } from '../components/ui';
@@ -26,14 +26,18 @@ const VIEWS: { k: PlayersView; label: string; path: string; icon: string }[] = [
 export default function Players({ view = 'list', pid }: { view?: PlayersView; pid?: string }) {
   const [type, setType] = useState<TypeFilter>('all');
   const [range, setRange] = useState<RangeFilter>('all');
+  // the filter is on the page only while a view uses it: it stays for the close, then goes
+  const filtered = view !== 'list';
+  const [kept, setKept] = useState(filtered);
+  useEffect(() => { const t = window.setTimeout(() => setKept(filtered), filtered ? 0 : 500); return () => window.clearTimeout(t); }, [filtered]);
   return (
     <div className="felt-page">
       <Header banner="Players" tabs={VIEWS.map((v) => ({ label: v.label, icon: v.icon, on: view === v.k, go: () => (view === v.k ? toTop() : go(v.path, true)) }))} />
       <div className="sat-stack">
         <SearchGap />
-        <div className="felt-filter-slot" data-open={view !== 'list'}>
-          <Disclose open={view !== 'list'}>
-            <div className="felt-filter-pad"><FilterBar type={type} setType={setType} range={range} setRange={setRange} /></div>
+        <div className="felt-filter-slot" data-open={filtered}>
+          <Disclose open={filtered}>
+            {(filtered || kept) && <div className="felt-filter-pad"><FilterBar type={type} setType={setType} range={range} setRange={setRange} /></div>}
           </Disclose>
         </div>
         <SlidePane k={view} i={VIEWS.findIndex((v) => v.k === view)}>

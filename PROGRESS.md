@@ -1,5 +1,13 @@
 # Nightcap: progress
 
+## The open checklist (1.35.0, 31 Dec 2026)
+
+Pull request 22, with main (1.34.0, pull request 21) merged in.
+- Built: `TabPeek` (the neighbour page in a tab drag), `closeGroups` in `src/lib/format.ts` (closes from before `Game.pauses`), `handsWonOf` (one count for hands won), the doubled CSS rules merged into one place each. The filter of Leaderboard and Stats leaves the page of the Players list.
+- Found by the checks and fixed: the button on the Table never glided, because `.tf-noanim` stopped it on each new hand. The all-in sheet and Button in the quick editor had no players in a closed game. Showdown was cut off in the Table timeline.
+- CSS merge: computed styles of all elements on 11 screens were the same before and after. The shared report loads `styles.css` without the later files, so its count bars and the lines of its tips now have the app's spacing (44 px value column, 6 px between lines).
+- Not seen: a real iPhone, a cast to a TV, two phones. The list is in `docs/CHECKLIST.md`.
+
 ## School, second course (45 lessons, 1.32.0, 31 Dec 2026)
 
 - 1.32.0 is on main (pull requests 16 and 18). 1.32.1: Hands to play has a line of the share each seat raises (`opens` in `src/learn/more.ts`, worked out by `openShares`). 1.33.0: the BTN has eight hands of its own (`BTN_ONLY` in `src/report/critique.ts`, source in `docs/SCHOOL-SOURCES.md`), in the chart, the practice and the critique; the CO and SB keep one list. 1.34.0: the critique sees short and deep stacks and boards with four cards of one suit or to a straight (rules in `docs/SCHOOL-SOURCES.md`, tests in `src/report/stacks4.test.ts`).

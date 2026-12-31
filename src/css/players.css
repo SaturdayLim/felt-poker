@@ -25,7 +25,6 @@ html[data-calm] .felt-fold .felt-fold-chev { transition: none; }
 .felt-period-wrap > .felt-period > button { flex: 1 1 0; min-width: 0; justify-content: center; }
 
 /* Chart axis titles: count bars name the label column and the value column */
-.felt-bars-row { grid-template-columns: 76px 1fr 44px; }
 .felt-bars-head { color: var(--sat-muted); font-size: var(--sat-fs-caption); font-weight: 600; letter-spacing: var(--sat-track-caption); }
 .felt-bars-head > :last-child { text-align: right; }
 .felt-chart { width: 100%; }

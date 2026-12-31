@@ -121,6 +121,20 @@ export function playerSummary(games: Game[], pid: ID): PlayerSummary {
   return s;
 }
 
+/** Hands won out of the hands played: the one count behind every "hands won" (the Players list adds up the games on the player
+    card). A hand saved with no action log counts the players its pots were open to, or the whole table on the oldest hands. */
+export function handsWonOf(g: Game, pid: ID): { won: number; of: number } {
+  const n = { won: 0, of: 0 };
+  for (const h of g.hands) {
+    if (h.missed || h.excluded) continue;
+    const won = h.winners.some((w) => w.playerId === pid);
+    const played = h.log ? h.log.dealt.includes(pid) : h.pots?.length ? h.pots.some((p) => p.eligible.includes(pid)) : g.playerIds.includes(pid);
+    if (won) n.won++;
+    if (won || played) n.of++;
+  }
+  return n;
+}
+
 /** A summary's net in both measures. Chips are null when a tournament is in the set. */
 export function summaryFigure(s: PlayerSummary, currency: string): Figure {
   return { money: s.net, chips: s.hasTournament ? null : s.netChips, currency };

@@ -11,6 +11,7 @@ import { FEATURES } from './lib/features';
 import { SlidePane, ToastHost, WhyHost } from './components/ui';
 import { PlayerHost } from './components/players';
 import { NavRail, NewGameFab, ThemeHost } from './components/navRail';
+import { TabPeek } from './components/tabPeek';
 import { SearchHost, type SearchPage } from './components/searchHost';
 import Home from './screens/Home';
 import Games from './screens/Games';
@@ -201,6 +202,8 @@ export default function App() {
   return (
     <div className="felt-app felt-enter">
       <SlidePane k={a === 'insights' ? 'players' : a ?? ''} i={tabPos(a ?? '')}>{screen}</SlidePane>
+      {/* the neighbour a drag pulls in: a main tab opens on its first view, as goTab opens it */}
+      {nav && !!role && <TabPeek at={a === 'insights' ? 'players' : a ?? ''} screen={tabScreen} />}
       {/* a group slides in over still bars, so there the tab bar slides away with it. Every other page change fades the whole screen */}
       {(nav || a === 'group') && <NavRail tabs={NAV} active={active} gone={!nav} />}
       <ThemeHost show={nav && !!role && !(a === 'learn' && b) && Number.isInteger(tabPos(a ?? ''))} />
@@ -213,6 +216,8 @@ export default function App() {
     </div>
   );
 }
+
+const tabScreen = (tab: string) => tab === 'games' ? <Games /> : tab === 'players' ? <Players /> : tab === 'learn' ? <Learn tab /> : tab === 'settings' ? <Settings view={settingsView(undefined)} /> : <Home />;
 
 /** New hands use the street-by-street recorder; hands logged the quick way open in the quick editor. */
 function HandRoute({ gameId, handId }: { gameId: string; handId?: string }) {

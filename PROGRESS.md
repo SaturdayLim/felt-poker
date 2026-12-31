@@ -1,8 +1,18 @@
 # Nightcap: progress
 
-## Latest (31 Dec 2026): 1.30.0, seven more kinds of practice
+## Latest (31 Dec 2026): 1.31.0, mobile refactor in seven areas (owner brief)
 
-Branch `claude/school-more-practice`, not on main yet. 1.29.0 is on main (pull request 14 merged).
+Branch `claude/project-thread-ntkw0u`, not on main yet. 1.30.0 is on main (pull request 15 merged).
+- Built: font roles, no opening screen in a live game, Host and Player cards, tab bar on main tabs only, live player cards with a sheet, recorder preview and a keypad of one height, Settle Up copy and backup, School cards in four blocks.
+- School cards: `More` in `src/learn/more.ts` holds `head`, `text`, one picture, `points` (two) and `key`. New lessons need `points` and `key` too; `lessons.test.ts` holds the lengths. All cards are rewritten.
+- Rules that the brief replaced are changed in CLAUDE.md and the felt-ui skill.
+- Checked: all tests, the build, all 249 explanation cards (Chrome 375x667, WebKit 390x844), and the questions and takeaways of 6 lessons (375x667, dark and light). An arrow shows that there is more.
+- Owner notes on School (31 Dec 2026): action on the cloth (`acts`), a `note` for the exception, a line per sentence, new titles, chips for words about chips, new words Slow roll and Short all-in, one more card in `raises` (250 cards; 27 have no picture). Rules in CLAUDE.md, sources in `docs/SCHOOL-SOURCES.md`. Fit without a scroll: 247 of 250 at 390x844, 134 of 250 at 375x667.
+- Open: in the WebKit test browser on Windows, going from a game to Home crashes the page. Main does the same, and it stops with view transitions off. Not seen on a real iPhone yet, so test it there.
+
+## Earlier (31 Dec 2026): 1.30.0, seven more kinds of practice
+
+Branch `claude/school-more-practice`, on main (pull request 15 merged).
 - Owner: "keep building content". The seven endless exercises planned on 25 Dec are built, 15 kinds in all.
 - Practice: `facing`, `bet`, `size`. Exercises: `turn`, `sides`, `outs`, `ways`. They sit in `src/learn/drillsMore.ts`; `src/learn/drillKit.ts` holds what all practice shares (dealing, number answers, hand names).
 - The critique grades the three choices, and each question has exactly one green answer. Left out on purpose: hands good players argue about, and the spots in `docs/SCHOOL-SOURCES.md` where a lesson and the critique differ. So `size` deals top pair and overpairs only, and `facing` deals no premium hand after a raise and a call.

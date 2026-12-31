@@ -20,6 +20,9 @@ const idbStorage: StateStorage = {
 export const SPLASH_DEFAULT = 3000;
 /** Read by the splash page (index.html) before it paints, so it can skip or set its own length. */
 export const SPLASH_KEY = 'felt-splash-ms';
+/** Set while a game is live on this phone. The games are in IndexedDB, which a page cannot read before its first paint, so
+    app/index.html reads this flag to skip the load screen. It holds no game data. */
+export const LIVE_KEY = 'felt-live';
 
 export const DEFAULT_SETTINGS: Settings = {
   theme: 'auto',
@@ -464,6 +467,16 @@ export const useStore = create<State>()(
     },
   ),
 );
+
+/** Keeps LIVE_KEY in step with the games. A spectator window only reads, so it never sets it. */
+const keepLive = (s: State) => {
+  if (WATCH || !s.hydrated) return;
+  try {
+    const on = s.games.some((g) => g.status === 'live');
+    if (on !== !!localStorage.getItem(LIVE_KEY)) { if (on) localStorage.setItem(LIVE_KEY, '1'); else localStorage.removeItem(LIVE_KEY); }
+  } catch { /* private mode, or no storage (tests) */ }
+};
+useStore.subscribe((s, was) => { if (s.games !== was.games || s.hydrated !== was.hydrated) keepLive(s); });
 
 /** Payouts in money, rounded down to whole currency, remainder to 1st. */
 export function suggestPayouts(g: Game): number[] {

@@ -241,7 +241,7 @@ export function CodeControl({ pid, label }: { pid: ID; label?: boolean }) {
 
 /** The name at the top of the player card, edited in place: plain text only. Enter or leaving the field saves it;
     Escape puts it back. A name already saved for another player is refused. */
-function NameField({ p }: { p: Player }) {
+export function NameField({ p }: { p: Player }) {
   const st = useStore();
   const [nm, setNm] = useState(p.name);
   useEffect(() => setNm(p.name), [p.name]);
@@ -320,9 +320,9 @@ export function PlayerSheet({ p, onClose }: { p: Player; onClose: () => void }) 
                   <button key={g.id} className="felt-row" onClick={() => open(g)}>
                     <span className="felt-row-main">
                       <span className="felt-row-title felt-ellipsis">{gameTitle(g)}</span>
-                      <span className="felt-row-sub sat-num">Buy-in: {buyIn}</span>
+                      <span className="felt-row-sub">Buy-in: <span className="sat-num">{buyIn}</span></span>
                     </span>
-                    <span className="felt-row-end sat-num">
+                    <span className="felt-row-end felt-tnum">
                       {g.status === 'closed' ? <Delta {...figureDelta(gameFigure(g, p.id), showMoney)} /> : <span className="sat-small sat-muted">Live</span>}
                       <br /><span className="felt-row-sub">{wonLogged(g, p.id)}/{ps.logged} hands won</span>
                     </span>

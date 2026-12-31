@@ -78,6 +78,8 @@ export const paths: Record<string, ReactNode> = {
   replace: <><circle cx="14.5" cy="9.5" r="6" strokeDasharray="1.6 2.4" /><circle cx="9.5" cy="14.5" r="6" /></>,
   /* Messages, Stack: three lines, one message above the other */
   stack: <><path d="M5 7h14" /><path d="M5 12h14" /><path d="M5 17h14" /></>,
+  /** A QR code inside the corners of a viewfinder. */
+  scan: <><path d="M3 8V5a2 2 0 0 1 2-2h3" /><path d="M16 3h3a2 2 0 0 1 2 2v3" /><path d="M21 16v3a2 2 0 0 1-2 2h-3" /><path d="M8 21H5a2 2 0 0 1-2-2v-3" /><rect x="7.5" y="7.5" width="3.5" height="3.5" rx=".6" /><rect x="13" y="7.5" width="3.5" height="3.5" rx=".6" /><rect x="7.5" y="13" width="3.5" height="3.5" rx=".6" /><path d="M13.5 13.5h.01M16.5 13.5h.01M13.5 16.5h.01M16.5 16.5h.01" /></>,
   qr: <><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /><path d="M14 14h3v3h-3z" /><path d="M21 14v.01" /><path d="M21 21h-4v-4" /><path d="M14 21v-.01" /></>,
 };
 
@@ -456,7 +458,7 @@ export function useSwipeDown(ref: RefObject<HTMLElement>, onClose: () => void, o
     (copy, share and download need the press itself). If not `ready`, it runs at once with no faces: `run` then says what
     is missing. */
 const PENDING_MS = 520, WORD_MS = 700, RUN_AFTER = 240;
-export function WordButton({ word, run, ready = true, instant, pending = 'Saving', children, className, ...rest }: { word: string; run: () => void; ready?: boolean; instant?: boolean; pending?: string } & Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'onClick'>) {
+export function WordButton({ word, run, ready = true, instant, pending = 'Saving', children, className, ...rest }: { word: string; /** With `instant`: a promise of false (the copy was blocked) shows no check. */ run: () => void | Promise<boolean>; ready?: boolean; instant?: boolean; pending?: string } & Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'onClick'>) {
   const [phase, setPhase] = useState<'idle' | 'pending' | 'done'>('idle');
   const busy = useRef(false);
   const timers = useRef<number[]>([]);
@@ -466,7 +468,14 @@ export function WordButton({ word, run, ready = true, instant, pending = 'Saving
     if (!ready || calm()) { run(); return; }
     if (busy.current) return;
     busy.current = true;
-    if (instant) { run(); setPhase('done'); later(() => { busy.current = false; setPhase('idle'); }, 900); return; }
+    if (instant) {
+      void Promise.resolve(run()).then((ok) => {
+        if (ok === false) { busy.current = false; return; }
+        setPhase('done');
+        later(() => { busy.current = false; setPhase('idle'); }, 900);
+      });
+      return;
+    }
     setPhase('pending');
     later(() => setPhase('done'), PENDING_MS);
     later(run, PENDING_MS + RUN_AFTER);
@@ -659,9 +668,12 @@ export function Disclose({ open, children }: { open: boolean; children: ReactNod
 
 /** A bottom dock whose height changes rises and falls with the new content, so it pushes up instead of appearing.
     Uses `translate` because wide screens centre the dock with `transform`. */
-export function useDockPush() {
+/** `page`: what the page shows (a street). While it stays the same, the page keeps room for the tallest dock so far, so the
+    page never gets shorter under the finger when the keypad closes. */
+export function useDockPush(page?: string) {
   const ref = useRef<HTMLDivElement>(null);
   const last = useRef(0);
+  const room = useRef({ page, h: 0 });
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
@@ -671,7 +683,8 @@ export function useDockPush() {
     }
     last.current = now;
     // the page keeps room for the dock, so the last row can scroll clear of it
-    el.parentElement?.style.setProperty('--felt-dock-h', `${now}px`);
+    room.current = { page, h: room.current.page === page ? Math.max(room.current.h, now) : now };
+    el.parentElement?.style.setProperty('--felt-dock-h', `${room.current.h}px`);
   });
   return ref;
 }
@@ -1276,7 +1289,7 @@ export function withUndo(msg: string, run: () => void) {
 
 /** Bottom elements a message must stay clear of. Each one counts only while it shows. The recorder dock (keypad, picker) and the
     floating card button are in it. */
-const BOTTOM_ITEMS = '.sat-bottombar, .felt-flow-foot, .felt-nav, .felt-ng[data-open="true"], .felt-rec-dock, .felt-fab, .felt-logbtn';
+const BOTTOM_ITEMS = '.sat-bottombar, .felt-flow-foot, .felt-nav:not([data-gone]), .felt-ng[data-open="true"], .felt-rec-dock, .felt-fab, .felt-logbtn';
 /** Measures the top edge of what sits at the bottom of the screen (or the keyboard, whichever is higher) and sets one CSS
     variable, --felt-bottom-stack, in px from the bottom of the screen. While a sheet is open only the keyboard counts: the
     messages sit at the sheet bottom. Measured on each message, on resize, on keyboard changes and every 250 ms while one shows. */
@@ -1403,19 +1416,7 @@ export type Light = 'playing' | 'away' | 'out';
 /** Small traffic light for the top right of a player card.
     The lamp: green = playing (clock runs), tap for faded orange = away (clock paused), tap again for green.
     The red cross clocks the player out. When out, the lamp shows red and a tap brings them back. */
-export function StatusLight({ value, onChange, name, outLabel = 'Clock out' }: {
-  value: Light; onChange: (v: Light) => void; name: string; outLabel?: string;
-}) {
+export function StatusLight({ value, onChange, name }: { value: Light; onChange: (v: Light) => void; name: string }) {
   const label = value === 'playing' ? 'Playing. Tap to pause' : value === 'away' ? 'Away, clock paused. Tap to resume' : 'Out. Tap to bring back';
-  return (
-    <span className="felt-light">
-      <button type="button" className={`felt-lamp felt-lamp--${value}`} aria-label={`${name}: ${label}`} title={label}
-        onClick={() => onChange(value === 'playing' ? 'away' : 'playing')} />
-      {value !== 'out' && (
-        <button type="button" className="felt-lamp-out" aria-label={`${outLabel} ${name}`} title={outLabel} onClick={() => onChange('out')}>
-          <Icon name="close" size={12} stroke={2.6} />
-        </button>
-      )}
-    </span>
-  );
+  return <button type="button" className={`felt-lamp felt-lamp--${value}`} aria-label={`${name}: ${label}`} title={label} onClick={() => onChange(value === 'playing' ? 'away' : 'playing')} />;
 }

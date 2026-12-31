@@ -1,5 +1,5 @@
 /* Learn: the course for new players (src/screens/Learn.tsx) */
-.felt-start-learn { align-self: center; min-height: 48px; padding: 0 var(--sat-space-4); display: inline-flex; align-items: center; background: none; border: 0; color: var(--sat-accent-text); font: inherit; font-weight: 600;
+.felt-start-learn.felt-start-learn { align-self: center; min-height: 48px; padding: 0 20px; display: inline-flex; align-items: center; gap: var(--sat-space-2); border: 1px solid var(--sat-line-strong); background: var(--sat-accent-soft); color: var(--sat-accent-text); font-size: 1rem; font-weight: 600; white-space: nowrap;
   -webkit-tap-highlight-color: transparent; transition: opacity 160ms ease-out; animation: felt-start-in 280ms ease-out backwards; }
 .felt-start-learn:active { opacity: .6; }
 #felt-boot .felt-start-learn { opacity: 0; animation: none; }
@@ -70,10 +70,8 @@ html[data-calm] .felt-start-learn { animation: none; }
 .felt-learn-verdict > h3 > span { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--g); color: var(--sat-solid-2); }
 .felt-learn-room { scroll-margin: 16px 0 24px; }
 .sat-card > .felt-learn-room { scroll-margin: calc(var(--felt-safe-top, 0px) + 80px) 0 80px; }
-.sat-card > .felt-learn-room[data-tabs] { scroll-margin-bottom: calc(var(--felt-safe-bottom, 0px) + 168px); }
 /* outside a lesson the button stays over the tab bar, so the check is always under the thumb */
 .felt-learn-check { position: sticky; z-index: 3; bottom: calc(var(--felt-safe-bottom, 0px) + 16px); }
-.felt-learn-check[data-tabs] { bottom: calc(86px + var(--felt-nav-safe, min(var(--felt-safe-bottom), 34px)) + 8px); }
 /* a poker word in a text: soft blue with a dotted line under it, and its touch area is taller than the line */
 .felt-nobreak { white-space: nowrap; }
 .felt-learn-term { position: relative; display: inline; margin: 0; padding: 0; border: 0; background: none; color: var(--sat-accent-text); font: inherit; letter-spacing: inherit; text-align: inherit;
@@ -154,9 +152,6 @@ html[data-calm] .felt-learn-answer, html[data-calm] .felt-learn-grid > span { tr
 /* it fills the screen under still bars, so the main button is always under the thumb. The room behind it keeps the page as tall as the screen while the page slides in */
 .felt-flow-room { min-height: 100dvh; }
 .felt-flow { --pad: 24px; --edge: rgba(28,30,33,0.08); position: fixed; inset: 0; z-index: 4; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; background: var(--sat-bg); color: var(--sat-text); }
-/* the tab bar stands under the lesson, and the lesson ends where the bar begins (owner, 30 Dec 2026) */
-.felt-flow[data-tabs] { padding-bottom: calc(86px + var(--felt-nav-safe, min(var(--felt-safe-bottom), 34px))); }
-.felt-flow[data-tabs] > .felt-flow-foot { padding-block: 0 4px; }
 .felt-flow > * { width: 100%; max-width: 520px; margin-inline: auto; }
 .felt-flow-head { display: grid; gap: var(--sat-space-2); padding: calc(var(--felt-safe-top, 0px) + var(--sat-space-2)) var(--sat-gutter-mobile) var(--sat-space-2); }
 .felt-flow-top { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--sat-space-2); min-height: 48px; }
@@ -270,3 +265,51 @@ html[data-calm] .felt-stage-tabs::before { transition: none; }
   --edge: rgba(255,255,255,0.08); --sat-bg: #121417; --sat-solid-1: #1E2229; --sat-solid-2: #282D36; --sat-glass-1: #1E2229; --sat-glass-2: #1E2229; --sat-well: rgba(0,0,0,0.26);
   --sat-accent: #1A73E8; --sat-accent-fill: #1A73E8; --sat-accent-fill-hover: #1967D2; --sat-on-accent: #FFFFFF; --sat-accent-text: #8AB4F8; --sat-accent-soft: rgba(26,115,232,0.22); --sat-focus: #8AB4F8;
 } }
+
+/* a card of the explanation: the setup, one picture, two points and the rule in its box. The picture is lower here, so the four fit on a phone */
+.felt-flow-part { gap: 12px; }
+.felt-flow-part .felt-flow-say { font-weight: 500; font-size: 1.0625rem; line-height: 1.45; }
+.felt-flow-say b { font-weight: 700; }
+.felt-flow-part .felt-stage-cloth { min-height: 128px; border-radius: 64px; padding: 12px; }
+.felt-flow-part .felt-learn-spot[data-stage] { height: 224px; }
+.felt-flow-in .felt-flow-part .felt-learn-points, .felt-flow-part .felt-learn-points, .felt-flow-end .felt-learn-points { gap: 8px; margin: 0; }
+.felt-flow-end { display: grid; gap: 12px; animation: felt-start-in 240ms ease-out; }
+html[data-motion-off] .felt-flow-end { animation: none; }
+.felt-flow { --sat-surface-2: color-mix(in oklab, var(--sat-accent-text) 10%, var(--sat-solid-2)); }
+.felt-flow-key { padding: 12px 16px; border-left: 4px solid var(--sat-accent-fill); border-radius: 4px 12px 12px 4px; background: var(--sat-surface-2); font-weight: 600; }
+/* the pot against its price, drawn on the cloth */
+.felt-learn-pot { display: grid; justify-items: center; gap: 4px; margin: 0 8px; padding: 8px 12px 12px; border: 6px solid #2B211B; border-radius: 64px; background: radial-gradient(ellipse at 50% 40% in oklch, #226049, #123A2C); }
+.felt-learn-pot svg { width: 100%; max-width: 280px; }
+.felt-learn-pot ellipse { stroke: #123A2C; stroke-width: 1.5; fill: #8AB4F8; }
+.felt-learn-pot [data-tone="cost"] { fill: #FF8A65; }
+.felt-learn-pot path { fill: none; stroke: #EBF1F5; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.felt-learn-pot text { fill: #EBF1F5; text-anchor: middle; font: 500 16px var(--sat-font-ui); }
+.felt-learn-pot text[data-n] { font: 600 20px var(--sat-font-mono); font-variant-numeric: tabular-nums; }
+.felt-learn-pot p { text-align: center; }
+/* no frame round the cloth here: the picture is one table, clear of the text above it */
+.felt-flow-part .felt-stage { margin: 4px 0 !important; padding: 0; min-height: 0; border: 0; background: none; box-shadow: none; }
+.felt-flow-part :is(.felt-stage-cloth, .felt-learn-pot) { margin: 0; }
+/* tight enough for the rule to show on a small phone, for as many cards as possible */
+.felt-flow-part h2 { font-size: 1.25rem; line-height: 1.25; }
+.felt-flow-part .felt-learn-points, .felt-flow-end .felt-learn-points { line-height: 1.4; }
+.felt-flow-part .felt-flow-key, .felt-flow-end .felt-flow-key { line-height: 1.4; padding: 8px 12px; }
+@media (max-height: 700px) { .felt-flow { --pad: 16px; } .felt-flow-part .felt-learn-spot[data-stage] { height: 208px; } }
+/* more below: the last lines of the card fade, with an arrow, until the end is in view */
+.felt-flow-view::after { content: ''; position: absolute; z-index: 2; left: calc(var(--sat-gutter-mobile) + 1px); right: calc(var(--sat-gutter-mobile) + 1px); bottom: calc(var(--sat-space-2) + 1px); height: 56px; border-radius: 0 0 23px 23px; pointer-events: none; opacity: 0; transition: opacity 150ms ease-out;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none' stroke='%237C8A9A' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") center bottom 2px no-repeat, linear-gradient(to top in oklab, var(--sat-solid-1) 38%, transparent); }
+.felt-flow-view[data-more]::after { opacity: 1; }
+.felt-flow-view[data-drag]::after { opacity: 0; }
+.felt-flow-part .felt-learn-bars { margin-bottom: 4px; }
+/* what happens at the table: one line per move, on the cloth. The lesson is on the card, so the two look different */
+.felt-learn-moves { display: grid; gap: 4px; width: 100%; margin: 0; padding: 0 12px; list-style: none; line-height: 1.3; }
+.felt-learn-moves > li { display: grid; grid-template-columns: minmax(2.75rem, auto) minmax(0, 1fr) auto; gap: 8px; align-items: center; min-height: 28px; }
+.felt-learn-moves > li > b { color: #8AB4F8; font-weight: 600; }
+.felt-learn-move { display: inline-flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.felt-learn-move > b { min-width: 2ch; text-align: right; }
+.felt-learn-move > small { color: #FFB59E; font-size: 1rem; }
+.felt-flow-setup { display: grid; gap: 4px; }
+.felt-flow-note { font-size: 1rem; line-height: 1.4 !important; }
+/* steps to follow have numbers, points have dots */
+.felt-flow-part > .felt-learn-lines { counter-reset: line; gap: 8px; }
+.felt-flow-part > .felt-learn-lines > li { counter-increment: line; display: block; position: relative; padding-left: 28px; }
+.felt-flow-part > .felt-learn-lines > li::before { content: counter(line); position: absolute; left: 0; color: var(--sat-accent-text); font-weight: 600; font-variant-numeric: tabular-nums; }

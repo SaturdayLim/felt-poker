@@ -61,3 +61,13 @@ Most of these answers rest on what you know about the player. The critique does 
 | Thin value on the river | Top pair, checked to you | Check | Green |
 | Very big or very small | Missed draw, checked to you | Check, or bet 10 into 61 | Green |
 | The right cards to bluff | Missed hand against a player who calls everything | Bet | Green |
+
+## Table rules (31 Dec 2026)
+
+Sources: [TDA rules, 2015 text](https://homepokertourney.org/poker-tda-rules.htm) and [Robert's Rules of Poker](https://www.betsperts.com/poker/robs-poker-rules/). The current TDA page did not open, so check a newer version when it does.
+
+- Short all-in: TDA 43 and 44. A player who has acted can raise again only when facing a full raise. That two short all-ins can add up comes from a summary of the text.
+- Who shows first: TDA 16. The last player to bet or raise on the river, or the first player to act when nobody bet.
+- Cards that land face up: TDA 12 to 14 say that the cards speak and that a tabled winning hand stays in. No source covers a hand that a player meant to muck, so the card says "usually" and sends the reader to the host.
+- Chip counts: TDA 24. A player is entitled to a reasonable estimate. No source says that the owner must count.
+- Adding on chips: Robert's Rules, Buy-in 2. Any amount, between hands.

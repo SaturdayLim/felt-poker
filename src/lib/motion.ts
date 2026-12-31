@@ -156,11 +156,11 @@ function classOf(b: HTMLElement): PressClass {
   if (named) return named;
   if (b.matches('.felt-hold, .felt-toast-act, .felt-grip, button.felt-acts-name')) return 'none';
   // a name glows around its letters: no box lights up around it
-  if (b.matches('.felt-pcard-name, .felt-name, [data-player]')) return 'name';
+  if (b.matches('.felt-name, [data-player]')) return 'name';
   if (b.matches('.felt-keypad-dark, .felt-mini, .felt-livepass-eye, .felt-codectl-btn, .felt-liveswitch, [role="switch"], .sat-switch')) return 'toggle';
   if (b.matches('.felt-keypad button, .felt-picker button, button.felt-box')) return 'log';
   if (b.matches('.sat-chip, [role="tab"], [role="radio"], .felt-pickwin-btn, .felt-nav a')) return 'select';
-  if (b.matches('.felt-fab, .felt-row, .felt-live-card, .felt-pcard-name, .felt-fig, [aria-label="Show the QR code"], .felt-hand, .felt-showbar-btn')) return 'open';
+  if (b.matches('.felt-fab, .felt-row, .felt-live-card, .felt-fig, [aria-label="Show the QR code"], .felt-hand, .felt-showbar-btn')) return 'open';
   if (b.matches('[aria-label="Back"]') || DISMISS.test(b.textContent?.trim() ?? '')) return 'dismiss';
   if (b.matches('.sat-btn, .felt-addbar')) return 'forward';
   return 'plain';
@@ -181,6 +181,8 @@ const glow = () => getComputedStyle(document.documentElement).getPropertyValue('
 function frameOf(b: HTMLElement): HTMLElement {
   const p = b.parentElement;
   if (p?.matches('.felt-swipe-row')) return p;
+  // the button lies under a player card: the whole card reacts
+  if (p && b.matches('.felt-pcard-open')) return p;
   return p?.matches('.felt-list') && p.children.length === 1 ? p : b;
 }
 

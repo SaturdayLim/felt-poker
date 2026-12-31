@@ -660,3 +660,16 @@ describe('run count switch', () => {
     expect(r.board).toEqual(['As', 'Kd', '2c', '7h', null]);
   });
 });
+
+describe('the preview of skipped boxes', () => {
+  it('fillBefore works out the defaults on a copy, so a preview logs nothing', () => {
+    const six = ['a', 'b', 'c', 'd', 'e', 'f'];
+    const g = { sb: 1, bb: 2, bbAnte: 0, playerIds: six, seats: Object.fromEntries(six.map((p, i) => [p, i + 1])) } as unknown as Game;
+    const log = newBoxLog(g, six, 'a');
+    const before = JSON.stringify(log);
+    const after = fillBefore(g, log, 'preflop', 'a', 0);
+    expect(after).not.toBe(log);
+    expect(JSON.stringify(log)).toBe(before);
+    expect(replayStreet(g, after, 'preflop').next).toEqual({ p: 'a', r: 0 });
+  });
+});

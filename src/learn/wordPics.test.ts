@@ -9,7 +9,7 @@ describe('the picture of a poker word', () => {
   it('every link has one, with each card once', () => {
     for (const t of TERMS) {
       const p = WORD_PICS[t.w];
-      expect(p && (p.sets || p.seats || p.sum || p.street), t.w).toBeTruthy();
+      expect(p && (p.sets || p.seats || p.sum || p.acts || p.street), t.w).toBeTruthy();
       expect(new Set(cardsOf(t.w)).size, t.w).toBe(cardsOf(t.w).length);
     }
   });

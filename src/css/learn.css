@@ -300,3 +300,16 @@ html[data-motion-off] .felt-flow-end { animation: none; }
 .felt-flow-view[data-more]::after { opacity: 1; }
 .felt-flow-view[data-drag]::after { opacity: 0; }
 .felt-flow-part .felt-learn-bars { margin-bottom: 4px; }
+/* what happens at the table: one line per move, on the cloth. The lesson is on the card, so the two look different */
+.felt-learn-moves { display: grid; gap: 4px; width: 100%; margin: 0; padding: 0 12px; list-style: none; line-height: 1.3; }
+.felt-learn-moves > li { display: grid; grid-template-columns: minmax(2.75rem, auto) minmax(0, 1fr) auto; gap: 8px; align-items: center; min-height: 28px; }
+.felt-learn-moves > li > b { color: #8AB4F8; font-weight: 600; }
+.felt-learn-move { display: inline-flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.felt-learn-move > b { min-width: 2ch; text-align: right; }
+.felt-learn-move > small { color: #FFB59E; font-size: 1rem; }
+.felt-flow-setup { display: grid; gap: 4px; }
+.felt-flow-note { font-size: 1rem; line-height: 1.4 !important; }
+/* steps to follow have numbers, points have dots */
+.felt-flow-part > .felt-learn-lines { counter-reset: line; gap: 8px; }
+.felt-flow-part > .felt-learn-lines > li { counter-increment: line; display: block; position: relative; padding-left: 28px; }
+.felt-flow-part > .felt-learn-lines > li::before { content: counter(line); position: absolute; left: 0; color: var(--sat-accent-text); font-weight: 600; font-variant-numeric: tabular-nums; }

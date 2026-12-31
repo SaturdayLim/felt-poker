@@ -16,7 +16,7 @@ import { mark } from '../learn/review';
 import type { Card } from '../types';
 import { TERMS, pieces } from '../learn/terms';
 import { TWO_WAYS, pictureOf, tagOf, type Picture, type TwoWays } from '../learn/stage';
-import { Bars, Piles, PotPic, SeatRow, TablePic } from './learnPics';
+import { Bars, Moves, Piles, PotPic, SeatRow, TablePic } from './learnPics';
 import { Basic, FIGURE_TITLE, FigureBody, Lines, Meanings, Question, Swap, T, WALK_STEPS, Walk, answersOf } from './learnParts';
 
 /** Lessons left before the end, so a player who comes back goes on at the same card. */
@@ -290,13 +290,17 @@ function useMore(view: RefObject<HTMLElement>, key: string) {
 /** Each poker word is a link once on a card, so the blocks share the words that they have linked. */
 function useCardWords(m: More | undefined) {
   const basic = useContext(Basic);
-  return useMemo(() => { const seen = new Set<string>(); return m && [m.text, ...m.points, m.key].map((t) => pieces(t, seen, basic)); }, [m, basic]);
+  return useMemo(() => { const seen = new Set<string>(); return m && { say: sentences(m.text).map((t) => pieces(t, seen, basic)), rest: [...m.points, m.key, m.note ?? ''].map((t) => pieces(t, seen, basic)) }; }, [m, basic]);
 }
+/** A text with each sentence on a line of its own (owner, 31 Dec 2026). */
+const sentences = (t: string) => t.replace(/([.?!]"?) (?=[A-Z"])/g, '$1\n').split('\n');
+const Setup = ({ t, words }: { t: string; words: Words }) => <div className="felt-flow-setup">{sentences(t).map((x, i) => <T key={x} bold className="felt-flow-say" pieces={words.say[i]}>{x}</T>)}</div>;
 type Words = NonNullable<ReturnType<typeof useCardWords>>;
 /** The logic in two points, and the one rule to remember. */
 const Points = ({ m, words }: { m: More; words: Words }) => <>
-  <ul className="felt-learn-points">{m.points.map((p, i) => <li key={p}><T as="span" pieces={words[i + 1]}>{p}</T></li>)}</ul>
-  <T className="felt-flow-key" pieces={words[3]}>{m.key}</T>
+  <ul className="felt-learn-points">{m.points.map((p, i) => <li key={p}><T as="span" pieces={words.rest[i]}>{p}</T></li>)}</ul>
+  <T className="felt-flow-key" pieces={words.rest[2]}>{m.key}</T>
+  {m.note && <p className="felt-flow-note"><b>Note:</b> <T as="span" pieces={words.rest[3]}>{m.note}</T></p>}
 </>;
 
 /** One part of the explanation in four blocks: the setup, a picture, two points and the rule (src/learn/more.ts). */
@@ -305,8 +309,9 @@ function Part({ m }: { m: More }) {
   return (
     <div className="felt-flow-in felt-flow-part">
       <h2 className="sat-h2">{m.head}</h2>
-      <T bold className="felt-flow-say" pieces={words[0]}>{m.text}</T>
+      <Setup t={m.text} words={words} />
       {m.hand ? <Stage><TablePic stage s={{ ...m.hand, board: m.board }} hole={m.hole} /></Stage> : !m.pay && (m.hole || m.board || m.sum || m.sets) && <Stage><OnFelt p={m} /></Stage>}
+      {m.acts && <Stage><div className="felt-stage-cloth"><Moves of={m.acts} /></div></Stage>}
       {m.pay && <Stage><PotPic of={m.pay} /></Stage>}
       {m.seats && <SeatRow on={m.seats} />}
       {m.steps && <Lines of={m.steps} />}
@@ -323,7 +328,7 @@ function Play({ head, frames, at, end }: { head: string; frames: Frame[]; at: nu
     <div className="felt-flow-in">
       <Stage>{s.hand ? <TablePic stage s={{ ...s.hand, board: s.board }} hot={s.hot} hole={s.hole} /> : <OnFelt p={s} />}</Stage>
       <div className="felt-flow-hand"><h2 className="sat-h2">{head}</h2><span className="sat-small sat-muted felt-tnum">{at + 1} of {frames.length}</span></div>
-      <div className="felt-flow-now" aria-live="polite"><Swap key={at} first={at === 0}><T bold={over} className="felt-flow-say" pieces={over ? words?.[0] : undefined}>{s.say}</T></Swap></div>
+      <div className="felt-flow-now" aria-live="polite"><Swap key={at} first={at === 0}>{over && words ? <Setup t={s.say} words={words} /> : <T className="felt-flow-say">{s.say}</T>}</Swap></div>
       {over && end && words && <div className="felt-flow-end"><Points m={end} words={words} /></div>}
     </div>
   );

@@ -9,6 +9,8 @@ export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
     'Hand recorder: hold a box to see what the skipped boxes above it become. The keypad keeps one height.',
     'Settle Up: Copy Summary copies the payments as text for a chat, and Save Backup saves your games.',
     'School: each explanation card has a short setup, a picture, two points and the rule to remember.',
+    'School: the action is on the table picture and the lesson is under it. The short all-in, the order of the showdown and adding on chips are explained in full.',
+    'School: Raise, Call, Bet and other words about chips show the chips. Slow roll and Short all-in are new words.',
     'Chips and money have figures of one width, so columns line up.',
   ] },
   { version: '1.30.0', date: '31 Dec 2026', notes: [

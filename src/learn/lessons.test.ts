@@ -28,7 +28,7 @@ describe('lessons', () => {
     for (const w of TERMS) if (w.in) expect(at(w.in), w.w).toBeGreaterThanOrEqual(0);
     const early = LESSONS.flatMap((l, i) => {
       const spots = l.spots.flatMap((s) => [s.ask, ...(s.kind === 'showdown' || s.kind === 'better' ? [s.why] : s.kind === 'choice' ? [...(s.steps ?? []), ...(s.hand?.acts.flatMap((a) => streetLines(s.hand!, a)) ?? []), ...s.options.flatMap((o) => [o.label, o.why])] : [s.pos, ...s.acts.flatMap((a) => streetLines(s, a)), ...s.options.map((o) => o.why)])]);
-      const more = (MORE[l.id] ?? []).flatMap((m) => [m.head, m.text, ...(m.steps ?? []), ...m.points, m.key, ...(m.sets ?? []).map((x) => x[0]), ...(m.sum ?? []).map((x) => x[0]), ...(m.bars ?? []).map((x) => x.label), ...(m.hand?.acts.flatMap((a) => streetLines(m.hand!, a)) ?? [])]);
+      const more = (MORE[l.id] ?? []).flatMap((m) => [m.head, m.text, ...(m.steps ?? []), ...m.points, m.key, m.note ?? '', ...(m.acts ?? []).flatMap((a) => [a[0], a[1]]), ...(m.sets ?? []).map((x) => x[0]), ...(m.sum ?? []).map((x) => x[0]), ...(m.bars ?? []).map((x) => x.label), ...(m.hand?.acts.flatMap((a) => streetLines(m.hand!, a)) ?? [])]);
       return [l.title, l.idea, ...more, ...l.points, l.example?.text ?? '', ...(l.example?.hand?.acts.flatMap((a) => streetLines(l.example!.hand!, a)) ?? []), l.tryIt, ...spots].flatMap((t) => wordsIn(t).filter((w) => w.in && at(w.in) > i).map((w) => `${l.id}: ${w.w} in "${t}"`));
     });
     expect(early).toEqual([]);
@@ -87,8 +87,13 @@ describe('lessons', () => {
       // four short blocks: a card is read at a glance
       expect(m.text.length, `${id}: ${m.text}`).toBeLessThanOrEqual(115);
       for (const p of m.points) expect(p.length, `${id}: ${p}`).toBeLessThanOrEqual(115);
+      // a title names the thing or the rule (owner, 31 Dec 2026)
+      expect(m.head, id).not.toMatch(/^(When|What|Why|How)\b[^?]*$/);
+      if (m.note) expect(m.note.length, `${id}: ${m.note}`).toBeLessThanOrEqual(115);
+      // the chips after a raise are the chips before it plus what it adds
+      (m.acts ?? []).forEach((a, i, all) => { if (a[3] !== undefined && i && all[i - 1][2]) expect(a[2], `${id}: ${a}`).toBe(Math.max(...all.slice(0, i).map((x) => x[2] ?? 0)) + a[3]); });
       expect(m.key.length, `${id}: ${m.key}`).toBeLessThanOrEqual(85);
-      for (const t of [m.head, m.text, ...m.points, m.key, ...(m.steps ?? [])]) expect(t, id).not.toMatch(/[–—;]|n't\b/);
+      for (const t of [m.head, m.text, ...m.points, m.key, m.note ?? '', ...(m.steps ?? [])]) expect(t, id).not.toMatch(/[–—;]|n't\b/);
     }
   });
   it('the figures in the longer explanations are right', () => {

@@ -368,7 +368,7 @@ export const MATH: Lesson[] = [
     id: 'ranges', part: 'Ranges', title: 'Think in ranges', idea: 'You cannot know which two cards a player has, but you can know the group of hands they come from, and that is enough to make a good choice.',
     points: [
       'This group is called a range. It holds all the hands that a player could have here.',
-      'Start with the seat. In our chart, a player raises first with about 1 hand in 12 from UTG and 1 in 3 from the BTN.',
+      'Start with the seat. In our chart, a player raises first with about 1 hand in 12 from UTG and 4 in 10 from the BTN.',
       'Then ask how your hand does against the whole group, because if you pick one hand you will usually be wrong.',
       'The others can do the same with you, since your actions give you a range too.',
     ],

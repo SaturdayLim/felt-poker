@@ -3,7 +3,7 @@
    grade the critique gives, and the endless practice can take its grades straight from it. Pure functions, no React. */
 import type { Card } from '../types';
 import type { HandView } from '../report/model';
-import { critiqueFor, type Bounty, type CritClose, type CritGrade } from '../report/critique';
+import { BTN_ONLY, critiqueFor, type Bounty, type CritClose, type CritGrade } from '../report/critique';
 import { positionsFor } from '../report/logText';
 
 export const SB = 1, BB = 2;
@@ -104,7 +104,7 @@ export function plainSpot(s: HandSpot): string[] {
 /** The seats that raise this hand when no player has entered. */
 export function raiseSeats(hand: string): string[] {
   const from = openFrom(hand), all = ['UTG', 'HJ', 'CO', 'BTN', 'SB'];
-  return from === 'fold' ? [] : all.slice({ early: 0, middle: 1, late: 2 }[from]);
+  return from === 'fold' ? [] : from === 'button' ? ['BTN'] : all.slice({ early: 0, middle: 1, late: 2 }[from]);
 }
 
 /** The share of all starting hands that each seat raises when no player has entered, from the same chart. The BB is never first in. */
@@ -192,7 +192,7 @@ export function critiqueOf(s: HandSpot, did: string): CritClose {
 /* ------------------------------- opening hands ------------------------------- */
 
 /** The seats a hand opens from when nobody has entered the pot. Each group adds to the one before it. */
-export type OpenFrom = 'early' | 'middle' | 'late' | 'fold';
+export type OpenFrom = 'early' | 'middle' | 'late' | 'button' | 'fold';
 const V = '23456789TJQKA';
 const val = (r: string) => V.indexOf(r) + 2;
 /** `hand` is written the usual way: "AA", "AKs" (one suit), "AKo" (two suits). Never wider than the critique (tested). */
@@ -204,7 +204,7 @@ export function openFrom(hand: string): OpenFrom {
   if (suited && (hi === 14 || (gap === 1 && lo >= 5))) return 'middle';
   if (lo >= 10) return 'middle';
   if (hi === 14 || (suited && (hi === 13 || (hi === 12 && lo >= 8) || (gap <= 2 && lo >= 5))) || (lo >= 9 && gap <= 2)) return 'late';
-  return 'fold';
+  return BTN_ONLY.includes(hand) ? 'button' : 'fold';
 }
 /** An early hand at the edge of the range: from UTG a raise is good, and a fold is fine too. */
 export const edgeOf = (hand: string): boolean => {

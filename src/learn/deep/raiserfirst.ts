@@ -38,8 +38,8 @@ export const LESSON: Lesson = {
 };
 
 export const MORE: More[] = [
-  { head: 'Fewer hands from UTG', seats: ['UTG', 'BTN'], bars: [{ label: 'Raised from UTG', v: 0.084 }, { label: 'Raised from the BTN', v: 0.354 }],
-    text: 'The starting chart raises about 8 hands in 100 from UTG and about 35 in 100 from the BTN.',
+  { head: 'Fewer hands from UTG', seats: ['UTG', 'BTN'], bars: [{ label: 'Raised from UTG', v: 0.084 }, { label: 'Raised from the BTN', v: 0.397 }],
+    text: 'The starting chart raises about 8 hands in 100 from UTG and about 40 in 100 from the BTN.',
     points: ['From UTG, five players still act, so one of them can easily hold a better hand or call and act after you.', 'On the BTN only the blinds are left, and they have to act before you on every later street.'],
     key: 'From UTG, fold the hands that you would only raise on the BTN.' },
   { head: 'A middle hand checks and calls', hole: ['Jh', 'Jd'], board: ['Kc', '8s', '3d'], hand: { pos: 'UTG', acts: [['UTG raises to 6', 'HJ folds', 'CO folds', 'BTN calls', 'SB folds', 'BB folds'], ['UTG checks', 'BTN bets 7']] },

@@ -47,7 +47,7 @@ describe('raiserfirst', () => {
     const s = shares();
     expect(s.all).toBe(1326);
     near(s.early, 0.084, 0.001);
-    near(s.btn, 0.354, 0.001);
+    near(s.btn, 0.397, 0.001);
     // the J-J card: a bet of 7, and J-J is behind a king
     expect(tableOf(MORE[1].hand!)).toMatchObject({ pot: 22, toCall: 7 });
     expect(winner('Jh Jd', 'Ks Qs', 'Kc 8s 3d 2h 4c')).toBe('b');

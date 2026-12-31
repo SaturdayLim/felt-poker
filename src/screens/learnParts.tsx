@@ -293,9 +293,10 @@ function Seats() {
 const SEATS = [
   { k: 'early', label: 'UTG', text: 'the first seat' },
   { k: 'middle', label: 'HJ', text: 'the middle' },
-  { k: 'late', label: 'CO, BTN, SB', text: 'the late seats' },
+  { k: 'late', label: 'CO, SB', text: 'the CO and the SB' },
+  { k: 'button', label: 'BTN', text: 'the BTN' },
 ] as const;
-const RANGE = ['early', 'middle', 'late'];
+const RANGE = ['early', 'middle', 'late', 'button'];
 const GRID = RANKS.flatMap((a, i) => RANKS.map((b, j) => (i === j ? a + b : i < j ? `${a}${b}s` : `${b}${a}o`)));
 const combos = (h: string) => (h.length === 2 ? 6 : h[2] === 's' ? 4 : 12);
 const handName = (h: string) => { const t = (r: string) => (r === 'T' ? '10' : r); return `${t(h[0])}-${t(h[1])}${h[2] === 's' ? ' of one suit' : h[2] === 'o' ? ' of two suits' : ''}`; };

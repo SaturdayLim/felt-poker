@@ -227,7 +227,7 @@ Run these on every screen change, and again in any UI review. An Opus agent runs
   - Chips that move, a bet size or a seat always get a picture (`acts`, `sum`, `hand`, `seats`).
   - Each sentence of the setup is on a line of its own.
   - A title names the thing or the rule. It never starts with When, What, Why or How, except as a question.
-  - The exception or the caution to a rule is on the same card (`note`), before special cases and further detail.
+  - The exception or the caution to a rule is on the same card (in `key` or `note`), before special cases and further detail. A few words are enough, such as "unless they raise", and the next card then says what to do in that case.
   - A sentence such as "Only the last raise counts" says what it counts for.
   - The picture of a poker word shows what the word is about: a word about a move or a size shows chips, never a board. A term such as slow roll is in the word list, so it is a link.
 - **Fonts (owner brief, 30 Dec 2026):** Instrument Serif for the Nightcap title, screen titles and the Settle Up totals only; Geist 500 or 600 for controls, names, tabs and lesson text; Geist Mono with tabular figures (`.sat-num`) for chips, pots, stacks and money. `src/css/type.css` loads last.

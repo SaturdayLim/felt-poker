@@ -123,7 +123,11 @@ export function installTabSwipe(): () => void {
       tell({ p: Math.abs(shown) / w, dir: dx > 0 ? -1 : 1 });
       const n = neighbour(s.tab, dx);
       setGhost(s.page, n === undefined ? undefined : NAMES[n], Math.min(1, Math.abs(shown) / w));
-    } else dropGhost(true);
+    } else {
+      // the finger crossed back over its start, to a side with no tab: the neighbour and the chip go back to their places
+      if (ghost) tell({ p: 0, dir: dx > 0 ? 1 : -1 });
+      dropGhost(true);
+    }
   };
   const end = (e?: Event) => {
     const g = s; s = null;

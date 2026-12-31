@@ -103,7 +103,8 @@ export default function HandEditorClassic({ gameId, handId }: { gameId: string; 
   const set = (patch: Partial<Draft>) => setD({ ...d, ...patch });
   const setPot = (i: number, patch: Partial<PotDraft>) => setD({ ...d, pots: d.pots.map((p, j) => (j === i ? { ...p, ...patch } : p)) });
   const order = seatOrder(g, false);
-  const active = seatOrder(g, true);
+  // a saved hand can hold players who have left since, and in a closed game everyone has: all of them can be picked
+  const active = existing ? order : seatOrder(g, true);
   const boardCards = d.board.filter(Boolean) as Card[];
   const boardDone = !d.boardNA && boardCards.length === 5;
   const button = trackButton ? d.buttonId : undefined;

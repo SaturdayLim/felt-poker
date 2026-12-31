@@ -83,7 +83,12 @@ const isClosed = (g: Clock) => g.status === 'closed' || (g.status === undefined 
     the close, 'playing' at the reopen): those are not play. Nor is the final count, a cash-out with no 'out' beside it,
     in a game with hands: the host can count the next morning. A clock-out during the game has that 'out'. */
 function realEvents(g: Clock): number[] {
-  const marks = new Set<number>([...(g.pauses ?? []).flatMap((p) => [p.from, p.to]), ...(g.endedAt === undefined ? [] : [g.endedAt])]);
+  const marks = new Set<number>([...(g.pauses ?? []).flatMap((p) => [p.from, p.to]), ...closeGroups(g).marks, ...(g.endedAt === undefined ? [] : [g.endedAt])]);
+  return tableTimes(g).filter((t) => !marks.has(t));
+}
+
+/** Every time in the game's record, closes and reopens included. */
+function tableTimes(g: Clock): number[] {
   const closes = g.hands.filter((h) => !h.missed).map((h) => h.endedAt ?? h.at);
   const outs = new Set((g.statusEvents ?? []).filter((e) => e.status === 'out').map((e) => e.at));
   return [
@@ -92,13 +97,36 @@ function realEvents(g: Clock): number[] {
     ...(g.cashOuts ?? []).filter((c) => !closes.length || outs.has(c.at)).map((c) => c.at),
     ...(g.statusEvents ?? []).map((e) => e.at),
     ...(g.moves ?? []).map((m) => m.at),
-  ].filter((t) => !marks.has(t));
+  ];
 }
+
+/** The closes in the players' own entries: only a close clocks two or more players out in the same instant (`marks`). `lost` are
+    the closes that were taken back before Nightcap kept a record of them (`Game.pauses`, 1.7.1). When the game was opened again is not known:
+    the next event at the table is the first sign of it. */
+function closeGroups(g: Clock): { lost: { from: number; to: number }[]; marks: number[] } {
+  const known = [...(g.pauses ?? []).map((p) => p.from), ...(g.endedAt === undefined ? [] : [g.endedAt])];
+  const outs = (g.statusEvents ?? []).filter((e) => e.status === 'out').sort((a, b) => a.at - b.at);
+  const groups: (typeof outs)[] = [];
+  for (const e of outs) {
+    const last = groups[groups.length - 1];
+    if (last && e.at - last[last.length - 1].at <= SAME_PRESS) last.push(e); else groups.push([e]);
+  }
+  const closes = groups.filter((x) => new Set(x.map((e) => e.playerId)).size > 1);
+  const marks = closes.flatMap((x) => x.map((e) => e.at));
+  const later = tableTimes(g).filter((t) => !marks.includes(t));
+  const lost = closes.map((x) => x[x.length - 1].at).filter((at) => !known.some((t) => Math.abs(t - at) <= SAME_PRESS)).map((from) => {
+    const next = Math.min(...later.filter((t) => t > from));
+    return { from, to: Number.isFinite(next) ? next : g.endedAt ?? from };
+  });
+  return { lost, marks };
+}
+/** Events written by one press can sit a few milliseconds apart. */
+const SAME_PRESS = 50;
 
 /** Time that is not play: from the last event before each close to the reopen (or to the last close). Spans never overlap. */
 export function idleSpans(g: Clock): { from: number; to: number }[] {
   const events = realEvents(g);
-  const closes = [...(g.pauses ?? []), ...(isClosed(g) && g.endedAt !== undefined ? [{ from: g.endedAt, to: g.endedAt }] : [])].sort((a, b) => a.from - b.from);
+  const closes = [...(g.pauses ?? []), ...closeGroups(g).lost, ...(isClosed(g) && g.endedAt !== undefined ? [{ from: g.endedAt, to: g.endedAt }] : [])].sort((a, b) => a.from - b.from);
   const out: { from: number; to: number }[] = [];
   for (const c of closes) {
     const last = Math.max(-Infinity, ...events.filter((t) => t < c.from));

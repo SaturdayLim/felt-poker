@@ -3,7 +3,7 @@ import { usePlayerName, useStore } from '../store';
 import { Delta, Disclose, Help, HoldFill, Icon, Sheet, toast, WordButton } from './ui';
 import { ALPHABET, newCode, showCode } from '../lib/codes';
 import { haptic } from '../lib/haptics';
-import { filterGames, playerSummary, summaryFigure } from '../lib/stats';
+import { filterGames, handsWonOf, playerSummary, summaryFigure } from '../lib/stats';
 import { gameFigure, gameResults } from '../lib/calc';
 import { figureDelta, gameTitle, figureNumber, figureUnit, money, units } from '../lib/format';
 import { go } from '../router';
@@ -264,9 +264,6 @@ export function NameField({ p }: { p: Player }) {
 /** The player pop-up, top to bottom: the name (edit in place), the code, Net, Games up and Games, then one summary list
     of the player's games, then Full stats. A tap on a blank part of the card opens or closes the list. Each row shows
     the game and date, the buy-in, the net and the hands won. A swipe down, a swipe sideways or a tap outside closes the card. */
-/** Hands this player won among the hands counted as logged (same base as `playerSummary().logged`). */
-const wonLogged = (g: Game, pid: ID) => g.hands.filter((h) => !h.missed && !h.excluded && h.log?.dealt.includes(pid) && h.winners.some((w) => w.playerId === pid)).length;
-
 export function PlayerSheet({ p, onClose }: { p: Player; onClose: () => void }) {
   const games = useStore((s) => s.games);
   const currency = useStore((s) => s.settings.currency);
@@ -314,7 +311,7 @@ export function PlayerSheet({ p, onClose }: { p: Player; onClose: () => void }) 
             <div className="sat-flat felt-list">
               {played.map((g) => {
                 const r = gameResults(g).find((x) => x.playerId === p.id);
-                const ps = playerSummary([g], p.id);
+                const hw = handsWonOf(g, p.id);
                 const buyIn = r ? (g.type === 'cash' && !showMoney ? units(r.inUnits) : money(r.in, g.currency)) : '0';
                 return (
                   <button key={g.id} className="felt-row" onClick={() => open(g)}>
@@ -324,7 +321,7 @@ export function PlayerSheet({ p, onClose }: { p: Player; onClose: () => void }) 
                     </span>
                     <span className="felt-row-end felt-tnum">
                       {g.status === 'closed' ? <Delta {...figureDelta(gameFigure(g, p.id), showMoney)} /> : <span className="sat-small sat-muted">Live</span>}
-                      <br /><span className="felt-row-sub">{wonLogged(g, p.id)}/{ps.logged} hands won</span>
+                      <br /><span className="felt-row-sub">{hw.won}/{hw.of} hands won</span>
                     </span>
                   </button>
                 );

@@ -122,7 +122,7 @@ function LearnList({ tab }: { tab: boolean }) {
     </button>
   );
   const practice = (
-    <Fold icon="shuffle" title="Practice" sub={due > 0 ? `${due} to review` : '5 kinds'} open={open === 'practice'} toggle={() => toggle('practice')}>
+    <Fold icon="shuffle" title="Practice" sub={due > 0 ? `${due} to review` : `${DRILLS.filter((d) => d.at === 'practice').length} kinds`} open={open === 'practice'} toggle={() => toggle('practice')}>
       <div className="felt-list felt-learn-in">
         {due + later > 0 && (
           <button type="button" className="felt-row felt-row--slim" onClick={() => go('learn/practice/review')}>

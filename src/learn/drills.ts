@@ -1,42 +1,45 @@
 /* Endless practice: new hands dealt at random, in the same form as a lesson question. The gameplay critique grades the open
    and the price drills, and the cards decide the showdowns. A close or disputed hand is dealt again, so each answer is clear. */
-import { DECK, SUITS, SUIT_NAME, bestHand, cardText } from '../lib/cards';
+import { DECK, bestHand, cardText } from '../lib/cards';
 import type { Card } from '../types';
+import { HAND_NAMES, KIND, PRE, a1, deal, dealDraw, keys, madeText, nameAt, numbers, one, pct, pick, type Rnd } from './drillKit';
+import { betDrill, facingDrill, outsDrill, sidesDrill, sizeDrill, turnDrill, waysDrill } from './drillsMore';
 import { critiqueOf, edgeOf, handClass, openFrom, tableOf, type BetterSpot, type ChoiceSpot, type HandSpot, type OpenFrom, type ShowdownSpot, type Spot } from './spots';
 
-export type DrillId = 'open' | 'price' | 'showdown' | 'better' | 'odds' | 'name' | 'nuts' | 'pot';
+export { madeText, nameAt } from './drillKit';
+export type DrillId = 'open' | 'price' | 'showdown' | 'better' | 'odds' | 'name' | 'nuts' | 'pot' | 'facing' | 'bet' | 'size' | 'turn' | 'sides' | 'outs' | 'ways';
 /** `at`: the section of School that holds it. */
 export const DRILLS: { id: DrillId; at: 'practice' | 'exercises'; title: string; sub: string }[] = [
   { id: 'open', at: 'practice', title: 'Raise or fold', sub: 'Your seat and two cards' },
+  { id: 'facing', at: 'practice', title: 'Facing a raise', sub: 'Go on or fold' },
+  { id: 'bet', at: 'practice', title: 'Bet or check', sub: 'They check to you after the flop' },
+  { id: 'size', at: 'practice', title: 'Size your bet', sub: 'Look at the board and count the pot' },
   { id: 'price', at: 'practice', title: 'Call or fold', sub: 'A draw and a price' },
   { id: 'showdown', at: 'practice', title: 'Which hand wins', sub: 'Close hands on a full board' },
   { id: 'better', at: 'practice', title: 'Which hand is better', sub: 'Two hands, and cards still to come' },
   { id: 'odds', at: 'practice', title: 'Odds quiz', sub: 'Chances, prices, bluffs and EV' },
+  { id: 'turn', at: 'exercises', title: 'Whose turn is it?', sub: 'First, next or last to act' },
   { id: 'name', at: 'exercises', title: 'Name your hand', sub: 'New cards, no end' },
   { id: 'nuts', at: 'exercises', title: 'Best possible hand', sub: 'What can this board give?' },
   { id: 'pot', at: 'exercises', title: 'Count the pot', sub: 'Follow the bets' },
+  { id: 'sides', at: 'exercises', title: 'Split the side pots', sub: 'Three players, all-in' },
+  { id: 'outs', at: 'exercises', title: 'Count the outs', sub: 'Which cards complete your draw?' },
+  { id: 'ways', at: 'exercises', title: 'Count the ways', sub: 'How often can they have it?' },
 ];
 /** The questions of the odds quiz by kind, each with the lesson that explains it and how often it comes. */
 export const ODDS = { next: ['price', 4], river: ['twofour', 4], call: ['price', 4], bluff: ['foldmath', 3], odds: ['chance', 2], ev: ['average', 3] } as const satisfies Record<string, readonly [string, number]>;
 export type OddsKind = keyof typeof ODDS;
 const ODDS_ALL = Object.keys(ODDS) as OddsKind[];
 /** The lesson that explains each practice. The odds quiz has one for each kind of question. */
-export const DRILL_LESSON: Record<Exclude<DrillId, 'odds'>, string> = { open: 'starting', price: 'price', showdown: 'hands', better: 'matchups', name: 'made', nuts: 'board', pot: 'streets' };
+export const DRILL_LESSON: Record<Exclude<DrillId, 'odds'>, string> = { open: 'starting', price: 'price', showdown: 'hands', better: 'matchups', name: 'made', nuts: 'board', pot: 'streets', facing: 'facing', bet: 'value', size: 'betsize', turn: 'seats', sides: 'sidepots', outs: 'price', ways: 'combos' };
 /** The practice that repeats a lesson with new cards. */
 export const DRILL_FOR: Record<string, DrillId> = {
   hands: 'showdown', names: 'name', starting: 'open', position: 'open', board: 'nuts', chance: 'odds', price: 'price', twofour: 'odds', matchups: 'better', foldmath: 'odds', average: 'odds', second: 'pot', made: 'name', mental: 'pot',
+  seats: 'turn', sidepots: 'sides', facing: 'facing', blinds: 'facing', kicker: 'facing', value: 'bet', betsize: 'size', combos: 'ways', blockers: 'ways',
 };
 /** The practice that a section quiz offers at its end. */
 export const TOPIC_DRILL: Record<string, DrillId> = { rules: 'showdown', basic: 'open', math: 'odds' };
-type Rnd = () => number;
-const pick = <T,>(xs: readonly T[], r: Rnd) => xs[Math.floor(r() * xs.length)];
-function deal(n: number, r: Rnd): Card[] {
-  const d = [...DECK];
-  for (let i = 0; i < n; i++) { const j = i + Math.floor(r() * (d.length - i)); [d[i], d[j]] = [d[j], d[i]]; }
-  return d.slice(0, n);
-}
 
-const PRE = ['UTG', 'HJ', 'CO', 'BTN', 'SB'];
 const FROM: Record<Exclude<OpenFrom, 'fold'>, string[]> = { early: PRE, middle: PRE.slice(1), late: PRE.slice(2) };
 const WHERE: Record<OpenFrom, string> = {
   early: 'This hand is strong enough to raise from every seat, even when all the other players act after you.',
@@ -56,24 +59,11 @@ function openDrill(r: Rnd): HandSpot | null {
   return { ...s, options: [{ do: 'raises to 6', g: up, why }, { do: 'folds', g: down, why }] };
 }
 
-const pct = (v: number) => `${Math.round(v * 100)}%`;
 /** `want`: the answer to deal for. Most random draws are folds, so the two answers take turns by a coin. */
 function priceDrill(r: Rnd, want: boolean): (HandSpot & { outs: number; parts: string }) | null {
-  const turn = r() < 0.4, cards = deal(turn ? 6 : 5, r), hole = cards.slice(0, 2) as [Card, Card], board = cards.slice(2);
-  // two cards that a player would call a raise with
-  if (openFrom(handClass(hole)) === 'fold') return null;
-  // no pair of your own, no pair on the board: the draw is the whole hand
-  if (new Set(cards.map((c) => c[0])).size !== cards.length) return null;
-  const seen = new Set(cards), helps = DECK.filter((c) => {
-    if (seen.has(c)) return false;
-    const now = bestHand([...cards, c])!.category;
-    // the board alone must not make the hand
-    return now >= 4 && (board.length < 4 || now > bestHand([...board, c])!.category);
-  });
-  const outs = helps.length;
-  if ((bestHand(cards)?.category ?? 0) >= 4 || outs < 4) return null;
-  // a draw with one suit three times on the board, or a board that leaves a straight with one card, can hit and still lose: skip
-  if (['s', 'h', 'd', 'c'].some((x) => board.filter((c) => c[1] === x).length >= 3)) return null;
+  const d = dealDraw(r);
+  if (!d) return null;
+  const { hole, board, cards, outs, parts } = d, turn = board.length === 4;
   const pot = 15, bet = pick(want ? [2, 3, 4, 5, 8] : [5, 8, 10, 15, 20], r);
   const s: HandSpot = { kind: 'hand', ask: `The CO bets ${bet} into a pot of ${pot}. What do you do?`, pos: 'BTN', hole, board,
     acts: [['UTG folds', 'HJ folds', 'CO raises to 6', 'BTN calls', 'SB folds', 'BB folds'], ...(turn ? [['CO checks', 'BTN checks']] : []), [`CO bets ${bet}`]], options: [] };
@@ -81,26 +71,12 @@ function priceDrill(r: Rnd, want: boolean): (HandSpot & { outs: number; parts: s
   if (Math.abs(chance - need) < 0.03 || chance > need !== want) return null;
   const call = critiqueOf(s, 'calls').g, fold = critiqueOf(s, 'folds').g;
   if (!call || !fold || (call === 'green') !== chance > need || (fold === 'green') === chance > need) return null;
-  // name the outs: the cards of the flush suit, then the other cards that make a straight
-  const suit = (['s', 'h', 'd', 'c'] as const).find((x) => cards.filter((c) => c[1] === x).length === 4);
-  const flush = suit ? helps.filter((c) => c[1] === suit).length : 0, line = outs - flush;
-  const parts = [flush ? `${flush} ${SUIT_NAME[suit!].toLowerCase()} make a flush` : '', line ? `${line} ${flush ? 'other ' : ''}${line === 1 ? 'card makes' : 'cards make'} a straight` : ''].filter(Boolean).join(' and ');
   const why = `${parts}. ${outs} outs give you about ${pct(chance)} on the next card. You pay ${t.toCall} into a pot that becomes ${t.pot + t.toCall}, so you need to win ${pct(need)} of the time, and that is ${want ? 'less than you have. You can call.' : 'more than you have, so you should fold.'}`;
   return { ...s, chance, outs, parts, options: [{ do: 'calls', g: call, why }, { do: 'folds', g: fold, why }] };
 }
 
 /* ------------------------------- two hands ------------------------------- */
 
-const NAMES: Record<number, string> = { 14: 'ace', 13: 'king', 12: 'queen', 11: 'jack' };
-const one = (v: number) => NAMES[v] ?? String(v), many = (v: number) => `${one(v)}s`, a1 = (v: number) => `${v === 14 || v === 8 ? 'an' : 'a'} ${one(v)}`;
-/** The five values that decide a score, most important first (a pair of kings with A-9-7: 13, 14, 9, 7). */
-const keys = (score: number) => Array.from({ length: 5 }, (_, i) => Math.floor(score / 16 ** (4 - i)) % 16);
-/** A made hand in words: "a pair of kings", "two pair, kings and 7s". */
-export function madeText(h: { score: number; category: number }): string {
-  const k = keys(h.score), c = h.category;
-  return c === 0 ? `only a high card, ${a1(k[0])}` : c === 1 ? `a pair of ${many(k[0])}` : c === 2 ? `two pair, ${many(k[0])} and ${many(k[1])}` : c === 3 ? `three ${many(k[0])}`
-    : c === 4 ? `a straight up to the ${one(k[0])}` : c === 5 ? `a flush, ${one(k[0])} high` : c === 6 ? `a full house, ${many(k[0])} with ${many(k[1])}` : c === 7 ? `four ${many(k[0])}` : `a straight flush up to the ${one(k[0])}`;
-}
 /** Only close hands: the same kind of hand on both sides, a split, or two strong hands of different kinds. */
 function showdownDrill(r: Rnd, want: number): ShowdownSpot | null {
   const c = deal(9, r), board = c.slice(0, 5), a = c.slice(5, 7) as [Card, Card], b = c.slice(7) as [Card, Card];
@@ -116,7 +92,6 @@ function showdownDrill(r: Rnd, want: number): ShowdownSpot | null {
     : `Both players have ${KIND[x.category].toLowerCase()}, so you compare the cards from the top until one is different. Hand 1 has ${a1(p[at])} there and Hand 2 has ${a1(q[at])}, so Hand ${win} wins.`;
   return { kind: 'showdown', ask: 'Which hand wins?', board, a, b, why };
 }
-const KIND = ['A high card', 'A pair', 'Two pair', 'Three of a kind', 'A straight', 'A flush', 'A full house', 'Four of a kind', 'A straight flush'];
 
 /** The part of the pot that hand `a` wins on average. Every run-out from the flop or the turn, a sample before the flop. */
 export function shareOf(a: Card[], b: Card[], board: Card[], r: Rnd = Math.random): number {
@@ -163,13 +138,6 @@ function betterDrill(r: Rnd, want: number): BetterSpot | null {
 
 /* ------------------------------- odds quiz ------------------------------- */
 
-/** Number answers, lowest first, so the place of an answer says nothing. Null when two of them look the same. */
-function numbers(right: number, wrong: [number, string][], why: string, show: (v: number) => string): ChoiceSpot['options'] | null {
-  const all = [{ v: right, right: true, why }, ...wrong.map(([v, w]) => ({ v, right: false, why: w }))].sort((a, b) => a.v - b.v);
-  const labels = all.map((x) => show(x.v));
-  if (new Set(labels).size !== labels.length) return null;
-  return all.map((x, i) => ({ label: labels[i], ...(x.right ? { right: true } : {}), why: x.why }));
-}
 function oddsDrill(r: Rnd, kind: OddsKind): ChoiceSpot | null {
   const make = (q: Omit<ChoiceSpot, 'kind' | 'options'>, options: ChoiceSpot['options'] | null): ChoiceSpot | null => options && { kind: 'choice', ...q, options };
   const pot = pick([10, 12, 15, 20, 24, 30, 40, 60], r), bet = Math.round(pot * pick([1 / 4, 1 / 3, 1 / 2, 2 / 3, 1], r));
@@ -206,46 +174,6 @@ function oddsDrill(r: Rnd, kind: OddsKind): ChoiceSpot | null {
 
 /* ------------------------------- exercises ------------------------------- */
 
-/** The names of a hand after the flop, weakest first, with what each one means. */
-const HAND_NAMES: [string, string][] = [
-  ['Nothing yet', 'You have no pair, and you need more than one card for a straight or a flush.'],
-  ['A straight draw', 'You need one more card to have five in a row.'],
-  ['A flush draw', 'You have four cards of one suit and need one more for a flush.'],
-  ['A pair below the top card', 'You have a pair, but there is a higher card on the board.'],
-  ['Top pair', 'One of your cards pairs the highest card on the board.'],
-  ['An overpair', 'Your own two cards are a pair that is higher than all the cards on the board.'],
-  ['Two pair', 'Each of your two cards pairs a card on the board.'],
-  ['Trips', 'There is a pair on the board, and you hold the third one.'],
-  ['A set', 'You hold a pair, and the third one is on the board.'],
-  ['A straight', 'You have five cards in a row.'],
-  ['A flush', 'You have five cards of one suit.'],
-  ['A full house', 'You have three of a kind and a pair as well.'],
-];
-/** The place in HAND_NAMES, or -1 for a hand with two fair names (a pair with a draw, two pair from the board). */
-export function nameAt(hole: Card[], board: Card[]): number {
-  const all = [...hole, ...board], h = bestHand(all)!, val = (c: Card) => '23456789TJQKA'.indexOf(c[0]);
-  const on = board.map(val), [x, y] = hole.map(val), top = Math.max(...on), pocket = x === y, paired = new Set(on).size < on.length;
-  if (h.category >= 7) return -1;
-  if (h.category >= 4) {
-    // the board must need your cards
-    if (board.length === 5 && bestHand(board)!.score === h.score) return -1;
-    return h.category + 5;
-  }
-  const seen = new Set(all), next = board.length === 5 ? [] : DECK.filter((c) => !seen.has(c) && bestHand([...all, c])!.category >= 4 && bestHand([...all, c])!.category <= 5);
-  const suited = SUITS.some((s) => all.filter((c) => c[1] === s).length === 4);
-  if (h.category === 0) {
-    if (!next.length) return 0;
-    const line = next.some((c) => bestHand([...all, c])!.category === 4);
-    // the draw must be yours, and only one kind
-    if (board.length === 4 && (SUITS.some((s) => board.filter((c) => c[1] === s).length === 4) || next.some((c) => bestHand([...board, c])!.category >= 4))) return -1;
-    return suited && line ? -1 : suited ? 2 : 1;
-  }
-  if (next.length) return -1;
-  if (h.category === 3) return pocket && on.includes(x) ? 8 : !pocket && paired && (on.filter((v) => v === x).length === 2 || on.filter((v) => v === y).length === 2) ? 7 : -1;
-  if (h.category === 2) return !pocket && !paired && on.includes(x) && on.includes(y) ? 6 : -1;
-  if (paired) return -1;
-  return pocket ? (x > top ? 5 : 3) : Math.max(on.includes(x) ? x : -1, on.includes(y) ? y : -1) === top ? 4 : 3;
-}
 function nameDrill(r: Rnd, want: number): ChoiceSpot | null {
   const n = r() < 0.6 ? 3 : 4, c = deal(2 + n, r), hole = c.slice(0, 2) as [Card, Card], board = c.slice(2);
   const at = nameAt(hole, board);
@@ -286,6 +214,7 @@ export function drill(id: DrillId, r: Rnd = Math.random, kind: OddsKind = 'next'
   const make: Record<DrillId, () => Spot | null> = {
     open: () => openDrill(r), price: () => priceDrill(r, want), showdown: () => showdownDrill(r, w), better: () => betterDrill(r, w),
     odds: () => oddsDrill(r, kind), name: () => nameDrill(r, w), nuts: () => nutsDrill(r), pot: () => potDrill(r),
+    facing: () => facingDrill(r, want), bet: () => betDrill(r, want), size: () => sizeDrill(r, want), turn: () => turnDrill(r, w), sides: () => sidesDrill(r, w), outs: () => outsDrill(r, w), ways: () => waysDrill(r, w),
   };
   for (;;) { const s = make[id](); if (s) return s; }
 }

@@ -5,13 +5,9 @@
 
 - Roadmap approved by the owner on 30 Dec: one agent for each lesson.
 - Plan and order: `src/learn/deep/plan.ts`. Rules for a lesson: `docs/SCHOOL-WRITING.md`. Checker: `src/learn/deep/check.ts`.
-- Done: Your table (8 lessons), in School through `src/learn/deep/index.ts`.
-- Next, one heading at a time with a usage check between them (stop near 65%, the design thread shares the window): Your hand and the board (8), Each kind of pot (6), Turn and river (5), Stack sizes (7), Balance (6), Know your players (5).
 - This branch contains `claude/project-thread-ntkw0u` (merged 31 Dec) for the School card format, so its pull request comes after that one.
 - State, 31 Dec 09:35: all 45 lessons are written, reviewed and wired. The credits card is built and 55 lessons have checked credits. Next: credits for Balance (pages are in the journal of run wf_828ff83f-473), freelook, sets, shorthanded (Jonathan Little says not to play much wider: compare), regulars, the older Advanced and People lessons, and the 10 blocked links. Then `docs/SCHOOL-SOURCES.md`, version 1.31.0 with a changelog, the full test suite and build, every new lesson at phone size, and a draft pull request.
 - Credits for higher-level lessons (owner, 31 Dec 2026). Data in `src/learn/credits.ts` by lesson: name, company, title, link, and (for our records only) the idea it supports and the date checked. The last card of a lesson has a "Learn more" row. It opens a card with sources only: the heading "Source" (or "Sources"), a line "Name, Company", then the article or chapter title, linked to the exact page. Nothing else is on the card: no "worked out by Nightcap", no "No source found", no idea text. Links use the text colour with a dotted line, never web blue. The owner refused "Where this comes from" as AI language. Credit only what is on a page that was opened, with the author named there; with no author named, show the company alone. A lesson with no verified source has no row, and the owner gets the list of those lessons in the thread. Scope: Advanced strategy, People, the 45 new lessons, and the 4 Math lessons with sources.
-- Then: headings for the ten older People lessons, sources in `docs/SCHOOL-SOURCES.md`, version 1.30.0 with a changelog, a look at each lesson at phone size, a pull request.
-- One test fails until all 45 are in: the word list names lessons that do not exist yet (4-bet and nine others).
 
 ## In progress (31 Dec 2026): mobile refactor, seven areas (owner brief)
 
@@ -20,6 +16,15 @@ Branch `claude/project-thread-ntkw0u`, on top of `claude/project-thread-xd47dv` 
 - School cards: `More` in `src/learn/more.ts` holds `head`, `text`, one picture, `points` (two) and `key`. `lessons.test.ts` holds the lengths. All 249 cards are rewritten; 41 have no picture, because nothing true can be drawn.
 - Next: check School cards in a browser at 375x667 (light, dark, last moment of a played hand, `sets`, `seats`, cards that scroll), check the recorder and Settle Up bar again, WebKit, full tests, `npm run build` and the opening screen against Start.
 - Then: version and changelog, CLAUDE.md and the felt-ui skill (rules that the brief replaces), draft pull request.
+
+## Earlier (31 Dec 2026): 1.30.0, seven more kinds of practice
+
+On main (pull request 15 merged).
+- Owner: "keep building content". The seven endless exercises planned on 25 Dec are built, 15 kinds in all.
+- Practice: `facing`, `bet`, `size`. Exercises: `turn`, `sides`, `outs`, `ways`. They sit in `src/learn/drillsMore.ts`; `src/learn/drillKit.ts` holds what all practice shares (dealing, number answers, hand names).
+- The critique grades the three choices, and each question has exactly one green answer. Left out on purpose: hands good players argue about, and the spots in `docs/SCHOOL-SOURCES.md` where a lesson and the critique differ. So `size` deals top pair and overpairs only, and `facing` deals no premium hand after a raise and a call.
+- Counts are checked a second way in `drills.test.ts` (chips add up, outs and ways counted from the deck, the turn read from the bets).
+- Review keys: `drill:<id>`, so a missed question comes back with new cards.
 
 ## Earlier (30 Dec 2026): 1.29.0, 20 lessons from the pros
 
@@ -60,7 +65,7 @@ Next, planned and not started:
 - Math: what flops look like, the EV of a bet with a draw, swings.
 - Advanced: paired and one-suit flops, pots after a re-raise, run it two times.
 - People: play with friends, winning or tired, tricks of your own mind.
-- Endless exercises with worked-out answers: facing a raise, bet or check, side pots, who acts first, count the outs, count the ways, size your bet. The Practice row says "5 kinds" in the code (src/screens/Learn.tsx).
+- Endless exercises: built in 1.30.0.
 - Test each new figure, and ask the critique for a grade before writing the text of a hand question.
 
 ## Earlier (24 Dec 2026): 1.26.0, School closes the loop

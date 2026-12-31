@@ -47,7 +47,7 @@ export const MORE: More[] = [
     points: ['With random cards, somebody behind you holds a king 1 time in 8 with one player, and 1 in 3 with three.', 'Real players have one more often than that, because people like to keep kings.'],
     key: 'The more players still act after you, the better your hand has to be.' },
   { head: 'A draw likes company', hole: ['Ad', '4d'], board: ['Jd', '7d', '2s'], hand: { pos: 'CO', acts: [['UTG folds', 'HJ raises to 6', 'CO calls', 'BTN calls', 'SB folds', 'BB calls'], ['BB checks', 'HJ bets 16']] },
-    text: 'You can call here, because you draw to the best flush, and a diamond comes next about 19% of the time.',
-    points: ['If the BTN and the BB call too, you only need 18%.', 'If nobody else calls you need 28%, and later bets have to make up the difference.'],
-    key: 'Do not do this with a low flush draw, which can lose to a higher flush.' },
+    text: 'The HJ bets 16, you draw to the best flush, and two players behind you still have to act.',
+    points: ['A diamond comes next about 19% of the time, and you only need 18% if the BTN and the BB call too.', 'If nobody else calls you need 28%, and later bets have to make up the difference.'],
+    key: 'Call here with the best flush draw, but not with a low one, which can lose to it.' },
 ];

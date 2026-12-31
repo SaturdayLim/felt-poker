@@ -2,7 +2,7 @@ import type { Lesson } from '../lessons';
 import type { More } from '../more';
 
 export const LESSON: Lesson = {
-  id: 'deep', part: 'Stack sizes', since: '1.31.0', title: 'When stacks are very deep',
+  id: 'deep', part: 'Stack sizes', since: '1.31.0', title: 'Playing very deep stacks',
   idea: 'With 300 chips or more in front of both players, a hand that can become the best possible one is worth more and one pair is worth less. Keep the pot under control with one pair, and take a big raise very seriously.',
   points: [
     'After a few rebuys a friendly game often has stacks of 300 to 600 chips, which is 150 to 300 BB.',
@@ -45,7 +45,7 @@ export const MORE: More[] = [
     text: 'You both started with 500, the pot is 35 and they check the turn to you.',
     points: ['If you bet 35 and they call, the pot is 105, and a river bet of that size would be hard to call.', 'You act last, so you can check and keep the pot at a size that one pair can handle.'],
     key: 'Acting last lets you decide whether the pot grows.' },
-  { head: 'When deep stacks do not count', sum: [['Their stack', 80], ['Out of their reach', 520]],
+  { head: 'Deep against one, short against another', sum: [['Their stack', 80], ['Out of their reach', 520]],
     text: 'You have 600 chips, but the other player has only 80, so 80 is the most that you can lose to them.',
     points: ['You are not deep against this player, so a big pair or top pair can often play for all of their chips.', 'A player who often bets huge with weak hands changes things too, and you can call them more.'],
     key: 'Look at both stacks before you decide how deep you are.' },

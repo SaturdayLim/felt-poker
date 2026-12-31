@@ -2,7 +2,7 @@ import type { Lesson } from '../lessons';
 import type { More } from '../more';
 
 export const LESSON: Lesson = {
-  id: 'pairedboards', part: 'Your hand and the board', since: '1.31.0', title: 'When the board has a pair',
+  id: 'pairedboards', part: 'Your hand and the board', since: '1.31.0', title: 'A pair on the board',
   idea: 'A pair on the board makes the flop harder to hit, so a small bet often wins the pot. When a quiet player raises on a board like this, though, you should mostly believe them.',
   points: [
     'When the board shows two cards of one rank, such as two 7s, only two more are left, so three of a kind is not common.',
@@ -46,7 +46,7 @@ export const MORE: More[] = [
     text: 'You had 9s and 8s on the flop, and then the turn brought a second 3.',
     points: ['A pair of 10s was behind you, but now it makes 10s and 3s, which beats your 9s and 8s.', 'A player with one 3 now has three of a kind, so stop building the pot and be ready to fold to a big bet.'],
     key: 'A new pair on the board can turn a strong hand into a medium one.' },
-  { head: 'When somebody raises', hole: ['8s', '8c'], board: ['5s', '5d', '9h'], hand: { pos: 'CO', acts: [['UTG folds', 'HJ folds', 'CO raises to 6', 'BTN folds', 'SB folds', 'BB calls'], ['BB checks', 'CO bets 4', 'BB raises to 16']] },
+  { head: 'A raise on a paired board', hole: ['8s', '8c'], board: ['5s', '5d', '9h'], hand: { pos: 'CO', acts: [['UTG folds', 'HJ folds', 'CO raises to 6', 'BTN folds', 'SB folds', 'BB calls'], ['BB checks', 'CO bets 4', 'BB raises to 16']] },
     text: 'You bet 4 with a pair of 8s on 5-5-9, and a quiet BB makes it 16.',
     points: ['Any 9 or any 5 beats your 8s, and a quiet player seldom raises here with less, so you can fold.', 'If they raise all the time, call instead, because many of those raises are bluffs.'],
     key: 'A quiet player who raises a paired board usually has it.' },

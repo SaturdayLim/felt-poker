@@ -38,11 +38,11 @@ export const LESSON: Lesson = {
 };
 
 export const MORE: More[] = [
-  { head: 'When they stop folding', bars: [{ label: 'They folded before', v: 0.6, tone: 'good' }, { label: 'Your bluff needs', v: 0.4 }, { label: 'They fold now', v: 0.3, tone: 'bad' }],
+  { head: 'Your friends stop folding', bars: [{ label: 'They folded before', v: 0.6, tone: 'good' }, { label: 'Your bluff needs', v: 0.4 }, { label: 'They fold now', v: 0.3, tone: 'bad' }],
     text: 'You bluff 20 into a pot of 30, so they must fold 4 times in 10 for you to break even.',
     points: ['With 6 folds in 10, ten such bluffs win 180 chips and lose 80, which leaves you 100 ahead.', 'With 3 folds in 10, they win 90 chips and lose 140, which leaves you 50 behind.'],
     key: 'A bluff that won for months can start to lose when your friends catch on.' },
-  { head: 'When you cannot tell', hole: ['8c', '7c'], board: ['Th', '9s', '3d', 'Kh', '2s'], hand: { pos: 'BTN', acts: [['UTG folds', 'HJ folds', 'CO folds', 'BTN raises to 6', 'SB folds', 'BB calls'], ['BB checks', 'BTN bets 6', 'BB calls'], ['BB checks', 'BTN bets 16', 'BB calls'], ['BB checks']] },
+  { head: 'Mixed signs from a friend', hole: ['8c', '7c'], board: ['Th', '9s', '3d', 'Kh', '2s'], hand: { pos: 'BTN', acts: [['UTG folds', 'HJ folds', 'CO folds', 'BTN raises to 6', 'SB folds', 'BB calls'], ['BB checks', 'BTN bets 6', 'BB calls'], ['BB checks', 'BTN bets 16', 'BB calls'], ['BB checks']] },
     text: 'The BB called your river bet last month and folded to it last week. Your straight did not come.',
     points: ['You have no pair, so a bet wins only if they fold, and you do not know if they will.', 'A check risks nothing more, and if they show their cards you have something new to write down.'],
     key: 'When you do not know how they will answer, let the bluff go.' },

@@ -71,6 +71,7 @@ export function checkLesson(id: string, l: Lesson, more: More[]) {
   it('has short explanation cards: a setup, two points and the rule', () => {
     for (const m of more) { for (const t of [m.text, ...m.points]) expect(t.length, `115 characters at most: ${t}`).toBeLessThanOrEqual(115); expect(m.key.length, `85 characters at most: ${m.key}`).toBeLessThanOrEqual(85); }
   });
+  it('has no title in the form "When X is Y" (owner, 31 Dec 2026)', () => { for (const t of [l.title, ...more.map((m) => m.head)]) expect(t).not.toMatch(/^When\b/); });
   const text = [l.title, l.idea, ...l.points, l.example?.text ?? '', l.tryIt, ...more.flatMap((m) => [m.head, m.text, ...m.points, m.key, ...(m.steps ?? []), ...(m.sets ?? []).map((x) => x[0]), ...(m.sum ?? []).map((x) => x[0]), ...(m.bars ?? []).map((x) => x.label)]),
     ...l.spots.flatMap((s) => [s.ask, ...(s.kind === 'showdown' || s.kind === 'better' ? [s.why] : s.kind === 'choice' ? [...(s.steps ?? []), ...s.options.flatMap((o) => [o.label, o.why])] : s.options.map((o) => o.why))])];
   it('has no dash, semicolon, contraction or stock phrase', () => {

@@ -57,7 +57,7 @@ export const MORE: More[] = [
     text: 'You have folded for an hour and the BB has noticed. You raise, miss the flop, and bet 6 when checked to.',
     points: ['A king is easy to believe from you now, so a pair of 4s will often fold, and sometimes a 9 does too.', 'If the BB raises, believe them and fold, because they expected a good hand from you and still raised.'],
     key: 'Bluff small, against one player who can fold.' },
-  { head: 'When it does not count', steps: ['They were not looking, or they sat down later.', 'They call with any pair, whatever you have shown.', 'Several players are still in, and one of them may have a hand.'],
+  { head: 'Players who do not care', steps: ['They were not looking, or they sat down later.', 'They call with any pair, whatever you have shown.', 'Several players are still in, and one of them may have a hand.'],
     text: 'Your past hands matter only to somebody who saw them and thinks about them.',
     points: ['Watch who looks up when cards are shown, and listen for what they say about the way you play.', 'Each new hand that they see can change their idea of you, so an old bluff counts for less over time.'],
     key: 'Ask what this one player has seen.' },

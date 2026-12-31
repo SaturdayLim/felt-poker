@@ -46,8 +46,8 @@ export const MORE: More[] = [
     text: 'The bars show how often you need to win for your call to pay, when no more bets come.',
     points: ['You pay 4 for a pot of 21 after a small bet, but 13 for a pot of 39 after a big one.', 'Most players also bet big with better hands, so your weak pair wins less often just when you need more.'],
     key: 'The bigger the bet, the better your hand has to be.' },
-  { head: 'When they check after you', hole: ['Qs', 'Tc'], board: ['Ts', '7d', '3h', '2c'], hand: { pos: 'BB', acts: [['UTG folds', 'HJ folds', 'CO folds', 'BTN raises to 6', 'SB folds', 'BB calls'], ['BB checks', 'BTN checks'], []] },
-    text: 'Bet 7 into the pot of 13, because your pair of 10s is likely to be the best hand.',
-    points: ['Most players bet their strong hands on the flop, so a check often means high cards or a small pair.', 'Some players check a strong hand as a trap, so if one of those raises you now, you should slow down.'],
+  { head: 'They check after you', hole: ['Qs', 'Tc'], board: ['Ts', '7d', '3h', '2c'], hand: { pos: 'BB', acts: [['UTG folds', 'HJ folds', 'CO folds', 'BTN raises to 6', 'SB folds', 'BB calls'], ['BB checks', 'BTN checks'], []] },
+    text: 'You called before the flop, the flop was checked, and your pair of 10s acts first on the turn.',
+    points: ['Bet 7 into the 13, because most players bet a strong hand on the flop, so your 10s are often the best hand.', 'Some players check a strong hand as a trap, so if one of those raises you now, you should slow down.'],
     key: 'A check from the player who raised often means it is your turn to bet.' },
 ];

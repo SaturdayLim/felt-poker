@@ -46,7 +46,7 @@ export const MORE: More[] = [
     text: 'In three suits, you raise 8-7 and 6-5 only suited. This BB also calls 8-7 offsuit, and suited 6-4 and 5-4.',
     points: ['Both sides have the same small pairs, so the gap comes from the straights and two pairs that the BB calls with.', 'You still have A-A and K-K, but they are only one pair against twice as many strong hands.'],
     key: 'When they have more of the best hands, check more and skip the very big bets.' },
-  { head: 'When the count changes', board: ['Ah', 'Kd', '9c'],
+  { head: 'Other players, other counts', board: ['Ah', 'Kd', '9c'],
     text: 'A count is only as good as your idea of what the other player would do before the flop.',
     points: ['If the BB only calls with A-A, K-K and A-K, they have 22 ways here and you have 20.', 'On a later street a new card can finish a straight or pair the board, so count again.'],
     key: 'Count for the player in front of you, on the board in front of you.' },

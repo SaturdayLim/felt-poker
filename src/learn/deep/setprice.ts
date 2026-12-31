@@ -2,7 +2,7 @@ import type { Lesson } from '../lessons';
 import type { More } from '../more';
 
 export const LESSON: Lesson = {
-  id: 'setprice', part: 'Stack sizes', since: '1.31.0', title: 'When a small pair may call',
+  id: 'setprice', part: 'Stack sizes', since: '1.31.0', title: 'Calling with a small pair',
   idea: 'Call a raise with a small pair when the chips still behind are about 10 to 20 times what the call costs you. When the stacks are too short for that, the hope of a set is not a good reason to call.',
   points: [
     'A small pair gets much stronger when a third card of its rank comes, but the flop brings one only about 1 time in 8.5.',
@@ -47,7 +47,7 @@ export const MORE: More[] = [
     text: 'You hit your set, but the CO has two high cards, so they bet 9 once and then give up.',
     points: ['Two unpaired cards miss the flop about 2 times in 3, and then there is often little more to win.', 'The few big pots have to pay for these small ones and for all the flops that you miss.'],
     key: 'A set gets paid well only when they have a hand too.' },
-  { head: 'When they are all-in', pay: [33, 30], hole: ['8s', '8c'],
+  { head: 'A small pair against an all-in', pay: [33, 30], hole: ['8s', '8c'],
     hand: { pos: 'BTN', acts: [['UTG folds', 'HJ folds', 'CO is all-in for 30']], stacks: { CO: 30, BTN: 200 } },
     text: 'The CO puts all 30 chips in before the flop, so there are no later bets for a set to win.',
     points: ['Now your 8s get all five cards, and they can win without ever becoming a set.', 'Think about which hands this player pushes with, and whether you beat them often enough for the price.'],

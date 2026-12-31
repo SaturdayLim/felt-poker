@@ -46,7 +46,7 @@ export const MORE: More[] = [
     text: 'You bet your straight from 6 to 10 on the river and they raised to 50.',
     points: ['J-7 and Q-J make a higher straight, but sets and two pair may raise too, so a call is often fine.', 'If you raise again, most worse hands fold, and a higher straight is happy to put in every chip.'],
     key: 'With the low end of a straight, do not raise a raise.' },
-  { head: 'When you can go ahead', steps: ['Short stacks: two low pair or a pair of aces is often enough to go all-in.', 'The best hand possible: bet big, because nothing beats it.', 'A player who raises with weak hands: call them more often.'],
+  { head: 'Times to go ahead', steps: ['Short stacks: two low pair or a pair of aces is often enough to go all-in.', 'The best hand possible: bet big, because nothing beats it.', 'A player who raises with weak hands: call them more often.'],
     text: 'The risk is large only when many chips are left and better hands are the ones putting them in.',
     points: ['With few chips behind you lose little when beaten, and waiting for a better hand costs blinds.', 'A careful player who raises big is the worst news, while a wild one can do it with almost anything.'],
     key: 'Ask how much is left and who is putting it in.' },

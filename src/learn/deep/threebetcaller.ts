@@ -46,7 +46,7 @@ export const MORE: More[] = [
     text: 'Big cards of one suit and big pairs do well here, and a weak side card does badly.',
     points: ['A-Q of one suit can make a strong top pair, and now and then it makes a flush as well.', 'A small pair mostly needs three of a kind, which flops about 1 time in 8, so it wants deep stacks.'],
     key: 'Let go when your top pair would often have the weaker side card.' },
-  { head: 'When to slow down', hole: ['Ac', 'Qc'], board: ['Qd', '8h', '3c', '5s'], hand: { pos: 'CO', acts: [['UTG folds', 'HJ folds', 'CO raises to 6', 'BTN folds', 'SB folds', 'BB raises to 18', 'CO calls'], ['BB bets 25', 'CO calls'], ['BB is all-in for 157']] },
+  { head: 'A quiet player bets everything', hole: ['Ac', 'Qc'], board: ['Qd', '8h', '3c', '5s'], hand: { pos: 'CO', acts: [['UTG folds', 'HJ folds', 'CO raises to 6', 'BTN folds', 'SB folds', 'BB raises to 18', 'CO calls'], ['BB bets 25', 'CO calls'], ['BB is all-in for 157']] },
     text: 'A quiet player raised back, bet 25 on the flop and now goes all-in for 157.',
     points: ['Players like this seldom put in 200 chips with A-K, which has no pair on this board.', 'That mostly leaves K-K and A-A, and both of them beat your pair of queens.'],
     key: 'Fold one pair when a quiet player wants all of a deep stack.' },

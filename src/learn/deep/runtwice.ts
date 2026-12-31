@@ -48,7 +48,7 @@ export const MORE: More[] = [
     text: 'Your A-K plays J-10 of hearts again, and the first river card stays out of the deck.',
     points: ['They make a flush on the first board and miss on the second, so each of you takes 100 of the 200.', 'After one heart is gone, only 8 hearts are left in 43 cards for the second river.'],
     key: 'Count the second card from the cards that are left.' },
-  { head: 'When to say yes', steps: ['Ask before the next card is dealt.', 'Everybody who is still in the hand agrees.', 'Deal the first board, then the second.', 'Give half of the pot to the winner of each.'],
+  { head: 'How to agree on it', steps: ['Ask before the next card is dealt.', 'Everybody who is still in the hand agrees.', 'Deal the first board, then the second.', 'Give half of the pot to the winner of each.'],
     text: 'Say yes when a big swing would spoil your evening, and say no if you do not mind it.',
     points: ['You do not need a reason to say no, and nobody should push you to agree.', 'It cannot be done when all five cards are already out, because nothing is left to deal.'],
     key: 'Agree before the cards come, or play it once.' },

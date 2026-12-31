@@ -46,7 +46,7 @@ export const MORE: More[] = [
     text: 'A short player is all-in, the BB checks the river to you, and your flush draw has missed.',
     points: ['If the BB folds, you still have to beat the all-in player, which a missed draw will seldom do.', 'If the BB calls with a better hand, the chips you bet are lost on top of the rest.'],
     key: 'With nothing in the side pot, a bluff has nothing to win.' },
-  { head: 'When a bet can still help', hole: ['8h', '8c'], board: ['7d', '4s', '2c'], hand: { pos: 'CO', acts: [['UTG folds', 'HJ folds', 'CO raises to 6', 'BTN is all-in for 20', 'SB folds', 'BB calls', 'CO calls'], ['BB checks']] },
+  { head: 'A bet that protects your hand', hole: ['8h', '8c'], board: ['7d', '4s', '2c'], hand: { pos: 'CO', acts: [['UTG folds', 'HJ folds', 'CO raises to 6', 'BTN is all-in for 20', 'SB folds', 'BB calls', 'CO calls'], ['BB checks']] },
     text: 'Your pair may well be ahead of the all-in player, and the BB checks to you.',
     points: ['If the BB folds two high cards like K-Q, they lose their chance of about 1 in 4 to pass you.', 'That makes the main pot more often yours, although a better hand will not fold and takes your bet.'],
     key: 'Bet when a fold from the third player helps you win the main pot.' },

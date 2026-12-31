@@ -46,7 +46,7 @@ export const MORE: More[] = [
     text: 'Say that you hold one ace. The bars show how often a player behind you has an ace too.',
     points: ['With 5 players behind you it happens about 1 time in 2, and your second card starts to matter.', 'With only 2 behind it is less than 1 time in 4, so a middle ace is in front much more often.'],
     key: 'With fewer players, an ace or a king is good enough more often.' },
-  { head: 'What to raise from each seat', steps: ['UTG with 5 players: every pair, any ace of one suit, A-10 and K-J or better, two high cards or close cards of one suit.', 'UTG with 4 players, or the CO: add A-8, K-10, Q-J and J-10 of two suits, and K-9 and Q-9 of one suit.', 'BTN with 3 or more players: add the smaller aces and hands such as J-9 of two suits.'],
+  { head: 'What to raise from each seat', seats: ['UTG', 'CO', 'BTN'], steps: ['UTG with 5 players: every pair, any ace of one suit, A-10 and K-J or better, two high cards or close cards of one suit.', 'UTG with 4 players, or the CO: add A-8, K-10, Q-J and J-10 of two suits, and K-9 and Q-9 of one suit.', 'BTN with 3 or more players: add the smaller aces and hands such as J-9 of two suits.'],
     text: 'These lists are for when nobody has entered the pot, and each step keeps the hands before it.',
     points: ['A hand that is good with more players behind is still good with fewer.', 'The SB acts first after the flop, so do not treat it like the BTN when the table is small.'],
     key: 'Count the players behind you, and the list follows from that.' },

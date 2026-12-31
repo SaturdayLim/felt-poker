@@ -45,7 +45,7 @@ export const MORE: More[] = [
     text: 'You bet 6 with nothing, and a quiet BB who called before the flop now raises to 22.',
     points: ['Your bet of 6 into 13 only had to work about 32 times in 100, so it was a fair try.', 'A quiet player seldom raises without a good hand, so fold and lose only the 12 that you put in.'],
     key: 'Bet once, and give up when they raise.' },
-  { head: 'When to drop the plan', steps: ['A player who calls a lot is in a blind: go back to your normal hands.', 'The quiet player starts to raise back often: stop raising weak hands.', 'You have a very strong hand: keep betting it.'],
+  { head: 'Signs to drop the plan', steps: ['A player who calls a lot is in a blind: go back to your normal hands.', 'The quiet player starts to raise back often: stop raising weak hands.', 'You have a very strong hand: keep betting it.'],
     text: 'The plan works only while the blinds stay quiet, so look at who is there before you raise.',
     points: ['A player who does not fold takes away the chips that your raise was meant to win.', 'People change after a big win or loss, so keep watching how often they give up.'],
     key: 'Check who is in the blinds before you raise a weak hand.' },

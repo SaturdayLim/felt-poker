@@ -41,7 +41,7 @@ export const LESSON: Lesson = {
 };
 
 export const MORE: More[] = [
-  { head: 'How it gets to all-in', steps: ['CO raises to 6.', 'BTN raises to 18, the 3-bet.', 'CO raises to 42, the 4-bet.', 'BTN is all-in for 200.'],
+  { head: 'How it gets to all-in', sum: [['CO raises', 6], ['BTN, the 3-bet', 18], ['CO, the 4-bet', 42], ['BTN, all-in', 200]],
     text: 'Each raise is around 2 or 3 times the one before, until the only big step left is all your chips.',
     points: ['A normal raise over 42 would be around 100, half your stack, so many players just put in everything.', 'Few people risk that much with a medium hand, so each step leaves fewer weak hands.'],
     key: 'The more raises there are, the better your cards need to be.' },
@@ -49,7 +49,7 @@ export const MORE: More[] = [
     text: 'These are examples of what a player can go all-in with, and you need about 39 in 100 to call.',
     points: ['Your ace and king leave only 3 ways each to hold A-A or K-K, where there are normally 6.', 'That helps, but against somebody who only has those two pairs it is still a clear fold.'],
     key: 'With A-K, ask what else they would do this with.' },
-  { head: 'When the answer changes', pay: [245, 158],
+  { head: 'Short stacks and loose players', pay: [245, 158],
     text: 'You made it 42 and they are all-in, so you pay 158 to win the 245 that is out there.',
     points: ['With 100 chips each you would pay 58 to win 145, and then 29 wins in 100 are enough.', 'So with short stacks, or against a loose player, Q-Q and A-K go all-in much more happily.'],
     key: 'Look at the stacks and the player before you decide.' },

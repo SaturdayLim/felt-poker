@@ -5,7 +5,7 @@ import type { More } from '../more';
 const RIVER = { pos: 'BB', acts: [['UTG folds', 'HJ folds', 'CO raises to 6', 'BTN folds', 'SB calls', 'BB calls'], ['SB checks', 'BB checks', 'CO bets 6', 'SB folds', 'BB calls'], ['BB checks', 'CO checks'], ['BB checks', 'CO bets 15']] };
 
 export const LESSON: Lesson = {
-  id: 'mixed', part: 'Balance', since: '1.31.0', title: 'When two answers are equal',
+  id: 'mixed', part: 'Balance', since: '1.31.0', title: 'Two answers that are equal',
   idea: 'Some close spots win the same whether you call or fold, and then good players do some of each so that nobody can learn their habit. At most home tables one answer is clearly better, so look for that one first.',
   points: [
     'Two answers are equal when both win the same number of chips on average, which can happen when a player bluffs exactly often enough.',
@@ -49,7 +49,7 @@ export const MORE: More[] = [
     text: 'The seconds on the clock say 12, and your rule is to call under 30, so you call.',
     points: ['If you always folded here, a player who noticed could bluff you more and win chips from it.', 'If you always called, they could stop bluffing and bet only hands that beat you, so you do some of each.'],
     key: 'Mix so that a watching player has no habit to use against you.' },
-  { head: 'When they are not equal', steps: ['They bluff 1 time in 10: a call loses 9 chips on average, so fold.', 'They bluff 1 time in 4: a call and a fold are level, so either is fine.', 'They bluff 1 time in 2: a call wins 15 chips on average, so call.'],
+  { head: 'Most players tip the balance', steps: ['They bluff 1 time in 10: a call loses 9 chips on average, so fold.', 'They bluff 1 time in 4: a call and a fold are level, so either is fine.', 'They bluff 1 time in 2: a call wins 15 chips on average, so call.'],
     text: 'The bet is still 15 into 30, and only the player changes.',
     points: ['Most players at a home game are far from 1 in 4, and many of them seldom bluff on the river.', 'They also tend not to study your habits, so mixing gains you little against them.'],
     key: 'Read the player first, and mix only when the two answers are really equal.' },

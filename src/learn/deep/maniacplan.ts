@@ -46,7 +46,7 @@ export const MORE: More[] = [
     text: 'You have a pair of aces and you act first, so you check and then call.',
     points: ['If you bet or raise, the hands with nothing mostly fold, and you win only what is already there.', 'When you call, they can bet again with the same weak cards, so call the 20 as well.'],
     key: 'With a strong hand, give them room to keep betting.' },
-  { head: 'When to stop calling', steps: ['A quiet player raises: give up your weaker pairs.', 'They call your raises too: raise your strong hands at once.', 'You have not seen them bet with nothing yet: play as usual.'],
+  { head: 'Know who you are calling', steps: ['A quiet player raises: give up your weaker pairs.', 'They call your raises too: raise your strong hands at once.', 'You have not seen them bet with nothing yet: play as usual.'],
     text: 'Wide calls are meant for a player you have watched, and only for their bets.',
     points: ['Some players raise a lot before the flop and then slow down, so their later bets can be real.', 'A second player in the pot changes things too, because now two hands have to be worse than yours.'],
     key: 'Call wide against the bettor you know, and stay careful with the rest.' },

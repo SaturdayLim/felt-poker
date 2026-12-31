@@ -47,6 +47,14 @@ Types: `Lesson` in `src/learn/lessons.ts`, the questions in `src/learn/spots.ts`
 - The wrong answers are what real players do. Say what goes wrong with each one, in a friendly way.
 - Do not repeat the cards of the example in a question.
 
+## One card, one job (owner, 31 Dec 2026)
+
+- `text` says only what happens at the table: the cards, the bets and who acts. The advice starts in `points`, with the move first ("Bet 7 into the 13, because").
+- Bets in a row, a raise over a raise and a stack that shrinks get piles of chips (`sum`) or a played `hand`. A rule about position lights up the seats (`seats`).
+- A rule that has a common exception names it on the same card, in a point or in `key`. The third card is for special cases.
+- A title never has the form "When X is Y". Name the thing: "An ace on the flop", "Check to a bluffer".
+- A sentence such as "Only the last raise counts" says what it counts for.
+
 ## Voice
 
 Write as a friend who plays well and talks to a newer player: connected sentences of different lengths, with because, so, but, while and when.

@@ -3,7 +3,7 @@ import type { Lesson } from '../lessons';
 import type { More } from '../more';
 
 export const LESSON: Lesson = {
-  id: 'everycall', part: 'Your table', since: '1.31.0', title: 'When everybody calls',
+  id: 'everycall', part: 'Your table', since: '1.31.0', title: 'A table full of callers',
   idea: 'When most raises get three or four callers, you make your money by putting in more chips with good hands, because somebody will pay. Bluffing earns very little there.',
   points: [
     'Raise bigger before the flop with your good hands, for example to 14 over two limpers where you would usually make it 10.',
@@ -47,7 +47,7 @@ export const MORE: More[] = [
     text: 'The bars show how often A-A wins against random hands when all the cards are dealt.',
     points: ['If everybody puts in 10, you gain about 7 chips on average against one, 16 against three and 18 against four.', 'Real callers hold better hands than random ones, so expect a little less.'],
     key: 'More callers beat you more often, but they also pay you more.' },
-  { head: 'When the big pair loses', bars: [{ label: 'A-A loses to four random hands', v: 0.44, tone: 'bad' }, { label: 'Two times in a row', v: 0.19, tone: 'bad' }],
+  { head: 'Losing with aces is normal', bars: [{ label: 'A-A loses to four random hands', v: 0.44, tone: 'bad' }, { label: 'Two times in a row', v: 0.19, tone: 'bad' }],
     text: 'Against four random hands, aces lose 44 times in 100, and two times in a row about 1 time in 5.',
     points: ['Keep raising them, because the players who beat you today pay too much on all the other days.', 'What you can change is how you play after the flop.'],
     key: 'Let one pair go when a quiet player makes a big raise.' },

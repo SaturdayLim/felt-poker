@@ -38,7 +38,7 @@ export const LESSON: Lesson = {
 };
 
 export const MORE: More[] = [
-  { head: 'Why early seats raise less', bars: [{ label: 'Raised from UTG', v: 0.084 }, { label: 'Raised from the BTN', v: 0.354 }],
+  { head: 'Why early seats raise less', seats: ['UTG', 'BTN'], bars: [{ label: 'Raised from UTG', v: 0.084 }, { label: 'Raised from the BTN', v: 0.354 }],
     text: 'The starting chart raises about 8 hands in 100 from UTG and about 35 in 100 from the BTN.',
     points: ['From UTG, five players still act, so one of them can easily hold a better hand or call and act after you.', 'On the BTN only the blinds are left, and they have to act before you on every later street.'],
     key: 'The more players behind you, the better your hand has to be.' },
@@ -46,7 +46,7 @@ export const MORE: More[] = [
     text: 'A king came while you hold two jacks, so you checked, and the BTN bets 7.',
     points: ['If you had bet, many hands that you beat could fold, while a king would almost always stay in.', 'When you call, their bluffs can keep putting chips in, and the pot does not grow too fast.'],
     key: 'With a middle hand, check, and call one fair bet.' },
-  { head: 'When betting is better', steps: ['They seldom bet: bet your strong hands yourself.', 'Many draws are possible: bet your big pairs.', 'An ace or a king on a dry flop: a small bet often works.'],
+  { head: 'Reasons to bet first', steps: ['They seldom bet: bet your strong hands yourself.', 'Many draws are possible: bet your big pairs.', 'An ace or a king on a dry flop: a small bet often works.'],
     text: 'Checking a strong hand only pays when the other player bets after your check.',
     points: ['If they check as well, you win less with your good hands and they get the next card for free.', 'A high card on a dry flop fits your early raise, so a small bet can win the pot even when you missed.'],
     key: 'Check to a player who bets, and bet into one who does not.' },

@@ -46,7 +46,7 @@ export const MORE: More[] = [
     text: 'You called one small bet with 7-7, and then the turn was checked.',
     points: ['A check on the turn often means that they have little, so your 7s can well be the best hand.', 'Check the river too, because a bet from you would mostly be called by hands that beat you.'],
     key: 'When the pot has stayed small, let the showdown come.' },
-  { head: 'When the answer changes', steps: ['They often bet with nothing: call a second time.', 'A very big bet, or two other players still in: fold sooner.', 'Nobody has bet and draws are possible: a small bet of your own can be good.'],
+  { head: 'Some players bet every street', steps: ['They often bet with nothing: call a second time.', 'A very big bet, or two other players still in: fold sooner.', 'Nobody has bet and draws are possible: a small bet of your own can be good.'],
     text: 'One call and then a fold fits players who mostly bet twice with a good hand.',
     points: ['Some players bet every street, and against them a second call wins more than a fold does.', 'With two players still in, it is much more likely that one of them has you beaten.'],
     key: 'Watch who is betting before you decide how far to go.' },

@@ -51,7 +51,7 @@ export const MORE: More[] = [
     text: 'There are 8 chips in the pot, and one player calls each of your bets.',
     points: ['Bets of 6, 15 and 35 take the pot to 20, then 50, then 120.', 'If you check the flop and then bet 6 and 15, you finish with only 50.'],
     key: 'With a strong hand in a small pot, start betting right away.' },
-  { head: 'When a straight is not enough', hole: ['5d', '4c'], board: ['6h', '7s', '8c'],
+  { head: 'The low end of a straight', hole: ['5d', '4c'], board: ['6h', '7s', '8c'],
     text: 'You have a straight from 4 to 8, but 9-5 makes a higher one and 10-9 an even higher one.',
     points: ['Players can easily hold both, because nobody raised before the flop.', 'Bet when nobody else has, but call rather than raise when somebody bets.'],
     key: 'With the low end of a straight, fold if the betting gets very big.' },

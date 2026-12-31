@@ -47,7 +47,7 @@ export const MORE: More[] = [
     text: 'A solver often gives the same river bet size to hands as different as these two.',
     points: ['Ask what each one wants, which is a call for the three 4s and a fold for the Q-J that missed.', 'A-9 wants neither very much, so it often checks and hopes to win when the cards are shown.'],
     key: 'Learn what each hand in a group wants before you learn any figure.' },
-  { head: 'When the table is not like that', hole: ['As', 'Ts'], board: ['Qd', '7h', '4c'], hand: { pos: 'HJ', acts: [['UTG folds', 'HJ raises to 6', 'CO calls', 'BTN calls', 'SB calls', 'BB calls'], ['SB checks', 'BB checks']] },
+  { head: 'Four callers, not one', hole: ['As', 'Ts'], board: ['Qd', '7h', '4c'], hand: { pos: 'HJ', acts: [['UTG folds', 'HJ raises to 6', 'CO calls', 'BTN calls', 'SB calls', 'BB calls'], ['SB checks', 'BB checks']] },
     text: 'Four players called and you missed. Say each one folds to a bet 6 times in 10.',
     points: ['Against one of them a bet of half the pot easily pays, because it only has to win 1 time in 3.', 'All four fold only about 13 times in 100 if each decides alone, so check this one.'],
     key: 'A plan made for two players does not carry over to a crowd.' },

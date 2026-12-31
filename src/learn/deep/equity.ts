@@ -46,7 +46,7 @@ export const MORE: More[] = [
     text: 'You call one bet with 5-5, then fold when they bet big on the turn.',
     points: ['Sometimes your 5s were still ahead, but a hand that folds collects nothing from that share.', 'The fold can still be right, and that is why this pair is often worth less than it looks.'],
     key: 'A weak pair that acts first often collects less than its share.' },
-  { head: 'When you collect more or less', steps: ['You act last: you often collect more.', 'You have a strong draw: you often collect more.', 'You have a weak pair and act first: you often collect less.', 'Nobody can bet again: you get your share.'],
+  { head: 'Your seat and your hand change it', steps: ['You act last: you often collect more.', 'You have a strong draw: you often collect more.', 'You have a weak pair and act first: you often collect less.', 'Nobody can bet again: you get your share.'],
     text: 'Think of these as habits that hands have, since any one night can go the other way.',
     points: ['A weak draw can hit and still lose, so it may collect less than its share even from the last seat.', 'After an all-in your seat stops mattering, so you only compare your share with the price.'],
     key: 'Ask how the betting will go before you trust your share.' },

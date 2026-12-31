@@ -186,6 +186,8 @@ function steal({ hi, lo }: { hi: number; lo: number }): 'yes' | 'close' | 'no' {
   const gap = hi - lo;
   return hi >= 13 || (hi === 12 && lo >= 8) || (gap <= 2 && lo >= 5) ? 'yes' : hi === 12 || (hi === 11 && lo >= 7) || (gap <= 2 && lo >= 3) || (gap === 3 && lo >= 5) ? 'close' : 'no';
 }
+/** The hands that only the BTN raises first with: two published charts for the BTN have all of them (docs/SCHOOL-SOURCES.md). */
+export const BTN_ONLY = ['K9o', 'Q9o', '98o', 'J8s', 'T7s', '96s', '64s', '54s'];
 const TIER_WORD = ['a premium hand', 'a strong hand', 'a playable hand', 'a marginal hand', 'a weak hand'];
 const NEXT: Record<string, string> = { preflop: 'the flop', flop: 'the turn', turn: 'the river', river: 'the showdown' };
 
@@ -570,6 +572,7 @@ function decidePre(x: Spot): Rec {
     // the edge of a range: a raise is the main line, and a fold is fine too
     const edge = early(pos, dealt) && t.t === 2 && (t.pair ? t.hi >= 7 : t.suited && t.lo >= 10);
     const opens = early(pos, dealt) ? t.t <= 1 || edge : wide ? t.t <= 2 || t.t === 3 && (!t.suited || steal(t) === 'yes') : t.t <= 2;
+    if (pos === 'BTN' && BTN_ONLY.includes(t.cls)) return { k: 'raise', ok: ['fold'], ...sized(3 * L, 2.2 * L, 4.5 * L), why: `${t.cls} is one of the weakest hands to open, and only from the BTN: just the blinds are left, and you act last after the flop. A fold is fine too.` };
     if (!opens && wide && t.t === 3 && steal(t) === 'close') return { k: 'fold', ok: ['raise'], ...sized(3 * L, 2.2 * L, 4.5 * L), why: `${t.cls} is a close steal from ${pos}: it wins mostly when everyone folds.` };
     return opens ? { ...(edge ? { ok: ['fold' as const] } : {}), k: 'raise', ...sized(3 * L, 2.2 * L, 4.5 * L), why: `${t.cls} is good enough to open from ${pos}. Raise; do not limp.` } : { k: 'fold', why: `${t.cls} is too weak to open from ${pos}.${t.suited && t.t === 3 ? ' One suit alone adds little: two suited cards make a flush by the river in about 1 hand of 16.' : ''}` };
   }

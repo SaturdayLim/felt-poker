@@ -40,11 +40,12 @@ export const DRILL_FOR: Record<string, DrillId> = {
 /** The practice that a section quiz offers at its end. */
 export const TOPIC_DRILL: Record<string, DrillId> = { rules: 'showdown', basic: 'open', math: 'odds' };
 
-const FROM: Record<Exclude<OpenFrom, 'fold'>, string[]> = { early: PRE, middle: PRE.slice(1), late: PRE.slice(2) };
+const FROM: Record<Exclude<OpenFrom, 'fold'>, string[]> = { early: PRE, middle: PRE.slice(1), late: PRE.slice(2), button: ['BTN'] };
 const WHERE: Record<OpenFrom, string> = {
   early: 'This hand is strong enough to raise from every seat, even when all the other players act after you.',
   middle: 'You can raise this hand from every seat except the first one (UTG), because 5 players still act after you there.',
   late: 'You can raise this hand from the CO, the BTN or the SB, because few players are left to act after you there. From UTG and the HJ you should fold it.',
+  button: 'You can raise this hand from the BTN, because only the blinds are left and you act last after the flop. From the other seats you should fold it.',
   fold: 'This hand is too weak to raise from any seat, and so are most of the hands that you get.',
 };
 function openDrill(r: Rnd): HandSpot | null {

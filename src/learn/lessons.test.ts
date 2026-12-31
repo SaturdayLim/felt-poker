@@ -4,7 +4,7 @@ import { MORE } from './more';
 import { DECK, RANKS, bestHand, isValidCard } from '../lib/cards';
 import type { Card } from '../types';
 import { cardsOf, critiqueOf, edgeOf, handClass, openFrom, openShares, optionLabel, postOrder, preOrder, streetLines, tableOf, type HandSpot, type Spot } from './spots';
-import { streetPots } from '../report/critique';
+import { BTN_ONLY, streetPots } from '../report/critique';
 import { TERMS, pieces, wordsIn } from './terms';
 
 const all = LESSONS.flatMap((l) => l.spots.map((s, i) => ({ id: `${l.id} ${i + 1}`, s })));
@@ -52,7 +52,7 @@ describe('lessons', () => {
     // Q-Q against A-A, K-K (12 ways) and A-K (16 ways)
     expect((12 * 0.19 + 16 * 0.55) / 28).toBeCloseTo(0.4, 1);
     const from = (k: string[]) => RANKS.flatMap((a, i) => RANKS.map((b, j) => (i === j ? a + b : i < j ? `${a}${b}s` : `${b}${a}o`))).filter((h) => k.includes(openFrom(h))).reduce((n, h) => n + (h.length === 2 ? 6 : h[2] === 's' ? 4 : 12), 0) / 1326;
-    expect(1 / from(['early'])).toBeCloseTo(12, 0); expect(1 / from(['early', 'middle', 'late'])).toBeCloseTo(3, 0);
+    expect(1 / from(['early'])).toBeCloseTo(12, 0); expect(from(['early', 'middle', 'late', 'button'])).toBeCloseTo(0.4, 2);
   });
   it('the counts of hands in the 1.29.0 lessons are right', () => {
     // the ways to hold a hand class (AK, 55) with the seen cards gone
@@ -186,11 +186,12 @@ describe('lessons', () => {
     // made: a hand that moves down, and 12 outs against a better queen
     expect(left('Qh Jh Qc 8h 4h Ac Qs'.split(' ')).filter((x) => score(`Qh Jh Qc 8h 4h ${x}`) > score(`Ac Qs Qc 8h 4h ${x}`)).length).toBeGreaterThanOrEqual(12);
   });
-  it('the line of hands by seat grows from UTG to the CO, and fits the text of its card', () => {
+  it('the line of hands by seat grows from UTG to the BTN, drops at the SB, and fits the text of its card', () => {
     const s = Object.fromEntries(openShares());
-    expect(Math.abs(s.UTG - 1 / 12)).toBeLessThan(0.01); expect(Math.abs(s.BTN - 1 / 3)).toBeLessThan(0.03);
+    expect(Math.abs(s.UTG - 1 / 12)).toBeLessThan(0.01); expect(Math.abs(s.BTN - 0.4)).toBeLessThan(0.01);
     expect(s.HJ).toBeGreaterThan(s.UTG); expect(s.CO).toBeGreaterThan(s.HJ);
-    expect([s.BTN, s.SB]).toEqual([s.CO, s.CO]); // the note: the three late seats share one list
+    expect(s.BTN).toBeGreaterThan(s.CO); expect(s.SB).toBeLessThan(s.BTN);
+    expect(MORE.facing[0].bars!.map((b) => b.v)).toEqual([expect.closeTo(s.UTG, 2), expect.closeTo(s.BTN, 2)]);
   });
   it('the chances of A-J, A-9 and A-10 in the longer explanations are right', () => {
     const suits = ['s', 'h', 'd', 'c'], grid = RANKS.flatMap((a, i) => RANKS.map((b, j) => (i === j ? a + b : i < j ? `${a}${b}s` : `${b}${a}o`)));
@@ -209,7 +210,7 @@ describe('lessons', () => {
     expect(careful.flatMap(ways)).toHaveLength(80);
     const [a, b] = MORE.ranges[1].bars!;
     expect(Math.abs(share(['As', 'Jd'], careful) - a.v)).toBeLessThan(0.03);
-    expect(Math.abs(share(['As', 'Jd'], grid.filter((h) => ['early', 'middle', 'late'].includes(openFrom(h)!))) - b.v)).toBeLessThan(0.03);
+    expect(Math.abs(share(['As', 'Jd'], grid.filter((h) => openFrom(h) !== 'fold')) - b.v)).toBeLessThan(0.03);
     expect(Math.abs(share(['Ac', '9d'], grid.filter((h) => h.length === 2 || h.includes('A') || [...h.slice(0, 2)].every((x) => 'KQJT'.includes(x)))) - 0.49)).toBeLessThan(0.03);
     expect(Math.abs(share(['Ah', 'Tc'], ['AA', 'KK', 'QQ', 'JJ', 'AKs', 'AKo', 'AQs', 'AQo']) - 0.27)).toBeLessThan(0.03);
   }, 30000);
@@ -292,7 +293,7 @@ describe('opening hands', () => {
   };
   it('reads a hand class from two cards', () => { for (const c of classes) expect(handClass(cardsOf(c))).toBe(c); });
   it('never opens a hand that the critique folds', () => {
-    const from = { early: ['UTG', 'HJ', 'CO', 'BTN', 'SB'], middle: ['HJ', 'CO', 'BTN', 'SB'], late: ['CO', 'BTN', 'SB'], fold: [] } as const;
+    const from = { early: ['UTG', 'HJ', 'CO', 'BTN', 'SB'], middle: ['HJ', 'CO', 'BTN', 'SB'], late: ['CO', 'BTN', 'SB'], button: ['BTN'], fold: [] } as const;
     const off = classes.flatMap((h) => from[openFrom(h)].filter((p) => critiqueOf(spot(h, p), 'raises to 6').g !== 'green').map((p) => `${h} ${p}`));
     expect(off).toEqual([]);
   });
@@ -303,11 +304,18 @@ describe('opening hands', () => {
     });
     expect(off).toEqual([]);
   });
+  it('has eight hands for the BTN alone, which may be folded there, and are a fold from the HJ', () => {
+    expect(classes.filter((h) => openFrom(h) === 'button').sort()).toEqual([...BTN_ONLY].sort());
+    for (const h of BTN_ONLY) {
+      expect(critiqueOf(spot(h, 'BTN'), 'raises to 6').g, h).toBe('green'); expect(critiqueOf(spot(h, 'BTN'), 'folds').g, h).toBe('green');
+      for (const p of ['UTG', 'HJ', 'CO']) expect(critiqueOf(spot(h, p), 'folds').g, `${h} ${p}`).toBe('green');
+    }
+  });
   it('folds early and middle hands exactly as the critique does', () => {
     const off = classes.flatMap((h) => {
       const f = openFrom(h), out: string[] = [];
       if (f !== 'early' && critiqueOf(spot(h, 'UTG'), 'folds').g !== 'green') out.push(`${h} UTG`);
-      if ((f === 'late' || f === 'fold') && critiqueOf(spot(h, 'HJ'), 'folds').g !== 'green') out.push(`${h} HJ`);
+      if ((f === 'late' || f === 'button' || f === 'fold') && critiqueOf(spot(h, 'HJ'), 'folds').g !== 'green') out.push(`${h} HJ`);
       return out;
     });
     expect(off).toEqual([]);

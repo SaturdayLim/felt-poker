@@ -1,5 +1,9 @@
 /** Version history shown in Settings. Newest first. Add an entry and bump package.json "version" for each release. */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
+  { version: '1.33.0', date: '31 Dec 2026', notes: [
+    'Starting hands: the BTN has its own list, with eight more hands to raise. It raises about 40% of hands now.',
+    'The gameplay critique uses the same list, in reports and in live commentary.',
+    ] },
   { version: '1.32.1', date: '31 Dec 2026', notes: [
     'School, Hands to play: a line shows how many hands you raise from each seat.',
     ] },

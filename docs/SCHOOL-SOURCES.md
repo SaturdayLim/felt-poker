@@ -62,6 +62,14 @@ Most of these answers rest on what you know about the player. The critique does 
 | Very big or very small | Missed draw, checked to you | Check, or bet 10 into 61 | Green |
 | The right cards to bluff | Missed hand against a player who calls everything | Bet | Green |
 
+## The list for the BTN (31 Dec 2026)
+
+The BTN raises eight hands that no other seat raises first with: K-9, Q-9 and 9-8 of two suits, and J-8, 10-7, 9-6, 6-4 and 5-4 of one suit. That takes the BTN from 35.4% to 39.7% of all hands.
+
+- Two published charts for six players have all eight: [Poker Skill, Poker opening ranges by position](https://www.pokerskill.com/charts/opening-ranges/) (BTN 42.4%) and [The Poker Bank, Preflop Opening Ranges](https://www.thepokerbank.com/videos/wilcox/articles/preflop-opening-ranges) (BTN 40%, for new players).
+- Hands that only one of them has are left out, such as K-8 and 10-8 of two suits. The older hands of our list stay as they were.
+- Both answers are green for these eight on the BTN, because they are the weakest hands on the list.
+
 ## Table rules (31 Dec 2026)
 
 Sources: [TDA rules, 2015 text](https://homepokertourney.org/poker-tda-rules.htm) and [Robert's Rules of Poker](https://www.betsperts.com/poker/robs-poker-rules/). The current TDA page did not open, so check a newer version when it does.

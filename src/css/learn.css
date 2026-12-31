@@ -295,3 +295,7 @@ html[data-motion-off] .felt-flow-end { animation: none; }
 .felt-source-link { text-decoration: underline dotted 1.5px; text-underline-offset: 5px; }
 .felt-sources { display: grid; gap: 16px; margin: 0; padding: 0; list-style: none; }
 .felt-sources a { display: flex; align-items: center; min-height: 48px; color: var(--sat-text); text-decoration: none; }
+/* the picture on an explanation card stays clear of the text above it */
+/* a table leaves room for the cards and the button of the top player */
+.felt-flow-part .felt-stage.felt-stage { margin: 4px 0 !important; overflow: visible; }
+.felt-flow-part .felt-stage.felt-stage:has(.felt-learn-spot) { margin-top: 12px !important; }

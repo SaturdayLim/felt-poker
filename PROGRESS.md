@@ -2,7 +2,7 @@
 
 ## School, second course (45 lessons, 1.32.0, 31 Dec 2026)
 
-- 1.32.0 is on main (pull requests 16 and 18). 1.32.1: Hands to play has a line of the share each seat raises (`opens` in `src/learn/more.ts`, worked out by `openShares`). 1.33.0: the BTN has eight hands of its own (`BTN_ONLY` in `src/report/critique.ts`, source in `docs/SCHOOL-SOURCES.md`), in the chart, the practice and the critique; the CO and SB keep one list. Next: the critique for short stacks and for boards with four cards of one suit.
+- 1.32.0 is on main (pull requests 16 and 18). 1.32.1: Hands to play has a line of the share each seat raises (`opens` in `src/learn/more.ts`, worked out by `openShares`). 1.33.0: the BTN has eight hands of its own (`BTN_ONLY` in `src/report/critique.ts`, source in `docs/SCHOOL-SOURCES.md`), in the chart, the practice and the critique; the CO and SB keep one list. 1.34.0: the critique sees short and deep stacks and boards with four cards of one suit or to a straight (rules in `docs/SCHOOL-SOURCES.md`, tests in `src/report/stacks4.test.ts`).
 - Roadmap approved by the owner on 30 Dec: one agent for each lesson.
 - Plan and order: `src/learn/deep/plan.ts`. Rules for a lesson: `docs/SCHOOL-WRITING.md`. Checker: `src/learn/deep/check.ts`.
 - State, 31 Dec: done. All 45 lessons are written, reviewed, wired and seen at 375 x 760 (every card). 86 lessons have checked sources, which are all Advanced strategy and People lessons and some Math and Basic strategy lessons. Version 1.32.0, pull request 16, with main (pull request 17) merged in. The language of all 45 was reviewed against the stop-slop and humanizer rules. Next: the owner merges it. Not done: teach the critique the spots in `docs/SCHOOL-SOURCES.md`.

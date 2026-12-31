@@ -1,5 +1,9 @@
 /** Version history shown in Settings. Newest first. Add an entry and bump package.json "version" for each release. */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
+  { version: '1.34.0', date: '31 Dec 2026', notes: [
+    'Gameplay critique: with few chips it accepts an all-in, and it asks for enough chips behind before a call with a small pair.',
+    'Gameplay critique: with four cards of one suit or to a straight on the board, it accepts a fold of a set, a low flush or a low straight.',
+    ] },
   { version: '1.33.0', date: '31 Dec 2026', notes: [
     'Starting hands: the BTN has its own list, with eight more hands to raise. It raises about 40% of hands now.',
     'The gameplay critique uses the same list, in reports and in live commentary.',

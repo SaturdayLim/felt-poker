@@ -3,7 +3,7 @@ import { LESSONS, TOPICS } from './lessons';
 import { MORE } from './more';
 import { DECK, RANKS, bestHand, isValidCard } from '../lib/cards';
 import type { Card } from '../types';
-import { cardsOf, critiqueOf, edgeOf, handClass, openFrom, optionLabel, seatsOf, streetLines, tableOf, type HandSpot, type Spot } from './spots';
+import { cardsOf, critiqueOf, edgeOf, handClass, openFrom, optionLabel, postOrder, preOrder, streetLines, tableOf, type HandSpot, type Spot } from './spots';
 import { streetPots } from '../report/critique';
 import { TERMS, pieces, wordsIn } from './terms';
 
@@ -239,10 +239,10 @@ describe('lessons', () => {
     const examples = LESSONS.flatMap((l) => (l.example?.hand && l.example.hole ? [{ id: `${l.id} example`, s: { ...l.example.hand, hole: l.example.hole, board: l.example.board } }] : []));
     expect(examples.length).toBeGreaterThan(10);
     const choices = all.flatMap(({ id, s }) => (s.kind === 'choice' && s.hand ? [{ id, s: { ...s.hand, board: s.board } }] : []));
-    expect(choices.length).toBe(38);
+    expect(choices.length).toBeGreaterThanOrEqual(38);
     const full = Object.entries(MORE).flatMap(([id, ms]) => ms.flatMap((m) => (m.hand ? [{ id: `${id}, ${m.head}`, s: { ...m.hand, board: m.board } }] : [])));
     for (const { id, s } of [...hands, ...examples, ...choices, ...full]) {
-      const seats = seatsOf(s), out = new Set<string>(), pre = [...seats.slice(2), 'SB', 'BB'];
+      const seats = postOrder(s), out = new Set<string>(), pre = preOrder(s);
       expect((s.board ?? []).length, id).toBe([0, 3, 4, 5][s.acts.length - 1]);
       s.acts.forEach((street, i) => {
         const order = i === 0 ? pre : seats, last = i === s.acts.length - 1;

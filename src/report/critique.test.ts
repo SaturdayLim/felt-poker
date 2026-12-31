@@ -205,6 +205,12 @@ describe('pre-flop grades', () => {
     expect(grade(6, 'UTG', 'Ks Td', [], 'raises to 6')).toBe('red');
     expect(grade(4, 'UTG', 'Ks Td', [], 'raises to 6')).toBe('green');
   });
+  it('a re-raise over a raise and calls is bigger, by one raise for each caller and one more from the blinds', () => {
+    const two = ['UTG raises to 6', 'HJ calls', 'CO calls'], one = ['UTG folds', 'HJ folds', 'CO raises to 6', 'BTN calls', 'SB folds'];
+    expect(grade(6, 'BTN', 'Qs Qc', two, 'raises to 36')).toBe('green'); expect(grade(6, 'BTN', 'Qs Qc', two, 'raises to 18')).toBe('blue');
+    expect(grade(6, 'BB', 'Ks Kh', one, 'raises to 36')).toBe('green'); expect(grade(6, 'BB', 'Ks Kh', one, 'raises to 60')).toBe('blue');
+    expect(grade(6, 'CO', 'Ks Kh', ['UTG raises to 6', 'HJ folds'], 'raises to 36')).toBe('blue');
+  });
   it('counts the players dealt in, not only those the log names', () => {
     expect(grade(6, 'UTG', 'Ks Td', [], 'raises to 6', { dealt: 6 })).toBe('red');
     expect(grade(4, 'UTG', 'Ks Td', [], 'raises to 6', { dealt: 4 })).toBe('green');

@@ -1,8 +1,15 @@
 # Nightcap: progress
 
-## Latest (31 Dec 2026): 1.31.0, mobile refactor in seven areas (owner brief)
+## School, second course (45 lessons, 1.32.0, 31 Dec 2026)
 
-Branch `claude/project-thread-ntkw0u`, not on main yet. 1.30.0 is on main (pull request 15 merged).
+- Roadmap approved by the owner on 30 Dec: one agent for each lesson.
+- Plan and order: `src/learn/deep/plan.ts`. Rules for a lesson: `docs/SCHOOL-WRITING.md`. Checker: `src/learn/deep/check.ts`.
+- State, 31 Dec: done. All 45 lessons are written, reviewed, wired and seen at 375 x 760 (every card). 86 lessons have checked sources, which are all Advanced strategy and People lessons and some Math and Basic strategy lessons. Version 1.32.0, pull request 16, with main (pull request 17) merged in. The language of all 45 was reviewed against the stop-slop and humanizer rules. Next: the owner merges it. Not done: teach the critique the spots in `docs/SCHOOL-SOURCES.md`.
+- Credits for higher-level lessons (owner, 31 Dec 2026). Data in `src/learn/credits.ts` by lesson: name, company, title, link, and (for our records only) the idea it supports and the date checked. The last card of a lesson has a "Learn more" row. It opens a card with sources only: the heading "Source" (or "Sources"), a line "Name, Company", then the article or chapter title, linked to the exact page. Nothing else is on the card: no "worked out by Nightcap", no "No source found", no idea text. Links use the text colour with a dotted line, never web blue. The owner refused "Where this comes from" as AI language. Credit only what is on a page that was opened, with the author named there; with no author named, show the company alone. A lesson with no verified source has no row, and the owner gets the list of those lessons in the thread. Scope: Advanced strategy, People, the 45 new lessons, and the 4 Math lessons with sources.
+
+## Earlier (31 Dec 2026): 1.31.0, mobile refactor in seven areas (owner brief)
+
+Branch `claude/project-thread-ntkw0u`, on main (pull request 17 merged).
 - Built: font roles, no opening screen in a live game, Host and Player cards, tab bar on main tabs only, live player cards with a sheet, recorder preview and a keypad of one height, Settle Up copy and backup, School cards in four blocks.
 - School cards: `More` in `src/learn/more.ts` holds `head`, `text`, one picture, `points` (two) and `key`. New lessons need `points` and `key` too; `lessons.test.ts` holds the lengths. All cards are rewritten.
 - Rules that the brief replaced are changed in CLAUDE.md and the felt-ui skill.

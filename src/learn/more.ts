@@ -14,6 +14,7 @@ import { BASIC_MORE } from './more/basic';
 import { MATH_MORE } from './more/math';
 import { ADVANCED_MORE } from './more/advanced';
 import { PEOPLE_MORE } from './more/people';
+import { DEEP_MORE } from './deep';
 import { EXERCISES_MORE } from './more/exercises';
 
 /** One move at the table. */
@@ -38,4 +39,4 @@ export interface More {
   /** Shares, 0 to 1, drawn as bars under the title. */
   bars?: Bar[];
 }
-export const MORE: Record<string, More[]> = { ...RULES_MORE, ...BASIC_MORE, ...MATH_MORE, ...ADVANCED_MORE, ...PEOPLE_MORE, ...EXERCISES_MORE };
+export const MORE: Record<string, More[]> = { ...RULES_MORE, ...BASIC_MORE, ...MATH_MORE, ...ADVANCED_MORE, ...PEOPLE_MORE, ...EXERCISES_MORE, ...DEEP_MORE };

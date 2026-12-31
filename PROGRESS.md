@@ -1,11 +1,19 @@
 # Nightcap: progress
 
-## Crash on a page change in WebKit (1.34.1, 31 Dec 2026)
+## Crash on a page change in WebKit (1.35.1, 31 Dec 2026)
 
 - Cause: WebKit 26.6 (Playwright on Windows) crashes when `document.startViewTransition` swaps in a large page while any CSS animation or transition runs. With a live game, the pulsing dot on Home was enough: Home to New Game crashed 3 of 3. A page of 12 lines with no Felt code crashes too.
 - Fix: `whenStill` (`src/lib/viewSwap.ts`). On WebKit, running animations end two frames before the transition starts, and a loop on a part that stays starts again. Use it for every new `startViewTransition` call.
 - Tested on that WebKit: one page change at a time, 0 crashes in 51 runs. Quick page changes (one after another, up to 900 ms apart) still crash it in some runs. Only no view transitions at all gave 0 crashes there.
 - Not known: if a real iPhone crashes. WebKit 2.52.6 on Linux does not. `docs/webkit-crash-test.html` tests a phone. If the iPhone fails it, use no view transition on WebKit and fade the new page in.
+
+## The open checklist (1.35.0, 31 Dec 2026)
+
+Pull request 22, with main (1.34.0, pull request 21) merged in.
+- Built: `TabPeek` (the neighbour page in a tab drag), `closeGroups` in `src/lib/format.ts` (closes from before `Game.pauses`), `handsWonOf` (one count for hands won), the doubled CSS rules merged into one place each. The filter of Leaderboard and Stats leaves the page of the Players list.
+- Found by the checks and fixed: the button on the Table never glided, because `.tf-noanim` stopped it on each new hand. The all-in sheet and Button in the quick editor had no players in a closed game. Showdown was cut off in the Table timeline.
+- CSS merge: computed styles of all elements on 11 screens were the same before and after. The shared report loads `styles.css` without the later files, so its count bars and the lines of its tips now have the app's spacing (44 px value column, 6 px between lines).
+- Not seen: a real iPhone, a cast to a TV, two phones. The list is in `docs/CHECKLIST.md`.
 
 ## School, second course (45 lessons, 1.32.0, 31 Dec 2026)
 
@@ -23,7 +31,7 @@ Branch `claude/project-thread-ntkw0u`, on main (pull request 17 merged).
 - Rules that the brief replaced are changed in CLAUDE.md and the felt-ui skill.
 - Checked: all tests, the build, all 249 explanation cards (Chrome 375x667, WebKit 390x844), and the questions and takeaways of 6 lessons (375x667, dark and light). An arrow shows that there is more.
 - Owner notes on School (31 Dec 2026): action on the cloth (`acts`), a `note` for the exception, a line per sentence, new titles, chips for words about chips, new words Slow roll and Short all-in, one more card in `raises` (250 cards; 27 have no picture). Rules in CLAUDE.md, sources in `docs/SCHOOL-SOURCES.md`. Fit without a scroll: 247 of 250 at 390x844, 134 of 250 at 375x667.
-- The WebKit crash on the way to Home that was open here: see 1.34.1.
+- The WebKit crash on the way to Home that was open here: see 1.35.1.
 
 ## Earlier (31 Dec 2026): 1.30.0, seven more kinds of practice
 

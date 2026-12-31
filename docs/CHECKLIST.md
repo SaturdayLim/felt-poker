@@ -18,33 +18,40 @@ Sources: the Fable advisor review (11 Nov 2026, IDs A1 to A25), agent reports fo
 
 ## Not built
 
-- [ ] Game.pauses is new (1.7.1): games reopened before 1.7.1 have no pause record, so their clock still counts the closed time.
-- [ ] CSS selectors still defined in two files (outside the 1.7.1 cleanup): .felt-bars-row (players.css), .felt-boxes-cell.is-next (viewer.css), .felt-header and .felt-tip-line (chrome.css), .felt-keypad family, .felt-picker, .felt-recorder (recorder.css), .felt-lamp--playing, .felt-nav and .felt-page (nav.css), .felt-banner twice in chrome.css, .felt-vlook-preview and .felt-vlook-swatches twice in viewer.css. Merge one at a time and compare computed styles on a screen that uses each: the 1.7.1 merge of .felt-grow hid every flex item until it was split again.
-- [ ] Export: an orange card button stays in hand review by design (players add their own cards there).
+Nothing open.
 
-- [ ] Sub-navigation is icons by rule, but the game page (Players / Hands), recorder stages and viewer tabs use word tabs; viewer List/Table and house rules use `sat-seg`.
-- [ ] Three switch kinds: `Toggle`, `LiquidToggle`, `felt-liveswitch`. Merge onto LiquidToggle where the look allows.
-- [ ] Two hand editors (`HandRecorder`, `HandEditorClassic`) and two action tables (`ActionTable`, `StepTable` in Join.tsx).
-- [ ] "Hands won" means two things: "12 hands won" (Players.tsx) and "2/4 hands won" (player card, logged hands only). The two differ only for hands saved with no action log.
-- [ ] The neighbour tab's content is not drawn during a tab drag (only its name fades in). Screens are routed, not pre-rendered.
-- [ ] Closed filter text still sits in the DOM of the Players list (inert, so no focus; A12).
-- [ ] `SourceTip` (ui.tsx) has no user, though CLAUDE.md keeps it.
+## Settled (31 Dec 2026)
 
-## Not checked
+Lines that are by design, or that another rule already answers. Do not open them again without the owner.
 
-- [ ] 1.8.0 on a real iPhone: the load screen glide into the Start view (in-page now, no page change), the rail dots fix, Export rows shut on open (explicit heights now, no 0fr grid).
-- [ ] 1.8.0 Table: the chip slides, button glide and card flips frame by frame (end states only).
-- [ ] 1.8.0 Table on a TV over a cast: only 1280 x 720 and 375 x 812 were seen.
+- Tabs inside a game (Players and Hands, recorder stages, player view) keep words. Icons are for the views of the main tabs (owner, 31 Dec 2026).
+- Switches: there are two kinds, not three. `Toggle` is `LiquidToggle` without marks. The live link keeps its own switch, because the owner wants it to glow green or red (CLAUDE.md).
+- Hand editors: `HandRecorder` logs a hand street by street. `HandEditorClassic` opens the old hands that have no action log.
+- Action tables: `ActionTable` has pass columns and takes input. `StepTable` shows the viewer one step for each action, in time order. Both layouts are owner rules.
+- `SourceTip` has no user now. CLAUDE.md keeps it for a source that says something specific.
+- Export: the orange card button stays in hand review, because players add their own cards there.
+- During a tab drag the open page keeps its header, so tabs in that header can cover the top of the neighbour page until the change completes. Reduced motion and Animation speed Off show no neighbour page.
 
-- [ ] A real iPhone: haptics, keyboard and sheets, camera scan, Safari back swipe, clipboard copy of the link and of images, the nav bar height at launch.
-- [ ] 1.7.3 on a real iPhone: nav bar after load screen and Host, native share sheet with more than 10 hand images, sheet swipes with a field focused, card back in Safari.
-- [ ] 1.7.3 fade frames not watched (pane clock stalls): search player list on blur, banner rename field, trial report tab cross-fade. Trial report Reduced motion (CSS only).
-- [ ] 1.7.3 card back at 31 and 54 px seen only on injected test cards.
-- [ ] Report text now replays with exact stacks (handView uses exactStacks): old hands with a short all-in call now read the real amount. Spot-check an old game log.
+## Not checked: needs a real iPhone
+
+- [ ] Haptics, keyboard and sheets, camera scan, Safari back swipe, clipboard copy of the link and of images, the tab bar height at launch.
+- [ ] The load screen glide into the Start view, and the tab bar after the load screen and Host.
+- [ ] The rail dots (Waiting for the owner, above).
+- [ ] Export: the rows are shut on open, and the share sheet takes more than 10 hand images.
+- [ ] Sheet swipes with a field focused. The card back in Safari.
+- [ ] 1.35.0: a slow drag between two tabs, with the neighbour page beside the finger.
+- [ ] A game to Home: the WebKit test browser on Windows crashes there (PROGRESS.md, 1.31.0).
+
+## Not checked: needs other devices
+
+- [ ] Table on a TV over a cast. Seen in Chrome at 1920 x 1080 on 31 Dec 2026: the table fills the screen, and the bar under it is small.
 - [ ] Two real phones on one live room (the mock driver shares one browser origin).
-- [x] 23 Dec 2026, seen in Chrome at 390 px: drag to reorder seats, shuffle seats, My final chip count, Flag a wrong update, locked room with a password, Room closed Undo, backup, Erase and restore (same data back).
-- [ ] Players > Others group: only opened, nothing saved.
-- [ ] Greyed-button tip not seen on screen: quick editor, Build pots. Seen on 23 Dec 2026, and nothing changed on the tap: recorder keypad, blocked cards (host and player), player chip count, Export, rebuy, Join password, quick editor Save.
+- [ ] A real old game log with a short all-in call. The case has a test (`src/report/shortAllIn.test.ts`), but no owner data was read.
+
+## Checked in Chrome
+
+- 31 Dec 2026, 390 px: Table frame by frame (chips slide out and in, cards turn, the pot flies to the winner, the button glides). Fades of the search list on blur, the game name field and the report tabs, with Reduced motion too. Others group: Mark all paid, Undo, and the saved result after a reload. The tip on the greyed button of Work out from all-ins (the old "Build pots" line). Card backs at 31 and 70 px in Player cards.
+- 23 Dec 2026, 390 px: drag to reorder seats, shuffle seats, My final chip count, Flag a wrong update, locked room with a password, Room closed Undo, backup, Erase and restore (same data back). Greyed-button tips: recorder keypad, blocked cards (host and player), player chip count, Export, rebuy, Join password, quick editor Save.
 
 ## Test setup
 

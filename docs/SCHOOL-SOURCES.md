@@ -61,3 +61,78 @@ Most of these answers rest on what you know about the player. The critique does 
 | Thin value on the river | Top pair, checked to you | Check | Green |
 | Very big or very small | Missed draw, checked to you | Check, or bet 10 into 61 | Green |
 | The right cards to bluff | Missed hand against a player who calls everything | Bet | Green |
+
+# Where the 1.31.0 School lessons come from
+
+Each of the 45 new lessons was researched from published pages (31 Dec 2026). The table holds the sources whose page was opened, with the author and the idea found in the text. `src/learn/credits.ts` holds the same list for all 86 lessons with a Learn more row, with the date of the check.
+
+- A source supports the idea beside it, not every sentence of the lesson. Figures were worked out again.
+- Pages of pokercoaching.com and redchippoker.com refuse automated checks, so they are not credited.
+- An interview credits the person who gives the advice.
+
+| Lesson | Source and the idea it supports |
+|---|---|
+| Pots with no raise | [Avery Wilson, PokerNews](https://www.pokernews.com/strategy/three-ways-to-respond-versus-a-table-full-of-limpers-26839.htm): Raise larger with the best hands when several players limp. |
+| A free flop in the BB | [Dan B., Upswing Poker](https://upswingpoker.com/limped-pots-postflop-strategy/): Do not call a big bet with a weak pair in a limped pot. |
+| How big to bet into a crowd | [Upswing Poker, PokerNews](https://www.pokernews.com/strategy/4-tips-to-stop-spewing-chips-in-multiway-pots-31131.htm): Smaller bets and fewer bluffs against several players.<br>[Tombos21, GTO Wizard](https://blog.gtowizard.com/10-tips-multiway-pots-in-poker/): Use smaller bets in pots with several players. |
+| Top pair in a crowd | [LearnWPT, PokerNews](https://www.pokernews.com/strategy/multi-way-decision-facing-raise-top-pair-kicker-learnwpt-31124.htm): Top pair loses much of its value after a raise in a crowd.<br>[Gareth Chantler, PokerNews](https://www.pokernews.com/strategy/playing-top-pair-bad-kicker-in-a-multi-way-pot-35519.htm): Top pair with a bad kicker in a pot with several players. |
+| Caught in the middle | [Roy Cooke, Card Player](https://cardplayer.com/cardplayer-poker-magazines/66407-card-player-poker-tour-bestbet-jacksonville-32-8/articles/23648-real-poker-position-it-can-be-a-relative-thing): Players still to act behind you make a call risky. |
+| Three, four or five players | [Jonathan Little, Card Player](https://www.cardplayer.com/?p=1038907): Play as if the players who are missing had folded.<br>[Craig Tapscott, Card Player](https://www.cardplayer.com/cardplayer-poker-magazines/66479-koray-aldemir-35-1/articles/24414-poker-pros-weigh-in-on-short-handed-tournament-adjustments): Play the hands of your seat, whatever the size of the table (interviews). |
+| Only two players left | [Scott Jones, DeucesCracked](https://www.deucescracked.com/blog/heads-up-poker-strategy-2026-guide): Raise most buttons and defend the BB with many hands.<br>[PokerNews](https://www.pokernews.com/strategy/heads-up-no-limit-hold-em-preflop-strategy-42299.htm): Play tighter in the BB than on the button. |
+| When everybody calls | [Alex Fitzgerald, Card Player](https://www.cardplayer.com/poker-news/1644693-poker-strategy-five-ways-to-crush-loose-passive-tables): Raise bigger against players who call too much. |
+| Three of a kind from a pair | [PokerNews](https://www.pokernews.com/strategy/10-hold-em-tips-06-25395.htm): Bet a set on the flop, and wait only on a safe board against one player. |
+| Big pairs on a bad flop | [Jonathan Little, Card Player](https://www.cardplayer.com/poker-news/27159-poker-strategy-with-jonathan-little-getting-value-with-an-overpair-in-a-multi-way-pot): Bet a vulnerable overpair in a pot with several players. |
+| Second pair and small pairs | [PokerListings](https://www.pokerlistings.com/poker-strategies/cash-game-nl-holdem/poker-trouble-spots-second-pair-part-1): When to bet, call and fold second pair. |
+| Good and bad flush draws | [Poker Skill](https://www.pokerskill.com/blog/how-to-play-flush-draws/): Raise the best flush draw, and take care with the lowest one. |
+| Straight draws, good and bad | [BlackRain79](https://www.blackrain79.com/2022/10/straight-draws.html?m=1): An open-ended draw completes twice as often as a gutshot. |
+| When the board has a pair | [Neil Gibson, PokerNews](https://www.pokernews.com/strategy/when-a-pair-falls-on-the-flop-fire-away-or-control-the-pot-22023.htm): Bet or control the pot when the flop has a pair. |
+| Three cards of one suit | [Flóri Feterik, Somuchpoker](https://somuchpoker.com/poker-term/master-monotone-poker-board-strategy-flush-boards): Use smaller bets when the flop is all one suit. |
+| Four to a flush or straight | [Mike Caro, Poker1.com](https://poker1.com/archives/2246): Take care without a flush when four of one suit are on the board.<br>[Mo Nuwwarah, PokerNews](https://www.pokernews.com/strategy/hand-review-flopped-set-gets-dicey-on-four-straight-boar-25669.htm): A set on a board with four cards to a straight. |
+| You raised and act last | [Gareth James, PokerNews](https://www.pokernews.com/strategy/5-tips-crush-flop-c-betting-38721.htm): Bet small and often on the boards that suit you, and check some others. |
+| You raised and act first | [Nate Meyvis, PokerNews](https://www.pokernews.com/strategy/thinking-poker-checking-flops-from-out-of-position-20878.htm): It is often right to check the flop when you act first. |
+| You called in the BB | [Jonathan Little, PokerNews](https://www.pokernews.com/strategy/responding-weakness-when-preflop-raiser-checks-behind-flop-24305.htm): What it means when the raiser checks behind on the flop. |
+| You raised again before the flop | [DeucesCracked](https://www.deucescracked.com/blog/poker-3-bet-pots-flop-strategy-in-position-vs-out-of-position-2026): The player who raised again can bet smaller and more often. |
+| You called the second raise | [Jonathan Little, PokerNews](https://www.pokernews.com/strategy/how-to-play-top-pair-in-a-three-bet-pot-34614.htm): Call or raise with top pair after a second raise.<br>[DeucesCracked](https://www.deucescracked.com/blog/poker-3-bet-pots-flop-strategy-in-position-vs-out-of-position-2026): The caller defends with a tighter, stronger range. |
+| Blind against blind | [David Bass, PokerNews](https://www.pokernews.com/strategy/blinds-replace-defending-attacking-higher-win-rates-35251.htm): Attack from the blinds instead of only calling. |
+| Which turn cards to bet again | [Ashley Adams, PokerNews](https://www.pokernews.com/strategy/bluffing-101-deciding-whether-to-fire-a-second-barrel-on-the-32919.htm): When to bet the turn again as a bluff.<br>[BlackRain79](https://www.blackrain79.com/2017/02/when-to-double-barrel-the-turn.html?m=0): Bet the turn again most against weak, tight players. |
+| Check the flop, bet the turn | [Scott Jones, DeucesCracked](https://www.deucescracked.com/blog/poker-delayed-cbet-strategy-turn-guide): Check the flop, then bet the turn after a second check.<br>[BlackRain79](https://www.blackrain79.com/2017/12/delayed-cbet-strategy.html): How the delayed bet works in small games. |
+| They checked, so take it | [Joe Brown, DeucesCracked](https://www.deucescracked.com/blog/poker-probe-bet-strategy-capped-turn-ranges-2026): Bet the turn when the raiser did not bet the flop. |
+| Betting into the raiser | [Steve Selbrede, PokerNews](https://www.pokernews.com/strategy/donk-betting-in-small-stakes-live-no-limit-hold-em-28638.htm): Bet into the raiser when they are unlikely to bet.<br>[Carlos Welch, PokerNews](https://www.pokernews.com/strategy/teachable-moments-from-twitch-leading-into-the-preflop-raise-32440.htm): Why betting into the raiser was seen as weak. |
+| A medium hand on the river | [Avery Wilson, PokerNews](https://www.pokernews.com/strategy/cant-call-with-worse-avoid-no-value-bet-riverc-24889.htm): Do not bet a medium hand that worse hands cannot call.<br>[Robert Woolley, PokerNews](https://www.pokernews.com/strategy/when-betting-less-can-benefit-more-the-blocking-bet-20865.htm): When a small blocking bet is useful. |
+| When stacks are very deep | [PokerListings](https://www.pokerlistings.com/strategy/cash-game-nl/playing-with-deep-stacks): Deep stacks and suited connectors go together. |
+| When a small pair may call | [Nathan Williams, PokerNews](https://www.pokernews.com/strategy/set-mining-101-do-you-have-the-right-odds-to-hit-your-set-35667.htm): Have at least 15 times the call behind to play for a set. |
+| Second best costs the most | [Greg Walker, The Poker Bank](https://www.thepokerbank.com/strategy/mathematics/reverse-implied-odds/): What reverse implied odds are.<br>[Carlos Welch, PokerNews](https://www.pokernews.com/strategy/take-full-advantage-reverse-implied-odds-27509.htm): The cost of having the second-best hand. |
+| All-in before the flop | [PokerStrategy.com](https://www.pokerstrategy.com/strategy/weekly-no-limit/ak-qq-preflop-low-limits-examples/): With A-K against a tight range, do not play for all your chips. |
+| All-in or fold with 20 chips | [Poker Skill](https://www.pokerskill.com/charts/push-fold/): Which hands go all-in with 10 BB, by seat. |
+| Different stacks in one pot | [Daniel Negreanu, Card Player](https://www.cardplayer.com/cardplayer-poker-magazines/54-bellagio-16-6/articles/13135-my-biggest-pet-peeve-the-dry-side-pot-bluff-part-ii): Do not bluff into an empty side pot.<br>[Matt Matros, Card Player](https://cardplayer.com/cardplayer-poker-magazines/65649-linda-johnson-19-24/articles/16379-betting-into-a-side-pot-and-why-that-39-s-ok): When betting into a side pot is right. |
+| Run it twice | [Carlos Welch, PokerNews](https://www.pokernews.com/strategy/five-effects-of-running-it-multiple-times-in-cash-games-19703.htm): Running it more than once changes the luck, not the average. |
+| What your hand really wins | [Giovanni Angioni, PokerNews](https://www.pokernews.com/strategy/talking-poker-equity-21291.htm): Equity is your share of the pot now. |
+| Who has more strong hands | [Barry Carter, PokerStrategy.com](https://www.pokerstrategy.com/news/content/116542/): More good hands is not the same as more of the best hands. |
+| How many bluffs fit | [Steve Zolotow, Card Player](https://www.cardplayer.com/?p=1038756): Bluff less against players who call too much. |
+| When two answers are equal | [Barry Carter, PokerStrategy.com](https://www.pokerstrategy.com/news/content/Poker-Basics-Mixed-Strategies_119638/): Mix when two plays are equally good. |
+| Standard play or this player | [James Carter, DeucesCracked](https://www.deucescracked.com/poker/strategy/exploitative-adjustments): Change your play for each type of player. |
+| What a solver can teach you | [Steve Zolotow, Card Player](https://cardplayer.com/cardplayer-poker-magazines/66510-aliaksandr-shylko-36-6/articles/24775-myths-and-misconceptions-about-game-theory-and-poker-solvers-part-one): What a solver can and cannot tell you.<br>[James ‘SplitSuit’ Sweeney, Card Player](https://cardplayer.com/cardplayer-poker-magazines/66500-bestbet-jacksonville-35-22/articles/24656-james-splitsuit-sweeney-on-gto-poker-why-one-bet-size-doesn-t-fit-all): Solvers use more than one bet size, and the reasons are what you take to the table (interview by Craig Tapscott). |
+| The player who calls it all | [Ashley Adams, PokerNews](https://www.pokernews.com/strategy/five-ways-to-beat-calling-stations-in-your-home-game-26167.htm): Bet the river for value against a player who calls too much.<br>[DeucesCracked](https://www.deucescracked.com/blog/poker-calling-station-strategy-value-bet-thin-2026): Bluff less and value bet far more. |
+| The quiet, careful player | [Filip Pedzich, Poker Academy](https://poker.academy/blog/post/exploiting-nits-poker-strategy-you-need-to-know): Steal their blinds and fold to their raises. |
+| The player who always bets | [Nathan Williams, PokerNews](https://www.pokernews.com/strategy/how-to-play-against-loose-aggressive-players-low-stakes-cash-23115.htm): Keep a very aggressive player off your direct left. |
+| How the table sees you | [David Bass, PokerNews](https://www.pokernews.com/strategy/leverage-your-image-at-the-poker-table-35748.htm): Use what the table thinks of you.<br>[PokerListings](https://www.pokerlistings.com/strategy/exploiting-your-table-image): What you do shapes how others play against you. |
+| The same friends every month | [Robert Woolley, PokerNews](https://www.pokernews.com/strategy/strategy-for-home-poker-games-it-s-not-what-you-think-21182.htm): At a home game you meet the same players for years.<br>[Josh Jones, Upswing Poker](https://upswingpoker.com/how-to-take-poker-notes/): Note the hand a player showed, not a label. |
+
+## Where a 1.31.0 lesson and the gameplay critique differ
+
+The lessons use a word question in these spots, so School shows no grade that disagrees with a report. A player who follows the lesson can still get the other grade in a report. The writer of each lesson compared its answers with the critique.
+
+| What the critique does not see | Lesson says | Critique | Lessons |
+|---|---|---|---|
+| A quiet player who suddenly raises or bets big | Fold one pair, or even A-A with deep chips | Fold blue, call green | Every lesson with such a player, for example deep, everycall, limped, riveroptions, fourbet, threebetraiser, nitplan |
+| A player who bluffs or bets too much | Call with a weaker hand | Call red, fold green | maniacplan, riveroptions, mixed |
+| A player who never folds, or what you showed earlier | Do not bluff | Bluff green | bluffratio, secondbet, image, regulars |
+| Blinds that fold to almost every raise | Raise Q-6 | Raise red | nitplan |
+| How many players are in or still to act | Fold more hands in the middle | Call | toppair, sandwich, overpairs |
+| Short or deep chips | No call to hit a set with short chips, all-in with 20 chips or fewer | Call green, all-in blue | setprice, tenbb, deep |
+| Four cards of one suit or to a straight on the board | Fold a set, a low flush or a low straight to a big bet | Fold blue, call or raise green | sets, fourup, onesuit, secondbest |
+| The size of a bluff | A bluff of 3 times the pot is wrong | Green | threebetraiser, raiserfirst, secondbet |
+| Which card came on the turn | An ace is a poor card for a bluff into the raiser | Green on any card | probe |
+| An empty side pot | Do not bluff when a player is all-in | Bet is the main line | uneven |
+| Two players left | Raise and call many more hands | Q-6 fold is the main line, K-9 call red | headsup |
+| A check with top pair on a quiet flop | A good plan now and then | Blue, too passive | delayed, raiserfirst, lead |

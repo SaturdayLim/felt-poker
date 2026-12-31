@@ -53,7 +53,7 @@ export const WORDS: { group: string; words: Word[] }[] = [
     { w: 'Float', t: 'To call a flop bet with a weak hand while you act last, so that you can bet when the other player checks.', m: 'float(?:s|ed|ing)?', in: 'float' },
     { w: 'Delayed bet', t: 'A first bet on the turn from the player who raised before the flop and then checked the flop.', m: 'delayed bets?', in: 'delayed' },
     { w: 'Probe bet', t: 'A bet on the turn into the player who raised before the flop but checked the flop.', m: 'probe bets?', in: 'probe' },
-    { w: 'Lead', t: 'A bet into the player who raised on the street before, without a check first, which some call a donk bet.', m: 'lead bets?|donk bets?', in: 'lead' },
+    { w: 'Lead', t: 'A bet into the player who bet or raised on the street before, without a check first, which some call a donk bet.', m: 'lead bets?|donk bets?', in: 'lead' },
     { w: 'Block bet', t: 'A small river bet that you make first, so that you can see the showdown for less than the other player would charge.', m: 'block(?:ing)? bets?', in: 'riveroptions' },
     { w: 'Check-raise', t: 'To check, then raise when a player bets.', m: 'check-raises?' },
     { w: 'Value bet', t: 'A bet that worse hands call.', m: 'value bets?', in: 'value' },

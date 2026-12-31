@@ -45,7 +45,7 @@ export const CREDITS: Record<string, Credit[]> = {
     { name: 'Dan B.', company: 'Upswing Poker', title: 'How to Play Ace-Five Suited in Cash Games (Preflop Advice & 6 Postflop Tips)', url: 'https://upswingpoker.com/ace-five-suited/', idea: 'A-5 of one suit is a good hand to raise back with as a bluff.', checked: '2026-12-31' },
   ],
   favour: [
-    { name: 'Craig Tapscott', company: 'Card Player', title: 'Faraz Jaka On Knowing When To C-Bet Against The Big Blind', url: 'https://www.cardplayer.com/?p=1039570', idea: 'Which boards suit the raiser and which suit the BB (interview with Faraz Jaka).', checked: '2026-12-31' },
+    { name: 'Faraz Jaka', company: 'Card Player', title: 'Faraz Jaka On Knowing When To C-Bet Against The Big Blind', url: 'https://www.cardplayer.com/?p=1039570', idea: 'Which boards suit the raiser and which suit the BB (interview by Craig Tapscott).', checked: '2026-12-31' },
     { name: 'Jonathan Little', company: 'Card Player', title: 'Stop Continuation Betting Every Single Time!', url: 'https://cardplayer.com/cardplayer-poker-magazines/66531-venetian-deepstack-37-1/articles/24988-stop-continuation-betting-every-single-time', idea: 'Bet often when your range has the advantage, less when it does not.', checked: '2026-12-31' },
   ],
   float: [
@@ -196,5 +196,108 @@ export const CREDITS: Record<string, Credit[]> = {
   image: [
     { name: 'David Bass', company: 'PokerNews', title: 'Leverage Your Image at the Poker Table', url: 'https://www.pokernews.com/strategy/leverage-your-image-at-the-poker-table-35748.htm', idea: 'Use what the table thinks of you.', checked: '2026-12-31' },
     { company: 'PokerListings', title: 'How to Exploit Your Table Image in Poker', url: 'https://www.pokerlistings.com/strategy/exploiting-your-table-image', idea: 'What you do shapes how others play against you.', checked: '2026-12-31' },
+  ],
+  freelook: [
+    { name: 'Dan B.', company: 'Upswing Poker', title: 'Limped Pots: How to Adjust Your Strategy to Win More Money', url: 'https://upswingpoker.com/limped-pots-postflop-strategy/', idea: 'Do not call a big bet with a weak pair in a limped pot.', checked: '2026-12-31' },
+  ],
+  sets: [
+    { company: 'PokerNews', title: '10 Hold\'em Tips: Slow Playing Do\'s and Dont\'s', url: 'https://www.pokernews.com/strategy/10-hold-em-tips-06-25395.htm', idea: 'Bet a set on the flop, and wait only on a safe board against one player.', checked: '2026-12-31' },
+  ],
+  shorthanded: [
+    { name: 'Jonathan Little', company: 'Card Player', title: 'Short-Handed Strategy As Poker Rooms Reopen', url: 'https://www.cardplayer.com/?p=1038907', idea: 'Play as if the players who are missing had folded.', checked: '2026-12-31' },
+    { name: 'Craig Tapscott', company: 'Card Player', title: 'Poker Pros Weigh In On Short-Handed Tournament Adjustments', url: 'https://www.cardplayer.com/cardplayer-poker-magazines/66479-koray-aldemir-35-1/articles/24414-poker-pros-weigh-in-on-short-handed-tournament-adjustments', idea: 'Play the hands of your seat, whatever the size of the table (interviews).', checked: '2026-12-31' },
+  ],
+  regulars: [
+    { name: 'Robert Woolley', company: 'PokerNews', title: 'Strategy for Home Poker Games -- It’s Not What You Think', url: 'https://www.pokernews.com/strategy/strategy-for-home-poker-games-it-s-not-what-you-think-21182.htm', idea: 'At a home game you meet the same players for years.', checked: '2026-12-31' },
+    { name: 'Josh Jones', company: 'Upswing Poker', title: 'How to Take Notes on Your Opponents Like a Pro', url: 'https://upswingpoker.com/how-to-take-poker-notes/', idea: 'Note the hand a player showed, not a label.', checked: '2026-12-31' },
+  ],
+  equity: [
+    { name: 'Giovanni Angioni', company: 'PokerNews', title: 'Ultimate Beginner\'s Guide to Poker Equity (Free Calculators Included!)', url: 'https://www.pokernews.com/strategy/talking-poker-equity-21291.htm', idea: 'Equity is your share of the pot now.', checked: '2026-12-31' },
+  ],
+  rangeadv: [
+    { name: 'Barry Carter', company: 'PokerStrategy.com', title: 'Range Advantage vs Nutted Advantage', url: 'https://www.pokerstrategy.com/news/content/116542/', idea: 'More good hands is not the same as more of the best hands.', checked: '2026-12-31' },
+  ],
+  bluffratio: [
+    { name: 'Steve Zolotow', company: 'Card Player', title: 'Thoughts on Game Theory: Part Nine Blockers', url: 'https://www.cardplayer.com/?p=1038756', idea: 'Bluff less against players who call too much.', checked: '2026-12-31' },
+  ],
+  mixed: [
+    { name: 'Barry Carter', company: 'PokerStrategy.com', title: 'Poker Basics - Mixed Strategies', url: 'https://www.pokerstrategy.com/news/content/Poker-Basics-Mixed-Strategies_119638/', idea: 'Mix when two plays are equally good.', checked: '2026-12-31' },
+  ],
+  exploit: [
+    { name: 'James Carter', company: 'DeucesCracked', title: 'Exploitative Poker Strategy Guide', url: 'https://www.deucescracked.com/poker/strategy/exploitative-adjustments', idea: 'Change your play for each type of player.', checked: '2026-12-31' },
+  ],
+  solver: [
+    { name: 'Steve Zolotow', company: 'Card Player', title: 'Myths And Misconceptions About Game Theory And Poker Solvers: Part One', url: 'https://cardplayer.com/cardplayer-poker-magazines/66510-aliaksandr-shylko-36-6/articles/24775-myths-and-misconceptions-about-game-theory-and-poker-solvers-part-one', idea: 'What a solver can and cannot tell you.', checked: '2026-12-31' },
+    { name: 'James ‘SplitSuit’ Sweeney', company: 'Card Player', title: 'James ‘SplitSuit’ Sweeney On GTO Poker: Why One Bet Size Doesn’t Fit All', url: 'https://cardplayer.com/cardplayer-poker-magazines/66500-bestbet-jacksonville-35-22/articles/24656-james-splitsuit-sweeney-on-gto-poker-why-one-bet-size-doesn-t-fit-all', idea: 'Solvers use more than one bet size, and the reasons are what you take to the table (interview by Craig Tapscott).', checked: '2026-12-31' },
+  ],
+  reraised: [
+    { name: 'Ed Miller', company: 'Card Player', title: 'Poker Strategy With Ed Miller: How To Handle Getting Three-Bet', url: 'https://www.cardplayer.com/poker-news/18542-poker-strategy-with-ed-miller-how-to-handle-getting-three-bet', idea: 'Do not call a full raise from a tight player with A-Q or 9-9.', checked: '2026-12-31' },
+    { name: 'Ryan Fee', company: 'Upswing Poker', title: 'Revealed: How to React to Preflop 3-Bets In & Out of Position', url: 'https://upswingpoker.com/vs-3-bet-pre-flop-position-strategy-revealed/', idea: 'What to look at when somebody raises you back.', checked: '2026-12-31' },
+  ],
+  steal: [
+    { company: 'PokerNews', title: '10 More Hold\'em Tips: Stealing and Restealing', url: 'https://www.pokernews.com/strategy/10-more-hold-em-tips-stealing-and-restealing-25606.htm', idea: 'A late raise has few players to get through.', checked: '2026-12-31' },
+  ],
+  cbet: [
+    { company: 'Upswing Poker', title: 'What is a Continuation Bet (C-Bet) & Why Does It Matter?', url: 'https://upswingpoker.com/what-is-continuation-bet-poker/', idea: 'What a continuation bet is and why it works.', checked: '2026-12-31' },
+    { name: 'Avery Wilson', company: 'PokerNews', title: 'Five Reasons Not to Continuation Bet in No-Limit Hold\'em', url: 'https://www.pokernews.com/strategy/five-reasons-not-to-continuation-bet-in-no-limit-hold-em-25481.htm', idea: 'When not to bet again on the flop.', checked: '2026-12-31' },
+  ],
+  semibluff: [
+    { name: 'Ashley Adams', company: 'PokerNews', title: 'The Importance of Aggression: Semi-Bluffing', url: 'https://www.pokernews.com/strategy/the-importance-of-aggression-semi-bluffing-34927.htm', idea: 'A bluff with a draw as the back-up plan.', checked: '2026-12-31' },
+  ],
+  trap: [
+    { name: 'Avery Wilson', company: 'PokerNews', title: 'Three Reasons to Check-Raise in No-Limit Hold\'em', url: 'https://www.pokernews.com/strategy/three-reasons-to-check-raise-in-no-limit-hold-em-25140.htm', idea: 'Check, then raise to build a bigger pot.', checked: '2026-12-31' },
+  ],
+  second: [
+    { name: 'Ashley Adams', company: 'PokerNews', title: 'Bluffing 101: Deciding Whether to Fire a Second Barrel on the Turn', url: 'https://www.pokernews.com/strategy/bluffing-101-deciding-whether-to-fire-a-second-barrel-on-the-32919.htm', idea: 'When to bet the turn again.', checked: '2026-12-31' },
+  ],
+  control: [
+    { name: 'Dan B.', company: 'Upswing Poker', title: '10 Cash Game Poker Tips for Dominating the Table', url: 'https://upswingpoker.com/cash-game-poker-tips/', idea: 'Keep the pot small with medium hands.', checked: '2026-12-31' },
+  ],
+  scare: [
+    { name: 'Mike Brady', company: 'Upswing Poker', title: 'How to Play Big Pocket Pairs in Cash Games', url: 'https://upswingpoker.com/big-pocket-pairs/', idea: 'When an ace or a king comes on the turn, your overpair loses value, so keep the pot small.', checked: '2026-12-31' },
+  ],
+  level: [
+    { name: 'Matthew Pitt', company: 'PokerNews', title: 'Multiple-Level Thinking in Poker: At What Level Are You?', url: 'https://www.pokernews.com/strategy/multiple-level-thinking-in-poker-19458.htm', idea: 'The levels: my hand, their hand, what they think I have.', checked: '2026-12-31' },
+    { name: 'Ashley Adams', company: 'PokerNews', title: 'Third Level Thinking: Your Image in the Mind of Your Opponent', url: 'https://www.pokernews.com/strategy/third-level-thinking-your-image-in-the-mind-of-your-opponent-26373.htm', idea: 'Think about what your opponent thinks you have.', checked: '2026-12-31' },
+  ],
+  bluff: [
+    { name: 'Ashley Adams', company: 'PokerNews', title: 'Three Key Ingredients of Successful Bluffing', url: 'https://www.pokernews.com/strategy/three-key-ingredients-of-successful-bluffing-29477.htm', idea: 'A bluff needs a believable story.', checked: '2026-12-31' },
+    { name: 'Matt Lessinger', company: 'Card Player', title: 'Bluffing Means Telling a Story', url: 'https://www.cardplayer.com/cardplayer-poker-magazines/66214-haig-kelegian-25-20/articles/20854-bluffing-means-telling-a-story', idea: 'Bluffing means telling a story.', checked: '2026-12-31' },
+  ],
+  blockers: [
+    { name: 'Mike Brady', company: 'Upswing Poker', title: 'Boost Your Winnings by Using Blockers in These 3 Common Spots', url: 'https://upswingpoker.com/blockers-poker-card-removal-situations/', idea: 'A card you see cannot be in the other hand.', checked: '2026-12-31' },
+  ],
+  crowd: [
+    { name: 'Tombos21', company: 'GTO Wizard', title: '10 Tips for Multiway Pots in Poker', url: 'https://blog.gtowizard.com/10-tips-multiway-pots-in-poker/', idea: 'Play tighter and aim for the best hands against several players.', checked: '2026-12-31' },
+  ],
+  fewer: [
+    { name: 'Jonathan Little', company: 'Card Player', title: 'Short-Handed Strategy As Poker Rooms Reopen', url: 'https://www.cardplayer.com/?p=1038907', idea: 'The first seat of four plays like the fourth seat from the end at a full table.', checked: '2026-12-31' },
+  ],
+  straddle: [
+    { name: 'Carlos Welch', company: 'PokerNews', title: 'How Straddling Changes the Game: Four Strategic Considerations', url: 'https://www.pokernews.com/strategy/how-straddling-changes-the-game-four-strategic-consideration-19521.htm', idea: 'A straddle makes your stack shorter in big blinds.', checked: '2026-12-31' },
+    { company: 'Upswing Poker', title: 'The Professional Approach to Straddled and Three-Blind Pots', url: 'https://upswingpoker.com/straddle-pot-strategy-three-blind-cash-game/', idea: 'Straddles and stack depth.', checked: '2026-12-31' },
+  ],
+  bounty: [
+    { company: 'Upswing Poker', title: '7-2 Game', url: 'https://upswingpoker.com/glossary/7-2-game/', idea: 'How the bonus for 7-2 works.', checked: '2026-12-31' },
+  ],
+  mind: [
+    { name: 'Steve Zolotow', company: 'Card Player', title: 'Theory of Mind', url: 'https://www.cardplayer.com/cardplayer-poker-magazines/66294-cppt-foxwoods-28-2/articles/22229-theory-of-mind', idea: 'See the hand through the mind of the other player.', checked: '2026-12-31' },
+  ],
+  players: [
+    { name: 'Dan B.', company: 'Upswing Poker', title: 'How to Exploit 3 Different Types of Poker Players', url: 'https://upswingpoker.com/exploit-poker-players/', idea: 'Bluff the player who folds, call down the player who bets too much.', checked: '2026-12-31' },
+  ],
+  tells: [
+    { name: 'Bryan Devonshire', company: 'Card Player', title: 'The Poker Player’s Manifesto: Tells', url: 'https://www.cardplayer.com/cardplayer-poker-magazines/66301-anthony-zinno-28-9/articles/22370-the-poker-player-s-manifesto-tells', idea: 'Learn what is normal for each player first.', checked: '2026-12-31' },
+    { name: 'Zach Elwood', company: 'Upswing Poker', title: '7 Poker Tells You Should Look Out For', url: 'https://upswingpoker.com/poker-tells-live-common-list/', idea: 'Study how a player normally behaves.', checked: '2026-12-31' },
+  ],
+  head: [
+    { name: 'Jared Tendler', company: 'PokerNews', title: 'Strategy with Kristy: Jared Tendler on the Mental Game of Poker Part 2', url: 'https://www.pokernews.com/strategy/strategy-with-kristy-jared-tendler-on-mental-game-of-poker-11700.htm', idea: 'Base your confidence on the things you control.', checked: '2026-12-31' },
+  ],
+  tilt: [
+    { name: 'Jared Tendler', company: 'Card Player', title: 'Jared Tendler Discusses The Mental Aspect Of Poker', url: 'https://www.cardplayer.com/poker-news/16107-jared-tendler-discusses-the-mental-aspect-of-poker', idea: 'Notice the anger and bring your thinking back.', checked: '2026-12-31' },
+    { name: 'Jared Tendler', company: 'PokerNews', title: 'Mental Coach Jared Tendler: "If You Can\'t Think, You Can\'t Control Tilt"', url: 'https://www.pokernews.com/news/2014/05/jared-tendler-interview-on-tilt-in-poker-18351.htm', idea: 'Without thinking you cannot control tilt.', checked: '2026-12-31' },
+  ],
+  limits: [
+    { name: 'Steve Zolotow', company: 'Card Player', title: 'Planning for 2015 WSOP', url: 'https://www.cardplayer.com/cardplayer-poker-magazines/66302-delaware-park-poker-room-28-10/articles/22390-planning-for-2015-wsop', idea: 'Decide the most you can lose in advance.', checked: '2026-12-31' },
   ],
 };

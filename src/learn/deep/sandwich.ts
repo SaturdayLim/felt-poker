@@ -2,7 +2,7 @@ import type { Lesson } from '../lessons';
 import type { More } from '../more';
 
 export const LESSON: Lesson = {
-  id: 'sandwich', part: 'Your table', since: '1.30.0', title: 'Caught in the middle',
+  id: 'sandwich', part: 'Your table', since: '1.31.0', title: 'Caught in the middle',
   idea: 'When a player bets and others still act after you, you need a better hand than the price alone suggests. When nobody can raise after your call, you can trust the price.',
   points: [
     'You are in the middle when the bet comes from a player before you and at least one player still has to act behind you.',

@@ -3,7 +3,7 @@ import type { Lesson } from '../lessons';
 import type { More } from '../more';
 
 export const LESSON: Lesson = {
-  id: 'headsup', part: 'Your table', since: '1.30.0', title: 'Only two players left',
+  id: 'headsup', part: 'Your table', since: '1.31.0', title: 'Only two players left',
   idea: 'With only two players, both of you play many weak hands, so you raise much more on the BTN, fold much less in the BB and trust one pair more.',
   points: [
     'The BTN puts in the SB of 1 chip, so they act first before the flop and last on the flop, the turn and the river.',

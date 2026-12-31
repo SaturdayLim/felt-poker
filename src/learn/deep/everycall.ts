@@ -3,7 +3,7 @@ import type { Lesson } from '../lessons';
 import type { More } from '../more';
 
 export const LESSON: Lesson = {
-  id: 'everycall', part: 'Your table', since: '1.30.0', title: 'When everybody calls',
+  id: 'everycall', part: 'Your table', since: '1.31.0', title: 'When everybody calls',
   idea: 'When most raises get three or four callers, you make your money by putting in more chips with good hands, because somebody will pay. Bluffing earns very little there.',
   points: [
     'Raise bigger before the flop with your good hands, for example to 14 over two limpers where you would usually make it 10.',

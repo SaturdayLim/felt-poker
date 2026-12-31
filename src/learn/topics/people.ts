@@ -3,7 +3,7 @@ import type { Lesson } from '../lessons';
 
 export const PEOPLE: Lesson[] = [
   {
-    id: 'mind', title: 'What do they believe?', idea: 'The other players see a different game from yours, so ask what this one knows, wants and believes about you.',
+    id: 'mind', part: 'Read the table', title: 'What do they believe?', idea: 'The other players see a different game from yours, so ask what this one knows, wants and believes about you.',
     points: [
       'They cannot see your cards. They go by your bets, how fast you act and your last few hands.',
       'If you have folded for an hour, your next raise looks strong. If you have just shown two bluffs, somebody will call your next bet.',
@@ -24,7 +24,7 @@ export const PEOPLE: Lesson[] = [
     tryIt: 'Before the game, write one line about each player and what they want tonight.',
   },
   {
-    id: 'players', title: 'Read the players', idea: 'Watch what a player does with most of their hands, and then do the thing that they handle worst.',
+    id: 'players', part: 'Read the table', title: 'Read the players', idea: 'Watch what a player does with most of their hands, and then do the thing that they handle worst.',
     points: [
       'Some players call with almost everything (a calling station). Bet your good hands bigger against them, and do not bluff.',
       'If a player folds to most bets, bluff them more often, but believe them when they raise.',
@@ -50,7 +50,7 @@ export const PEOPLE: Lesson[] = [
     tryIt: 'Pick one player, and after ten hands describe in three words how they play.',
   },
   {
-    id: 'seat', since: '1.29.0', title: 'Pick your seat', idea: 'Sit with the wild player, who raises a lot, on your right and the quiet one on your left, so you see what the wild one does before you decide.',
+    id: 'seat', part: 'Read the table', since: '1.29.0', title: 'Pick your seat', idea: 'Sit with the wild player, who raises a lot, on your right and the quiet one on your left, so you see what the wild one does before you decide.',
     points: [
       'With 6 players, the one on your right acts before you in 5 hands out of 6, so you usually see what they do before you decide.',
       'On the button, the players on your left are the blinds, so quiet ones there let your raises win more often.',
@@ -78,7 +78,7 @@ export const PEOPLE: Lesson[] = [
     tryIt: 'Watch where the player who raises most sits, then take a free chair on their left, or ask to swap at a break without saying why.',
   },
   {
-    id: 'tells', title: 'Watch, do not guess', idea: 'You can only read a sign from a player if you know how that same player normally behaves.',
+    id: 'tells', part: 'Read the table', title: 'Watch, do not guess', idea: 'You can only read a sign from a player if you know how that same player normally behaves.',
     points: [
       'First learn what is normal for them: how fast they act, how much they talk and how they move their chips.',
       'When something changes, wait for the showdown to find out what it meant.',
@@ -100,7 +100,7 @@ export const PEOPLE: Lesson[] = [
     tryIt: 'Watch one player for an hour, and learn only what is normal for them.',
   },
   {
-    id: 'sizetells', since: '1.29.0', title: 'What the size gives away', idea: 'Many casual players pick a bet size by how they feel about their hand, so notice when one of them changes their usual size.',
+    id: 'sizetells', part: 'Read the table', since: '1.29.0', title: 'What the size gives away', idea: 'Many casual players pick a bet size by how they feel about their hand, so notice when one of them changes their usual size.',
     points: [
       'Learn what each player usually bets compared with the pot, since the same size can mean different things from two people.',
       'A tiny bet into a big pot is often a medium hand or a draw, so raise your good hands and call with your medium ones.',
@@ -128,7 +128,7 @@ export const PEOPLE: Lesson[] = [
     tryIt: 'Pick one player and, each time they bet, compare the size with the pot, then check it against any cards they show.',
   },
   {
-    id: 'talk', since: '1.29.0', title: 'Talk, time and hands', idea: 'Many casual players act weak when they are strong and strong when they are weak, but a sign like that is only a small clue.',
+    id: 'talk', part: 'Read the table', since: '1.29.0', title: 'Talk, time and hands', idea: 'Many casual players act weak when they are strong and strong when they are weak, but a sign like that is only a small clue.',
     points: [
       'If they call their own hand bad while they bet, they are often strong.',
       'After a big bet, a player who relaxes and chats is often strong, while a bluffer tends to stay still and quiet.',
@@ -157,7 +157,7 @@ export const PEOPLE: Lesson[] = [
     tryIt: 'Notice how fast the player on your left calls, and see which cards they turn over when the hand gets that far.',
   },
   {
-    id: 'head', title: 'Keep a clear head', idea: 'You control your choices but not the cards, so judge yourself by what you chose and not by how it ended.',
+    id: 'head', part: 'Read the table', title: 'Keep a clear head', idea: 'You control your choices but not the cards, so judge yourself by what you chose and not by how it ended.',
     points: [
       'You can make a good choice and still lose. A-A loses to K-K about 1 time in 5.',
       'When you play worse because you are angry, players call it tilt. You will notice that you play more hands, bet bigger and think less.',
@@ -184,7 +184,7 @@ export const PEOPLE: Lesson[] = [
     tryIt: 'After each big pot, won or lost, take one slow breath before you look at your next cards.',
   },
   {
-    id: 'tilt', title: 'After a bad hand', idea: 'You cannot help feeling angry after a bad hand, but you can stop yourself from making the next bad call.',
+    id: 'tilt', part: 'Read the table', title: 'After a bad hand', idea: 'You cannot help feeling angry after a bad hand, but you can stop yourself from making the next bad call.',
     points: [
       'Learn your own signs, such as calling faster, playing weaker hands or wanting to win it all back at once.',
       'Have a short routine ready. Breathe out, stack your chips and look at which seat you are in.',
@@ -206,7 +206,7 @@ export const PEOPLE: Lesson[] = [
     tryIt: 'Write down your routine in three steps, and use it after each big pot that you win or lose.',
   },
   {
-    id: 'limits', title: 'Decide before you sit down', idea: 'It is easy to make good choices before the game and hard to make them during it, so decide the important things early.',
+    id: 'limits', part: 'Read the table', title: 'Decide before you sit down', idea: 'It is easy to make good choices before the game and hard to make them during it, so decide the important things early.',
     points: [
       'Set the most that you can lose tonight, in buy-ins, and do not bring more than that.',
       'Play only with money that you do not need for anything else.',
@@ -228,7 +228,7 @@ export const PEOPLE: Lesson[] = [
     tryIt: 'Before the next game, write down your limit, the time you will stop and one thing to practise.',
   },
   {
-    id: 'review', since: '1.29.0', title: 'Learn from your hands', idea: 'After the game, go back through a few hands where you were not sure, and pick one mistake to work on.',
+    id: 'review', part: 'Read the table', since: '1.29.0', title: 'Learn from your hands', idea: 'After the game, go back through a few hands where you were not sure, and pick one mistake to work on.',
     points: [
       'Choose two to four hands where you did not know what to do, including small pots and hands that you won.',
       'Start before the flop, and at each step ask what they could have had and what you would do with only what you knew then.',

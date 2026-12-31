@@ -4,10 +4,197 @@
 export type Credit = { name?: string; company: string; title: string; url: string; idea: string; checked: string };
 
 export const CREDITS: Record<string, Credit[]> = {
+  kicker: [
+    { name: 'Jonathan Little', company: 'PokerNews', title: 'Controlling the Pot With Top Pair, Bad Kicker', url: 'https://www.pokernews.com/strategy/controlling-the-pot-with-top-pair-bad-kicker-31916.htm', idea: 'Keep the pot small with top pair and a bad kicker.', checked: '2026-12-31' },
+    { name: 'Jonathan Little', company: 'Card Player', title: 'Poker Strategy: Minimizing Losses With Decently Strong Hands', url: 'https://cardplayer.com/poker-news/26715-poker-strategy-minimizing-losses-with-decently-strong-hands', idea: 'Do not put too much money in with top pair and a weak kicker.', checked: '2026-12-31' },
+  ],
+  betsize: [
+    { name: 'Ed Miller', company: 'Card Player', title: 'Poker Strategy — Four Plays That Bad No-Limit Hold’em Players Make', url: 'https://www.cardplayer.com/poker-news/11519-poker-strategy-four-plays-that-bad-no-limit-hold-em-players-make', idea: 'Bets and raises that are too small are a common mistake.', checked: '2026-12-31' },
+    { name: 'George Mathias', company: 'Card Player', title: 'Choosing the Right Bet Size: Four Guidelines', url: 'https://www.cardplayer.com/cardplayer-poker-magazines/66371-cppt-makes-first-at-live-casino-hotel-30-26/articles/23255-choosing-the-right-bet-size-four-guidelines', idea: 'Small bets on dry boards, large bets on wet ones.', checked: '2026-12-31' },
+  ],
+  plan: [
+    { name: 'Ed Miller', company: 'Card Player', title: 'Playing The Flop With A Plan', url: 'https://cardplayer.com/cardplayer-poker-magazines/66206-matt-matros-25-14/articles/20713-playing-the-flop-with-a-plan', idea: 'Plan the turn when you bet the flop.', checked: '2026-12-31' },
+    { name: 'Jonathan Little', company: 'Card Player', title: 'Always Look Both Ways', url: 'https://cardplayer.com/cardplayer-poker-magazines/66467-joao-vieira-34-16/articles/24298-always-look-both-ways', idea: 'Think about how each decision affects the next one.', checked: '2026-12-31' },
+  ],
+  dirty: [
+    { name: 'Jonathan Little', company: 'Card Player', title: 'Poker Strategy With Jonathan Little: A Beginner’s Lesson In Counting Outs', url: 'https://cardplayer.com/poker-news/25229-poker-strategy-with-jonathan-little-a-beginner-s-lesson-in-counting-outs', idea: 'Some outs still lose, so count them for less.', checked: '2026-12-31' },
+    { name: 'Bob Ciaffone', company: 'Card Player', title: 'Contaminated', url: 'https://cardplayer.com/cardplayer-poker-magazines/11-normandie-casino-14-16/articles/282-contaminated', idea: 'The low end of a straight has outs that can lose.', checked: '2026-12-31' },
+    { name: 'Matthew Hilger', company: 'Card Player', title: 'Outs Versus \'Douts\'', url: 'https://www.cardplayer.com/?p=1031692', idea: 'Discount the outs that may not win.', checked: '2026-12-31' },
+  ],
+  spr: [
+    { name: 'Greg Walker', company: 'The Poker Bank', title: 'Stack To Pot Ratio', url: 'https://www.thepokerbank.com/strategy/concepts/spr/', idea: 'A small stack against the pot makes the decisions simple.', checked: '2026-12-31' },
+    { company: 'BlackRain79', title: 'How to Use Stack to Pot Ratio (It Might Shock You)', url: 'https://www.blackrain79.com/2020/03/how-poker-pros-use-stack-to-pot-ratio.html?m=0', idea: 'With a small stack against the pot, top pair can go all-in.', checked: '2026-12-31' },
+  ],
+  defend: [
+    { name: 'Jonathan Little', company: 'Card Player', title: 'Poker Strategy With Jonathan Little: Do Not Fold Too Often!', url: 'https://cardplayer.com/poker-news/24729-poker-strategy-with-jonathan-little-do-not-fold-too-often', idea: 'The minimum defense frequency: do not fold too often.', checked: '2026-12-31' },
+  ],
+  bluffcount: [
+    { name: 'Ryan Fee', company: 'Upswing Poker', title: 'Hand Combinations - The Secret Weapon Pros Use to Win More Money', url: 'https://upswingpoker.com/how-the-pros-take-advantage-of-hand-combinations/', idea: 'Count combinations to balance value and bluffs.', checked: '2026-12-31' },
+    { name: 'Dan B.', company: 'Upswing Poker', title: 'How to Win More Chips with Your Bluff-to-Value Ratios', url: 'https://upswingpoker.com/what-is-bluff-to-value-ratio/', idea: 'The ratio of bluffs to value bets.', checked: '2026-12-31' },
+    { name: 'Ed Miller', company: 'Card Player', title: 'Finding Folds', url: 'https://www.cardplayer.com/cardplayer-poker-magazines/66191-chris-moorman-25-4/articles/20486-finding-folds', idea: 'Fold more to players who do not bluff enough.', checked: '2026-12-31' },
+  ],
   limpers: [
-    { name: 'Carlos Welch', company: 'PokerNews', title: 'Small Stakes Poker Plays, Part 1: Isolating Limp-Callers', url: 'https://www.pokernews.com/strategy/small-stakes-poker-plays-part-1-isolating-limp-callers-31786.htm', idea: 'Raise a weak player who limps, to play the pot against them alone.', checked: '2026-12-31' },
+    { name: 'Carlos Welch', company: 'PokerNews', title: 'Small Stakes Poker Plays, Part 1: Isolating Limp-Callers', url: 'https://www.pokernews.com/strategy/small-stakes-poker-plays-part-1-isolating-limp-callers-31786.htm', idea: 'Raise a weak player who limps, to play against them alone.', checked: '2026-12-31' },
+    { company: 'Card Player', title: 'Upswing Poker Lab: How To Adjust Your Strategy Against Limpers', url: 'https://cardplayer.com/poker-news/23704-upswing-poker-lab-how-to-adjust-your-strategy-against-limpers', idea: 'What a raise over a limper is for, and when to widen it.', checked: '2026-12-31' },
+  ],
+  squeeze: [
+    { name: 'Nathan Williams', company: 'PokerNews', title: 'Why You Need to Make the Squeeze Play More Often at Lower Stakes', url: 'https://www.pokernews.com/strategy/squeeze-play-lower-stakes-online-poker-32737.htm', idea: 'Raise again after a raise and a call.', checked: '2026-12-31' },
+    { company: 'Upswing Poker', title: 'The Ultimate Guide to Preflop Multiway Pots (And Squeezing)', url: 'https://upswingpoker.com/multiway-pot-preflop-squeezing-leaks/', idea: 'Squeeze more when the callers are weak.', checked: '2026-12-31' },
+  ],
+  lightthree: [
+    { name: 'Dan B.', company: 'Upswing Poker', title: 'How to Play Ace-Five Suited in Cash Games (Preflop Advice & 6 Postflop Tips)', url: 'https://upswingpoker.com/ace-five-suited/', idea: 'A-5 of one suit is a good hand to raise back with as a bluff.', checked: '2026-12-31' },
+  ],
+  favour: [
+    { name: 'Craig Tapscott', company: 'Card Player', title: 'Faraz Jaka On Knowing When To C-Bet Against The Big Blind', url: 'https://www.cardplayer.com/?p=1039570', idea: 'Which boards suit the raiser and which suit the BB (interview with Faraz Jaka).', checked: '2026-12-31' },
+    { name: 'Jonathan Little', company: 'Card Player', title: 'Stop Continuation Betting Every Single Time!', url: 'https://cardplayer.com/cardplayer-poker-magazines/66531-venetian-deepstack-37-1/articles/24988-stop-continuation-betting-every-single-time', idea: 'Bet often when your range has the advantage, less when it does not.', checked: '2026-12-31' },
+  ],
+  float: [
+    { name: 'Rep Porter', company: 'Card Player', title: 'Poker Strategy With Rep Porter: Floating', url: 'https://www.cardplayer.com/?p=1092357', idea: 'Call in position on the flop to take the pot later.', checked: '2026-12-31' },
+  ],
+  thin: [
+    { name: 'Craig Tapscott', company: 'Card Player', title: 'Poker Strategy: The Offense And Defense Of Thin Value', url: 'https://cardplayer.com/cardplayer-poker-magazines/66485-nick-petrangelo-35-7/articles/24485-poker-strategy-the-offense-and-defense-of-thin-value', idea: 'Bet thinner for value against players who call too much (interviews).', checked: '2026-12-31' },
+  ],
+  riverraise: [
+    { name: 'Ed Miller', company: 'Card Player', title: 'Poker Strategy With Ed Miller: Multi-Level Thinking', url: 'https://www.cardplayer.com/poker-news/18108-poker-strategy-with-ed-miller-multi-level-thinking', idea: 'In small games, take a big raise at face value.', checked: '2026-12-31' },
+  ],
+  bigsmall: [
+    { name: 'Jonathan Little', company: 'PokerNews', title: 'Jonathan Little on How To Use Huge Value Bets to Your Advantage', url: 'https://www.pokernews.com/strategy/how-to-use-huge-value-bets-to-your-advantage-41839.htm', idea: 'A very big bet can be called by worse hands.', checked: '2026-12-31' },
   ],
   unblock: [
     { name: 'Dan B.', company: 'Upswing Poker', title: 'What is Unblocking in Poker & Why Does it Matter?', url: 'https://upswingpoker.com/unblockers/', idea: 'Bluff with cards that leave the hands that fold in the other range.', checked: '2026-12-31' },
+    { name: 'Ryan Fee', company: 'Card Player', title: 'Poker Strategy With Ryan Fee: Using Blockers When Bluffing', url: 'https://cardplayer.com/poker-news/21436-poker-strategy-with-ryan-fee-using-blockers-when-bluffing', idea: 'Use blockers to choose bluffs.', checked: '2026-12-31' },
+  ],
+  seat: [
+    { name: 'Mike Caro', company: 'Poker1.com', title: 'Choosing a winning seat scientifically', url: 'https://www.poker1.com/archives/4700/choosing-a-winning-seat-scientifically', idea: 'Sit so that loose and aggressive players act before you.', checked: '2026-12-31' },
+    { name: 'Evan Jarvis', company: 'Card Player', title: 'How to Win More Money Playing Live Poker: Four Game-Changing Strategies', url: 'https://www.cardplayer.com/cardplayer-poker-magazines/66433-antonio-esfandiari-33-8/articles/23962-how-to-win-more-money-playing-live-poker-four-game-changing-strategies', idea: 'Loose players on the right, tight players on the left.', checked: '2026-12-31' },
+  ],
+  sizetells: [
+    { name: 'Ed Miller', company: 'Card Player', title: 'Three Bet-Sizing Tells', url: 'https://www.cardplayer.com/cardplayer-poker-magazines/66333-jonathan-little-29-15/articles/22830-three-bet-sizing-tells', idea: 'A small bet on a wet flop is seldom a strong hand.', checked: '2026-12-31' },
+  ],
+  talk: [
+    { name: 'Zachary Elwood', company: 'PokerNews', title: 'Poker Tells: A General Theory About Attention-Grabbing Behaviors, Part 1', url: 'https://www.pokernews.com/strategy/poker-tells-general-theory-attention-grabbing-behaviors-1-21128.htm', idea: 'What talking early or late in a hand tends to mean.', checked: '2026-12-31' },
+    { name: 'Zachary Elwood', company: 'PokerNews', title: 'Reading Poker Tells Video: Immediate Calls', url: 'https://www.pokernews.com/strategy/reading-poker-tells-video-immediate-calls-24532.htm', idea: 'An immediate call makes a strong hand less likely.', checked: '2026-12-31' },
+  ],
+  review: [
+    { name: 'Jonathan Little', company: 'Card Player', title: 'How to Improve by Reviewing Your Play', url: 'https://cardplayer.com/cardplayer-poker-magazines/66278-talking-stick-resort-27-13/articles/21962-how-to-improve-by-reviewing-your-play', idea: 'Write down your hands and study them.', checked: '2026-12-31' },
+    { name: 'Ed Miller', company: 'Card Player', title: 'Poker Strategy With Ed Miller: How To Analyze Hands', url: 'https://www.cardplayer.com/poker-news/17823-poker-strategy-with-ed-miller-how-to-analyze-hands', idea: 'Write down hands and analyze them.', checked: '2026-12-31' },
+  ],
+  limped: [
+    { name: 'Avery Wilson', company: 'PokerNews', title: 'Three Ways to Respond Versus a Table Full of Limpers', url: 'https://www.pokernews.com/strategy/three-ways-to-respond-versus-a-table-full-of-limpers-26839.htm', idea: 'Raise larger with the best hands when several players limp.', checked: '2026-12-31' },
+  ],
+  crowdsize: [
+    { name: 'Upswing Poker', company: 'PokerNews', title: '4 Tips to Stop Spewing Chips in Multi-way Pots', url: 'https://www.pokernews.com/strategy/4-tips-to-stop-spewing-chips-in-multiway-pots-31131.htm', idea: 'Smaller bets and fewer bluffs against several players.', checked: '2026-12-31' },
+    { name: 'Tombos21', company: 'GTO Wizard', title: '10 Tips for Multiway Pots in Poker', url: 'https://blog.gtowizard.com/10-tips-multiway-pots-in-poker/', idea: 'Use smaller bets in pots with several players.', checked: '2026-12-31' },
+  ],
+  toppair: [
+    { name: 'LearnWPT', company: 'PokerNews', title: 'Multi-Way Decision: Facing a Raise After Flopping Top Pair, Top Kicker', url: 'https://www.pokernews.com/strategy/multi-way-decision-facing-raise-top-pair-kicker-learnwpt-31124.htm', idea: 'Top pair loses much of its value after a raise in a crowd.', checked: '2026-12-31' },
+    { name: 'Gareth Chantler', company: 'PokerNews', title: 'Playing Top Pair, Bad Kicker in a Multi-Way Pot', url: 'https://www.pokernews.com/strategy/playing-top-pair-bad-kicker-in-a-multi-way-pot-35519.htm', idea: 'Top pair with a bad kicker in a pot with several players.', checked: '2026-12-31' },
+  ],
+  sandwich: [
+    { name: 'Roy Cooke', company: 'Card Player', title: 'Real Poker: Position: It Can Be A Relative Thing', url: 'https://cardplayer.com/cardplayer-poker-magazines/66407-card-player-poker-tour-bestbet-jacksonville-32-8/articles/23648-real-poker-position-it-can-be-a-relative-thing', idea: 'Players still to act behind you make a call risky.', checked: '2026-12-31' },
+  ],
+  headsup: [
+    { name: 'Scott Jones', company: 'DeucesCracked', title: 'Heads-Up Poker Strategy 2026:How to Win One-on-One Bat', url: 'https://www.deucescracked.com/blog/heads-up-poker-strategy-2026-guide', idea: 'Raise most buttons and defend the BB with many hands.', checked: '2026-12-31' },
+    { company: 'PokerNews', title: 'Heads-up No Limit Hold\'em: Pre-Flop Poker Strategy', url: 'https://www.pokernews.com/strategy/heads-up-no-limit-hold-em-preflop-strategy-42299.htm', idea: 'Play tighter in the BB than on the button.', checked: '2026-12-31' },
+  ],
+  everycall: [
+    { name: 'Alex Fitzgerald', company: 'Card Player', title: 'Poker Strategy: Five Ways To Crush Loose-Passive Tables', url: 'https://www.cardplayer.com/poker-news/1644693-poker-strategy-five-ways-to-crush-loose-passive-tables', idea: 'Raise bigger against players who call too much.', checked: '2026-12-31' },
+  ],
+  overpairs: [
+    { name: 'Jonathan Little', company: 'Card Player', title: 'Poker Strategy With Jonathan Little: Getting Value With An Overpair In A Multi-Way Pot', url: 'https://www.cardplayer.com/poker-news/27159-poker-strategy-with-jonathan-little-getting-value-with-an-overpair-in-a-multi-way-pot', idea: 'Bet a vulnerable overpair in a pot with several players.', checked: '2026-12-31' },
+  ],
+  weakpairs: [
+    { company: 'PokerListings', title: 'Poker Trouble Spot: How to Play Second Pair on the Flop', url: 'https://www.pokerlistings.com/poker-strategies/cash-game-nl-holdem/poker-trouble-spots-second-pair-part-1', idea: 'When to bet, call and fold second pair.', checked: '2026-12-31' },
+  ],
+  flushdraws: [
+    { company: 'Poker Skill', title: 'Flush Draws: Bet, Call, or Raise? Street-by-Street Guide', url: 'https://www.pokerskill.com/blog/how-to-play-flush-draws/', idea: 'Raise the best flush draw, and take care with the lowest one.', checked: '2026-12-31' },
+  ],
+  straightdraws: [
+    { company: 'BlackRain79', title: 'How to Play Straight Draws (It Might Surprise You)', url: 'https://www.blackrain79.com/2022/10/straight-draws.html?m=1', idea: 'An open-ended draw completes twice as often as a gutshot.', checked: '2026-12-31' },
+  ],
+  pairedboards: [
+    { name: 'Neil Gibson', company: 'PokerNews', title: 'When a Pair Falls on the Flop: Fire Away or Control the Pot?', url: 'https://www.pokernews.com/strategy/when-a-pair-falls-on-the-flop-fire-away-or-control-the-pot-22023.htm', idea: 'Bet or control the pot when the flop has a pair.', checked: '2026-12-31' },
+  ],
+  onesuit: [
+    { name: 'Flóri Feterik', company: 'Somuchpoker', title: 'Monotone Poker Board Strategy: Master Flush Boards', url: 'https://somuchpoker.com/poker-term/master-monotone-poker-board-strategy-flush-boards', idea: 'Use smaller bets when the flop is all one suit.', checked: '2026-12-31' },
+  ],
+  fourup: [
+    { name: 'Mike Caro', company: 'Poker1.com', title: 'Hold ’em, four suited board cards', url: 'https://poker1.com/archives/2246', idea: 'Take care without a flush when four of one suit are on the board.', checked: '2026-12-31' },
+    { name: 'Mo Nuwwarah', company: 'PokerNews', title: 'Hand Review: A Flopped Set Gets Dicey on a Four-Straight Board', url: 'https://www.pokernews.com/strategy/hand-review-flopped-set-gets-dicey-on-four-straight-boar-25669.htm', idea: 'A set on a board with four cards to a straight.', checked: '2026-12-31' },
+  ],
+  raiserlast: [
+    { name: 'Gareth James', company: 'PokerNews', title: 'Gareth James Brings You 5 Tips to Crush Flop C-Betting', url: 'https://www.pokernews.com/strategy/5-tips-crush-flop-c-betting-38721.htm', idea: 'Bet small and often on the boards that suit you, and check some others.', checked: '2026-12-31' },
+  ],
+  raiserfirst: [
+    { name: 'Nate Meyvis', company: 'PokerNews', title: 'Thinking Poker: Checking Flops from Out of Position', url: 'https://www.pokernews.com/strategy/thinking-poker-checking-flops-from-out-of-position-20878.htm', idea: 'It is often right to check the flop when you act first.', checked: '2026-12-31' },
+  ],
+  bbplan: [
+    { name: 'Jonathan Little', company: 'PokerNews', title: 'Responding to Weakness: When the Preflop Raiser Checks Behind on the Flop', url: 'https://www.pokernews.com/strategy/responding-weakness-when-preflop-raiser-checks-behind-flop-24305.htm', idea: 'What it means when the raiser checks behind on the flop.', checked: '2026-12-31' },
+  ],
+  threebetraiser: [
+    { company: 'DeucesCracked', title: '3-Bet Pots in Poker: Flop Strategy In and Out of Position', url: 'https://www.deucescracked.com/blog/poker-3-bet-pots-flop-strategy-in-position-vs-out-of-position-2026', idea: 'The player who raised again can bet smaller and more often.', checked: '2026-12-31' },
+  ],
+  threebetcaller: [
+    { name: 'Jonathan Little', company: 'PokerNews', title: 'How to Play Top Pair in a Three-Bet Pot', url: 'https://www.pokernews.com/strategy/how-to-play-top-pair-in-a-three-bet-pot-34614.htm', idea: 'Call or raise with top pair after a second raise.', checked: '2026-12-31' },
+    { company: 'DeucesCracked', title: '3-Bet Pots in Poker: Flop Strategy In and Out of Position', url: 'https://www.deucescracked.com/blog/poker-3-bet-pots-flop-strategy-in-position-vs-out-of-position-2026', idea: 'The caller defends with a tighter, stronger range.', checked: '2026-12-31' },
+  ],
+  blindwar: [
+    { name: 'David Bass', company: 'PokerNews', title: 'From the Blinds: Replace \'Defending\' With \'Attacking\' for Higher Win Rates', url: 'https://www.pokernews.com/strategy/blinds-replace-defending-attacking-higher-win-rates-35251.htm', idea: 'Attack from the blinds instead of only calling.', checked: '2026-12-31' },
+  ],
+  secondbet: [
+    { name: 'Ashley Adams', company: 'PokerNews', title: 'Bluffing 101: Deciding Whether to Fire a Second Barrel on the Turn', url: 'https://www.pokernews.com/strategy/bluffing-101-deciding-whether-to-fire-a-second-barrel-on-the-32919.htm', idea: 'When to bet the turn again as a bluff.', checked: '2026-12-31' },
+    { company: 'BlackRain79', title: 'When to Double Barrel the Turn Cheat Sheet - Bet Again on These Cards', url: 'https://www.blackrain79.com/2017/02/when-to-double-barrel-the-turn.html?m=0', idea: 'Bet the turn again most against weak, tight players.', checked: '2026-12-31' },
+  ],
+  delayed: [
+    { name: 'Scott Jones', company: 'DeucesCracked', title: 'The Delayed C-Bet: When to Check the Flop and Bet', url: 'https://www.deucescracked.com/blog/poker-delayed-cbet-strategy-turn-guide', idea: 'Check the flop, then bet the turn after a second check.', checked: '2026-12-31' },
+    { company: 'BlackRain79', title: 'Delayed CBet Strategy - The Definitive Guide [2027]', url: 'https://www.blackrain79.com/2017/12/delayed-cbet-strategy.html', idea: 'How the delayed bet works in small games.', checked: '2026-12-31' },
+  ],
+  probe: [
+    { name: 'Joe Brown', company: 'DeucesCracked', title: 'Poker Probe Bet Strategy: Attack Capped Turn Ranges', url: 'https://www.deucescracked.com/blog/poker-probe-bet-strategy-capped-turn-ranges-2026', idea: 'Bet the turn when the raiser did not bet the flop.', checked: '2026-12-31' },
+  ],
+  lead: [
+    { name: 'Steve Selbrede', company: 'PokerNews', title: 'Donk Betting in Small-Stakes Live No-Limit Hold\'em', url: 'https://www.pokernews.com/strategy/donk-betting-in-small-stakes-live-no-limit-hold-em-28638.htm', idea: 'Bet into the raiser when they are unlikely to bet.', checked: '2026-12-31' },
+    { name: 'Carlos Welch', company: 'PokerNews', title: 'Teachable Moments From Twitch: Leading Into the Preflop Raiser', url: 'https://www.pokernews.com/strategy/teachable-moments-from-twitch-leading-into-the-preflop-raise-32440.htm', idea: 'Why betting into the raiser was seen as weak.', checked: '2026-12-31' },
+  ],
+  riveroptions: [
+    { name: 'Avery Wilson', company: 'PokerNews', title: 'They Can\'t Call You With Worse: Avoid the "No Value Bet" on the River', url: 'https://www.pokernews.com/strategy/cant-call-with-worse-avoid-no-value-bet-riverc-24889.htm', idea: 'Do not bet a medium hand that worse hands cannot call.', checked: '2026-12-31' },
+    { name: 'Robert Woolley', company: 'PokerNews', title: 'When Betting Less Can Benefit More: The Blocking Bet', url: 'https://www.pokernews.com/strategy/when-betting-less-can-benefit-more-the-blocking-bet-20865.htm', idea: 'When a small blocking bet is useful.', checked: '2026-12-31' },
+  ],
+  deep: [
+    { company: 'PokerListings', title: 'How to Play Deep Stack No-Limit Hold\'em Properly Poker', url: 'https://www.pokerlistings.com/strategy/cash-game-nl/playing-with-deep-stacks', idea: 'Deep stacks and suited connectors go together.', checked: '2026-12-31' },
+  ],
+  setprice: [
+    { name: 'Nathan Williams', company: 'PokerNews', title: 'Set Mining 101: Do You Have the Right Odds to Hit Your Set?', url: 'https://www.pokernews.com/strategy/set-mining-101-do-you-have-the-right-odds-to-hit-your-set-35667.htm', idea: 'Have at least 15 times the call behind to play for a set.', checked: '2026-12-31' },
+  ],
+  secondbest: [
+    { name: 'Greg Walker', company: 'The Poker Bank', title: 'Reverse Implied Odds', url: 'https://www.thepokerbank.com/strategy/mathematics/reverse-implied-odds/', idea: 'What reverse implied odds are.', checked: '2026-12-31' },
+    { name: 'Carlos Welch', company: 'PokerNews', title: 'Take Full Advantage of Reverse Implied Odds', url: 'https://www.pokernews.com/strategy/take-full-advantage-reverse-implied-odds-27509.htm', idea: 'The cost of having the second-best hand.', checked: '2026-12-31' },
+  ],
+  fourbet: [
+    { company: 'PokerStrategy.com', title: 'AK and QQ Preflop at the Low Limits (4) - Examples', url: 'https://www.pokerstrategy.com/strategy/weekly-no-limit/ak-qq-preflop-low-limits-examples/', idea: 'With A-K against a tight range, do not play for all your chips.', checked: '2026-12-31' },
+  ],
+  tenbb: [
+    { company: 'Poker Skill', title: 'Push Fold Chart: 10bb, 15bb & 20bb Shove Ranges (PDF)', url: 'https://www.pokerskill.com/charts/push-fold/', idea: 'Which hands go all-in with 10 BB, by seat.', checked: '2026-12-31' },
+  ],
+  uneven: [
+    { name: 'Daniel Negreanu', company: 'Card Player', title: 'My Biggest Pet Peeve: The Dry Side Pot Bluff – Part II', url: 'https://www.cardplayer.com/cardplayer-poker-magazines/54-bellagio-16-6/articles/13135-my-biggest-pet-peeve-the-dry-side-pot-bluff-part-ii', idea: 'Do not bluff into an empty side pot.', checked: '2026-12-31' },
+    { name: 'Matt Matros', company: 'Card Player', title: 'Betting Into a Side Pot (and Why That\'s OK)', url: 'https://cardplayer.com/cardplayer-poker-magazines/65649-linda-johnson-19-24/articles/16379-betting-into-a-side-pot-and-why-that-39-s-ok', idea: 'When betting into a side pot is right.', checked: '2026-12-31' },
+  ],
+  runtwice: [
+    { name: 'Carlos Welch', company: 'PokerNews', title: 'Five Effects of Running It Multiple Times in Cash Games', url: 'https://www.pokernews.com/strategy/five-effects-of-running-it-multiple-times-in-cash-games-19703.htm', idea: 'Running it more than once changes the luck, not the average.', checked: '2026-12-31' },
+  ],
+  stationplan: [
+    { name: 'Ashley Adams', company: 'PokerNews', title: 'Five Ways to Beat Calling Stations in Your Home Game', url: 'https://www.pokernews.com/strategy/five-ways-to-beat-calling-stations-in-your-home-game-26167.htm', idea: 'Bet the river for value against a player who calls too much.', checked: '2026-12-31' },
+    { company: 'DeucesCracked', title: 'Calling Station Strategy: How to Value Bet Thin in Poker', url: 'https://www.deucescracked.com/blog/poker-calling-station-strategy-value-bet-thin-2026', idea: 'Bluff less and value bet far more.', checked: '2026-12-31' },
+  ],
+  nitplan: [
+    { name: 'Filip Pedzich', company: 'Poker Academy', title: 'How to exploit nits: steal their blinds, fold to their raises, stop value-betting thin', url: 'https://poker.academy/blog/post/exploiting-nits-poker-strategy-you-need-to-know', idea: 'Steal their blinds and fold to their raises.', checked: '2026-12-31' },
+  ],
+  maniacplan: [
+    { name: 'Nathan Williams', company: 'PokerNews', title: 'How to Play Against Loose-Aggressive Players in Low Stakes Cash Games', url: 'https://www.pokernews.com/strategy/how-to-play-against-loose-aggressive-players-low-stakes-cash-23115.htm', idea: 'Keep a very aggressive player off your direct left.', checked: '2026-12-31' },
+  ],
+  image: [
+    { name: 'David Bass', company: 'PokerNews', title: 'Leverage Your Image at the Poker Table', url: 'https://www.pokernews.com/strategy/leverage-your-image-at-the-poker-table-35748.htm', idea: 'Use what the table thinks of you.', checked: '2026-12-31' },
+    { company: 'PokerListings', title: 'How to Exploit Your Table Image in Poker', url: 'https://www.pokerlistings.com/strategy/exploiting-your-table-image', idea: 'What you do shapes how others play against you.', checked: '2026-12-31' },
   ],
 };

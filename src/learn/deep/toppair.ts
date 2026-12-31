@@ -2,7 +2,7 @@ import type { Lesson } from '../lessons';
 import type { More } from '../more';
 
 export const LESSON: Lesson = {
-  id: 'toppair', part: 'Your table', since: '1.30.0', title: 'Top pair in a crowd',
+  id: 'toppair', part: 'Your table', since: '1.31.0', title: 'Top pair in a crowd',
   idea: 'Against three or more players, top pair is good enough to bet, but it is rarely good enough for a huge pot. When a bet gets a raise, or two calls on a wet board, be ready to give it up.',
   points: [
     'When nobody has bet yet, bet your top pair, because lower pairs and draws will pay to stay in.',

@@ -2,7 +2,7 @@ import type { Lesson } from '../lessons';
 import type { More } from '../more';
 
 export const LESSON: Lesson = {
-  id: 'crowdsize', part: 'Your table', since: '1.30.0', title: 'How big to bet into a crowd',
+  id: 'crowdsize', part: 'Your table', since: '1.31.0', title: 'How big to bet into a crowd',
   idea: 'Against two or three players, choose your size by the price that the last caller gets, and bluff much less. Each call adds chips to the pot, so the next player pays less for what they can win.',
   points: [
     'With 24 in the pot and a bet of 12, the first caller needs to win 25% of the time, the second 20% and the third only 17%.',

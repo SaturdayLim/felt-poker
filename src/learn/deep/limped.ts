@@ -3,7 +3,7 @@ import type { Lesson } from '../lessons';
 import type { More } from '../more';
 
 export const LESSON: Lesson = {
-  id: 'limped', part: 'Your table', since: '1.30.0', title: 'Pots with no raise',
+  id: 'limped', part: 'Your table', since: '1.31.0', title: 'Pots with no raise',
   idea: 'When nobody raised before the flop, a player can have almost any two cards, so odd two pairs and straights turn up more often. Bet your strong hands, and be ready to give up one pair when somebody raises.',
   points: [
     'A pot with no raise is called a limped pot, because the players only paid the 2 chips of the big blind (BB) or checked.',

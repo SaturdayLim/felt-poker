@@ -13,6 +13,7 @@ import { START, canTurn, flow, progressOf, screensOf, stepsOf, type Act, type Fl
 import { DRILLS, DRILL_FOR } from '../learn/drills';
 import { READ, finish, hasQuiz, spotKey, useQuiz } from '../learn/progress';
 import { mark } from '../learn/review';
+import { CREDITS, type Credit } from '../learn/credits';
 import type { Card } from '../types';
 import { TERMS, pieces } from '../learn/terms';
 import { TWO_WAYS, pictureOf, tagOf, type Picture, type TwoWays } from '../learn/stage';
@@ -28,6 +29,7 @@ export default function LessonFlow({ lesson, asked: opened }: { lesson: Lesson; 
   const screens = useMemo(() => screensOf(steps), [steps]);
   const [f, act] = useReducer(useMemo(() => flow(screens), [screens]), lesson.id, (id) => kept.get(id) ?? START);
   const [asked] = useState(opened), [list, setList] = useState(false);
+  const sources = CREDITS[lesson.id] as Credit[] | undefined, [cited, setCited] = useState(false);
   const shut = useRef<((after?: () => void) => void) | null>(null);
   const n = lesson.spots.length, last = f.at === screens.length - 1, now = screens[f.at], moment = f.frame[f.at] ?? 0;
   const right = (q: number) => f.picks[q] !== undefined && answersOf(lesson.spots[q])[f.picks[q]].g === 'green';
@@ -82,7 +84,7 @@ export default function LessonFlow({ lesson, asked: opened }: { lesson: Lesson; 
                     {s.q !== undefined
                       ? <Ask lesson={lesson} q={s.q} was={f.picks[s.q]} chosen={f.chosen[s.q]} onChoose={(k) => act({ do: 'choose', q: s.q!, i: k })} onSkip={f.picks[s.q] === undefined && !f.skipped[s.q] ? () => act({ do: 'skip' }) : undefined} />
                       : <Body step={step} lesson={lesson} topic={topic.id} on={on} moment={f.frame[i] ?? 0}
-                          recap={step.k === 'recap' ? <Recap lesson={lesson} score={score} onward={onward} again={() => act({ do: 'again' })} hold={() => { holds.current = true; }} /> : null} />}
+                          recap={step.k === 'recap' ? <Recap lesson={lesson} score={score} onward={onward} again={() => act({ do: 'again' })} hold={() => { holds.current = true; }} credits={sources && (() => setCited(true))} /> : null} />}
                   </article>
                 );
               })}
@@ -91,6 +93,7 @@ export default function LessonFlow({ lesson, asked: opened }: { lesson: Lesson; 
               {f.at > 0 && <button type="button" className="sat-btn felt-flow-back" aria-label={moment > 0 ? 'Back one step' : 'Back one card'} onClick={() => act({ do: 'back' })}><Icon name="back" size={24} /></button>}
               <button type="button" className="sat-btn sat-btn--primary" aria-disabled={(open && !marked) || undefined} data-why={open && !marked ? 'Pick an answer first, or press Skip.' : undefined} onClick={() => main.run()}>{main.label}</button>
             </footer>
+            {sources && <Sheet open={cited} onClose={() => setCited(false)} title={sources.length === 1 ? 'Source' : 'Sources'}><Sources of={sources} /></Sheet>}
             <Sheet open={list} onClose={() => setList(false)} title={lesson.title} dismissRef={shut}>
               <ol className="felt-flow-list">
                 {screens.map((s, i) => {
@@ -324,13 +327,28 @@ function Ask({ lesson, q, was, chosen, onChoose, onSkip }: { lesson: Lesson; q: 
 }
 
 /** The takeaways, with one thing to do at the next game. */
-function Recap({ lesson, score, onward, again, hold }: { lesson: Lesson; score: number | null; onward: { label: string; to: string } | null; again: () => void; hold: () => void }) {
+/** Learn more opens the sources of a lesson, and nothing else (owner, 31 Dec 2026). */
+function Sources({ of }: { of: Credit[] }) {
+  return (
+    <ul className="felt-sources">
+      {of.map((c) => (
+        <li key={c.url}>
+          <span>{c.name ? `${c.name}, ${c.company}` : c.company}</span>
+          <a href={c.url} target="_blank" rel="noopener noreferrer"><span className="felt-source-link">{c.title}</span></a>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Recap({ lesson, score, onward, again, hold, credits }: { /** Opens the sources, when the lesson has any. */ credits?: () => void; lesson: Lesson; score: number | null; onward: { label: string; to: string } | null; again: () => void; hold: () => void }) {
   const n = lesson.spots.length, drill = DRILLS.find((d) => d.id === DRILL_FOR[lesson.id]);
   return (
     <div className="felt-flow-in">
       <h2 className="felt-flow-title">Key takeaways</h2>
       <ul className="felt-learn-points">{[lesson.idea, ...lesson.points].map((p) => <li key={p}><T as="span">{p}</T></li>)}</ul>
       <section className="felt-flow-tip"><Icon name="flag" size={24} /><h3 className="sat-h3">Try at your next game</h3><T>{lesson.tryIt}</T></section>
+      {credits && <button type="button" className="felt-source-more" onClick={credits}><span className="felt-source-link">Learn more</span></button>}
       {score !== null && <p className="felt-flow-score felt-tnum">{score === n && <span aria-hidden="true"><Icon name="check" size={24} stroke={2.6} /></span>}{score} of {n} right{score < n && (n - score === 1 ? '. The one you missed comes back in Review.' : '. The ones you missed come back in Review.')}</p>}
       {onward && <button type="button" className="sat-btn sat-btn--block" onClick={() => go(onward.to, true)}>{onward.label}</button>}
       {drill && <button type="button" className="sat-btn sat-btn--block" onClick={() => { hold(); go(`learn/practice/${drill.id}`); }}>Practise: {drill.title}</button>}

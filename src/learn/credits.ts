@@ -183,6 +183,38 @@ export const CREDITS: Record<string, Credit[]> = {
   runtwice: [
     { name: 'Carlos Welch', company: 'PokerNews', title: 'Five Effects of Running It Multiple Times in Cash Games', url: 'https://www.pokernews.com/strategy/five-effects-of-running-it-multiple-times-in-cash-games-19703.htm', idea: 'Running it more than once changes the luck, not the average.', checked: '2026-12-31' },
   ],
+  levels: [
+    { name: 'Nick Wright', company: 'PokerNews', title: '10 Multi-Table Tournament Tips: The Importance of Stack Sizes', url: 'https://www.pokernews.com/strategy/10-multi-table-tournament-tips-the-importance-of-stack-sizes-25869.htm', idea: 'With 40 BB or more all options are open. With 15 to 20 BB, raising and then folding is not ideal.', checked: '2026-12-31' },
+    { company: 'PokerStrategy.com', title: 'How to play with different stack sizes in an MTT', url: 'https://www.pokerstrategy.com/strategy/mtt/mtt-different-stack-sizes/', idea: 'Push or fold at 1 to 14 BB, and at 14 to 20 BB enter mostly by re-raising.', checked: '2026-12-31' },
+  ],
+  antes: [
+    { name: 'Jonathan Little', company: 'PokerCoaching', title: 'Poker Antes: What Most Players Get Wrong (Fix It Now)', url: 'https://pokercoaching.com/blog/poker-ante/', idea: 'Antes make stealing pay at a lower success rate, so open wider from late seats.', checked: '2026-12-31' },
+    { name: 'Mike Brady', company: 'Upswing Poker', title: 'Big Blind Defense Strategy 101: Tournaments vs Cash Games', url: 'https://upswingpoker.com/big-blind-defend-strategy-mtt-vs-cash/', idea: 'The ante adds to the pot, so with small raises the big blind can defend with more hands.', checked: '2026-12-31' },
+  ],
+  shovechart: [
+    { company: 'Poker Skill', title: 'Push/fold charts by stack depth (5bb to 20bb)', url: 'https://www.pokerskill.com/charts/push-fold/', idea: 'The shorter the stack and the later the seat, the more hands go all-in.', checked: '2026-12-31' },
+    { name: 'Kamil Brzozowski', company: 'Poker Academy', title: 'Short stack poker strategy: how to play 10, 15 and 20bb in tournaments', url: 'https://poker.academy/blog/post/how-to-survive-with-a-short-stack-20bb-or-less', idea: 'All-ins get more common with a shorter stack and a later seat. At 15 BB many hands still raise small instead.', checked: '2026-12-31' },
+  ],
+  callshove: [
+    { name: 'Barry Carter', company: 'GTO Wizard', title: 'Playing Under 10bb – Part 1: cEV', url: 'https://blog.gtowizard.com/playing-under-10bb-part-1-cev/', idea: 'A caller usually needs a tighter set of hands than the player going all-in, except in the BB.', checked: '2026-12-31' },
+    { company: 'PokerNews', title: 'What is the Gap Concept and why is it relevant?', url: 'https://www.pokernews.com/strategy/gap-concept-42261.htm', idea: 'You need a better hand to call than to raise or go all-in yourself.', checked: '2026-12-31' },
+  ],
+  icm: [
+    { name: 'Will Shillibier', company: 'PokerNews', title: 'How ICM Boosts Your Tournament Equity and Minimizes Risk', url: 'https://www.pokernews.com/strategy/icm-boosts-tournament-equity-minimizes-risk-46536.htm', idea: 'Doubling your stack does not double your expected winnings, and chips lost cost more than chips won.', checked: '2026-12-31' },
+    { name: 'Matthew Hilger', company: 'Card Player', title: 'Tournament Equity', url: 'https://cardplayer.com/cardplayer-poker-magazines/65899-brian-rast-24-16/articles/19654-tournament-equity', idea: 'Doubling up on the first hand is worth less than double.', checked: '2026-12-31' },
+  ],
+  bubble: [
+    { name: 'Krzysztof Gajek', company: 'PokerStrategy.com', title: 'Bubble Strategy (2): Single Table SNGs', url: 'https://www.pokerstrategy.com/strategy/sng/2350/1/', idea: 'The big stack presses the middle stack hardest, and the middle stack avoids clashes with the big stack.', checked: '2026-12-31' },
+    { company: 'PokerNews', title: '10 Multi-Table Tournament Tips: Strategy on the Bubble', url: 'https://www.pokernews.com/strategy/10-multi-table-tournament-tips-strategy-on-the-bubble-26046.htm', idea: 'Below about 5 or 6 BB, the short stack has to commit with less than the best starting hands.', checked: '2026-12-31' },
+  ],
+  finaltable: [
+    { name: 'Calum Grant', company: 'PokerNews', title: '888poker\'s Guide to Crushing Your Next Poker Tournament Final Table', url: 'https://www.pokernews.com/strategy/888poker-guide-to-crushing-your-next-poker-tournament-50586.htm', idea: 'Avoid clashes with big stacks and let short stacks go out to climb the pay jumps.', checked: '2026-12-31' },
+    { name: 'Calum Grant', company: 'PokerNews', title: '888poker: Final Table Strategy', url: 'https://www.pokernews.com/strategy/888poker-final-table-strategy-39965.htm', idea: 'Big pay jumps make players fold more while a very short stack is still in.', checked: '2026-12-31' },
+  ],
+  winheadsup: [
+    { company: 'PokerStrategy.com', title: 'Push or Fold in Heads-up', url: 'https://www.pokerstrategy.com/strategy/sit-and-go/push-or-fold-heads-up/', idea: 'With two players left a chip is worth the same as money, and with a very short stack go all-in or fold.', checked: '2026-12-31' },
+    { name: 'Kamil Brzozowski', company: 'Poker Academy', title: 'Heads-up poker strategy in tournaments: solver ranges from 10bb to 100bb', url: 'https://poker.academy/blog/post/how-to-play-heads-up-poker-in-tournaments', idea: 'Heads-up, every chip is worth the same money, and the button rarely folds.', checked: '2026-12-31' },
+  ],
   stationplan: [
     { name: 'Ashley Adams', company: 'PokerNews', title: 'Five Ways to Beat Calling Stations in Your Home Game', url: 'https://www.pokernews.com/strategy/five-ways-to-beat-calling-stations-in-your-home-game-26167.htm', idea: 'Bet the river for value against a player who calls too much.', checked: '2026-12-31' },
     { company: 'DeucesCracked', title: 'Calling Station Strategy: How to Value Bet Thin in Poker', url: 'https://www.deucescracked.com/blog/poker-calling-station-strategy-value-bet-thin-2026', idea: 'Bluff less and value bet far more.', checked: '2026-12-31' },

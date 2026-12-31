@@ -1,5 +1,9 @@
 /** Version history shown in Settings. Newest first. Add an entry and bump package.json "version" for each release. */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
+  { version: '1.35.0', date: '31 Dec 2026', notes: [
+    'School, Advanced strategy: eight lessons about tournaments, from rising blinds and antes to the last two players.',
+    'Gameplay critique: with about 5 BB it accepts an all-in with more hands, and with about 15 BB a small raise or an all-in.',
+    ] },
   { version: '1.34.0', date: '31 Dec 2026', notes: [
     'Gameplay critique: with few chips it accepts an all-in, and it asks for enough chips behind before a call with a small pair.',
     'Gameplay critique: with four cards of one suit or to a straight on the board, it accepts a fold of a set, a low flush or a low straight.',

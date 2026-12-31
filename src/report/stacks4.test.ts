@@ -17,6 +17,12 @@ describe('short and deep stacks', () => {
     // aces may raise small: a call is welcome
     expect(g(open('CO', 'As Ah', 20), 'is all-in for 20', 'raises to 6')).toEqual(['green', 'green']);
   });
+  it('goes all-in with more hands at 5 BB, and accepts a raise or an all-in at 15 BB', () => {
+    expect(g(open('UTG', 'Ad 7c', 10), 'is all-in for 10', 'folds')).toEqual(['green', 'blue']);
+    expect(g(open('UTG', 'Kd 7c', 10), 'is all-in for 10', 'folds')).toEqual(['red', 'green']);
+    expect(g(open('BTN', '4d 4c', 30), 'is all-in for 30', 'raises to 6', 'folds')).toEqual(['green', 'green', 'blue']);
+    expect(g(open('UTG', 'Ad 9c', 30), 'is all-in for 30', 'folds')).toEqual(['red', 'green']);
+  });
   it('leaves an open with 200 chips as it was', () => {
     expect(g(open('BTN', 'Ad 7c', 200), 'raises to 6', 'is all-in for 200')).toEqual(['green', 'blue']);
   });

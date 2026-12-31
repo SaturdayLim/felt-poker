@@ -228,8 +228,8 @@ export const MATH_MORE: Record<string, More[]> = {
   ],
   narrow: [
     { head: 'One player, street by street', board: ['Kd', '8s', '5c', '2h', 'Js'], steps: ['Before the flop: pairs, two high cards and suited cards.', 'A call on the flop: a king, an 8, 9-9 or 7-6.', 'A call on the turn: a weak 8 mostly goes.', 'A big bet on the river: K-J, or a 7-6 that missed.'],
-      text: 'You started with hundreds of hands and ended with two groups.',
-      points: ['You did not have to guess at any point.', 'Each step only took out the hands that no longer fit.'],
+      text: 'Before the flop this player can have hundreds of hands. See what each action takes out.',
+      points: ['At the end only two groups are left, K-J with two pair and a draw that missed.', 'You did not have to guess, because each step only took out hands that no longer fit.'],
       key: 'Take hands out street by street.' },
     { head: 'What they did not do', board: ['Qh', 'Th', '6c'],
       text: 'Many players raise at once with a set on this flop, since hearts and straight draws are possible.',

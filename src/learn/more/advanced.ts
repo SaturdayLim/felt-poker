@@ -228,7 +228,7 @@ export const ADVANCED_MORE: Record<string, More[]> = {
   ],
   bluff: [
     { head: 'Check your story from the start', board: ['Kd', '8s', '3c', '5h', '2d'], steps: ['You raised before the flop, and A-K does that.', 'You bet the flop, and A-K does that too.', 'You checked the turn, and A-K would bet.', 'Now you want to bet big on the river.'],
-      text: 'Check your story from the start, and compare each step with A-K.',
+      text: 'You want to look like A-K on the river, so compare each step with what A-K would do.',
       points: ['The third step breaks the story, so a careful player will not believe the last one.', 'If you plan to bluff the river, you usually have to bet the turn as well.'],
       key: 'Know the whole story before you begin.' },
     { head: 'Pay as little as you can', bars: [{ label: 'Half of the pot', v: 1 / 3 }, { label: 'Two thirds of the pot', v: 0.4 }, { label: 'The full pot', v: 0.5 }],
@@ -274,7 +274,7 @@ export const ADVANCED_MORE: Record<string, More[]> = {
       points: ['Each heart in your own hand takes some of them away.', 'You want as many of them as possible to be out there.'],
       key: 'Bluff with no card of the suit that missed.' },
     { head: 'Two lists before you bluff', steps: ['Hands that would fold: do not hold cards from these.', 'Hands that would call: it helps to hold cards from these.'],
-      text: 'Make two lists before you bluff.',
+      text: 'Make two lists before you bluff: the hands that fold, and the hands that call.',
       points: ['On K-9-5 with two hearts, the first list has hearts and a pair of 5s.', 'The second has K-Q, K-J and better, so a queen or a jack in your hand helps you.'],
       key: 'Hold cards from the hands that would call.' },
     { head: 'Two missed hands side by side', hole: ['Qc', 'Jc'], board: ['Ks', '9h', '5h', '3c', '2d'],

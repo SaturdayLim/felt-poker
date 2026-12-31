@@ -6,7 +6,7 @@ Branch `claude/project-thread-ntkw0u`, not on main yet. 1.30.0 is on main (pull 
 - Built: font roles, no opening screen in a live game, Host and Player cards, tab bar on main tabs only, live player cards with a sheet, recorder preview and a keypad of one height, Settle Up copy and backup, School cards in four blocks.
 - School cards: `More` in `src/learn/more.ts` holds `head`, `text`, one picture, `points` (two) and `key`. New lessons need `points` and `key` too; `lessons.test.ts` holds the lengths. All 249 cards are rewritten; 41 have no picture, because nothing true can be drawn.
 - Rules that the brief replaced are changed in CLAUDE.md and the felt-ui skill.
-- Checked: all tests, the build, all 83 lessons stepped through (Chrome 375x667, WebKit 390x844). At 390x844, 247 of the 249 cards fit without a scroll; on a small phone an arrow shows that there is more.
+- Checked: all tests, the build, all 249 explanation cards (Chrome 375x667, WebKit 390x844), and the questions and takeaways of 6 lessons (375x667, dark and light). Without a scroll fit 247 of 249 cards at 390x844, and 147 of 249 at 375x667. An arrow shows that there is more.
 - Open: in the WebKit test browser on Windows, going from a game to Home crashes the page. Main does the same, and it stops with view transitions off. Not seen on a real iPhone yet, so test it there.
 
 ## Earlier (31 Dec 2026): 1.30.0, seven more kinds of practice

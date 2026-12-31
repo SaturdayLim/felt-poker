@@ -1,6 +1,15 @@
 # Nightcap: progress
 
-## Latest (30 Dec 2026): 1.29.0, 20 lessons from the pros
+## Latest (31 Dec 2026): 1.30.0, seven more kinds of practice
+
+Branch `claude/school-more-practice`, not on main yet. 1.29.0 is on main (pull request 14 merged).
+- Owner: "keep building content". The seven endless exercises planned on 25 Dec are built, 15 kinds in all.
+- Practice: `facing`, `bet`, `size`. Exercises: `turn`, `sides`, `outs`, `ways`. They sit in `src/learn/drillsMore.ts`; `src/learn/drillKit.ts` holds what all practice shares (dealing, number answers, hand names).
+- The critique grades the three choices, and each question has exactly one green answer. Left out on purpose: hands good players argue about, and the spots in `docs/SCHOOL-SOURCES.md` where a lesson and the critique differ. So `size` deals top pair and overpairs only, and `facing` deals no premium hand after a raise and a call.
+- Counts are checked a second way in `drills.test.ts` (chips add up, outs and ways counted from the deck, the turn read from the bets).
+- Review keys: `drill:<id>`, so a missed question comes back with new cards.
+
+## Earlier (30 Dec 2026): 1.29.0, 20 lessons from the pros
 
 Branch `claude/project-thread-xd47dv`, not on main yet. 1.28.0 is on main (pull request 13 merged).
 - Owner: 20 new lessons from what pros teach (people, math, ranges, sizing, blockers), one agent per lesson. School has 83 lessons: 3 new in Basic strategy, 4 in Math, 9 in Advanced strategy, 4 in People.
@@ -39,7 +48,7 @@ Next, planned and not started:
 - Math: what flops look like, the EV of a bet with a draw, swings.
 - Advanced: paired and one-suit flops, pots after a re-raise, run it two times.
 - People: play with friends, winning or tired, tricks of your own mind.
-- Endless exercises with worked-out answers: facing a raise, bet or check, side pots, who acts first, count the outs, count the ways, size your bet. The Practice row says "5 kinds" in the code (src/screens/Learn.tsx).
+- Endless exercises: built in 1.30.0.
 - Test each new figure, and ask the critique for a grade before writing the text of a hand question.
 
 ## Earlier (24 Dec 2026): 1.26.0, School closes the loop

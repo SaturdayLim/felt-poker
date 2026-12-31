@@ -1,5 +1,8 @@
 /** Version history shown in Settings. Newest first. Add an entry and bump package.json "version" for each release. */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
+  { version: '1.33.1', date: '31 Dec 2026', notes: [
+    'Safari: opening a page while the live dot pulses could close the app. The page now stops moving parts first, then changes.',
+    ] },
   { version: '1.33.0', date: '31 Dec 2026', notes: [
     'Starting hands: the BTN has its own list, with eight more hands to raise. It raises about 40% of hands now.',
     'The gameplay critique uses the same list, in reports and in live commentary.',

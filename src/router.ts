@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { calm } from './lib/motion';
+import { whenStill } from './lib/viewSwap';
 
 const hashPath = (h: string) => h.replace(/^[^#]*#?\/?/, '');
 /** The main tabs in bar order: a change between two of them slides in that direction. */
@@ -77,8 +78,11 @@ export function useRoute(): string[] {
   const read = () => (window.location.hash.replace(/^#\/?/, '') || '').split('/').filter(Boolean);
   const [parts, setParts] = useState(read);
   useEffect(() => {
+    let turn = 0;
     const on = (e: HashChangeEvent) => {
       if (isGuardEvent(e)) return;
+      // a change that still waits for a still page gives way to this one
+      const mine = ++turn;
       const at = (u?: string) => tabPos(hashPath(u ?? '').split('/')[0]);
       const a = at(e.oldURL), b = at(e.newURL);
       // between main tabs the screen slides (SlidePane in App.tsx)
@@ -101,15 +105,19 @@ export function useRoute(): string[] {
         const shared = gid(e.newURL) ?? gid(e.oldURL);
         const mark = () => { if (shared && !calm()) document.querySelectorAll<HTMLElement>(`[data-game-title="${shared}"]`).forEach((n) => { n.style.viewTransitionName = 'felt-game'; }); };
         const unmark = () => document.querySelectorAll<HTMLElement>('[data-game-title]').forEach((n) => { n.style.viewTransitionName = ''; });
-        mark();
-        if (way) root.dataset.vt = way; else delete root.dataset.vt;
-        // review of a closed game has no Log hand button to close into: the hand list shows at once
-        const t = document.startViewTransition(() => { apply(); mark(); if (way === 'close' && !document.querySelector('.felt-logbtn')) root.dataset.vt = 'none'; });
-        t.ready.catch(() => undefined);
-        // a transition that never ends leaves a faded copy of the old page over the new one (seen on iOS): end it
-        window.setTimeout(() => { try { t.skipTransition(); } catch { /* already done */ } }, 1200);
-        t.updateCallbackDone.catch(() => undefined);
-        t.finished.finally(() => { unmark(); if (root.dataset.vt === way || root.dataset.vt === 'none') delete root.dataset.vt; }).catch(() => undefined);
+        whenStill((canMove) => {
+          if (!canMove) { apply(); return; }
+          mark();
+          if (way) root.dataset.vt = way; else delete root.dataset.vt;
+          // review of a closed game has no Log hand button to close into: the hand list shows at once
+          const t = document.startViewTransition(() => { apply(); mark(); if (way === 'close' && !document.querySelector('.felt-logbtn')) root.dataset.vt = 'none'; });
+          t.ready.catch(() => undefined);
+          // a transition that never ends leaves a faded copy of the old page over the new one (seen on iOS): end it
+          window.setTimeout(() => { try { t.skipTransition(); } catch { /* already done */ } }, 1200);
+          t.updateCallbackDone.catch(() => undefined);
+          t.finished.finally(() => { unmark(); if (root.dataset.vt === way || root.dataset.vt === 'none') delete root.dataset.vt; }).catch(() => undefined);
+          return t.finished;
+        }, () => mine === turn);
       } else apply();
     };
     window.addEventListener('hashchange', on);

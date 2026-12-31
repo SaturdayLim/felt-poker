@@ -17,7 +17,7 @@ import { CREDITS, type Credit } from '../learn/credits';
 import type { Card } from '../types';
 import { TERMS, pieces } from '../learn/terms';
 import { TWO_WAYS, pictureOf, tagOf, type Picture, type TwoWays } from '../learn/stage';
-import { Bars, Moves, Piles, PotPic, SeatRow, TablePic } from './learnPics';
+import { Bars, Moves, OpenLine, Piles, PotPic, SeatRow, TablePic } from './learnPics';
 import { Basic, FIGURE_TITLE, FigureBody, Lines, Meanings, Question, Swap, T, WALK_STEPS, Walk, answersOf } from './learnParts';
 
 /** Lessons left before the end, so a player who comes back goes on at the same card. */
@@ -316,6 +316,7 @@ function Part({ m }: { m: More }) {
       {m.hand ? <Stage><TablePic stage s={{ ...m.hand, board: m.board }} hole={m.hole} /></Stage> : !m.pay && (m.hole || m.board || m.sum || m.sets) && <Stage><OnFelt p={m} /></Stage>}
       {m.acts && <Stage><div className="felt-stage-cloth"><Moves of={m.acts} /></div></Stage>}
       {m.pay && <Stage><PotPic of={m.pay} /></Stage>}
+      {m.opens && <OpenLine />}
       {m.seats && <SeatRow on={m.seats} />}
       {m.steps && <Lines of={m.steps} />}
       {m.bars && <Bars of={m.bars} />}

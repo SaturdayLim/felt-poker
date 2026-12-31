@@ -107,6 +107,12 @@ export function raiseSeats(hand: string): string[] {
   return from === 'fold' ? [] : all.slice({ early: 0, middle: 1, late: 2 }[from]);
 }
 
+/** The share of all starting hands that each seat raises when no player has entered, from the same chart. The BB is never first in. */
+export function openShares(): [seat: string, share: number][] {
+  const all = [...V].flatMap((a, i) => [...V].slice(0, i + 1).flatMap((b): [string, number][] => (a === b ? [[a + b, 6]] : [[`${a}${b}s`, 4], [`${a}${b}o`, 12]])));
+  return ['UTG', 'HJ', 'CO', 'BTN', 'SB'].map((p) => [p, all.reduce((n, [h, ways]) => n + (raiseSeats(h).includes(p) ? ways : 0), 0) / 1326]);
+}
+
 /** An answer as the button says it: "Raise to 6", "Call 4", "Check". */
 export function optionLabel(s: HandSpot, o: { do: string }): string {
   if (o.do === 'calls') return `Call ${tableOf(s).toCall}`;

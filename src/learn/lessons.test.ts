@@ -3,7 +3,7 @@ import { LESSONS, TOPICS } from './lessons';
 import { MORE } from './more';
 import { DECK, RANKS, bestHand, isValidCard } from '../lib/cards';
 import type { Card } from '../types';
-import { cardsOf, critiqueOf, edgeOf, handClass, openFrom, optionLabel, postOrder, preOrder, streetLines, tableOf, type HandSpot, type Spot } from './spots';
+import { cardsOf, critiqueOf, edgeOf, handClass, openFrom, openShares, optionLabel, postOrder, preOrder, streetLines, tableOf, type HandSpot, type Spot } from './spots';
 import { streetPots } from '../report/critique';
 import { TERMS, pieces, wordsIn } from './terms';
 
@@ -185,6 +185,12 @@ describe('lessons', () => {
     near(three(0.5), 45, 1); near(three(0.75), 95, 1);
     // made: a hand that moves down, and 12 outs against a better queen
     expect(left('Qh Jh Qc 8h 4h Ac Qs'.split(' ')).filter((x) => score(`Qh Jh Qc 8h 4h ${x}`) > score(`Ac Qs Qc 8h 4h ${x}`)).length).toBeGreaterThanOrEqual(12);
+  });
+  it('the line of hands by seat grows from UTG to the CO, and fits the text of its card', () => {
+    const s = Object.fromEntries(openShares());
+    expect(Math.abs(s.UTG - 1 / 12)).toBeLessThan(0.01); expect(Math.abs(s.BTN - 1 / 3)).toBeLessThan(0.03);
+    expect(s.HJ).toBeGreaterThan(s.UTG); expect(s.CO).toBeGreaterThan(s.HJ);
+    expect([s.BTN, s.SB]).toEqual([s.CO, s.CO]); // the note: the three late seats share one list
   });
   it('the chances of A-J, A-9 and A-10 in the longer explanations are right', () => {
     const suits = ['s', 'h', 'd', 'c'], grid = RANKS.flatMap((a, i) => RANKS.map((b, j) => (i === j ? a + b : i < j ? `${a}${b}s` : `${b}${a}o`)));

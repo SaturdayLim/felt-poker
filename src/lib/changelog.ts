@@ -5,6 +5,7 @@ export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
     'Advanced strategy: 40 lessons in six new parts, which are Your table, Your hand and the board, Each kind of pot, Turn and river, Stack sizes, and Balance.',
     'People: five lessons in Know your players, with a plan for each type of player.',
     'The last card of the Advanced strategy and People lessons, and of some Math and Basic strategy lessons, has Learn more. It opens the articles behind the lesson, with the name of the writer.',
+    'School, Hands to play: a line shows how many hands you raise from each seat.',
     'Your finished lessons, scores and missed questions stay.',
     ] },
   { version: '1.31.0', date: '31 Dec 2026', notes: [

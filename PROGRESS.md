@@ -4,7 +4,8 @@
 
 - Cause: WebKit 26.6 (Playwright on Windows) crashes when `document.startViewTransition` swaps in a large page while any CSS animation or transition runs. With a live game, the pulsing dot on Home was enough: Home to New Game crashed 3 of 3. A page of 12 lines with no Felt code crashes too.
 - Fix: `whenStill` (`src/lib/viewSwap.ts`). On WebKit, running animations end two frames before the transition starts, and a loop on a part that stays starts again. Use it for every new `startViewTransition` call.
-- Not known: if a real iPhone crashes. WebKit 2.52.6 on Linux does not.
+- Tested on that WebKit: one page change at a time, 0 crashes in 51 runs. Quick page changes (one after another, up to 900 ms apart) still crash it in some runs. Only no view transitions at all gave 0 crashes there.
+- Not known: if a real iPhone crashes. WebKit 2.52.6 on Linux does not. `docs/webkit-crash-test.html` tests a phone. If the iPhone fails it, use no view transition on WebKit and fade the new page in.
 
 ## School, second course (45 lessons, 1.32.0, 31 Dec 2026)
 

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page Change Crash Test</title>
+<meta name="claude:search" content="A phone test with one button. It changes part of the page 40 times with a page transition while a green dot moves, and says if the browser crashed or passed.">
+<!-- WebKit crash on a page transition while something animates. No Nightcap code. See PROGRESS.md, 1.34.1. -->
+<style>
+:root { color-scheme: light dark; }
+body { margin: 0; padding: 24px 16px; font: 17px/1.45 -apple-system, system-ui, sans-serif; background: Canvas; color: CanvasText; }
+main { max-width: 480px; margin: 0 auto; }
+h1 { font-size: 24px; line-height: 1.2; margin: 0 0 12px; }
+button { width: 100%; min-height: 52px; border: 0; border-radius: 12px; background: #0052CC; color: #fff; font: 600 17px/1 inherit; font-family: inherit; }
+button[aria-disabled="true"] { opacity: .5; }
+#say { min-height: 78px; margin: 16px 0; font-weight: 600; }
+#dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: #1f9d55; animation: beat 1.6s infinite; }
+@keyframes beat { 50% { box-shadow: 0 0 0 6px rgb(31 157 85 / .3); } }
+#swap { height: 160px; overflow: hidden; font-size: 13px; opacity: .6; }
+</style>
+</head>
+<body>
+<main>
+<h1>Page Change Crash Test</h1>
+<p>This test changes a page 40 times while the green dot moves. It takes about 20 seconds. Keep this page open.</p>
+<button id="go" type="button">Start Test</button>
+<p id="say" role="status"><span id="dot"></span> <span id="text">Ready.</span></p>
+<div id="swap"></div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const KEY = 'crash-test';
+const keep = (v) => { try { v === null ? localStorage.removeItem(KEY) : localStorage.setItem(KEY, v); } catch { /* no storage */ } };
+const kept = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
+const say = (t) => { $('text').textContent = t; };
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+let busy = false;
+// a value still here means the last test never ended: the page closed in the middle of it
+if (kept()) { say(`Crashed at change ${kept()} of 40. This phone has the bug.`); keep(null); }
+const change = (n) => {
+  const t = document.startViewTransition(() => { $('swap').innerHTML = n % 2 ? '<div>row</div>'.repeat(400) : ''; });
+  t.ready.catch(() => {}); t.finished.catch(() => {}); t.updateCallbackDone.catch(() => {});
+};
+window.run = async () => {
+  if (busy) return;
+  if (!document.startViewTransition) { say('This browser has no page transitions, so it cannot have the bug.'); return; }
+  busy = true; $('go').setAttribute('aria-disabled', 'true');
+  for (let n = 1; n <= 40; n++) {
+    keep(String(n)); say(`Change ${n} of 40.`);
+    change(n);
+    await wait(n <= 20 ? 800 : 100);
+  }
+  await wait(1500);
+  keep(null); busy = false; $('go').removeAttribute('aria-disabled');
+  say('Passed: 40 of 40 changes. No crash.');
+};
+$('go').addEventListener('click', window.run);
+</script>
+</body>
+</html>

@@ -2,7 +2,7 @@ import type { Lesson } from '../lessons';
 import type { More } from '../more';
 
 export const LESSON: Lesson = {
-  id: 'setprice', part: 'Stack sizes', since: '1.31.0', title: 'Calling with a small pair',
+  id: 'setprice', part: 'Stack sizes', since: '1.32.0', title: 'Calling with a small pair',
   idea: 'Call a raise with a small pair when the chips still behind are about 10 to 20 times what the call costs you. When the stacks are too short for that, the hope of a set is not a good reason to call.',
   points: [
     'A small pair gets much stronger when a third card of its rank comes, but the flop brings one only about 1 time in 8.5.',

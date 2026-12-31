@@ -287,9 +287,32 @@ html[data-motion-off] .felt-flow-end { animation: none; }
 .felt-learn-pot text[data-n] { font: 600 20px var(--sat-font-mono); font-variant-numeric: tabular-nums; }
 .felt-learn-pot p { text-align: center; }
 /* no frame round the cloth here: the picture is one table, clear of the text above it */
-.felt-flow-part .felt-stage { margin: 0; padding: 0; min-height: 0; border: 0; background: none; box-shadow: none; }
+.felt-flow-part .felt-stage { margin: 4px 0 !important; padding: 0; min-height: 0; border: 0; background: none; box-shadow: none; }
 .felt-flow-part :is(.felt-stage-cloth, .felt-learn-pot) { margin: 0; }
-
+/* tight enough for the rule to show on a small phone, for as many cards as possible */
+.felt-flow-part h2 { font-size: 1.25rem; line-height: 1.25; }
+.felt-flow-part .felt-learn-points, .felt-flow-end .felt-learn-points { line-height: 1.4; }
+.felt-flow-part .felt-flow-key, .felt-flow-end .felt-flow-key { line-height: 1.4; padding: 8px 12px; }
+@media (max-height: 700px) { .felt-flow { --pad: 16px; } .felt-flow-part .felt-learn-spot[data-stage] { height: 208px; } }
+/* more below: the last lines of the card fade, with an arrow, until the end is in view */
+.felt-flow-view::after { content: ''; position: absolute; z-index: 2; left: calc(var(--sat-gutter-mobile) + 1px); right: calc(var(--sat-gutter-mobile) + 1px); bottom: calc(var(--sat-space-2) + 1px); height: 56px; border-radius: 0 0 23px 23px; pointer-events: none; opacity: 0; transition: opacity 150ms ease-out;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none' stroke='%237C8A9A' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") center bottom 2px no-repeat, linear-gradient(to top in oklab, var(--sat-solid-1) 38%, transparent); }
+.felt-flow-view[data-more]::after { opacity: 1; }
+.felt-flow-view[data-drag]::after { opacity: 0; }
+.felt-flow-part .felt-learn-bars { margin-bottom: 4px; }
+/* what happens at the table: one line per move, on the cloth. The lesson is on the card, so the two look different */
+.felt-learn-moves { display: grid; gap: 4px; width: 100%; margin: 0; padding: 0 12px; list-style: none; line-height: 1.3; }
+.felt-learn-moves > li { display: grid; grid-template-columns: minmax(2.75rem, auto) minmax(0, 1fr) auto; gap: 8px; align-items: center; min-height: 28px; }
+.felt-learn-moves > li > b { color: #8AB4F8; font-weight: 600; }
+.felt-learn-move { display: inline-flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.felt-learn-move > b { min-width: 2ch; text-align: right; }
+.felt-learn-move > small { color: #FFB59E; font-size: 1rem; }
+.felt-flow-setup { display: grid; gap: 4px; }
+.felt-flow-note { font-size: 1rem; line-height: 1.4 !important; }
+/* steps to follow have numbers, points have dots */
+.felt-flow-part > .felt-learn-lines { counter-reset: line; gap: 8px; }
+.felt-flow-part > .felt-learn-lines > li { counter-increment: line; display: block; position: relative; padding-left: 28px; }
+.felt-flow-part > .felt-learn-lines > li::before { content: counter(line); position: absolute; left: 0; color: var(--sat-accent-text); font-weight: 600; font-variant-numeric: tabular-nums; }
 /* Learn more: the sources of a lesson. A link in the text colour with a dotted line, never web blue (owner, 31 Dec 2026) */
 .felt-source-more { display: inline-flex; align-items: center; justify-self: start; align-self: flex-start; min-height: 48px; padding: 0; border: 0; background: none; color: var(--sat-text); font: inherit; font-size: 16px; cursor: pointer; }
 .felt-source-link { text-decoration: underline dotted 1.5px; text-underline-offset: 5px; }
@@ -297,5 +320,5 @@ html[data-motion-off] .felt-flow-end { animation: none; }
 .felt-sources a { display: flex; align-items: center; min-height: 48px; color: var(--sat-text); text-decoration: none; }
 /* the picture on an explanation card stays clear of the text above it */
 /* a table leaves room for the cards and the button of the top player */
-.felt-flow-part .felt-stage.felt-stage { margin: 4px 0 !important; overflow: visible; }
+.felt-flow-part .felt-stage { overflow: visible; }
 .felt-flow-part .felt-stage.felt-stage:has(.felt-learn-spot) { margin-top: 12px !important; }

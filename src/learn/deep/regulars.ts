@@ -2,7 +2,7 @@ import type { Lesson } from '../lessons';
 import type { More } from '../more';
 
 export const LESSON: Lesson = {
-  id: 'regulars', part: 'Know your players', since: '1.31.0', title: 'The same friends every month',
+  id: 'regulars', part: 'Know your players', since: '1.32.0', title: 'The same friends every month',
   idea: 'Friends who play together often learn your habits, and they can change their own. Write down what you see, and keep checking that it is still true.',
   points: [
     'After the game, write a line or two about each player, with what they did, how big the bet was and which cards they showed.',

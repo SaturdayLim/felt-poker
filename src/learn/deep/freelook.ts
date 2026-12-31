@@ -2,7 +2,7 @@ import type { Lesson } from '../lessons';
 import type { More } from '../more';
 
 export const LESSON: Lesson = {
-  id: 'freelook', part: 'Your table', since: '1.31.0', title: 'A free flop in the BB',
+  id: 'freelook', part: 'Your table', since: '1.32.0', title: 'A free flop in the BB',
   idea: 'When players only limp to your BB, raise your big hands to a large size and check the rest. After a free flop, bet your strong hands and be careful with one weak pair, because you have to act early.',
   points: [
     'Raise a pair from 10-10 up, A-K and A-Q to 8 chips plus 2 for each limper, so that one limper makes it 10 and two make it 12.',

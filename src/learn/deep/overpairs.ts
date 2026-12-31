@@ -2,7 +2,7 @@ import type { Lesson } from '../lessons';
 import type { More } from '../more';
 
 export const LESSON: Lesson = {
-  id: 'overpairs', part: 'Your hand and the board', since: '1.31.0', title: 'Big pairs on a bad flop',
+  id: 'overpairs', part: 'Your hand and the board', since: '1.32.0', title: 'Big pairs on a bad flop',
   idea: 'A big pair is a strong hand but it is still only one pair, so bet it while worse hands can call. Slow down when the raises, the players and the board all say that one pair is behind.',
   points: [
     'On a dry flop, where few draws are possible, bet about half of the pot so that smaller pairs can pay you.',

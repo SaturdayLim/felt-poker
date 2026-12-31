@@ -2,7 +2,7 @@ import type { Lesson } from '../lessons';
 import type { More } from '../more';
 
 export const LESSON: Lesson = {
-  id: 'sets', part: 'Your hand and the board', since: '1.31.0', title: 'Three of a kind from a pair',
+  id: 'sets', part: 'Your hand and the board', since: '1.32.0', title: 'Three of a kind from a pair',
   idea: 'When your pair hits the board and gives you a set, start betting on the flop, because a big pot takes several bets to build. Slow down when the board is very safe or when it has become very dangerous.',
   points: [
     'With 13 chips in the pot and 194 behind, even three bets the size of the pot only put 169 of your chips in, so a street without a bet costs you a lot.',

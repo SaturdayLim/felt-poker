@@ -2,7 +2,7 @@ import type { Lesson } from '../lessons';
 import type { More } from '../more';
 
 export const LESSON: Lesson = {
-  id: 'threebetcaller', part: 'Each kind of pot', since: '1.31.0', title: 'You called the second raise',
+  id: 'threebetcaller', part: 'Each kind of pot', since: '1.32.0', title: 'You called the second raise',
   idea: 'After a second raise the pot is big next to the chips behind, so a good pair is worth more than usual. How much more depends on the chips left and on who raised.',
   points: [
     'A-K and the biggest pairs can raise again. Call with hands such as J-J, 10-10 and A-Q of one suit, and let K-10 or A-7 go, because their top pair often has the weaker side card.',

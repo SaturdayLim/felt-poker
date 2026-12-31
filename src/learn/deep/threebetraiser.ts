@@ -5,7 +5,7 @@ import type { More } from '../more';
 const PRE = ['UTG folds', 'HJ folds', 'CO raises to 6', 'BTN raises to 18', 'SB folds', 'BB folds', 'CO calls'];
 
 export const LESSON: Lesson = {
-  id: 'threebetraiser', part: 'Each kind of pot', since: '1.31.0', title: 'You raised again before the flop',
+  id: 'threebetraiser', part: 'Each kind of pot', since: '1.32.0', title: 'You raised again before the flop',
   idea: 'After your 3-bet gets one call, the pot is already big next to the chips behind, so a small flop bet often wins it. A big pair can often win a very big pot, while two high cards that missed should mostly stop early.',
   points: [
     'When you make it 18 over a raise to 6 and one player calls, there are 37 to 39 chips in the pot with 182 behind, so the SPR (chips behind divided by the pot) is about 5.',

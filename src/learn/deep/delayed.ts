@@ -2,7 +2,7 @@ import type { Lesson } from '../lessons';
 import type { More } from '../more';
 
 export const LESSON: Lesson = {
-  id: 'delayed', part: 'Turn and river', since: '1.31.0', title: 'Check the flop, bet the turn',
+  id: 'delayed', part: 'Turn and river', since: '1.32.0', title: 'Check the flop, bet the turn',
   idea: 'When you raised before the flop, checked the flop and get another check on the turn, a bet often wins the pot. For that bet to be believed, some of the hands you check on the flop should be good ones.',
   points: [
     'This is called a delayed bet, and it works because a player who checks twice often has a weak pair or nothing.',

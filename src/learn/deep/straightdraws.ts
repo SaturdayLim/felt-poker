@@ -2,7 +2,7 @@ import type { Lesson } from '../lessons';
 import type { More } from '../more';
 
 export const LESSON: Lesson = {
-  id: 'straightdraws', part: 'Your hand and the board', since: '1.31.0', title: 'Straight draws, good and bad',
+  id: 'straightdraws', part: 'Your hand and the board', since: '1.32.0', title: 'Straight draws, good and bad',
   idea: 'Count the cards that complete your straight before you pay for it. Then ask how many of those cards give you a straight that is likely to be the best one.',
   points: [
     'A draw is open-ended when a card at either end completes it, as with 9-8-7-6, and its 8 outs give you the straight about 17% of the time on the next card.',

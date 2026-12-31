@@ -5,7 +5,7 @@ import type { More } from '../more';
 const RIVER = { pos: 'BB', acts: [['UTG folds', 'HJ folds', 'CO raises to 6', 'BTN folds', 'SB calls', 'BB calls'], ['SB checks', 'BB checks', 'CO bets 6', 'SB folds', 'BB calls'], ['BB checks', 'CO checks'], ['BB checks', 'CO bets 15']] };
 
 export const LESSON: Lesson = {
-  id: 'mixed', part: 'Balance', since: '1.31.0', title: 'Two answers that are equal',
+  id: 'mixed', part: 'Balance', since: '1.32.0', title: 'Two answers that are equal',
   idea: 'Some close spots win the same whether you call or fold, and then good players do some of each so that nobody can learn their habit. At most home tables one answer is clearly better, so look for that one first.',
   points: [
     'Two answers are equal when both win the same number of chips on average, which can happen when a player bluffs exactly often enough.',

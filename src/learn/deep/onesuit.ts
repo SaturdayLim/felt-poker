@@ -2,7 +2,7 @@ import type { Lesson } from '../lessons';
 import type { More } from '../more';
 
 export const LESSON: Lesson = {
-  id: 'onesuit', part: 'Your hand and the board', since: '1.31.0', title: 'Three cards of one suit',
+  id: 'onesuit', part: 'Your hand and the board', since: '1.32.0', title: 'Three cards of one suit',
   idea: 'When the flop is all one suit, keep your bets small and look for the ace or king of that suit in your hand. With a small flush, or with no card of the suit, be slow to play for a big pot.',
   points: [
     'Somebody can already have a flush on this flop, but against one or two players that does not happen often.',

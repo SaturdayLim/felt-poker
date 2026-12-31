@@ -7,7 +7,7 @@ const FLOP = ['BB checks', 'CO bets 8', 'BB calls'];
 const TURN = { pos: 'CO', acts: [PRE, FLOP, ['BB checks']] };
 
 export const LESSON: Lesson = {
-  id: 'secondbet', part: 'Turn and river', since: '1.31.0', title: 'Which turn cards to bet again',
+  id: 'secondbet', part: 'Turn and river', since: '1.32.0', title: 'Which turn cards to bet again',
   idea: 'When your flop bet is called, ask who the new card helps. Bet again when worse hands can still call or better hands may now fold, and otherwise check.',
   points: [
     'An ace or a king that is higher than the whole flop usually fits your raise better than their call.',

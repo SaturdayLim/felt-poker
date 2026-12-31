@@ -2,7 +2,7 @@ import type { Lesson } from '../lessons';
 import type { More } from '../more';
 
 export const LESSON: Lesson = {
-  id: 'uneven', part: 'Stack sizes', since: '1.31.0', title: 'Different stacks in one pot',
+  id: 'uneven', part: 'Stack sizes', since: '1.32.0', title: 'Different stacks in one pot',
   idea: 'Between two players, only the smaller stack can be won or lost. When a short player is all-in and the side pot is still empty, a bluff at the third player has very little to win.',
   points: [
     'Against each player, count only the smaller of your two stacks, which is called the effective stack.',

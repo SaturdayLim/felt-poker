@@ -2,7 +2,7 @@ import type { Lesson } from '../lessons';
 import type { More } from '../more';
 
 export const LESSON: Lesson = {
-  id: 'sandwich', part: 'Your table', since: '1.31.0', title: 'Caught in the middle',
+  id: 'sandwich', part: 'Your table', since: '1.32.0', title: 'Caught in the middle',
   idea: 'When a player bets and others still act after you, you need a better hand than the price alone suggests. When nobody can raise after your call, you can trust the price.',
   points: [
     'You are in the middle when the bet comes from a player before you and at least one player still has to act behind you.',
@@ -46,7 +46,7 @@ export const MORE: More[] = [
     text: 'You have a pair of 9s on a flop of K-9-4, so 3 kings are left among the 47 cards you cannot see.',
     points: ['With random cards, somebody behind you holds a king 1 time in 8 with one player, and 1 in 3 with three.', 'Real players have one more often than that, because people like to keep kings.'],
     key: 'With two or more players behind you, fold most middle pairs.' },
-  { head: 'A draw likes company', hole: ['Ad', '4d'], board: ['Jd', '7d', '2s'], hand: { pos: 'CO', acts: [['UTG folds', 'HJ raises to 6', 'CO calls', 'BTN calls', 'SB folds', 'BB calls'], ['BB checks', 'HJ bets 16']] },
+  { head: 'A flush draw with callers', hole: ['Ad', '4d'], board: ['Jd', '7d', '2s'], hand: { pos: 'CO', acts: [['UTG folds', 'HJ raises to 6', 'CO calls', 'BTN calls', 'SB folds', 'BB calls'], ['BB checks', 'HJ bets 16']] },
     text: 'The HJ bets 16, you draw to the best flush, and two players behind you still have to act.',
     points: ['A diamond comes next about 19% of the time, and you only need 18% if the BTN and the BB call too.', 'If nobody else calls you need 28%, and later bets have to make up the difference.'],
     key: 'Call here with the best flush draw, but not with a low one, which can lose to it.' },

@@ -1,25 +1,25 @@
 # Nightcap: progress
 
-
-## School, second course (45 lessons, started 31 Dec 2026)
+## School, second course (45 lessons, 1.32.0, 31 Dec 2026)
 
 - Roadmap approved by the owner on 30 Dec: one agent for each lesson.
 - Plan and order: `src/learn/deep/plan.ts`. Rules for a lesson: `docs/SCHOOL-WRITING.md`. Checker: `src/learn/deep/check.ts`.
-- This branch contains `claude/project-thread-ntkw0u` (merged 31 Dec) for the School card format, so its pull request comes after that one.
-- State, 31 Dec: done. All 45 lessons are written, reviewed, wired and seen at 375 x 760 (every card). 86 lessons have checked sources, which are all Advanced strategy and People lessons and some Math and Basic strategy lessons. Version 1.31.0, draft pull request open. Next: the owner reviews it. Not done: teach the critique the spots in `docs/SCHOOL-SOURCES.md`.
+- State, 31 Dec: done. All 45 lessons are written, reviewed, wired and seen at 375 x 760 (every card). 86 lessons have checked sources, which are all Advanced strategy and People lessons and some Math and Basic strategy lessons. Version 1.32.0, pull request 16, with main (pull request 17) merged in. The language of all 45 was reviewed against the stop-slop and humanizer rules. Next: the owner merges it. Not done: teach the critique the spots in `docs/SCHOOL-SOURCES.md`.
 - Credits for higher-level lessons (owner, 31 Dec 2026). Data in `src/learn/credits.ts` by lesson: name, company, title, link, and (for our records only) the idea it supports and the date checked. The last card of a lesson has a "Learn more" row. It opens a card with sources only: the heading "Source" (or "Sources"), a line "Name, Company", then the article or chapter title, linked to the exact page. Nothing else is on the card: no "worked out by Nightcap", no "No source found", no idea text. Links use the text colour with a dotted line, never web blue. The owner refused "Where this comes from" as AI language. Credit only what is on a page that was opened, with the author named there; with no author named, show the company alone. A lesson with no verified source has no row, and the owner gets the list of those lessons in the thread. Scope: Advanced strategy, People, the 45 new lessons, and the 4 Math lessons with sources.
 
-## In progress (31 Dec 2026): mobile refactor, seven areas (owner brief)
+## Earlier (31 Dec 2026): 1.31.0, mobile refactor in seven areas (owner brief)
 
-Branch `claude/project-thread-ntkw0u`, on top of `claude/project-thread-xd47dv` (pull request 14). Paused at 79% of the 5-hour usage.
-- Built: font roles, no load screen in a live game, tab bar on main tabs only, live player cards with a sheet, recorder preview and fixed keypad, Settle Up copy and backup, School cards in four blocks.
-- School cards: `More` in `src/learn/more.ts` holds `head`, `text`, one picture, `points` (two) and `key`. `lessons.test.ts` holds the lengths. All 249 cards are rewritten; 41 have no picture, because nothing true can be drawn.
-- Next: check School cards in a browser at 375x667 (light, dark, last moment of a played hand, `sets`, `seats`, cards that scroll), check the recorder and Settle Up bar again, WebKit, full tests, `npm run build` and the opening screen against Start.
-- Then: version and changelog, CLAUDE.md and the felt-ui skill (rules that the brief replaces), draft pull request.
+Branch `claude/project-thread-ntkw0u`, on main (pull request 17 merged).
+- Built: font roles, no opening screen in a live game, Host and Player cards, tab bar on main tabs only, live player cards with a sheet, recorder preview and a keypad of one height, Settle Up copy and backup, School cards in four blocks.
+- School cards: `More` in `src/learn/more.ts` holds `head`, `text`, one picture, `points` (two) and `key`. New lessons need `points` and `key` too; `lessons.test.ts` holds the lengths. All cards are rewritten.
+- Rules that the brief replaced are changed in CLAUDE.md and the felt-ui skill.
+- Checked: all tests, the build, all 249 explanation cards (Chrome 375x667, WebKit 390x844), and the questions and takeaways of 6 lessons (375x667, dark and light). An arrow shows that there is more.
+- Owner notes on School (31 Dec 2026): action on the cloth (`acts`), a `note` for the exception, a line per sentence, new titles, chips for words about chips, new words Slow roll and Short all-in, one more card in `raises` (250 cards; 27 have no picture). Rules in CLAUDE.md, sources in `docs/SCHOOL-SOURCES.md`. Fit without a scroll: 247 of 250 at 390x844, 134 of 250 at 375x667.
+- Open: in the WebKit test browser on Windows, going from a game to Home crashes the page. Main does the same, and it stops with view transitions off. Not seen on a real iPhone yet, so test it there.
 
 ## Earlier (31 Dec 2026): 1.30.0, seven more kinds of practice
 
-On main (pull request 15 merged).
+Branch `claude/school-more-practice`, on main (pull request 15 merged).
 - Owner: "keep building content". The seven endless exercises planned on 25 Dec are built, 15 kinds in all.
 - Practice: `facing`, `bet`, `size`. Exercises: `turn`, `sides`, `outs`, `ways`. They sit in `src/learn/drillsMore.ts`; `src/learn/drillKit.ts` holds what all practice shares (dealing, number answers, hand names).
 - The critique grades the three choices, and each question has exactly one green answer. Left out on purpose: hands good players argue about, and the spots in `docs/SCHOOL-SOURCES.md` where a lesson and the critique differ. So `size` deals top pair and overpairs only, and `facing` deals no premium hand after a raise and a call.

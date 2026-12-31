@@ -2,7 +2,7 @@ import type { Lesson } from '../lessons';
 import type { More } from '../more';
 
 export const LESSON: Lesson = {
-  id: 'solver', part: 'Balance', since: '1.31.0', title: 'What a solver can teach you',
+  id: 'solver', part: 'Balance', since: '1.32.0', title: 'What a solver can teach you',
   idea: 'A solver shows how two perfect players would play one exact spot. Take the reasons from it, and change the play when your table is different.',
   points: [
     'A solver is a program that works out a balanced way to play a spot, which means that neither player can gain by changing their own plan.',

@@ -2,7 +2,7 @@ import type { Lesson } from '../lessons';
 import type { More } from '../more';
 
 export const LESSON: Lesson = {
-  id: 'deep', part: 'Stack sizes', since: '1.31.0', title: 'Playing very deep stacks',
+  id: 'deep', part: 'Stack sizes', since: '1.32.0', title: 'Playing very deep stacks',
   idea: 'With 300 chips or more in front of both players, a hand that can become the best possible one is worth more and one pair is worth less. Keep the pot under control with one pair, and take a big raise very seriously.',
   points: [
     'After a few rebuys a friendly game often has stacks of 300 to 600 chips, which is 150 to 300 BB.',

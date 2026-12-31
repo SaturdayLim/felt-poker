@@ -2,7 +2,7 @@ import type { Lesson } from '../lessons';
 import type { More } from '../more';
 
 export const LESSON: Lesson = {
-  id: 'pairedboards', part: 'Your hand and the board', since: '1.31.0', title: 'A pair on the board',
+  id: 'pairedboards', part: 'Your hand and the board', since: '1.32.0', title: 'A pair on the board',
   idea: 'A pair on the board makes the flop harder to hit, so a small bet often wins the pot. When a quiet player raises on a board like this, though, you should mostly believe them.',
   points: [
     'When the board shows two cards of one rank, such as two 7s, only two more are left, so three of a kind is not common.',

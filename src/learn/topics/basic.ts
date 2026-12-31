@@ -185,7 +185,7 @@ export const BASIC: Lesson[] = [
     tryIt: 'Each time you pick up an ace or a king, look at the other card too and ask who could have the same high card with a better one.',
   },
   {
-    id: 'actions', part: 'After the flop', title: 'What an action says', idea: 'You can learn something from every action. Start with what it usually means, and change your mind only when you have a reason.',
+    id: 'actions', part: 'After the flop', title: 'Read the actions', idea: 'You can learn something from every action. Start with what it usually means, and change your mind only when you have a reason.',
     points: [
       'A check is most often a weak or medium hand.',
       'A call shows a hand with some value or a draw, since most players raise when they are very strong.',

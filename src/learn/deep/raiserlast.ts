@@ -2,7 +2,7 @@ import type { Lesson } from '../lessons';
 import type { More } from '../more';
 
 export const LESSON: Lesson = {
-  id: 'raiserlast', part: 'Each kind of pot', since: '1.31.0', title: 'You raised and act last',
+  id: 'raiserlast', part: 'Each kind of pot', since: '1.32.0', title: 'You raised and act last',
   idea: 'When the BB calls your raise and you act last, decide on the flop how many bets your hand can win. Bet when worse hands can call or better hands can fold, and otherwise take the free card.',
   points: [
     'On a flop with one high card and nothing close, such as K-7-2, a bet of about a third of the pot works with most of your hands, even the ones that missed.',

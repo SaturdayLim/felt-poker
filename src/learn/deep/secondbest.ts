@@ -2,7 +2,7 @@ import type { Lesson } from '../lessons';
 import type { More } from '../more';
 
 export const LESSON: Lesson = {
-  id: 'secondbest', part: 'Stack sizes', since: '1.31.0', title: 'Second best costs the most',
+  id: 'secondbest', part: 'Stack sizes', since: '1.32.0', title: 'Second best costs the most',
   idea: 'A hand that hits and is still second best can cost you far more than a hand that misses, because you keep paying with it. The more chips both players have left, the harder you should work to keep that pot small.',
   points: [
     'The chips that you can still lose after you hit, when somebody has a better hand, are called reverse implied odds.',

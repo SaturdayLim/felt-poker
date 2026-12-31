@@ -2,7 +2,7 @@ import type { Lesson } from '../lessons';
 import type { More } from '../more';
 
 export const LESSON: Lesson = {
-  id: 'raiserfirst', part: 'Each kind of pot', since: '1.31.0', title: 'You raised and act first',
+  id: 'raiserfirst', part: 'Each kind of pot', since: '1.32.0', title: 'You raised and act first',
   idea: 'When you raise early, one player behind you calls and the blinds fold, you act first from then on, so check more often. You still bet your strong hands on most flops, and you check some good ones to call or raise.',
   points: [
     'You have to choose on the flop, the turn and the river before you know what the other player will do.',

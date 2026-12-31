@@ -3,7 +3,7 @@ import type { Lesson } from '../lessons';
 
 export const ADVANCED: Lesson[] = [
   {
-    id: 'reraised', part: 'Before the flop', title: 'When they raise back', idea: 'When you raise and somebody raises again, go on only with your best hands.',
+    id: 'reraised', part: 'Before the flop', title: 'They raise back', idea: 'When you raise and somebody raises again, go on only with your best hands.',
     points: [
       'At most home tables a re-raise is seldom a bluff, so expect a stronger hand than you would from a first raise.',
       'With Q-Q, K-K, A-A and A-K you can raise again or call.',
@@ -603,7 +603,7 @@ export const ADVANCED: Lesson[] = [
     tryIt: 'When a player leaves the table, start to play a few more hands than before.',
   },
   {
-    id: 'straddle', part: 'Table and rules', title: 'When a player straddles', idea: 'A straddle makes the whole hand twice as expensive, so your chips are worth only half as many bets.',
+    id: 'straddle', part: 'Table and rules', title: 'Play against a straddle', idea: 'A straddle makes the whole hand twice as expensive, so your chips are worth only half as many bets.',
     points: [
       'To straddle is to raise blind, before you have seen your cards. When the BB is 2, the usual straddle is 4.',
       'It now costs you 4 to call. If you raise first, make it 3 times the straddle, which is 12.',

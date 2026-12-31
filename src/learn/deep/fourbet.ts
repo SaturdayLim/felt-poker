@@ -5,7 +5,7 @@ import type { More } from '../more';
 const ALLIN = ['UTG folds', 'HJ folds', 'CO raises to 6', 'BTN raises to 18', 'SB folds', 'BB folds', 'CO raises to 42', 'BTN is all-in for 200'];
 
 export const LESSON: Lesson = {
-  id: 'fourbet', part: 'Stack sizes', since: '1.31.0', title: 'All-in before the flop',
+  id: 'fourbet', part: 'Stack sizes', since: '1.32.0', title: 'All-in before the flop',
   idea: 'Each new raise before the flop usually means better cards, so the hands you need get better with every step. A-A and K-K are almost always happy to put in all 200 chips, while with Q-Q or A-K it depends on who you are playing.',
   points: [
     'The big blind of 2 counts as the first bet, so the raise to 6 is the second, the raise to 18 is called a 3-bet and the raise to 42 is a 4-bet.',

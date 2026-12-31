@@ -2,7 +2,7 @@ import type { Lesson } from '../lessons';
 import type { More } from '../more';
 
 export const LESSON: Lesson = {
-  id: 'maniacplan', part: 'Know your players', since: '1.31.0', title: 'The player who always bets',
+  id: 'maniacplan', part: 'Know your players', since: '1.32.0', title: 'The player who always bets',
   idea: 'When a player bets and raises with almost anything, call them with more of your pairs and let them put the chips in. You seldom need to bluff them, because they do the betting for you.',
   points: [
     'Call them with pairs that you would fold to a quiet player, such as a middle pair, because so many of their bets have nothing behind them.',

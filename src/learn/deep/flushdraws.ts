@@ -2,7 +2,7 @@ import type { Lesson } from '../lessons';
 import type { More } from '../more';
 
 export const LESSON: Lesson = {
-  id: 'flushdraws', part: 'Your hand and the board', since: '1.31.0', title: 'Good and bad flush draws',
+  id: 'flushdraws', part: 'Your hand and the board', since: '1.32.0', title: 'Good and bad flush draws',
   idea: 'A flush draw with the ace of the suit makes the best flush, so you can play it with confidence. A low one can hit and still lose, so keep the pot smaller and let it go when the action gets heavy.',
   points: [
     'With the ace of the suit in your hand, nobody can make a higher flush than yours when the card comes.',

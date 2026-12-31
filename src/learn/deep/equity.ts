@@ -2,7 +2,7 @@ import type { Lesson } from '../lessons';
 import type { More } from '../more';
 
 export const LESSON: Lesson = {
-  id: 'equity', part: 'Balance', since: '1.31.0', title: 'What your hand really wins',
+  id: 'equity', part: 'Balance', since: '1.32.0', title: 'What your hand really wins',
   idea: 'Your equity is your share of the pot if all the cards came with no more betting. In a real hand you often collect more or less than that, and your seat and your kind of hand give you a good idea which it will be.',
   points: [
     'In a pot of 100, a hand that wins 40 times in 100 has 40 chips of equity, even though tonight it gets all of the pot or none of it.',

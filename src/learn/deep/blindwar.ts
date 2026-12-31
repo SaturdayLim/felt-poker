@@ -4,7 +4,7 @@ import type { Lesson } from '../lessons';
 import type { More } from '../more';
 
 export const LESSON: Lesson = {
-  id: 'blindwar', part: 'Each kind of pot', since: '1.31.0', title: 'Blind against blind',
+  id: 'blindwar', part: 'Each kind of pot', since: '1.32.0', title: 'Blind against blind',
   idea: 'When everybody folds to the SB, only the two blinds are left, so both of them can play many more hands than usual. The BB can stay in with even more, because they act last after the flop.',
   points: [
     'In the SB, raise to 6 with any pair, any ace, two high cards, or two cards of one suit that are close or have a king, and fold the rest.',

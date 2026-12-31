@@ -7,7 +7,7 @@ import { bestHand } from '../lib/cards';
 import type { Card } from '../types';
 import { handClass, raiseSeats, seatsNow, tableOf, type Bar, type HandSpot, type Spot } from '../learn/spots';
 import { madeText } from '../learn/drills';
-import type { More } from '../learn/more';
+import type { More, Move } from '../learn/more';
 import type { Word } from '../learn/words';
 import { WORD_BOARD, WORD_PICS } from '../learn/wordPics';
 
@@ -76,13 +76,31 @@ export function Piles({ of }: { of: [string, number][] }) {
   const top = Math.max(...of.map((x) => x[1]));
   return (
     <ul className="felt-learn-piles">
-      {of.map(([label, n]) => (
-        <li key={label}>
+      {of.map(([label, n], k) => (
+        <li key={k}>
           <span className="felt-learn-pile" aria-hidden="true">{Array.from({ length: Math.max(1, Math.round((n / top) * 7)) }, (_, i) => <i key={i} />)}</span>
           <b className="sat-num">{n}</b><span className="sat-small sat-muted">{label}</span>
         </li>
       ))}
     </ul>
+  );
+}
+
+/** What happens at the table, one line per move, with the chips in front of each player. */
+export function Moves({ of }: { of: Move[] }) {
+  const top = Math.max(1, ...of.map((m) => m[2] ?? 0)), chips = of.some((m) => m[2]);
+  return (
+    <ol className="felt-learn-moves" data-chips={chips || undefined}>
+      {of.map(([who, does, n, adds], i) => (
+        <li key={i}>
+          <b>{who}</b><span>{does}</span>
+          {n !== undefined && <span className="felt-learn-move" aria-label={`${n} chips${adds ? `, adds ${adds}` : ''}`}>
+            {adds !== undefined && <small className="sat-num">+{adds}</small>}
+            <span className="felt-learn-pile" aria-hidden="true">{Array.from({ length: Math.max(1, Math.round((n / top) * 4)) }, (_, k) => <i key={k} />)}</span><b className="sat-num">{n}</b>
+          </span>}
+        </li>
+      ))}
+    </ol>
   );
 }
 
@@ -186,6 +204,7 @@ export function WordPic({ w }: { w: Word }) {
     <div className="felt-stage-cloth felt-word" aria-hidden="true">
       {p.seats && <div className="felt-learn-seatrow"><ol>{['UTG', 'HJ', 'CO', 'BTN', 'SB', 'BB'].map((x) => <li key={x} data-on={p.seats!.includes(x) || undefined}><b>{x}</b></li>)}</ol></div>}
       {p.sum && <Piles of={p.sum} />}
+      {p.acts && <Moves of={p.acts} />}
       {p.street && <span className="felt-cards felt-board">{WORD_BOARD.map((c, i) => <span key={c} className="felt-learn-card" data-side={i < p.street![0] || i >= p.street![1] || undefined}><PlayingCard card={c} /></span>)}</span>}
       {p.sets && <div className="felt-word-sets">{p.sets.map((s, i) => (
         <div key={i} className="felt-word-set">

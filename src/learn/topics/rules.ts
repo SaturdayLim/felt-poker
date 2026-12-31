@@ -213,10 +213,10 @@ export const RULES: Lesson[] = [
     tryIt: 'When a player raises, work out how many chips the raise added.',
   },
   {
-    id: 'showdown', part: 'The table', since: '1.27.0', title: 'Who shows first?', idea: 'At the end the cards decide, so put both of yours face up and let the table read them.',
+    id: 'showdown', part: 'The table', since: '1.27.0', title: 'Who shows first?', idea: 'The last player to bet or raise on the river shows first, and the others follow clockwise.',
     points: [
       'If there was a bet on the river, the player who bet or raised last shows first. If there was none, the first player to the left of the button starts.',
-      'The others then show a better hand or muck.',
+      'The others follow clockwise. Each of them shows, or mucks and gives up the pot.',
       'If you call your hand by the wrong name, it does not hurt you, because the cards count and your words do not.',
       'When everybody else has folded, you win without showing anything.',
     ],
@@ -306,7 +306,7 @@ export const RULES: Lesson[] = [
     tryIt: 'Say each bet and raise as a total before you touch your chips.',
   },
   {
-    id: 'wrong', part: 'The table', since: '1.27.0', title: 'When something goes wrong', idea: 'Things go wrong at every home table. Say so at once, stop the hand and let the host decide.',
+    id: 'wrong', part: 'The table', since: '1.27.0', title: 'Mistakes at the table', idea: 'Things go wrong at every home table. Say so at once, stop the hand and let the host decide.',
     points: [
       'Before the flop, the turn and the river, the dealer puts one card away face down. It is called the burn card, and it is supposed to be there.',
       'If one card shows during the deal, most tables replace it. If two or more show, they deal again.',

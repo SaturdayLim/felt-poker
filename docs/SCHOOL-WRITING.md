@@ -7,7 +7,7 @@ One lesson is one file, `src/learn/deep/<id>.ts`, and one test, `src/learn/deep/
 ```ts
 import type { Lesson } from '../lessons';
 import type { More } from '../more';
-export const LESSON: Lesson = { id, part, since: '1.31.0', title, idea, points, example, spots, tryIt };
+export const LESSON: Lesson = { id, part, since: '1.32.0', title, idea, points, example, spots, tryIt };
 export const MORE: More[] = [ /* 3 parts */ ];
 ```
 

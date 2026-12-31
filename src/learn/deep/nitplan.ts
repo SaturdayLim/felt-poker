@@ -2,7 +2,7 @@ import type { Lesson } from '../lessons';
 import type { More } from '../more';
 
 export const LESSON: Lesson = {
-  id: 'nitplan', part: 'Know your players', since: '1.31.0', title: 'The quiet, careful player',
+  id: 'nitplan', part: 'Know your players', since: '1.32.0', title: 'The quiet, careful player',
   idea: 'A quiet player gives up often and fights mostly with good hands. Take the small pots that they leave, and let go when they fight back.',
   points: [
     'When quiet players sit in the blinds, raise more hands from the CO or the BTN, because they mostly fold.',

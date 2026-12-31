@@ -2,7 +2,7 @@ import type { Lesson } from '../lessons';
 import type { More } from '../more';
 
 export const LESSON: Lesson = {
-  id: 'tenbb', part: 'Stack sizes', since: '1.31.0', title: 'All-in or fold with 20 chips',
+  id: 'tenbb', part: 'Stack sizes', since: '1.32.0', title: 'All-in or fold with 20 chips',
   idea: 'With about 20 chips, which is 10 BB, go all-in or fold when nobody has entered the pot. A small raise puts so much of your stack in that you can hardly get away from it.',
   points: [
     'From UTG, go all-in with 5-5 or better, with A-10 or better and with K-Q of one suit. From the CO you can add the smaller pairs, A-9, A-8 and K-Q, any ace with another card of its suit, and K-J, Q-J or J-10 of one suit.',

@@ -2,7 +2,7 @@ import type { Lesson } from '../lessons';
 import type { More } from '../more';
 
 export const LESSON: Lesson = {
-  id: 'riveroptions', part: 'Turn and river', since: '1.31.0', title: 'A medium hand on the river',
+  id: 'riveroptions', part: 'Turn and river', since: '1.32.0', title: 'A medium hand on the river',
   idea: 'With a medium hand on the river, bet small if worse hands will often call. If they will not, check, and call a bet only when this player bluffs often enough.',
   points: [
     'A medium hand beats some of their hands and loses to others, like top pair with a weak side card or a middle pair.',

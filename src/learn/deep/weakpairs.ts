@@ -2,7 +2,7 @@ import type { Lesson } from '../lessons';
 import type { More } from '../more';
 
 export const LESSON: Lesson = {
-  id: 'weakpairs', part: 'Your hand and the board', since: '1.31.0', title: 'Second pair and small pairs',
+  id: 'weakpairs', part: 'Your hand and the board', since: '1.32.0', title: 'Second pair and small pairs',
   idea: 'A middle pair or a small pair is often the best hand while the pot is small, so try to reach the showdown without paying much. One fair bet is often worth a call, but when a second big bet comes, you can mostly let it go.',
   points: [
     'When nobody has bet, a check is often best, because most worse hands fold to a bet and better hands call it.',

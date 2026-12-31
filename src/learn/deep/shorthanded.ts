@@ -2,7 +2,7 @@ import type { Lesson } from '../lessons';
 import type { More } from '../more';
 
 export const LESSON: Lesson = {
-  id: 'shorthanded', part: 'Your table', since: '1.31.0', title: 'Three, four or five players',
+  id: 'shorthanded', part: 'Your table', since: '1.32.0', title: 'Three, four or five players',
   idea: 'When players are missing, work out your hand list from the number of players who act after you. The blinds also come back to you sooner, so waiting for a great hand costs more.',
   points: [
     'With 5 players, UTG has 4 players behind, so you play it like the HJ at a table of 6.',

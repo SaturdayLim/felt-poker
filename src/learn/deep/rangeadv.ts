@@ -2,7 +2,7 @@ import type { Lesson } from '../lessons';
 import type { More } from '../more';
 
 export const LESSON: Lesson = {
-  id: 'rangeadv', part: 'Balance', since: '1.31.0', title: 'Who has more strong hands',
+  id: 'rangeadv', part: 'Balance', since: '1.32.0', title: 'Who has more strong hands',
   idea: 'Before you pick a bet size, ask who can have more sets, two pairs and straights on this flop. When it is you by a lot you can bet bigger, and when it is them, check more often and stay away from very big bets.',
   points: [
     'Your range is all the hands you could have here, and you have a range advantage when yours is stronger on average than theirs.',

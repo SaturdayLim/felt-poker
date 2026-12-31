@@ -2,7 +2,7 @@ import type { Lesson } from '../lessons';
 import type { More } from '../more';
 
 export const LESSON: Lesson = {
-  id: 'bbplan', part: 'Each kind of pot', since: '1.31.0', title: 'You called in the BB',
+  id: 'bbplan', part: 'Each kind of pot', since: '1.32.0', title: 'You called in the BB',
   idea: 'After you call a raise in the BB, check the flop to the player who raised and wait for their bet. The bigger that bet is, the better your hand has to be to go on.',
   points: [
     'Check even when the flop is good for you, because the player who raised will often bet, also with cards that missed.',

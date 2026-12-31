@@ -2,7 +2,7 @@ import type { Lesson } from '../lessons';
 import type { More } from '../more';
 
 export const LESSON: Lesson = {
-  id: 'bluffratio', part: 'Balance', since: '1.31.0', title: 'How many bluffs fit',
+  id: 'bluffratio', part: 'Balance', since: '1.32.0', title: 'How many bluffs fit',
   idea: 'On the river, the size of your bet sets how many bluffs can go with your good hands. A bet of the pot has room for 1 bluff for every 2 of them, and a bet of half the pot has room for 1 for every 3.',
   points: [
     'A value hand is one that usually still wins when your bet is called, while a bluff can only win when they fold, and after the river no card can change that.',

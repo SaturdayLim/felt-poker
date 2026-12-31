@@ -62,7 +62,17 @@ Most of these answers rest on what you know about the player. The critique does 
 | Very big or very small | Missed draw, checked to you | Check, or bet 10 into 61 | Green |
 | The right cards to bluff | Missed hand against a player who calls everything | Bet | Green |
 
-# Where the 1.31.0 School lessons come from
+## Table rules (31 Dec 2026)
+
+Sources: [TDA rules, 2015 text](https://homepokertourney.org/poker-tda-rules.htm) and [Robert's Rules of Poker](https://www.betsperts.com/poker/robs-poker-rules/). The current TDA page did not open, so check a newer version when it does.
+
+- Short all-in: TDA 43 and 44. A player who has acted can raise again only when facing a full raise. That two short all-ins can add up comes from a summary of the text.
+- Who shows first: TDA 16. The last player to bet or raise on the river, or the first player to act when nobody bet.
+- Cards that land face up: TDA 12 to 14 say that the cards speak and that a tabled winning hand stays in. No source covers a hand that a player meant to muck, so the card says "usually" and sends the reader to the host.
+- Chip counts: TDA 24. A player is entitled to a reasonable estimate. No source says that the owner must count.
+- Adding on chips: Robert's Rules, Buy-in 2. Any amount, between hands.
+
+# Where the 1.32.0 School lessons come from
 
 Each of the 45 new lessons was researched from published pages (31 Dec 2026). The table holds the sources whose page was opened, with the author and the idea found in the text. `src/learn/credits.ts` holds the same list for all 86 lessons with a Learn more row, with the date of the check.
 
@@ -118,7 +128,7 @@ Each of the 45 new lessons was researched from published pages (31 Dec 2026). Th
 | How the table sees you | [David Bass, PokerNews](https://www.pokernews.com/strategy/leverage-your-image-at-the-poker-table-35748.htm): Use what the table thinks of you.<br>[PokerListings](https://www.pokerlistings.com/strategy/exploiting-your-table-image): What you do shapes how others play against you. |
 | The same friends every month | [Robert Woolley, PokerNews](https://www.pokernews.com/strategy/strategy-for-home-poker-games-it-s-not-what-you-think-21182.htm): At a home game you meet the same players for years.<br>[Josh Jones, Upswing Poker](https://upswingpoker.com/how-to-take-poker-notes/): Note the hand a player showed, not a label. |
 
-## Where a 1.31.0 lesson and the gameplay critique differ
+## Where a 1.32.0 lesson and the gameplay critique differ
 
 The lessons use a word question in these spots, so School shows no grade that disagrees with a report. A player who follows the lesson can still get the other grade in a report. The writer of each lesson compared its answers with the critique.
 

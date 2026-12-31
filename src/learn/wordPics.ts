@@ -1,16 +1,18 @@
 /* The picture beside the meaning of a poker word (owner, 30 Dec 2026): a hand of five cards for each word that is about
    cards. A word about a seat shows the seats, and a word about an amount shows chips, because five cards would not explain it. */
 import type { Card } from '../types';
+import type { Move } from './more';
 
 /** Cards with a label. `down`: face-down cards. */
 export interface WordSet { label: string; cards: Card[]; down?: number }
-export interface WordPicture { sets?: WordSet[]; seats?: string[]; sum?: [string, number][]; /** Out of a board of five: the cards the word means. */ street?: [number, number] }
+export interface WordPicture { sets?: WordSet[]; seats?: string[]; sum?: [string, number][]; acts?: Move[]; /** Out of a board of five: the cards the word means. */ street?: [number, number] }
 
 const c = (s: string) => s.split(' ') as Card[];
 /** Your two cards and the flop: five cards together. */
 const hand = (hole: string, board: string, label = 'You'): WordPicture => ({ sets: [{ label, cards: c(hole) }, { label: 'Board', cards: c(board) }] });
 const five = (s: string): WordPicture => ({ sets: [{ label: '', cards: c(s) }] });
 const chips = (...sum: [string, number][]): WordPicture => ({ sum });
+const moves = (...acts: Move[]): WordPicture => ({ acts });
 const two = (a: string, ca: string, b: string, cb: string, board?: string): WordPicture => ({ sets: [{ label: a, cards: c(ca) }, { label: b, cards: c(cb) }, ...(board ? [{ label: 'Board', cards: c(board) }] : [])] });
 
 export const WORD_BOARD = c('Kc 7d 2s 9h 4c');
@@ -22,12 +24,14 @@ export const WORD_PICS: Record<string, WordPicture> = {
   'Side pot': chips(['Main pot', 60], ['Side pot', 40]),
   Blinds: { seats: ['SB', 'BB'] }, SB: { seats: ['SB'] }, BB: { seats: ['BB'] }, BTN: { seats: ['BTN'] }, UTG: { seats: ['UTG'] }, HJ: { seats: ['HJ'] }, CO: { seats: ['CO'] }, 'In position': { seats: ['BTN'] },
 
-  Check: hand('9s 9d', 'Kc Jh 4s', 'A hand to check'), Bet: hand('As Kd', 'Kc 8d 3s', 'A hand to bet'), Call: hand('Ah 7h', 'Kh 4h 2s', 'A hand to call'),
-  Raise: hand('8s 8d', '8h Kc 4s', 'A hand to raise'), Fold: hand('Qc 4d', 'Kh Js 8c', 'A hand to fold'), 'All-in': hand('As Ad', 'Ac 9d 4s', 'A hand for all-in'),
+  /* a word about a move or its size shows the chips, never a board (owner, 31 Dec 2026) */
+  Check: moves(['Ann', 'checks', 0], ['You', 'check', 0]), Bet: moves(['Ann', 'checks', 0], ['You', 'bet 10', 10]), Call: moves(['Ann', 'bets 10', 10], ['You', 'call 10', 10]),
+  Raise: moves(['Ann', 'bets 10', 10], ['You', 'raise to 30', 30, 20]), Fold: moves(['Ann', 'bets 10', 10], ['You', 'fold']), 'All-in': moves(['Ann', 'bets 10', 10], ['You', 'put in all you have', 60]),
+  'Short all-in': moves(['Ann', 'bets 10', 10], ['Ben', 'all-in for 15', 15, 5]), 'Slow roll': two('Ben shows', 'Kh Ts', 'You wait', 'Ah Kd', 'Kc 7d 2s 9h 4c'),
   Limp: chips(['The BB', 2], ['The limp', 2]), Steal: chips(['The blinds', 3], ['The raise', 6]), Straddle: chips(['SB', 1], ['BB', 2], ['Straddle', 4]),
   '3-bet': chips(['The raise', 6], ['The 3-bet', 18]), Squeeze: chips(['The raise', 6], ['The call', 6], ['The squeeze', 28]), Isolate: chips(['The limp', 2], ['Your raise', 10]),
-  'C-bet': hand('As Qd', 'Kc 7d 2s', 'A hand to c-bet'), Barrel: chips(['Flop bet', 8], ['Turn bet', 20], ['River bet', 45]), Stab: hand('Js Tc', 'Qd 6c 2h', 'A hand to stab'),
-  Float: hand('Qs Js', '9s 6d 2c', 'A hand to float'), 'Check-raise': hand('4s 4d', '4h Kc 9d', 'A hand to check-raise'), 'Value bet': hand('Ad Ks', 'Kh 7c 3d', 'A hand to value bet'),
+  'C-bet': moves(['You', 'raise before the flop', 6], ['BB', 'calls', 6], ['You', 'bet the flop', 5]), Barrel: chips(['Flop bet', 8], ['Turn bet', 20], ['River bet', 45]), Stab: moves(['Ann', 'checks', 0], ['Ben', 'checks', 0], ['You', 'bet 5', 5]),
+  Float: hand('Qs Js', '9s 6d 2c', 'A hand to float'), 'Check-raise': moves(['You', 'check', 0], ['Ann', 'bets 10', 10], ['You', 'raise to 30', 30, 20]), 'Value bet': hand('Ad Ks', 'Kh 7c 3d', 'A hand to value bet'),
   'Thin value': hand('Ks Td', 'Kh 8c 4d', 'A hand for thin value'), Overbet: chips(['In the pot', 20], ['The bet', 30]),
   Polarised: two('Very strong', 'As Ah', 'A bluff', '6s 5s', 'Ad 9c 3h'), Bluff: hand('6h 5h', 'Kc Qd 9s', 'A hand to bluff'), 'Semi-bluff': hand('Ah 7h', 'Kh 4h 2s', 'A hand to semi-bluff'),
   'Pot control': hand('9h 9c', 'Kd 7s 2h', 'A medium hand'), 'String raise': chips(['First, the call', 6], ['Then, more chips', 12]),

@@ -2,7 +2,7 @@ import type { Lesson } from '../lessons';
 import type { More } from '../more';
 
 export const LESSON: Lesson = {
-  id: 'runtwice', part: 'Stack sizes', since: '1.31.0', title: 'Run it twice',
+  id: 'runtwice', part: 'Stack sizes', since: '1.32.0', title: 'Run it twice',
   idea: 'When you run it twice after an all-in, you win the same number of chips on average, but your results swing less. Agree on it before any more cards come.',
   points: [
     'The missing cards are dealt two times from the same deck, and each board decides half of the pot.',

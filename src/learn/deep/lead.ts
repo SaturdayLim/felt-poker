@@ -2,7 +2,7 @@ import type { Lesson } from '../lessons';
 import type { More } from '../more';
 
 export const LESSON: Lesson = {
-  id: 'lead', part: 'Turn and river', since: '1.31.0', title: 'Betting into the raiser',
+  id: 'lead', part: 'Turn and river', since: '1.32.0', title: 'Betting into the raiser',
   idea: 'Against one player who raised, check to them most of the time and see what they do. Bet first when several players are in, or when the new card clearly suits your hands more than theirs.',
   points: [
     'A lead bet is a bet that you make first, into the player who made the last bet or raise on the street before, and some people call it a donk bet.',

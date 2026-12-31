@@ -2,7 +2,7 @@ import type { Lesson } from '../lessons';
 import type { More } from '../more';
 
 export const LESSON: Lesson = {
-  id: 'fourup', part: 'Your hand and the board', since: '1.31.0', title: 'Four to a flush or straight',
+  id: 'fourup', part: 'Your hand and the board', since: '1.32.0', title: 'Four to a flush or straight',
   idea: 'When the board has four cards to a flush or a straight, a player needs only one more to make it. Without that card, try to see the cards cheaply, and with the best one, bet big.',
   points: [
     'With four cards of one suit on the board, one card of that suit makes a flush, and the higher card wins.',

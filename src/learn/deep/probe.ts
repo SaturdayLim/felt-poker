@@ -2,7 +2,7 @@ import type { Lesson } from '../lessons';
 import type { More } from '../more';
 
 export const LESSON: Lesson = {
-  id: 'probe', part: 'Turn and river', since: '1.31.0', title: 'They checked, so take it',
+  id: 'probe', part: 'Turn and river', since: '1.32.0', title: 'They checked, so take it',
   idea: 'When you called in the BB and the player who raised checked the flop, a bet on the turn can often take the pot. A bet of half the pot has to work only a little more than 1 time in 3.',
   points: [
     'A bet on the turn into the player who raised but checked the flop is called a probe bet, and you make it before they act.',

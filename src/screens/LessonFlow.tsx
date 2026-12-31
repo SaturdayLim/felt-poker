@@ -1,7 +1,7 @@
 /* A lesson as a row of cards (owner, 30 Dec 2026): the idea, the explanation, a hand to play through, the questions one by one,
    and the takeaways. The bar at the top has a part for each step, and the main button stays under the thumb. A swipe or an
    arrow key turns a card too. The steps and the state are in src/learn/flow.ts; this file draws them. */
-import { useContext, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useContext, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
 import { backInSchool, go, leftSchool } from '../router';
 import { CardBack, Cards, Icon, PlayingCard, Sheet } from '../components/ui';
 import { SPRING, calm, spring } from '../lib/motion';
@@ -17,7 +17,7 @@ import { CREDITS, type Credit } from '../learn/credits';
 import type { Card } from '../types';
 import { TERMS, pieces } from '../learn/terms';
 import { TWO_WAYS, pictureOf, tagOf, type Picture, type TwoWays } from '../learn/stage';
-import { Bars, Piles, PotPic, SeatRow, TablePic } from './learnPics';
+import { Bars, Moves, Piles, PotPic, SeatRow, TablePic } from './learnPics';
 import { Basic, FIGURE_TITLE, FigureBody, Lines, Meanings, Question, Swap, T, WALK_STEPS, Walk, answersOf } from './learnParts';
 
 /** Lessons left before the end, so a player who comes back goes on at the same card. */
@@ -60,7 +60,7 @@ export default function LessonFlow({ lesson, asked: opened }: { lesson: Lesson; 
   const view = useCards(f, act, (by) => canTurn(f, screens, by));
   // the cards beside the open one are ready, so a drag shows them; the one that leaves stays until it is out
   const near = [...new Set([f.at - 1, f.at, f.at + 1, f.from])].filter((i) => i >= 0 && i < screens.length).sort((a, b) => a - b);
-  const bar = progressOf(f, screens);
+  const bar = progressOf(f, screens), more = useMore(view, `${f.at} ${moment} ${now.q === undefined ? '' : f.picks[now.q]}`);
   return (
     <Basic.Provider value={topic.id === 'rules'}>
       <div className="felt-flow-room">
@@ -76,7 +76,7 @@ export default function LessonFlow({ lesson, asked: opened }: { lesson: Lesson; 
                 {bar.map((v, i) => <i key={i} style={{ '--v': v } as CSSProperties} />)}
               </div>
             </header>
-            <main className="felt-flow-view" ref={view}>
+            <main className="felt-flow-view" ref={view} data-more={more || undefined}>
               {near.map((i) => {
                 const on = i === f.at, s = screens[i], step = steps[s.step];
                 return (
@@ -273,16 +273,37 @@ function Hook({ lesson, topic, on }: { lesson: Lesson; topic: string; on: boolea
   );
 }
 
+/** True while the open card has more below, so the page can show it: a card may look complete where the screen cuts it off. */
+function useMore(view: RefObject<HTMLElement>, key: string) {
+  const [more, setMore] = useState(false);
+  useEffect(() => {
+    const card = view.current?.querySelector<HTMLElement>('.felt-flow-card[data-on]');
+    if (!card) return;
+    const read = () => setMore(card.scrollHeight - card.clientHeight - card.scrollTop > 12);
+    read();
+    const size = new ResizeObserver(read);
+    size.observe(card);
+    if (card.firstElementChild) size.observe(card.firstElementChild);
+    card.addEventListener('scroll', read, { passive: true });
+    return () => { size.disconnect(); card.removeEventListener('scroll', read); };
+  }, [view, key]);
+  return more;
+}
+
 /** Each poker word is a link once on a card, so the blocks share the words that they have linked. */
 function useCardWords(m: More | undefined) {
   const basic = useContext(Basic);
-  return useMemo(() => { const seen = new Set<string>(); return m && [m.text, ...m.points, m.key].map((t) => pieces(t, seen, basic)); }, [m, basic]);
+  return useMemo(() => { const seen = new Set<string>(); return m && { say: sentences(m.text).map((t) => pieces(t, seen, basic)), rest: [...m.points, m.key, m.note ?? ''].map((t) => pieces(t, seen, basic)) }; }, [m, basic]);
 }
+/** A text with each sentence on a line of its own (owner, 31 Dec 2026). */
+const sentences = (t: string) => t.replace(/([.?!]"?) (?=[A-Z"])/g, '$1\n').split('\n');
+const Setup = ({ t, words }: { t: string; words: Words }) => <div className="felt-flow-setup">{sentences(t).map((x, i) => <T key={x} bold className="felt-flow-say" pieces={words.say[i]}>{x}</T>)}</div>;
 type Words = NonNullable<ReturnType<typeof useCardWords>>;
 /** The logic in two points, and the one rule to remember. */
 const Points = ({ m, words }: { m: More; words: Words }) => <>
-  <ul className="felt-learn-points">{m.points.map((p, i) => <li key={p}><T as="span" pieces={words[i + 1]}>{p}</T></li>)}</ul>
-  <T className="felt-flow-key" pieces={words[3]}>{m.key}</T>
+  <ul className="felt-learn-points">{m.points.map((p, i) => <li key={p}><T as="span" pieces={words.rest[i]}>{p}</T></li>)}</ul>
+  <T className="felt-flow-key" pieces={words.rest[2]}>{m.key}</T>
+  {m.note && <p className="felt-flow-note"><b>Note:</b> <T as="span" pieces={words.rest[3]}>{m.note}</T></p>}
 </>;
 
 /** One part of the explanation in four blocks: the setup, a picture, two points and the rule (src/learn/more.ts). */
@@ -291,8 +312,9 @@ function Part({ m }: { m: More }) {
   return (
     <div className="felt-flow-in felt-flow-part">
       <h2 className="sat-h2">{m.head}</h2>
-      <T bold className="felt-flow-say" pieces={words[0]}>{m.text}</T>
-      {m.hand ? <Stage><TablePic stage s={{ ...m.hand, board: m.board }} hole={m.hole} /></Stage> : (m.hole || m.board || m.sum || m.sets) && <Stage><OnFelt p={m} /></Stage>}
+      <Setup t={m.text} words={words} />
+      {m.hand ? <Stage><TablePic stage s={{ ...m.hand, board: m.board }} hole={m.hole} /></Stage> : !m.pay && (m.hole || m.board || m.sum || m.sets) && <Stage><OnFelt p={m} /></Stage>}
+      {m.acts && <Stage><div className="felt-stage-cloth"><Moves of={m.acts} /></div></Stage>}
       {m.pay && <Stage><PotPic of={m.pay} /></Stage>}
       {m.seats && <SeatRow on={m.seats} />}
       {m.steps && <Lines of={m.steps} />}
@@ -309,7 +331,7 @@ function Play({ head, frames, at, end }: { head: string; frames: Frame[]; at: nu
     <div className="felt-flow-in">
       <Stage>{s.hand ? <TablePic stage s={{ ...s.hand, board: s.board }} hot={s.hot} hole={s.hole} /> : <OnFelt p={s} />}</Stage>
       <div className="felt-flow-hand"><h2 className="sat-h2">{head}</h2><span className="sat-small sat-muted felt-tnum">{at + 1} of {frames.length}</span></div>
-      <div className="felt-flow-now" aria-live="polite"><Swap key={at} first={at === 0}><T bold={over} className="felt-flow-say" pieces={over ? words?.[0] : undefined}>{s.say}</T></Swap></div>
+      <div className="felt-flow-now" aria-live="polite"><Swap key={at} first={at === 0}>{over && words ? <Setup t={s.say} words={words} /> : <T className="felt-flow-say">{s.say}</T>}</Swap></div>
       {over && end && words && <div className="felt-flow-end"><Points m={end} words={words} /></div>}
     </div>
   );

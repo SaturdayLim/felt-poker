@@ -2,7 +2,7 @@ import type { Lesson } from '../lessons';
 import type { More } from '../more';
 
 export const LESSON: Lesson = {
-  id: 'stationplan', part: 'Know your players', since: '1.31.0', title: 'The player who calls it all',
+  id: 'stationplan', part: 'Know your players', since: '1.32.0', title: 'The player who calls it all',
   idea: 'A player who calls nearly everything will pay you for a good hand, but they will seldom fold to a bluff. So bet your good hands on street after street, give up your bluffs, and believe them when they raise.',
   points: [
     'People call this player a calling station, and before the flop you can raise your good hands to 10 instead of 6 against them, while you let the weak ones go.',

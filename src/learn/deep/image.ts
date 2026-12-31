@@ -8,7 +8,7 @@ const HEADSUP = (pos: 'HJ' | 'CO') => (pos === 'CO'
 const TO_RIVER = { pos: 'CO', acts: [HEADSUP('CO'), ['BB checks', 'CO bets 8', 'BB calls'], ['BB checks', 'CO checks'], ['BB checks']] };
 
 export const LESSON: Lesson = {
-  id: 'image', part: 'Know your players', since: '1.31.0', title: 'How the table sees you',
+  id: 'image', part: 'Know your players', since: '1.32.0', title: 'How the table sees you',
   idea: 'The others judge your next bet by what they have seen you do before. This only works on the players who were watching and who think about what they saw.',
   points: [
     'After a long run of folds, a player who watches expects a good hand when you bet, so a bluff works more often.',

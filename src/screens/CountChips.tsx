@@ -6,6 +6,8 @@ import { buyInUnits, cashOutUnits, hasCashedOut, totalBuyInUnits } from '../lib/
 import { estimateStacks } from '../lib/stacks';
 import { lostChips } from '../lib/hand';
 import { units } from '../lib/format';
+import { bombPots } from '../lib/bombPot';
+import { BombPotSheet } from '../components/bombPot';
 import type { ID } from '../types';
 
 export default function CountChips({ gameId }: { gameId: string }) {
@@ -20,6 +22,7 @@ export default function CountChips({ gameId }: { gameId: string }) {
     return bySeat.find((p) => !hasCashedOut(g, p)) ?? bySeat[0] ?? null;
   });
   const [confirm, setConfirm] = useState(false);
+  const [bomb, setBomb] = useState(false);
   const [text, setText] = useState<Record<ID, string>>(() =>
     Object.fromEntries((g?.playerIds ?? []).filter((p) => hasCashedOut(g!, p)).map((p) => [p, String(cashOutUnits(g!, p))])),
   );
@@ -57,6 +60,16 @@ export default function CountChips({ gameId }: { gameId: string }) {
     toast(`${n} counts filled in. Check each against the chips.`);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // a bomb pot saved (or undone) from this page changes the counts: the fields follow
+  const potIds = g ? bombPots(g).map((b) => b.pot).join() : '';
+  const seenPots = useRef(potIds);
+  useEffect(() => {
+    if (!g || seenPots.current === potIds) return;
+    seenPots.current = potIds;
+    setText(Object.fromEntries(g.playerIds.filter((p) => hasCashedOut(g, p)).map((p) => [p, String(cashOutUnits(g, p))])));
+    setConfirm(false);
+  }, [g, potIds]);
 
   if (!g) return <div className="felt-page"><Header back={() => go('')} title="Count Chips" /><Empty title="Game not found">It may have been deleted.</Empty></div>;
   const ordered = [...g.playerIds].sort((a, b) => (g.seats[a] ?? 99) - (g.seats[b] ?? 99));
@@ -103,6 +116,7 @@ export default function CountChips({ gameId }: { gameId: string }) {
     go(`game/${g.id}/close`, true);
   };
   const gap = (n: number) => ({ ['--sat-gap' as string]: `var(--sat-space-${n})` });
+  const potTotal = bombPots(g).reduce((a, b) => a + b.total, 0);
   const leaks = g.hands.map((h) => ({ id: h.id, n: h.n, lost: lostChips(g, h) })).filter((x) => x.lost > 0);
 
   return (
@@ -115,6 +129,11 @@ export default function CountChips({ gameId }: { gameId: string }) {
           <span className="sat-small" style={{ color: 'var(--sat-accent-text)', fontWeight: 600 }}>Open and save</span>
         </button>
       ))}
+
+      {g.type === 'cash' && g.status !== 'closed' && (
+        <button className="felt-addbar" style={{ marginBottom: 'var(--sat-space-3)' }} onClick={() => setBomb(true)}><Icon name="chip" /> {potTotal ? <span>Bomb pot <span className="sat-num">{units(potTotal)}</span>. Add another</span> : 'Closing bomb pot'}</button>
+      )}
+      {bomb && <BombPotSheet g={g} onClose={() => setBomb(false)} />}
 
       <div style={{ display: 'grid', gridTemplateColumns: '42% 1fr', gap: 'var(--sat-space-3)', alignItems: 'start' }}>
         <div className="sat-stack" style={gap(2)}>

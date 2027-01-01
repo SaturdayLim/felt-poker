@@ -367,7 +367,7 @@ export function buildModel(backup: { players: Player[]; games: Game[]; settings?
     multiway: hands.filter((h) => inAtEnd(h.log!, 'preflop').length >= 3).length,
     raisedPre: hands.filter((h) => h.log!.streets.preflop?.raisers.length).length,
     bounties,
-    moves: (g.moves ?? []).map((m) => ({ from: name(m.from), to: m.to ? name(m.to) : 'off the table', amount: m.amount, afterN: m.afterN, note: m.note })),
+    moves: (g.moves ?? []).map((m) => ({ from: name(m.from), to: m.to ? name(m.to) : 'off the table', amount: m.amount, afterN: m.afterN, note: m.note ?? (m.kind === 'bomb' ? 'Bomb pot' : undefined) })),
     ledger: gameLedger(g, name),
     biggest,
     avgVpip: players.reduce((a, x) => a + x.vpip, 0) / players.length,

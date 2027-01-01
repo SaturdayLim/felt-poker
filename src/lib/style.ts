@@ -126,9 +126,10 @@ export function addFlow(f: ChipFlow, g: Game, h: Hand, p: ID) {
   }
 }
 
-/** Chip moves (side games, tips, other) for `p` in one game: received are wins, given are losses. */
+/** Chip moves (side games, tips, bomb pots, other) for `p` in one game: received are wins, given are losses. */
 export function addMoves(f: ChipFlow, g: Game, p: ID) {
   for (const m of g.moves ?? []) {
+    if (m.from === m.to) continue; // a bomb pot winner's own chips
     if (m.to === p) f.winOther = round2(f.winOther + m.amount);
     if (m.from === p) f.lossOther = round2(f.lossOther + m.amount);
   }

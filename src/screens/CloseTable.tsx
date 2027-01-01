@@ -5,7 +5,7 @@ import { back, backTo, go } from '../router';
 import { Avatar, Caption, Delta, Empty, Header, Help, Icon, Sheet, WordButton, num, toast, withUndo } from '../components/ui';
 import { chipDiscrepancy, gameFigure, gameResults, payoutDiscrepancy, playerStatus, round2, settleGap, tournamentPlace, totalPotMoney } from '../lib/calc';
 import { figureDelta, gameTitle, runningLabel, money, units } from '../lib/format';
-import { settleText } from '../lib/settleText';
+import { reminderText, settleText } from '../lib/settleText';
 import { saveBackup } from '../report/backup';
 import { uid } from '../lib/ids';
 import type { Expense, Game, ID } from '../types';
@@ -33,7 +33,7 @@ export default function CloseTable({ gameId, view = 'results' }: { gameId: strin
   const payers = [...new Set(g.transfers.map((t) => t.from))];
   const fmt = (a: number) => money(a, g.currency);
 
-  const copySummary = () => (navigator.clipboard ? navigator.clipboard.writeText(settleText(g, name)) : Promise.reject(new Error('no clipboard')))
+  const copyText = (text: string) => (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject(new Error('no clipboard')))
     .then(() => true, () => { toast('Copy was blocked.'); return false; });
 
   const mutateExpenses = (fn: (x: Game) => void) => {
@@ -134,7 +134,7 @@ export default function CloseTable({ gameId, view = 'results' }: { gameId: strin
         {closed && settle && (
           <section className="sat-stack" style={gap(3)}>
             <div className="sat-split">
-              <h2 className="sat-h2">Payments</h2>
+              <span className="sat-cluster" style={gap(2)}><h2 className="sat-h2">Payments</h2>{open.length > 0 && <Help k="reminder" />}</span>
               {open.length > 1 && <button className="sat-btn sat-btn--sm" onClick={() => open.forEach((t) => st.setTransferResolved(g.id, t.id, true))}><Icon name="check" /> Mark all paid</button>}
             </div>
             <SettleGap g={g} />
@@ -146,7 +146,8 @@ export default function CloseTable({ gameId, view = 'results' }: { gameId: strin
                   <div className="felt-row">
                     <Avatar name={name(p)} size="sm" />
                     <span className="felt-row-main felt-row-title"><PlayerName id={p} /></span>
-                    {ts.every((t) => t.resolved) && <span className="sat-badge">Paid</span>}
+                    {ts.every((t) => t.resolved) ? <span className="sat-badge">Paid</span>
+                      : <WordButton instant word="Copied" className="sat-btn sat-btn--ghost sat-btn--sm" aria-label={`Copy a reminder for ${name(p)}`} run={() => copyText(reminderText(g, name, p))}><Icon name="copy" size={16} /> Reminder</WordButton>}
                   </div>
                   {ts.map((t) => (
                     <div key={t.id} className="felt-row" style={{ paddingLeft: 40 }}>
@@ -177,7 +178,7 @@ export default function CloseTable({ gameId, view = 'results' }: { gameId: strin
         <div className="sat-bottombar sat-glass-2 felt-settle-bar">
           <span className="felt-settle-keep"><button type="button" className="sat-chip" onClick={() => { void saveBackup(); }}><Icon name="floppy" size={16} /> Save Backup</button><Help k="settleBackup" /></span>
           <button type="button" className="sat-btn sat-btn--lg" onClick={() => go(`game/${g.id}/report`)}><Icon name="share" /> Export</button>
-          <WordButton instant word="Copied" className="sat-btn sat-btn--primary sat-btn--lg" run={copySummary}><Icon name="copy" size={18} /> Copy Summary</WordButton>
+          <WordButton instant word="Copied" className="sat-btn sat-btn--primary sat-btn--lg" run={() => copyText(settleText(g, name))}><Icon name="copy" size={18} /> Copy Summary</WordButton>
         </div>
       )}
 

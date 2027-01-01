@@ -1,5 +1,10 @@
 /** Version history shown in Settings. Newest first. Add an entry and bump package.json "version" for each release. */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
+  { version: '1.39.0', date: '2 Jan 2027', notes: [
+    'Finish time: set when the night ends. The game page, the recorder, the Table and the phones of the players show it.',
+    'Break: one press pauses the clock of every player, and one press starts them again. A player who was away before stays away.',
+    'Settle Up: Reminder copies a short message for one player who still owes money.',
+    ] },
   { version: '1.38.0', date: '2 Jan 2027', notes: [
     'Bomb pot: log one last pot at the end of the night. It is on the Hands tab and on the End Game page.',
     'Chips already moved off the table can become the bomb pot. Pick the winner, and nobody pays twice. It works in a closed game too.',

@@ -7,6 +7,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { CardBack, Icon, PlayingCard } from './ui';
+import { NightPill, type Night } from './night';
 import { calm, motionOff } from '../lib/motion';
 import { haptic } from '../lib/haptics';
 import { useKeepAwake } from '../lib/keepAwake';
@@ -228,7 +229,7 @@ const Arrow = ({ flip }: { flip?: boolean }) => <svg viewBox="0 0 24 24" aria-hi
 /** The table screen. `hands` are the finished hands, oldest first; `live` is the hand in play; `idle` is the table with no hand.
     Live follows the hand in play and each new hand. The timeline and the arrows move a cursor over the hand on show: that never
     changes the record. `corner` is the one button at the bottom right (log on, add own hand). */
-export function TablePage({ hands, live, idle, canLive, onBack, corner, me }: { hands: FeltHand[]; live: FeltHand | null; idle: FeltHand; canLive: boolean; onBack?: () => void; corner?: ReactNode | ((hand: FeltHand) => ReactNode); me?: FeltMe }) {
+export function TablePage({ hands, live, idle, canLive, onBack, corner, me, night }: { hands: FeltHand[]; live: FeltHand | null; idle: FeltHand; canLive: boolean; onBack?: () => void; corner?: ReactNode | ((hand: FeltHand) => ReactNode); me?: FeltMe; night?: Night }) {
   const big = !!useBigPips();
   // a TV or a tablet at the table gets no touch for hours: the screen stays on for as long as the game runs
   useKeepAwake(canLive);
@@ -317,11 +318,14 @@ export function TablePage({ hands, live, idle, canLive, onBack, corner, me }: { 
             <span className="tfp-eye-ico"><Icon name="dark" size={22} /><Icon name="eye" size={22} /></span><span className="tfp-eye-txt">Leave cards open</span>
           </button>
         )}
+        <div className="tfp-tr">
+        {canLive && night && <NightPill {...night} />}
         {canLive && (
           <button type="button" className={`tfp-live ${follow ? 'is-on' : ''}`} aria-label={follow ? 'Live' : behind > 0 ? `Go to live, ${behind} behind` : 'Go to live'} onClick={goLive}>
             <i aria-hidden="true" />Live{behind > 0 && <span className="tfp-behind">{behind}</span>}
           </button>
         )}
+        </div>
         <TableFelt hand={hand} k={k} animate={animate} me={me} ownUp={ownUp} turned={turned} />
       </div>
       <div className="tfp-bar">

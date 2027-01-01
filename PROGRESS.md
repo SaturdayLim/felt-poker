@@ -1,5 +1,12 @@
 # Nightcap: progress
 
+## Finish time, break and reminder (1.39.0, 2 Jan 2027)
+
+Branch `claude/night-tools`, on `claude/closing-bomb-pot` (1.38.0, pull request 26).
+- Built: `src/lib/night.ts` (rules), `src/components/night.tsx` (host buttons, line in the player view, pill on the Table), `reminderText` in `src/lib/settleText.ts`. The rules are in `CLAUDE.md`.
+- Game time (Running) still runs in a break. Only the clocks of the players stop.
+- Not built: a sound or a notification at the finish time.
+
 ## Closing bomb pot (1.38.0, 2 Jan 2027)
 
 Branch `claude/closing-bomb-pot`, on main (1.37.0).

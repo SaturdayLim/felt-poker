@@ -290,6 +290,10 @@ export interface Game {
   moves?: ChipMove[];
   /** Live commentary: players who follow the live link see graded comments on their own actions after each hand. */
   liveTalk?: boolean;
+  /** When the night ends (a time). The host sets it; nothing closes by itself. */
+  endBy?: number;
+  /** When the break started. The 'away' events with this exact time are the players it paused (src/lib/night.ts, onBreak). */
+  breakAt?: number;
 }
 
 export interface Markers {

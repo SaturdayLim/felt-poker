@@ -7,6 +7,7 @@ import { againstPar, estimateStacks, exactStacks } from '../lib/stacks';
 import { bestHand, boardLine } from '../lib/cards';
 import { contributions, finalists, hasActs, NOT_SHOWN, potTotal, replayStreet, rowOrder, STREETS, wentToShowdown } from '../lib/hand';
 import { units } from '../lib/format';
+import { onBreak } from '../lib/night';
 import { handView, rulesList, type HandView as LogView } from '../report/model';
 import { positionMap } from '../report/logText';
 import type { HandLog } from '../types';
@@ -35,7 +36,8 @@ export interface StackLine { name: string; stack: number | null; spread: number 
 export interface PubSnapshot {
   v: 1;
   /** `talk`: the host switched on live commentary for this game. */
-  game: { name: string; type: string; sb: number; bb: number; status: string; startedAt: number; talk?: boolean };
+  game: { name: string; type: string; sb: number; bb: number; status: string; startedAt: number; talk?: boolean;
+    /** When the night ends, and when a break started (sent only during the break). */ endBy?: number; breakAt?: number };
   rules: { label: string; value: string; tip?: string }[];
   /** `status` is the host's status light: playing, away or out. Older snapshots lack it. */
   /** `hue` and `photo`: the look the player chose for the Table (Player.look). */
@@ -79,7 +81,7 @@ export function buildPub(g: Game, players: Player[], settings?: Settings, at = D
   const name = (id: ID) => players.find((p) => p.id === id)?.name ?? '?';
   return {
     v: 1,
-    game: { name: g.name, type: g.type, sb: g.sb, bb: g.bb, status: g.status, startedAt: g.startedAt, ...(g.liveTalk ? { talk: true } : {}) },
+    game: { name: g.name, type: g.type, sb: g.sb, bb: g.bb, status: g.status, startedAt: g.startedAt, ...(g.liveTalk ? { talk: true } : {}), ...(g.endBy !== undefined ? { endBy: g.endBy } : {}), ...(onBreak(g).length ? { breakAt: g.breakAt } : {}) },
     rules: rulesList(g, settings),
     players: g.playerIds.map((id) => { const look = players.find((p) => p.id === id)?.look; return { id, name: name(id), seat: g.seats[id] ?? 99, status: playerStatus(g, id), ...(look?.hue !== undefined ? { hue: look.hue } : {}), ...(look?.photo ? { photo: look.photo } : {}) }; }),
     standings: standings(g),

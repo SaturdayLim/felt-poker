@@ -13,7 +13,7 @@ import { CardPickerGrid, Cards, boardClass, Caption, Empty, Header, Help, Icon, 
 import { SPRING, calm, spring } from '../lib/motion';
 import { bestHand, cardText } from '../lib/cards';
 import { playerStatus, round2 } from '../lib/calc';
-import { units } from '../lib/format';
+import { timeLabel, units } from '../lib/format';
 import { uid } from '../lib/ids';
 import { haptic } from '../lib/haptics';
 import { useKeepAwake } from '../lib/keepAwake';
@@ -766,7 +766,7 @@ export default function HandRecorder({ gameId, handId }: { gameId: string; handI
 
   return (
     <div ref={pageRef} className={`felt-page felt-recorder ${!target && selCell ? 'has-keypad' : ''}`}>
-      <Header back={() => back(readOnly ? `game/${g.id}/hands` : `game/${g.id}`)} title={`Hand ${st.n}`} sub={readOnly ? `${g.name}, review` : g.name}
+      <Header back={() => back(readOnly ? `game/${g.id}/hands` : `game/${g.id}`)} title={`Hand ${st.n}`} sub={readOnly ? `${g.name}, review` : g.endBy !== undefined && g.status === 'live' ? `${g.name}, finish ${timeLabel(g.endBy)}` : g.name}
         right={existing ? (
           <span className="sat-cluster" style={{ ['--sat-gap' as string]: 'var(--sat-space-2)', flexWrap: 'nowrap' }}>
             {existing.log && <button className="sat-btn sat-btn--ghost sat-iconbtn" aria-label="Action log" onClick={() => setLogOpen(true)}><Icon name="book" /></button>}

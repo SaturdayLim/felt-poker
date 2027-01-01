@@ -16,6 +16,8 @@ import { openHandPot } from '../lib/openHand';
 import { gameRules } from '../lib/rules';
 import { RulesFields } from '../components/rules';
 import { LiveRow } from '../components/live';
+import { NightRow } from '../components/night';
+import { onBreak } from '../lib/night';
 import { bombPots, likelyPot, potSize, removeBombPot, type BombPot } from '../lib/bombPot';
 import { BombPotRow, BombPotSheet } from '../components/bombPot';
 import { uid } from '../lib/ids';
@@ -53,8 +55,9 @@ export default function GameLive({ gameId, initialTab = 'players' }: { gameId: s
   const isClosed = g?.status === 'closed';
   const [liveShown, setLiveShown] = useState(!isClosed);
   const liveRef = useRef<HTMLDivElement>(null);
+  const nightRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (isClosed && liveShown) shrinkAway(liveRef.current, () => setLiveShown(false));
+    if (isClosed && liveShown) { shrinkAway(nightRef.current, () => {}); shrinkAway(liveRef.current, () => setLiveShown(false)); }
     else if (!isClosed && !liveShown) setLiveShown(true);
   }, [isClosed, liveShown]);
 
@@ -131,6 +134,8 @@ export default function GameLive({ gameId, initialTab = 'players' }: { gameId: s
           <span><Caption>{closed ? 'Length' : 'Running'}</Caption><b className="sat-num">{runningLabel(g)}</b></span>
         </div>
 
+        {liveShown && <div ref={nightRef}><NightRow g={g} /></div>}
+
         {tab === 'players' && (
           <>
             <div className="sat-split">
@@ -186,7 +191,7 @@ export default function GameLive({ gameId, initialTab = 'players' }: { gameId: s
       {!closed && (
         <div className="sat-bottombar sat-glass-2">
           <button className="sat-btn sat-btn--ghost sat-btn--lg" style={{ flex: '0 0 auto' }} onClick={() => go(isCash ? `game/${g.id}/count` : `game/${g.id}/close`)}>End game</button>
-          <button ref={rememberLogButton} className="sat-btn sat-btn--primary sat-btn--lg felt-logbtn" aria-disabled={!dealtIn} data-why="Nobody is dealt in. Turn a player green first." onClick={(e) => { if (!dealtIn) return; rememberLogButton(e.currentTarget); go(`game/${g.id}/hand/new`); }}>Log hand {nextN}</button>
+          <button ref={rememberLogButton} className="sat-btn sat-btn--primary sat-btn--lg felt-logbtn" aria-disabled={!dealtIn} data-why={onBreak(g).length ? 'The game is on a break. Press End Break first.' : 'Nobody is dealt in. Turn a player green first.'} onClick={(e) => { if (!dealtIn) return; rememberLogButton(e.currentTarget); go(`game/${g.id}/hand/new`); }}>Log hand {nextN}</button>
         </div>
       )}
 

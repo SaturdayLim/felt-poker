@@ -11,5 +11,5 @@ export function ViewerTable({ pub, now, stacks, onBack, corner, me }: { pub: Pub
   const live = useMemo(() => (open ? nowFelt(pub, open) : null), [pub, open]);
   const hands = useMemo(() => pub.hands.map((h) => pubFelt(pub, h)), [pub]);
   const idle = useMemo(() => idleFelt(pub, stacks), [pub, stacks]);
-  return <TablePage hands={hands} live={live} idle={idle} canLive={pub.game.status === 'live'} onBack={onBack} corner={corner} me={me} />;
+  return <TablePage hands={hands} live={live} idle={idle} canLive={pub.game.status === 'live'} onBack={onBack} corner={corner} me={me} night={pub.game} />;
 }

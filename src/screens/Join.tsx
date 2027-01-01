@@ -9,6 +9,7 @@ import { CardEntrySheet } from '../components/cardEntry';
 import { CodeBoxes } from '../components/codeBoxes';
 import { BountyHandTip, BountyWinTip, MinRaiseTip } from '../components/rules';
 import { ViewerTable } from '../components/viewerTable';
+import { NightLine } from '../components/night';
 import type { FeltMe } from '../components/tableFelt';
 import { FELT_HUES, type FeltHand } from '../lib/felt';
 import { SUIT_SYMBOL, lookColor, rankLabel } from '../lib/cards';
@@ -222,6 +223,8 @@ export default function Join({ room, keyFromLink }: { room: string; keyFromLink?
     <div className={`felt-page ${big}`}>
       <Header banner={pub.game.name} sub={me ? me.name : `Live, ${pub.hands.length} ${pub.hands.length === 1 ? 'hand' : 'hands'}`} slot={false} right={<SchoolButton word />}
         tabs={TABS.map((t) => ({ label: t.label, icon: t.icon, on: tab === t.k, go: () => (tab === t.k ? window.scrollTo({ top: 0, behavior: calm() ? 'auto' : 'smooth' }) : setTab(t.k)) }))} />
+
+      <NightLine endBy={pub.game.endBy} breakAt={pub.game.breakAt} />
 
       <SlidePane k={tab} i={TABS.findIndex((t) => t.k === tab)}>
       <div className="sat-stack" style={gap(3)}>

@@ -126,6 +126,8 @@ export const HELP = {
   steal: { title: 'Steal', text: ['Steal = raises when all players before folded, from the seat before the button, the button or the SB / times this was possible.', 'A straddle counts as a blind, not a raise.'] },
   aggression: { title: 'Aggression', text: ['Aggression = (bets + raises) / calls, after the flop only.', 'Above 1: the player bets and raises more than calls.'] },
   wonAt: { title: 'Where hands were won', text: ['Pre-flop, Flop, Turn, River: all other players folded on that street.', 'Showdown: 2 or more players were in at the end. A split pot counts.', 'Counts hands won in full or in part, from hands logged street by street.'] },
+  finishTime: { title: 'Finish time', text: ['The game page, the Table and the phones of the players show this time.', 'An earlier time than now means tomorrow.', 'The game does not close by itself. Press End game to close it.'] },
+  reminder: { title: 'Reminder', text: 'Copies a short message for this player: who to pay, and how much. Paste it in a chat.' },
   bombPot: { title: 'Bomb pot', text: ['One last pot at the end of the night. Each player puts in chips, and the winner takes them all.', 'Leave a player at 0 to keep that player out.', 'The pot changes stacks and results. It is not a hand, so hand stats stay the same.'] },
   bombMoved: { title: 'Chips off the table', text: ['Chip moves that went off the table. Tick the ones that are in the bomb pot.', 'The winner gets these chips. No player pays again.'] },
   bombWinner: { title: 'Won by', text: ['Pick the winner. For a split pot, pick each winner.', 'A split pot pays whole chips. An odd chip goes to the lowest seat.'] },

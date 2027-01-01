@@ -7,6 +7,7 @@ import { NAV_TABS, back, go, goTab, guardHistory, inSchoolPage, parentOf, school
 import { installTabSwipe } from './lib/tabSwipe';
 import { flushSync } from 'react-dom';
 import { bounceBack, calm } from './lib/motion';
+import { canTransition, fadeSwap } from './lib/viewSwap';
 import { FEATURES } from './lib/features';
 import { SlidePane, ToastHost, WhyHost } from './components/ui';
 import { PlayerHost } from './components/players';
@@ -155,12 +156,12 @@ export default function App() {
     window.setTimeout(() => root.classList.remove('felt-roleswap'), 1000);
     if (k === 'player') { go('join'); window.setTimeout(() => setRole(k), 600); return; }
     const swap = () => flushSync(() => setRole(k));
-    if (document.startViewTransition && !calm()) {
+    if (canTransition() && !calm()) {
       const t = document.startViewTransition(swap);
       t.ready.catch(() => undefined);
       if (then) t.finished.then(then, then);
       window.setTimeout(() => { try { t.skipTransition(); } catch { /* already done */ } }, 1500);
-    } else { swap(); if (then) window.setTimeout(then, 150); }
+    } else { fadeSwap(swap); if (then) window.setTimeout(then, 200); }
   };
   // Go to School is the host view, which rolls on to the School tab once Home is in (owner, 30 Dec 2026)
   const toSchool = () => pickRole('host', () => { if (!window.location.hash.replace(/^#\/?/, '')) goTab('learn'); });

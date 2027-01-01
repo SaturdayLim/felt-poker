@@ -1,5 +1,13 @@
 # Nightcap: progress
 
+## Crash on a page change in WebKit (1.35.1, 31 Dec 2026)
+
+- Cause: WebKit 26.6 (Playwright on Windows) crashes when `document.startViewTransition` swaps in a large page while any CSS animation or transition runs. With a live game, the pulsing dot on Home was enough: Home to New Game crashed 3 of 3. A page of 12 lines with no Felt code crashes too.
+- Fix: on WebKit a page change uses no view transition. The new page fades in for 200 ms (`canTransition`, `fadeSwap`, `src/lib/viewSwap.ts`). Other browsers keep their transitions. Every new `startViewTransition` call must ask `canTransition` first.
+- Lost on WebKit: the Log hand morph, the glide of a game name, and the glide of the mark from the Start view. Tab swipes, sheets and the swipe back on the hand page are the same as before.
+- Tried first: stop the animations two frames before the transition. Single page changes were safe (0 of 51 runs), but quick changes still crashed in some runs.
+- Not known: if a real iPhone crashes. WebKit 2.52.6 on Linux does not. Open `docs/webkit-crash-test.html` on an iPhone (it crashes the WebKit that has the bug, 5 of 5). If it passes, set `WEBKIT_TRANSITIONS` to true in `viewSwap.ts`, and the transitions are back.
+
 ## The open checklist (1.35.0, 31 Dec 2026)
 
 Pull request 22, with main (1.34.0, pull request 21) merged in.
@@ -24,7 +32,7 @@ Branch `claude/project-thread-ntkw0u`, on main (pull request 17 merged).
 - Rules that the brief replaced are changed in CLAUDE.md and the felt-ui skill.
 - Checked: all tests, the build, all 249 explanation cards (Chrome 375x667, WebKit 390x844), and the questions and takeaways of 6 lessons (375x667, dark and light). An arrow shows that there is more.
 - Owner notes on School (31 Dec 2026): action on the cloth (`acts`), a `note` for the exception, a line per sentence, new titles, chips for words about chips, new words Slow roll and Short all-in, one more card in `raises` (250 cards; 27 have no picture). Rules in CLAUDE.md, sources in `docs/SCHOOL-SOURCES.md`. Fit without a scroll: 247 of 250 at 390x844, 134 of 250 at 375x667.
-- Open: in the WebKit test browser on Windows, going from a game to Home crashes the page. Main does the same, and it stops with view transitions off. Not seen on a real iPhone yet, so test it there.
+- The WebKit crash on the way to Home that was open here: see 1.35.1.
 
 ## Earlier (31 Dec 2026): 1.30.0, seven more kinds of practice
 

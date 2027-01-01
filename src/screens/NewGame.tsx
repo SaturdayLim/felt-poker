@@ -5,7 +5,7 @@ import { Caption, Header, Help, Icon, Toggle, num, toast } from '../components/u
 import { NameEntry, PlayerChip } from '../components/players';
 import { RulesFields } from '../components/rules';
 import { rulesForNew } from '../lib/rules';
-import { gameTitle, money } from '../lib/format';
+import { money } from '../lib/format';
 import { lastTable } from '../lib/lastTable';
 import type { GameType, ID } from '../types';
 
@@ -85,7 +85,7 @@ export default function NewGame({ type }: { type: GameType }) {
           {last && (
             <button type="button" className="sat-btn felt-lasttable" aria-pressed={isLast} onClick={pickLast}>
               <Icon name={isLast ? 'check' : 'users'} size={18} />
-              <span className="felt-ellipsis">Same players as {gameTitle(last.game)}</span>
+              <span className="felt-ellipsis">Same players as {last.game.name}</span>
               <span className="sat-num">{last.ids.length}</span>
             </button>
           )}

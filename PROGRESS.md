@@ -1,5 +1,13 @@
 # Nightcap: progress
 
+## Four tools for a home game (1.37.0, 1 Jan 2027)
+
+Branch `claude/home-game-tools`, on main (1.35.1). 1.36.0 is pull request 24.
+- Built: Keep screen on, the backup card on Home, Same players as the last game, Head to head. The rules are in `CLAUDE.md`.
+- A phone that made a backup before 1.37.0 has no date for it, so the card shows once. A restore or a new backup sets the date.
+- Checked in Chrome at 390 px, light and dark. The screen lock was checked with a stand-in for the browser call: on in the recorder and the Table, off elsewhere and with the switch off.
+- Not checked: the screen lock on a real iPhone (iOS 16.4 or later; older Home Screen apps may ignore it).
+
 ## Crash on a page change in WebKit (1.35.1, 31 Dec 2026)
 
 - Cause: WebKit 26.6 (Playwright on Windows) crashes when `document.startViewTransition` swaps in a large page while any CSS animation or transition runs. With a live game, the pulsing dot on Home was enough: Home to New Game crashed 3 of 3. A page of 12 lines with no Felt code crashes too.

@@ -2,6 +2,15 @@ import type { Game, ID } from '../types';
 import { settleGap } from './calc';
 import { gameTitle, money } from './format';
 
+/** A short message for one player who still owes money. Names and amounts only. Empty when that player owes nothing. */
+export function reminderText(g: Game, name: (id: ID) => string, from: ID): string {
+  const due = g.transfers.filter((t) => t.from === from && !t.resolved);
+  if (!due.length) return '';
+  const fmt = (a: number) => money(a, g.currency), to = (t: Game['transfers'][number]) => `${name(t.to)} ${fmt(t.amount)}`;
+  if (due.length === 1) return `Hi ${name(from)}, you still owe ${to(due[0])} from ${gameTitle(g)}.`;
+  return [`Hi ${name(from)}, you still owe ${fmt(due.reduce((a, t) => a + t.amount, 0))} from ${gameTitle(g)}:`, ...due.map(to)].join('\n');
+}
+
 /** The payments of a closed game as plain text for a chat: who pays whom, then what is paid already. Payment names and
     amounts only: no player code, no cards and no link. */
 export function settleText(g: Game, name: (id: ID) => string): string {

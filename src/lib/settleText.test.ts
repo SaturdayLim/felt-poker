@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Game } from '../types';
-import { settleText } from './settleText';
+import { reminderText, settleText } from './settleText';
 
 const game = (over: Partial<Game> = {}): Game => ({
   id: 'g', name: 'Potato Day', type: 'cash', status: 'closed', createdAt: 0, startedAt: new Date(2026, 10, 1, 20).getTime(), currency: 'S$', unitValue: 0.1, sb: 1, bb: 2, defaultBuyIn: 200,
@@ -9,6 +9,19 @@ const game = (over: Partial<Game> = {}): Game => ({
   statusEvents: [], hands: [], expenses: [], transfers: [{ id: '1', from: 'b', to: 'a', amount: 10, resolved: false }, { id: '2', from: 'c', to: 'a', amount: 5, resolved: false }], ...over,
 });
 const name = (id: string) => ({ a: 'Mike', b: 'Nat', c: 'Eve' }[id] ?? id);
+
+describe('reminderText', () => {
+  it('asks one player for what is still open, and leaves everyone else out', () => {
+    expect(reminderText(game(), name, 'b')).toBe('Hi Nat, you still owe Mike S$10.00 from Potato Day (1 Nov 2026).');
+    expect(reminderText(game(), name, 'a')).toBe('');
+  });
+  it('lists two payments with their total, without the paid ones', () => {
+    const g = game({ transfers: [{ id: '1', from: 'b', to: 'a', amount: 10, resolved: false }, { id: '2', from: 'b', to: 'c', amount: 5.5, resolved: false }] });
+    expect(reminderText(g, name, 'b')).toBe('Hi Nat, you still owe S$15.50 from Potato Day (1 Nov 2026):\nMike S$10.00\nEve S$5.50');
+    g.transfers[0].resolved = true;
+    expect(reminderText(g, name, 'b')).toBe('Hi Nat, you still owe Eve S$5.50 from Potato Day (1 Nov 2026).');
+  });
+});
 
 describe('settleText', () => {
   it('lists who pays whom, in money', () => {

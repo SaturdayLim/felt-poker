@@ -9,6 +9,7 @@ import { useGame, usePlayerName, useStore, withoutOpenCount } from '../store';
 import { back, go } from '../router';
 import { Empty, Header, Icon } from '../components/ui';
 import { TablePage } from '../components/tableFelt';
+import { nightOf } from '../components/night';
 import { wentToShowdown } from '../lib/hand';
 import { exactStacks } from '../lib/stacks';
 import { handSteps, tableAt, type Step } from '../lib/replay';
@@ -110,7 +111,7 @@ function SpectatorBody({ g: saved, alone }: { g: Game; alone: boolean }) {
   }), [g, names]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <TablePage hands={hands} live={now} idle={idle} canLive={g.status === 'live'} onBack={alone ? undefined : () => back(`game/${g.id}`)}
+    <TablePage hands={hands} live={now} idle={idle} canLive={g.status === 'live'} night={nightOf(g)} onBack={alone ? undefined : () => back(`game/${g.id}`)}
       corner={alone ? undefined : (
         <button type="button" className="tfp-round" aria-label="Open the table in a new window" onClick={() => window.open(`${location.pathname}#/watch/${g.id}`, `nightcap-watch-${g.id}`)}><Icon name="link" /></button>
       )} />

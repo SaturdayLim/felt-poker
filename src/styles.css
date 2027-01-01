@@ -695,6 +695,14 @@ html[data-motion-off] .felt-toasts { transition: none; }
 /* hand list: log hand and chip move side by side; a chip move row is dashed so it never reads as a hand */
 .felt-addrow { display: grid; grid-template-columns: 2fr 1fr; gap: var(--sat-space-2); }
 .felt-addbars { display: flex; gap: var(--sat-space-2); }
+/* finish time and break: two equal buttons on the game page, one quiet line on the players' phones */
+.felt-night { display: flex; gap: var(--sat-space-2); }
+.felt-night > .sat-btn { flex: 1 1 0; min-width: 0; min-height: 52px; }
+.felt-night-two { display: grid; text-align: left; line-height: 1.25; white-space: nowrap; }
+.felt-night-two > :last-child { font-size: var(--sat-fs-small); font-weight: 400; opacity: .8; }
+.felt-night > [data-soon], .felt-nightline [data-soon] { color: var(--sat-warn); }
+.felt-nightline { display: flex; flex-wrap: wrap; gap: var(--sat-space-1) var(--sat-space-4); padding-bottom: var(--sat-space-3); font-size: var(--sat-fs-small); }
+.felt-nightline > span { display: inline-flex; align-items: center; gap: 6px; }
 /* the closing bomb pot: one row per player, name left and chips right */
 .felt-bomb-rows { display: grid; }
 .felt-bomb-row { display: flex; align-items: center; gap: var(--sat-space-3); min-height: 56px; border-bottom: 1px solid var(--sat-line); }

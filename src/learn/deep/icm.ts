@@ -41,7 +41,7 @@ export const MORE: More[] = [
   { head: 'Double the chips, less money', bars: [{ label: 'Your prize share with 20 chips', v: 0.25 }, { label: 'Your prize share with 40 chips', v: 0.38 }],
     text: 'Four players have 20 chips each and the prizes are 50, 30 and 20. You win an all-in.',
     points: ['Winning adds about 13 to your share, but losing takes all 25, because you leave with no prize.', 'Some of the money moves to the two players who folded, since one rival for a prize is gone.'],
-    key: 'With four left and three prizes, your 20 chips are worth twice the next 20.' },
+    key: 'Four left and three prizes: risk all your 20 chips only when you are well ahead.' },
   { head: 'A pair of sevens facing an all-in', hole: ['7s', '7h'], hand: { pos: 'BB', seats: 4, stacks: { UTG: 20, BTN: 20, SB: 20, BB: 20 }, acts: [['UTG folds', 'BTN is all-in for 20', 'SB folds']] },
     text: 'Four players have 20 chips each, three get a prize, and the BTN is all-in.',
     points: ['Your pair wins about 56 times in 100 and chips alone need 44, so a call would gain chips.', 'For the prize money you need about 60, so fold, because you leave with nothing each time you lose.'],

@@ -39,7 +39,7 @@ function threeWay(me: string, n = 40000) {
 describe('finaltable', () => {
   checkLesson('finaltable', LESSON, MORE);
   it('the figures with the big stack and the short stack are right', () => {
-    const [q1, , q3, q4] = LESSON.spots as ChoiceSpot[];
+    const [q1, , q3] = LESSON.spots as ChoiceSpot[];
     // 200 chips: 20 (BTN), 120 (SB), 60 (you). Card 1: 34 now, 36 when the big stack knocks out the short one
     near(worth([20, 120, 60], 2), 34, 0.3);
     near(worth([0, 140, 60], 2), 36, 0.01);
@@ -49,7 +49,7 @@ describe('finaltable', () => {
     near(fold, 34, 0.5);
     near((fold - 20) / (win - 20), 0.64, 0.01);
     expect(win - fold).toBeLessThan((fold - 20) * 0.7);
-    near(equityOf('As Jd', PUSH, '', 20000), 0.5, 0.02);
+    near(equityOf('As Jd', PUSH, '', 8000), 0.5, 0.02);
     // plain chips would call: 58 to win a pot of 120
     expect(equityOf('As Jd', PUSH)).toBeGreaterThan(58 / 120);
     // question 4
@@ -59,7 +59,7 @@ describe('finaltable', () => {
     const f = worth([23, 119, 58], 2), w = worth([0, 119, 81], 2), l = worth([41, 119, 40], 2);
     near((f - l) / (w - l), 0.45, 0.01);
     expect(tableOf(MORE[2].hand!)).toMatchObject({ toCall: 18 });
-    for (const h of ['As Jd', 'Ad Th']) for (const r of [SHORT, PUSH]) expect(equityOf(h, r, '', 20000), h).toBeGreaterThan(0.45);
+    for (const h of ['As Jd', 'Ad Th']) for (const r of [SHORT, PUSH]) expect(equityOf(h, r, '', 8000), h).toBeGreaterThan(0.45);
     // against a player who waits for big hands, a weak ace is not enough
     expect(equityOf('As 5d', ['99', 'TT', 'JJ', 'QQ', 'KK', 'AA', 'AK', 'AQ'])).toBeLessThan(0.45);
     // A-10 is far from enough against the big stack

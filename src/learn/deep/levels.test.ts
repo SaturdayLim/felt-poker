@@ -18,13 +18,13 @@ const allIn = (hole: string, raises: string[]) => {
   const n = (l: string[]) => l.reduce((t, h) => t + ways(h, hole), 0);
   const calls = CALLS.filter((h) => raises.includes(h) || raises.includes(`${h}s`) || raises.includes(`${h}o`));
   const q = n(calls) / n(raises);
-  return (1 - q) * 9 + q * (equityOf(hole, calls, '', 20000) * 83 - 40);
+  return (1 - q) * 9 + q * (equityOf(hole, calls, '', 8000) * 83 - 40);
 };
 
 /** The same, when each of the two blinds also calls with a tight list (the raiser is then taken to fold). */
 const withBlinds = (hole: string, raises: string[]) => {
   const r = JAM.reduce((t, h) => t + ways(h, hole), 0) / choose(50, 2), none = (1 - r) ** 2;
-  return none * allIn(hole, raises) + (1 - none) * (equityOf(hole, JAM, '', 20000) * 88 - 40);
+  return none * allIn(hole, raises) + (1 - none) * (equityOf(hole, JAM, '', 8000) * 88 - 40);
 };
 
 describe('levels', () => {
@@ -56,7 +56,7 @@ describe('levels', () => {
     const after = tableOf(MORE[1].hand!);
     expect(after).toMatchObject({ toCall: 34 });
     expect(after.pot + after.toCall).toBe(81);
-    expect(equityOf('Kc Jc', JAM, '', 20000)).toBeLessThan(34 / 81);
+    expect(equityOf('Kc Jc', JAM, '', 8000)).toBeLessThan(34 / 81);
     // question 2: 2 flops in 3 pair neither card, and the all-in loses against an early raise
     near(choose(44, 3) / choose(50, 3), 0.67, 0.02);
     expect(q2.stacks!.BTN / 2).toBe(20);

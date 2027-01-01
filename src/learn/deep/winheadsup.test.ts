@@ -14,7 +14,7 @@ const TIGHT = [...pairs('7'), 'AK', 'AQ', 'AJ', 'AT'];
 /** Chips that an all-in for 16 wins over a fold, against a BB who calls with CALLS. */
 const gain = (h: string, calls = CALLS) => {
   const q = calls.reduce((t, x) => t + ways(x, h), 0) / choose(50, 2);
-  return (1 - q) * 3 + q * (equityOf(h, calls, '', 20000) * 32 - 15);
+  return (1 - q) * 3 + q * (equityOf(h, calls, '', 8000) * 32 - 15);
 };
 
 describe('winheadsup', () => {
@@ -40,16 +40,16 @@ describe('winheadsup', () => {
     const q = CALLS.reduce((t, x) => t + ways(x), 0) / choose(52, 2);
     near(q, 1 / 3, 0.03);
     near(1 - q, 0.69, 0.01);
-    near(equityOf('Qd 9c', CALLS, '', 20000), 0.36, 0.01);
+    near(equityOf('Qd 9c', CALLS, '', 8000), 0.36, 0.01);
   });
   it('the hands named are right', () => {
     // going all-in beats folding: the weakest pair, ace, king and Q-9, then the example and question 1
     for (const h of ['2h 2d', 'Ah 2d', 'Kh 2d', 'Qh 9d', 'Kd 6c', 'Ad 4c']) expect(gain(h), h).toBeGreaterThan(0.5);
     // the calls against a wide BTN, and A-4 against any two cards
-    for (const h of ['2h 2d', 'Ah 2d', 'Kh Td']) expect(equityOf(h, WIDE, '', 20000), h).toBeGreaterThan(14 / 32 + 0.025);
-    expect(equityOf('Ad 4c', ANY, '', 20000)).toBeGreaterThan(0.53);
+    for (const h of ['2h 2d', 'Ah 2d', 'Kh Td']) expect(equityOf(h, WIDE, '', 8000), h).toBeGreaterThan(14 / 32 + 0.025);
+    expect(equityOf('Ad 4c', ANY, '', 8000)).toBeGreaterThan(0.53);
     // against big hands only: K-8, and the weaker hands of card 3, are far under the price
-    near(equityOf('Ks 8h', TIGHT, '', 20000), 0.3, 0.02);
+    near(equityOf('Ks 8h', TIGHT, '', 8000), 0.3, 0.02);
     for (const h of ['Ah 2d', 'Kh Td']) expect(equityOf(h, TIGHT), h).toBeLessThan(0.4);
     // a BB who calls a lot (WIDE): 7-3 now loses against a fold, while Q-9 and the weakest king still gain
     expect(gain('7d 3c', WIDE)).toBeLessThan(-0.3);

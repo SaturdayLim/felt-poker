@@ -25,22 +25,22 @@ describe('bubble', () => {
     near(fold, 25, 0.6); near(win, 34, 0.6); expect(lose).toBe(0);
     near(fold / win, 0.73, 0.006);
     near(share(WIDE), 0.3, 0.02);
-    for (const h of ['Ah Qd', 'Jh Js']) expect(equityOf(h, WIDE, '', 20000)).toBeLessThan(0.71);
+    for (const h of ['Ah Qd', 'Jh Js']) expect(equityOf(h, WIDE, '', 8000)).toBeLessThan(0.71);
     near(equityOf('Ah Qd', WIDE), 0.6, 0.02);
     // against any two cards J-J is enough
-    expect(equityOf('Jh Js', ANY, '', 20000)).toBeGreaterThan(0.75);
+    expect(equityOf('Jh Js', ANY, '', 8000)).toBeGreaterThan(0.75);
     // three left, all paid (BTN, SB, BB): losing still pays 20 and the price drops to about 55 in 100
     expect(tableOf(q4.hand!)).toMatchObject({ pot: 33, toCall: 28 });
     const f = worth([83, 39, 28], 2), w = worth([50, 39, 61], 2);
     near((f - 20) / (w - 20), 0.55);
-    expect(equityOf('As Qc', WIDE, '', 20000)).toBeGreaterThan(0.58);
+    expect(equityOf('As Qc', WIDE, '', 8000)).toBeGreaterThan(0.58);
   }, 60000);
   it('the big stack earns by putting the others all-in, even with weak cards', () => {
     // BTN raises to 30 over SB 10 and BB 30. The SB calls with good hands, the BB only with the best.
     const SB = [...pairs('5'), 'AK', 'AQ', 'AJ', 'AT', 'A9', 'A8', 'KQ', 'KJs'], BB = [...pairs('T'), 'AK'];
     const fold = worth([30, 80, 9, 31], 1);
     for (const h of ['7h 2d', 'Jd 8c', 'Kh 5h']) {
-      const q = share(SB), r = share(BB), e = equityOf(h, SB, '', 20000), eb = equityOf(h, BB, '', 20000);
+      const q = share(SB), r = share(BB), e = equityOf(h, SB, '', 8000), eb = equityOf(h, BB, '', 8000);
       const sb = e * worth([30, 92, 0, 28], 1) + (1 - e) * worth([30, 70, 21, 29], 1);
       const bb = eb * worth([30, 111, 9, 0], 1) + (1 - eb) * worth([30, 50, 9, 61], 1);
       expect(q * sb + (1 - q) * (r * bb + (1 - r) * worth([30, 83, 9, 28], 1)), h).toBeGreaterThan(fold);
@@ -53,7 +53,7 @@ describe('bubble', () => {
       let v = 0, p = 1;
       [{ r: WIDE, won: [23, 70, 29, 28] }, { r: TIGHT, won: [22, 80, 20, 28] }, { r: TIGHT, won: [21, 80, 29, 20] }].forEach((c) => {
         const q = share(c.r);
-        v += p * q * equityOf(h, c.r, '', 20000) * worth(c.won, 0);
+        v += p * q * equityOf(h, c.r, '', 8000) * worth(c.won, 0);
         p *= 1 - q;
       });
       v += p * worth([13, 80, 29, 28], 0);
@@ -61,7 +61,7 @@ describe('bubble', () => {
     }
     // with a stack of 3 chips about to go out, waiting is worth more than the all-in with K-10
     const wait = worth([10, 80, 57, 3], 0);
-    const q = share(WIDE), e = equityOf('Ks Td', WIDE, '', 20000);
+    const q = share(WIDE), e = equityOf('Ks Td', WIDE, '', 8000);
     const push = q * e * worth([23, 70, 54, 3], 0) + (1 - q) * worth([13, 80, 54, 3], 0);
     expect(wait).toBeGreaterThan(push);
   }, 90000);

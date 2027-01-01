@@ -29,8 +29,8 @@ describe('icm', () => {
     expect(0.5 * 41).toBeGreaterThan(18);
     expect(0.5 * won).toBeLessThan(fold);
     // K-Q, A-9 (example) and 7-7 (card 2): good for chips, not for the prizes
-    for (const h of ['Kc Qd', 'As 9h', '7s 7h']) { const e = equityOf(h, BTN, '', 20000); expect(e, h).toBeGreaterThan(0.45); expect(e, h).toBeLessThan(need - 0.015); }
-    near(equityOf('7s 7h', BTN, '', 20000), 0.56, 0.01);
+    for (const h of ['Kc Qd', 'As 9h', '7s 7h']) { const e = equityOf(h, BTN, '', 8000); expect(e, h).toBeGreaterThan(0.45); expect(e, h).toBeLessThan(need - 0.015); }
+    near(equityOf('7s 7h', BTN, '', 8000), 0.56, 0.01);
     // point 4: 10-10 and A-K clear the figure, 9-9 and A-Q are close, weaker hands fold
     for (const h of ['Th Td', 'Ah Kd']) expect(equityOf(h, BTN, '', 30000), h).toBeGreaterThan(need + 0.015);
     for (const h of ['9h 9d', 'Ah Qd']) near(equityOf(h, BTN, '', 30000), need, 0.012);

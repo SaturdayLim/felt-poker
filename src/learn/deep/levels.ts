@@ -2,7 +2,7 @@ import type { Lesson } from '../lessons';
 import type { More } from '../more';
 
 export const LESSON: Lesson = {
-  id: 'levels', part: 'Tournaments', since: '1.35.0', title: 'Rising blinds and your stack',
+  id: 'levels', part: 'Tournaments', since: '1.36.0', title: 'Rising blinds and your stack',
   idea: 'In a tournament the blinds go up, so a stack that stays the same is worth less each time. Count it in big blinds (BB), because that number decides how you should play.',
   points: [
     'Each time the blinds go up, divide your chips by the BB to see where you stand.',

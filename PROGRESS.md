@@ -1,11 +1,20 @@
 # Nightcap: progress
 
-## School, tournaments (8 lessons, 1.35.0, in progress 31 Dec 2026)
+## School, tournaments (8 lessons, 1.36.0, 1 Jan 2027)
 
-- Local branch `local/tournaments`, on top of 1.34.0 (pull request 21). Not pushed.
-- Order and heading: part Tournaments in `src/learn/deep/plan.ts`: levels, antes, shovechart, callshove, icm, bubble, finaltable, winheadsup. One file and one test each in `src/learn/deep`.
+- Part Tournaments in `src/learn/deep/plan.ts`: levels, antes, shovechart, callshove, icm, bubble, finaltable, winheadsup. One file and one test each in `src/learn/deep`.
 - `icm(stacks, prizes)` in `src/learn/deep/check.ts` gives what a stack is worth. New words: Ante, Bubble.
-- Still to do when a session takes over: wire the lessons in `src/learn/deep/index.ts`, add the sources to `src/learn/credits.ts`, review the text of all eight in a row, shorten slow tests, view every card at 390 x 844 and 375 x 667, version 1.35.0, pull request.
+- The critique also grades all-ins at 5 and 15 BB. It counts chips only and does not know the prizes.
+- Sources and limits: `docs/SCHOOL-SOURCES.md`. Every card was walked at 375 x 667, dark.
+- Tournament games stay parked (`FEATURES.tournaments`). The lessons show in School all the same.
+
+## The open checklist (1.35.0, 31 Dec 2026)
+
+Pull request 22, with main (1.34.0, pull request 21) merged in.
+- Built: `TabPeek` (the neighbour page in a tab drag), `closeGroups` in `src/lib/format.ts` (closes from before `Game.pauses`), `handsWonOf` (one count for hands won), the doubled CSS rules merged into one place each. The filter of Leaderboard and Stats leaves the page of the Players list.
+- Found by the checks and fixed: the button on the Table never glided, because `.tf-noanim` stopped it on each new hand. The all-in sheet and Button in the quick editor had no players in a closed game. Showdown was cut off in the Table timeline.
+- CSS merge: computed styles of all elements on 11 screens were the same before and after. The shared report loads `styles.css` without the later files, so its count bars and the lines of its tips now have the app's spacing (44 px value column, 6 px between lines).
+- Not seen: a real iPhone, a cast to a TV, two phones. The list is in `docs/CHECKLIST.md`.
 
 ## School, second course (45 lessons, 1.32.0, 31 Dec 2026)
 

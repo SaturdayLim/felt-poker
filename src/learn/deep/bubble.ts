@@ -2,7 +2,7 @@ import type { Lesson } from '../lessons';
 import type { More } from '../more';
 
 export const LESSON: Lesson = {
-  id: 'bubble', part: 'Tournaments', since: '1.35.0', title: 'Close to the prizes',
+  id: 'bubble', part: 'Tournaments', since: '1.36.0', title: 'Close to the prizes',
   idea: 'When one more player has to go out before the prizes, going out costs much more than doubling your chips earns. So the big stack can go all-in a lot, while the middle stacks should seldom call them.',
   points: [
     'This time is called the bubble, and the examples here have four players left with prizes of 50, 30 and 20 for the first three.',

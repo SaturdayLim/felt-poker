@@ -7,7 +7,7 @@ export const DEEP: { topic: 'advanced' | 'people'; part: string; ids: string[]; 
   { topic: 'advanced', part: 'Turn and river', ids: ['secondbet', 'delayed', 'probe', 'lead', 'riveroptions'] },
   { topic: 'advanced', part: 'Stack sizes', ids: ['deep', 'setprice', 'secondbest', 'fourbet', 'tenbb', 'uneven', 'runtwice'] },
   { topic: 'advanced', part: 'Balance', ids: ['equity', 'rangeadv', 'bluffratio', 'mixed', 'exploit', 'solver'] },
-  { topic: 'advanced', part: 'Tournaments', since: '1.35.0', ids: ['levels', 'antes', 'shovechart', 'callshove', 'icm', 'bubble', 'finaltable', 'winheadsup'] },
+  { topic: 'advanced', part: 'Tournaments', since: '1.36.0', ids: ['levels', 'antes', 'shovechart', 'callshove', 'icm', 'bubble', 'finaltable', 'winheadsup'] },
   { topic: 'people', part: 'Know your players', ids: ['stationplan', 'nitplan', 'maniacplan', 'image', 'regulars'] },
 ];
 export const deepIds = (topic: string) => DEEP.filter((d) => d.topic === topic).flatMap((d) => d.ids);

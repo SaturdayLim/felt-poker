@@ -5,7 +5,7 @@ const ANTE = 'Blinds are 1 and 2, and the BB puts in 2 more as the ante.';
 const POT: [string, number][] = [['SB', 1], ['BB', 2], ['Ante', 2]];
 
 export const LESSON: Lesson = {
-  id: 'antes', part: 'Tournaments', since: '1.35.0', title: 'Antes make the pot worth taking',
+  id: 'antes', part: 'Tournaments', since: '1.36.0', title: 'Antes make the pot worth taking',
   idea: 'An ante puts more chips in the middle before the cards come, so a raise that takes them pays you more. In the BB it also gives you a better price to call.',
   points: [
     'An ante goes in before the cards, on top of the blinds, and in some games the BB pays it for the whole table while in others each player adds a little.',

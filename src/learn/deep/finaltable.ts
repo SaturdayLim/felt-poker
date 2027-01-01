@@ -2,7 +2,7 @@ import type { Lesson } from '../lessons';
 import type { More } from '../more';
 
 export const LESSON: Lesson = {
-  id: 'finaltable', part: 'Tournaments', since: '1.35.0', title: 'Prize jumps at the final table',
+  id: 'finaltable', part: 'Tournaments', since: '1.36.0', title: 'Prize jumps at the final table',
   idea: 'Every player who goes out before you moves you up to a bigger prize, so a fold can pay you. Look at the other stacks before you put yours at risk.',
   points: [
     'Count the stacks that are shorter than yours before a big call, because each of those players may go out before you.',

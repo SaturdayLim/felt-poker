@@ -2,7 +2,7 @@ import type { Lesson } from '../lessons';
 import type { More } from '../more';
 
 export const LESSON: Lesson = {
-  id: 'shovechart', part: 'Tournaments', since: '1.35.0', title: 'All-in hands for each stack',
+  id: 'shovechart', part: 'Tournaments', since: '1.36.0', title: 'All-in hands for each stack',
   idea: 'A shorter stack and a later seat both let you go all-in with more hands. Count your chips first, and then count the players who act after you.',
   points: [
     'With 30 chips, which is 15 BB, go all-in from UTG with 8-8 or better and with A-Q or better, if nobody is in yet.',

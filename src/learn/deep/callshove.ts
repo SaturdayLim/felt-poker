@@ -2,7 +2,7 @@ import type { Lesson } from '../lessons';
 import type { More } from '../more';
 
 export const LESSON: Lesson = {
-  id: 'callshove', part: 'Tournaments', since: '1.35.0', title: 'Calling an all-in',
+  id: 'callshove', part: 'Tournaments', since: '1.36.0', title: 'Calling an all-in',
   idea: 'A call usually needs a better hand than an all-in of your own, because a call can never make anybody fold. Work out how often you must win, and then think about which hands they would do this with.',
   points: [
     'Divide what the call costs by the pot as it will be after your call, and you have the share of the time that you need to win.',

@@ -40,6 +40,9 @@
 .tfp-seg em { position: absolute; left: 5px; top: 2px; font: 600 9.5px var(--sat-font-ui, sans-serif); font-style: normal; color: #97a1ac; pointer-events: none; white-space: nowrap; }
 .tfp-stop { width: 24px; min-width: 24px; height: 100%; border: 0; padding: 0; background: none; position: relative; }
 .tfp-seg .tfp-stop:first-of-type:last-of-type { min-width: 46px; }
+/* room for the word Showdown over its two stops */
+.tfp-seg:last-child { min-width: 60px; }
+.tfp-seg:last-child > .tfp-stop { flex: 1 0 auto; }
 .tfp-stop::after { content: ''; position: absolute; left: 50%; margin-left: -1px; top: 21px; bottom: 7px; width: 2px; border-radius: 1px; background: #97a1ac; opacity: .45; }
 .tfp-stop.is-past { background: rgba(235,241,245,.08); }
 .tfp-stop.is-past::after { background: #ebf1f5; opacity: .9; }
@@ -85,7 +88,8 @@ html[data-motion-off] .tfp-eye, html[data-motion-off] .tfp-eye-ico svg { transit
 .tf-etch .s { stroke-width: 2.6; }
 
 .tf-at { position: absolute; transform: translate(-50%, -50%); transition: left 500ms cubic-bezier(.22,1,.36,1), top 500ms cubic-bezier(.22,1,.36,1), opacity 300ms linear, transform 500ms cubic-bezier(.22,1,.36,1); }
-.tf-noanim .tf-at, .tf-noanim .tf-at *, .tf-noanim .tf-player { transition: none !important; animation: none !important; }
+/* a jump shows the end state at once. The button is the exception: it moves only when the hand changes, and then it always glides */
+.tf-noanim .tf-at:not(.tf-dealer), .tf-noanim .tf-at *, .tf-noanim .tf-player { transition: none !important; animation: none !important; }
 
 /* the light on the player to act */
 .tf-light { z-index: 1; width: calc(var(--m) * 46); height: calc(var(--m) * 46); border-radius: 50%; pointer-events: none; opacity: 0;

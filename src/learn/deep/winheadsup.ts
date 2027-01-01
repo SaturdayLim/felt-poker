@@ -3,7 +3,7 @@ import type { Lesson } from '../lessons';
 import type { More } from '../more';
 
 export const LESSON: Lesson = {
-  id: 'winheadsup', part: 'Tournaments', since: '1.35.0', title: 'The last two play for first',
+  id: 'winheadsup', part: 'Tournaments', since: '1.36.0', title: 'The last two play for first',
   idea: 'With two players left, second prize is already yours, so only the difference to first prize is still open and a chip you win is worth as much as a chip you lose. Play many more hands than before, and go all-in or fold when your stack is short.',
   points: [
     'Take a close all-in when the price is right, because going out still pays you second prize and there is no third player to wait for.',

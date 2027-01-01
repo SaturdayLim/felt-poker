@@ -2,7 +2,7 @@ import type { Lesson } from '../lessons';
 import type { More } from '../more';
 
 export const LESSON: Lesson = {
-  id: 'icm', part: 'Tournaments', since: '1.35.0', title: 'Chips are not money',
+  id: 'icm', part: 'Tournaments', since: '1.36.0', title: 'Chips are not money',
   idea: 'In a tournament with several prizes, the chips that you can win are worth less money than the chips that you can lose. So calling an all-in takes a better hand than the chips alone ask for.',
   points: [
     'If four players have 20 chips each and the prizes are 50, 30 and 20, each stack is worth 25, and doubling yours makes it worth about 38.',

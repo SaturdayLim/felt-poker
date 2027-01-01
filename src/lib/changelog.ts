@@ -1,5 +1,9 @@
 /** Version history shown in Settings. Newest first. Add an entry and bump package.json "version" for each release. */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
+  { version: '1.36.0', date: '1 Jan 2027', notes: [
+    'School, Advanced strategy: eight lessons about tournaments, from rising blinds and antes to the last two players.',
+    'Gameplay critique: with about 5 BB it accepts an all-in with more hands, and with about 15 BB a small raise or an all-in.',
+    ] },
   { version: '1.35.1', date: '31 Dec 2026', notes: [
     'Safari and iPhone: opening a page during a live game could close the app. Pages now fade in there.',
     ] },

@@ -45,6 +45,7 @@ export const WORD_PICS: Record<string, WordPicture> = {
   'Dry, wet': two('Dry', 'Kc 7d 2s', 'Wet', 'Jh Th 8c'), Price: chips(['In the pot', 30], ['Your call', 10]), 'Calling station': hand('5s 4d', 'Kc 9d 5h', 'They still call'),
   'Effective stack': chips(['Your stack', 200], ['Their stack', 60]), SPR: chips(['Smaller stack', 60], ['In the pot', 20]), EV: chips(['You can win', 30], ['You can lose', 10]), MDF: chips(['In the pot', 20], ['Their bet', 10]),
   VPIP: chips(['Hands dealt', 100], ['Hands played', 24]), PFR: chips(['Hands dealt', 100], ['Hands raised', 18]),
+  Ante: chips(['Blinds', 3], ['Ante', 2]), Bubble: chips(['1st prize', 50], ['2nd prize', 30], ['3rd prize', 20], ['4th place', 0]),
   'Heads-up': { sets: [{ label: 'You', cards: c('As Kd') }, { label: 'Ben', cards: [], down: 2 }, { label: 'Board', cards: c('Kc 8d 3s') }] },
   'Bad beat': two('You', 'As Ad', 'Ben', '8s 8d', 'Kc 5h 2d 9s 8h'), Cooler: two('You', 'Ks Kd', 'Ben', 'As Ad', 'Kc 9h 4d Ac 2s'),
   Tilt: hand('Jc 4d', 'Kh 9s 5c', 'A call on tilt'), Leak: hand('Kc 7d', 'Ks Qh 9h', 'A call you repeat'),

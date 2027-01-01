@@ -7,8 +7,9 @@ import { Headline, StatRows } from '../components/statRows';
 import { ReadList, RivalRead } from '../components/reads';
 import { lessonFor } from '../learn/reads';
 import { gameDecisions, playerReads, ungraded } from '../report/readsApp';
+import { headToHead } from '../lib/headToHead';
 import { myHands } from '../lib/style';
-import { BackToBack, CountBars, LineChart, SERIES_COLORS } from '../components/charts';
+import { BackToBack, CountBars, LineChart, NetBars, SERIES_COLORS } from '../components/charts';
 import { gameFigure, playerResult } from '../lib/calc';
 import { FEATURES } from '../lib/features';
 import { chipsText, figureDelta, gameTitle, fileDate, money, oneDecimal, pct, plural, share, shortDate, units } from '../lib/format';
@@ -228,6 +229,8 @@ function PlayerStats({ games, board, selected, setPid, currency, name }: {
         );
       })()}
 
+      <HeadToHead key={selected} games={games} p={selected} />
+
       {me === selected && <YourHands games={games} me={selected} />}
 
       <section className="sat-glass sat-card sat-stack" style={gap(3)}>
@@ -254,6 +257,31 @@ function PlayerStats({ games, board, selected, setPid, currency, name }: {
       </section>
 
     </>
+  );
+}
+
+/** Who this player wins from and loses to, in chips. The five biggest figures show; the rest open out under them. */
+function HeadToHead({ games, p }: { games: Game[]; p: ID }) {
+  const [all, setAll] = useState(false);
+  const rows = useMemo(() => headToHead(games, p).map((v) => ({ key: v.playerId, label: <PlayerName id={v.playerId} />, value: v.net })), [games, p]);
+  if (!rows.length) return null;
+  const top = Math.abs(rows[0].value), bars = (r: typeof rows) => <NetBars rows={r} max={top} format={(v) => units(v, { sign: true })} />;
+  const from = rows.filter((r) => r.value > 0)[0], to = rows.filter((r) => r.value < 0)[0];
+  return (
+    <section className="sat-glass sat-card sat-stack" style={gap(3)}>
+      <div className="sat-split"><h2 className="sat-h3">Head to head <span className="sat-qual">(chips)</span></h2><Help k="headToHead" /></div>
+      <div>
+        {bars(rows.slice(0, 5))}
+        {rows.length > 5 && <Disclose open={all}><div style={{ paddingTop: 'var(--sat-space-3)' }}>{bars(rows.slice(5))}</div></Disclose>}
+      </div>
+      {rows.length > 5 && (
+        <button className="sat-btn sat-btn--ghost felt-board-more" aria-expanded={all} onClick={() => setAll(!all)}>
+          {all ? 'Show top 5' : `Show ${rows.length} players`}
+          <span className="felt-board-arrow" aria-hidden="true"><Icon name="chevron" size={18} /></span>
+        </button>
+      )}
+      <p className="sat-small">{from && <>Won most from <b>{from.label} ({units(from.value, { sign: true })})</b>.</>}{from && to && ' '}{to && <>Lost most to <b>{to.label} ({units(to.value, { sign: true })})</b>.</>}</p>
+    </section>
   );
 }
 

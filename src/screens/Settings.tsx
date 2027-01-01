@@ -3,6 +3,8 @@ import { SPLASH_DEFAULT, useStore, usePlayerName, type BackupData } from '../sto
 import { go } from '../router';
 import { navSpeed, reducedNow, setMotionPref, setNavSpeed, type NavSpeed } from '../lib/motion';
 import { haptic } from '../lib/haptics';
+import { canKeepAwake } from '../lib/keepAwake';
+import { gamesSince, noteBackup, useBackupAt } from '../lib/backupDue';
 import { Caption, Header, Help, Icon, SlidePane, Toggle, num, paths, toast, useCardLook } from '../components/ui';
 import { LiquidToggle } from '../components/liquidToggle';
 import { toTop } from '../components/navRail';
@@ -19,7 +21,7 @@ import { shareFiles, textFile } from '../report/share';
 import { saveBackup } from '../report/backup';
 import { CHANGELOG } from '../lib/changelog';
 import { useDragList } from '../components/dragList';
-import { fileDate, money } from '../lib/format';
+import { dateLabel, fileDate, money } from '../lib/format';
 import { RulesFields } from '../components/rules';
 import type { CardLook, Markers, Settings as S, SuitKey } from '../types';
 
@@ -148,6 +150,7 @@ function General() {
   const settings = useStore((s) => s.settings);
   const update = useStore((s) => s.updateSettings);
   const money = !!settings.showMoney;
+  const keepAwake = settings.keepAwake !== false;
   return (
     <>
       <section className="sat-glass sat-card sat-stack" style={gap(5)}>
@@ -161,6 +164,12 @@ function General() {
         </div>
         <AnimationSpeed />
         <MessageMode />
+        {canKeepAwake() && (
+          <div className="sat-switch-row">
+            <span className="felt-row-label">Keep screen on <Help k="keepAwake" /></span>
+            <Toggle on={keepAwake} onChange={(v) => update({ keepAwake: v })} label="Keep screen on" />
+          </div>
+        )}
       </section>
 
       <section className="sat-glass sat-card sat-stack">
@@ -275,6 +284,7 @@ function DataView() {
   const me = players.find((p) => p.id === settings.me);
   const importBackup = useStore((s) => s.importBackup);
   const eraseAll = useStore((s) => s.eraseAll);
+  const backupAt = useBackupAt(), since = gamesSince(games, backupAt);
   const name = usePlayerName();
   const fileRef = useRef<HTMLInputElement>(null);
   const [usage, setUsage] = useState<string>('');
@@ -289,6 +299,8 @@ function DataView() {
       const data = JSON.parse(await file.text()) as BackupData;
       if (data.app !== 'felt' || !Array.isArray(data.games) || !Array.isArray(data.players)) throw new Error('not a Nightcap backup');
       importBackup(data);
+      // the file just read holds all of it
+      noteBackup(Number(data.exportedAt) || Date.now());
       toast(`Restored ${count(data.games.length, 'game')} and ${count(data.players.length, 'player')}`);
     } catch (e) {
       toast(`Backup unable to load (${(e as Error).message}). Pick a Nightcap backup file.`);
@@ -334,6 +346,7 @@ function DataView() {
       <section className="sat-glass sat-card sat-stack">
         <div className="sat-split"><h2 className="sat-h2">Data</h2><Help k="backup" /></div>
         <p className="sat-small sat-muted">{count(games.length, 'game')} and {count(players.length, 'player')} stored on this phone{usage ? ` (${usage})` : ''}.</p>
+        {games.some((x) => x.status === 'closed') && <p className="sat-small sat-muted">{backupAt ? `Last backup: ${dateLabel(backupAt)}. ${since ? `${count(since, 'game')} closed since.` : 'It holds every closed game.'}` : 'No backup on record.'}</p>}
         <div className="sat-grid" style={{ ['--sat-min' as string]: '130px', ...gap(2) }}>
           <button className="sat-btn sat-btn--primary" onClick={() => { void saveBackup(); }}><Icon name="download" /> Back up (1 file)</button>
           <button className="sat-btn" onClick={() => fileRef.current?.click()}><Icon name="upload" /> Restore</button>
@@ -344,6 +357,7 @@ function DataView() {
         <button className="sat-btn sat-btn--ghost" style={{ color: 'var(--sat-neg)' }} onClick={() => {
           if (erase < 2) { setErase(erase + 1); toast(erase === 0 ? 'Tap 2 more times to erase all data' : 'Tap once more to erase all data for good'); return; }
           eraseAll();
+          noteBackup(0);
           setErase(0);
           toast('All data erased from this phone');
         }}><Icon name="trash" /> {erase === 0 ? 'Erase all data' : erase === 1 ? 'Tap again to confirm' : 'Erase for good'}</button>

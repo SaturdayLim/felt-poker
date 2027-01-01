@@ -1,12 +1,16 @@
+import { useRef } from 'react';
 import { useStore, usePlayerName } from '../store';
 import { go } from '../router';
 import { PlayerName, openPlayer } from '../components/players';
-import { Delta, Empty, Header, Icon, useTick } from '../components/ui';
+import { Delta, Disclose, Empty, Header, Help, Icon, useTick } from '../components/ui';
 import { gameResults, playerStatus } from '../lib/calc';
-import { figureDelta, gameCaptionNarrow, runningLabel, runningMs } from '../lib/format';
+import { figureDelta, gameCaptionNarrow, plural, dateLabel, runningLabel, runningMs } from '../lib/format';
 import { filterGames, leaderboard, summaryFigure } from '../lib/stats';
 import { gameFigure } from '../lib/calc';
+import { backupDue, backupLater, gamesSince, useBackupAt, useBackupLater } from '../lib/backupDue';
+import { saveBackup } from '../report/backup';
 import { FEATURES } from '../lib/features';
+import type { Game } from '../types';
 
 /* Home: what is happening now (live games), how to start one, and a short look back.
    Payments live with each game and each group, not here. */
@@ -37,6 +41,8 @@ export default function Home() {
             </button>
           );
         })}
+
+        <BackupCard games={games} />
 
         {board.length > 0 && (
           <section className="felt-section">
@@ -81,6 +87,33 @@ export default function Home() {
           )}
         </section>
       </div>
+    </div>
+  );
+}
+
+/** The games are on this phone only. The card comes when a backup is due, and Later puts it away until another game closes. */
+function BackupCard({ games }: { games: Game[] }) {
+  const at = useBackupAt(), later = useBackupLater();
+  const due = backupDue(games, at, later);
+  // the card keeps its words while it closes away
+  const words = useRef('');
+  if (due) words.current = at ? `${plural(gamesSince(games, at), 'game')} closed since the last backup (${dateLabel(at)}).` : `No backup on record for ${plural(gamesSince(games, 0), 'game')}.`;
+  // never shown on this visit: no empty space on the page
+  const shown = useRef(false);
+  if (due) shown.current = true;
+  if (!shown.current) return null;
+  return (
+    <div className="felt-backup-slot" data-open={due}>
+      <Disclose open={due}>
+        <section className="sat-glass sat-card felt-backup" aria-label="Backup">
+          <div className="sat-split"><h2 className="sat-h3">Back up your games</h2><Help k="settleBackup" /></div>
+          <p className="sat-small sat-muted">{words.current}</p>
+          <div className="sat-cluster">
+            <button type="button" className="sat-btn sat-btn--sm" onClick={() => { void saveBackup(); }}><Icon name="floppy" size={16} /> Save Backup</button>
+            <button type="button" className="sat-btn sat-btn--ghost sat-btn--sm" onClick={() => backupLater()}>Later</button>
+          </div>
+        </section>
+      </Disclose>
     </div>
   );
 }

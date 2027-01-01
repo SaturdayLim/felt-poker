@@ -16,6 +16,7 @@ import { playerStatus, round2 } from '../lib/calc';
 import { units } from '../lib/format';
 import { uid } from '../lib/ids';
 import { haptic } from '../lib/haptics';
+import { useKeepAwake } from '../lib/keepAwake';
 import {
   NOT_SHOWN, STREETS, STREET_CARDS, actionClosed, blinds, bountyWinner, closeStreet, contributions, is27, minRaiseTo, dropAfter, fillBefore, finalists, hasActs, inAtEnd, inAtStart,
   isTakedown, newBoxLog, openStreetBoxes, partlyRecorded, potTotal, replayStreet, resolve, rowOrder, setAct, showdownOrder, switchRuns, unknownBoxes, estAllIn, type Replay,
@@ -135,6 +136,8 @@ function freshState(g: Game, n: number, dealt: ID[], button: ID | undefined, sta
 
 export default function HandRecorder({ gameId, handId }: { gameId: string; handId?: string }) {
   const g = useGame(gameId);
+  // a hand can wait minutes for one player: the phone must not lock in the middle of it
+  useKeepAwake(g?.status === 'live', 10 * 60000);
   const saveHand = useStore((s) => s.saveHand);
   const deleteHand = useStore((s) => s.deleteHand);
   const updateGame = useStore((s) => s.updateGame);

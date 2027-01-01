@@ -338,6 +338,8 @@ export interface Settings {
   checkCards?: boolean;
   /** Messages at the bottom: a new one replaces the one showing (default), or stacks above it. Kept on this phone. */
   toastMode?: 'replace' | 'stack';
+  /** Keep the screen on in the hand recorder and on the Table of a live game (default on). Kept on this phone. */
+  keepAwake?: boolean;
   /** Results show in money (chips x multiplier) instead of chips. Undefined = chips. Kept on this phone: a restore never changes it. */
   showMoney?: boolean;
   /** Fallback rules for games created before rules were set per game (see Game.rules). */

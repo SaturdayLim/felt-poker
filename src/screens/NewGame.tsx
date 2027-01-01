@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { useStore } from '../store';
 import { back, go } from '../router';
-import { Caption, Header, Help, Toggle, num, toast } from '../components/ui';
+import { Caption, Header, Help, Icon, Toggle, num, toast } from '../components/ui';
 import { NameEntry, PlayerChip } from '../components/players';
 import { RulesFields } from '../components/rules';
 import { rulesForNew } from '../lib/rules';
-import { money } from '../lib/format';
+import { gameTitle, money } from '../lib/format';
+import { lastTable } from '../lib/lastTable';
 import type { GameType, ID } from '../types';
 
 export default function NewGame({ type }: { type: GameType }) {
@@ -13,6 +14,7 @@ export default function NewGame({ type }: { type: GameType }) {
   const players = useStore((x) => x.players).filter((p) => !p.archived);
   const createGame = useStore((x) => x.createGame);
   const groups = useStore((x) => x.groups);
+  const games = useStore((x) => x.games);
   // house rules start from the Settings preset (Game Defaults), not from the last game
   const [rules, setRules] = useState(() => rulesForNew(type, s));
   const [groupId, setGroupId] = useState<ID | undefined>(undefined);
@@ -30,6 +32,15 @@ export default function NewGame({ type }: { type: GameType }) {
   const [stack, setStack] = useState(String(s.startingStack));
 
   const toggle = (id: ID) => setSel((v) => (v.includes(id) ? v.filter((x) => x !== id) : [...v, id]));
+  // the table of the latest game: most home games have the same players
+  const last = lastTable(games, players);
+  const isLast = !!last && last.ids.length === sel.length && last.ids.every((id) => sel.includes(id));
+  const pickLast = () => {
+    if (!last) return;
+    if (isLast) { setSel([]); return; }
+    setSel(last.ids);
+    setGroupId(groups.some((x) => x.id === last.game.groupId) ? last.game.groupId : undefined);
+  };
   const uv = num(unitValue) ?? 0, bi = num(buyIn) ?? 0, bbN = num(bb) ?? 0;
   const valid = type === 'cash' ? uv > 0 && bi >= 0 && bbN > 0 && (num(sb) ?? 0) > 0 : (num(tBuyIn) ?? -1) >= 0;
 
@@ -71,6 +82,13 @@ export default function NewGame({ type }: { type: GameType }) {
               {players.length > 0 && <button className="sat-btn sat-btn--ghost sat-btn--sm" onClick={() => setSel(sel.length === players.length ? [] : players.map((p) => p.id))}>{sel.length === players.length ? 'Clear' : 'Pick all'}</button>}
             </div>
           </div>
+          {last && (
+            <button type="button" className="sat-btn felt-lasttable" aria-pressed={isLast} onClick={pickLast}>
+              <Icon name={isLast ? 'check' : 'users'} size={18} />
+              <span className="felt-ellipsis">Same players as {gameTitle(last.game)}</span>
+              <span className="sat-num">{last.ids.length}</span>
+            </button>
+          )}
           {groups.length > 0 && (
             <div className="sat-stack" style={{ ['--sat-gap' as string]: 'var(--sat-space-2)' }}>
               <Caption tip="groups">Group</Caption>

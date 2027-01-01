@@ -3,9 +3,10 @@
 ## Crash on a page change in WebKit (1.35.1, 31 Dec 2026)
 
 - Cause: WebKit 26.6 (Playwright on Windows) crashes when `document.startViewTransition` swaps in a large page while any CSS animation or transition runs. With a live game, the pulsing dot on Home was enough: Home to New Game crashed 3 of 3. A page of 12 lines with no Felt code crashes too.
-- Fix: `whenStill` (`src/lib/viewSwap.ts`). On WebKit, running animations end two frames before the transition starts, and a loop on a part that stays starts again. Use it for every new `startViewTransition` call.
-- Tested on that WebKit: one page change at a time, 0 crashes in 51 runs. Quick page changes (one after another, up to 900 ms apart) still crash it in some runs. Only no view transitions at all gave 0 crashes there.
-- Not known: if a real iPhone crashes. WebKit 2.52.6 on Linux does not. `docs/webkit-crash-test.html` tests a phone. If the iPhone fails it, use no view transition on WebKit and fade the new page in.
+- Fix: on WebKit a page change uses no view transition. The new page fades in for 200 ms (`canTransition`, `fadeSwap`, `src/lib/viewSwap.ts`). Other browsers keep their transitions. Every new `startViewTransition` call must ask `canTransition` first.
+- Lost on WebKit: the Log hand morph, the glide of a game name, and the glide of the mark from the Start view. Tab swipes, sheets and the swipe back on the hand page are the same as before.
+- Tried first: stop the animations two frames before the transition. Single page changes were safe (0 of 51 runs), but quick changes still crashed in some runs.
+- Not known: if a real iPhone crashes. WebKit 2.52.6 on Linux does not. Open `docs/webkit-crash-test.html` on an iPhone (it crashes the WebKit that has the bug, 5 of 5). If it passes, set `WEBKIT_TRANSITIONS` to true in `viewSwap.ts`, and the transitions are back.
 
 ## The open checklist (1.35.0, 31 Dec 2026)
 

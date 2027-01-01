@@ -1,7 +1,7 @@
 /** Version history shown in Settings. Newest first. Add an entry and bump package.json "version" for each release. */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   { version: '1.35.1', date: '31 Dec 2026', notes: [
-    'Safari: opening a page while the live dot pulses could close the app. The page now stops moving parts first, then changes.',
+    'Safari and iPhone: opening a page during a live game could close the app. Pages now fade in there.',
     ] },
   { version: '1.35.0', date: '31 Dec 2026', notes: [
     'Swipe between tabs: the next page comes in with your finger. Before, that side of the screen was empty until you let go.',

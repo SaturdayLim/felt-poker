@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { calm } from './lib/motion';
+import { canTransition, fadeSwap } from './lib/viewSwap';
 
 const hashPath = (h: string) => h.replace(/^[^#]*#?\/?/, '');
 /** The main tabs in bar order: a change between two of them slides in that direction. */
@@ -89,7 +90,7 @@ export function useRoute(): string[] {
       const y = scrollFor();
       const apply = () => { flushSync(() => setParts(read())); window.scrollTo(0, y); };
       if (plainNext) { plainNext = false; apply(); return; }
-      if (document.startViewTransition) {
+      if (canTransition()) {
         // the Log hand morph runs in steps, and the order depends on the way: into the hand page, or back out of it
         const hand = (u?: string) => /(^|\/)hand(\/|$)/.test(hashPath(u ?? ''));
         // School opened from the recorder is a plain page change: it has no Log hand button to grow from or close into
@@ -110,7 +111,7 @@ export function useRoute(): string[] {
         window.setTimeout(() => { try { t.skipTransition(); } catch { /* already done */ } }, 1200);
         t.updateCallbackDone.catch(() => undefined);
         t.finished.finally(() => { unmark(); if (root.dataset.vt === way || root.dataset.vt === 'none') delete root.dataset.vt; }).catch(() => undefined);
-      } else apply();
+      } else fadeSwap(apply);
     };
     window.addEventListener('hashchange', on);
     return () => window.removeEventListener('hashchange', on);

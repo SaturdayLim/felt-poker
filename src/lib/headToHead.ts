@@ -3,6 +3,7 @@
 import type { Game, Hand, ID } from '../types';
 import { round2 } from './calc';
 import { bountyPay, contributions } from './hand';
+import { bombPots } from './bombPot';
 
 /** Net chips of each player in one pot. What the losers lost goes to the winners, each by the size of their win. */
 type Pay = (from: ID, to: ID, chips: number) => void;
@@ -42,7 +43,7 @@ function payHand(g: Game, h: Hand, pay: Pay) {
 
 export interface Versus { playerId: ID; /** Chips won from this player less chips lost to them. */ net: number }
 
-/** Every player that `pid` won chips from or lost chips to, the biggest figure first: pots, 7-2 bounties and side games.
+/** Every player that `pid` won chips from or lost chips to, the biggest figure first: pots, 7-2 bounties, side games and bomb pots.
     Tips and other chip moves are not won at the table. */
 export function headToHead(games: Game[], pid: ID): Versus[] {
   const net: Record<ID, number> = {};
@@ -55,6 +56,12 @@ export function headToHead(games: Game[], pid: ID): Versus[] {
     if (!g.playerIds.includes(pid)) continue;
     for (const h of g.hands) payHand(g, h, pay);
     for (const m of g.moves ?? []) if (m.kind === 'side' && m.to) pay(m.from, m.to, m.amount);
+    for (const b of bombPots(g)) {
+      const at: Record<ID, number> = {};
+      for (const x of b.in) at[x.playerId] = -x.amount;
+      for (const x of b.won) at[x.playerId] = (at[x.playerId] ?? 0) + x.amount;
+      share(at, pay);
+    }
   }
   return Object.entries(net).map(([playerId, v]) => ({ playerId, net: Math.round(v) })).filter((x) => x.net !== 0).sort((a, b) => Math.abs(b.net) - Math.abs(a.net));
 }

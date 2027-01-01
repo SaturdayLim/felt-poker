@@ -694,6 +694,13 @@ html[data-motion-off] .felt-toasts { transition: none; }
 .felt-hand--missed { opacity: 0.7; }
 /* hand list: log hand and chip move side by side; a chip move row is dashed so it never reads as a hand */
 .felt-addrow { display: grid; grid-template-columns: 2fr 1fr; gap: var(--sat-space-2); }
+.felt-addbars { display: flex; gap: var(--sat-space-2); }
+/* the closing bomb pot: one row per player, name left and chips right */
+.felt-bomb-rows { display: grid; }
+.felt-bomb-row { display: flex; align-items: center; gap: var(--sat-space-3); min-height: 56px; border-bottom: 1px solid var(--sat-line); }
+.felt-bomb-row:last-child { border-bottom: 0; }
+.felt-bomb-row > .felt-row-main { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.felt-bomb-row > .sat-input { width: 30%; text-align: right; }
 .felt-addbar--alt { font-size: var(--sat-fs-small); }
 .felt-move { padding: var(--sat-space-2) var(--sat-space-3); margin: var(--sat-space-2) 0; border: 1.5px dashed var(--sat-line); border-radius: var(--sat-radius-md); background: var(--sat-well); }
 /* count bars: label, track, value */

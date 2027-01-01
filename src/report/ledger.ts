@@ -23,7 +23,7 @@ export interface LedgerRow {
   detail: string;
 }
 
-const MOVE_WORD: Record<string, string> = { side: 'side game', tip: 'tip', other: 'other' };
+const MOVE_WORD: Record<string, string> = { side: 'side game', tip: 'tip', other: 'other', bomb: 'bomb pot' };
 const STATUS_WORD: Record<string, string> = { playing: 'back in', away: 'away', out: 'out' };
 
 export function gameLedger(g: Game, name: (id: ID) => string): LedgerRow[] {

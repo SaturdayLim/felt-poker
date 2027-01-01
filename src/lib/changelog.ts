@@ -1,5 +1,9 @@
 /** Version history shown in Settings. Newest first. Add an entry and bump package.json "version" for each release. */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
+  { version: '1.38.0', date: '2 Jan 2027', notes: [
+    'Bomb pot: log one last pot at the end of the night. It is on the Hands tab and on the End Game page.',
+    'Chips already moved off the table can become the bomb pot. Pick the winner, and nobody pays twice. It works in a closed game too.',
+    ] },
   { version: '1.37.0', date: '1 Jan 2027', notes: [
     'Hand recorder and Table: the screen stays on during a live game. Settings, General, Keep screen on turns it off.',
     'Home: a card says when closed games are not in a backup. Settings, Data shows the date of the last backup.',

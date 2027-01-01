@@ -1,5 +1,12 @@
 # Nightcap: progress
 
+## Closing bomb pot (1.38.0, 2 Jan 2027)
+
+Branch `claude/closing-bomb-pot`, on main (1.37.0).
+- Built: a Bomb pot button on the Hands tab and on End Game (`src/lib/bombPot.ts`, `src/components/bombPot.tsx`). The rules are in `CLAUDE.md`.
+- The owner's case is the main test: 47 chips moved off the table first, then credited to one winner, in a live, reopened and closed game. Names and amounts per player in the test are made up.
+- Not built: cards and a board for the bomb pot.
+
 ## Four tools for a home game (1.37.0, 1 Jan 2027)
 
 Branch `claude/home-game-tools`, with main (1.36.0, pull request 24) merged in.

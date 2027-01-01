@@ -16,6 +16,8 @@ import { openHandPot } from '../lib/openHand';
 import { gameRules } from '../lib/rules';
 import { RulesFields } from '../components/rules';
 import { LiveRow } from '../components/live';
+import { bombPots, likelyPot, potSize, removeBombPot, type BombPot } from '../lib/bombPot';
+import { BombPotRow, BombPotSheet } from '../components/bombPot';
 import { uid } from '../lib/ids';
 import type { ChipMove, Game, Hand, ID } from '../types';
 
@@ -27,6 +29,7 @@ type SheetKind =
   | { k: 'edit' }
   | { k: 'count'; pid: ID }
   | { k: 'move' }
+  | { k: 'bomb' }
   | null;
 
 /* Live game: two sub-pages.
@@ -64,6 +67,8 @@ export default function GameLive({ gameId, initialTab = 'players' }: { gameId: s
   const est = estimateStacks(g);
   // an all-in logged against a stack that was only a range: Nightcap asks for a count of that player
   const toCount = needsCount(g);
+  // chips that several players moved off the table after the last hand: a bomb pot with no winner yet
+  const loose = likelyPot(g);
   const nextN = (g.hands[g.hands.length - 1]?.n ?? 0) + 1;
   // Log hand needs somebody dealt in: playing, and not an exact stack of 0
   const dealtIn = ordered.some((p) => playerStatus(g, p) === 'playing' && !(est.stack[p] === 0 && !(est.spread[p] > 0)));
@@ -162,7 +167,15 @@ export default function GameLive({ gameId, initialTab = 'players' }: { gameId: s
         {tab === 'hands' && (
           <>
             {!closed && (
-              <button className="felt-addbar" onClick={() => setSheet({ k: 'move' })}><Icon name="plus" /> Chip move</button>
+              <div className="felt-addbars">
+                <button className="felt-addbar" onClick={() => setSheet({ k: 'move' })}><Icon name="plus" /> Chip move</button>
+                {isCash && <button className="felt-addbar" onClick={() => setSheet({ k: 'bomb' })}><Icon name="chip" /> Bomb pot</button>}
+              </div>
+            )}
+            {isCash && loose.length > 0 && (
+              <button className="sat-flat sat-card sat-split" style={{ textAlign: 'left', flexWrap: 'nowrap' }} onClick={() => setSheet({ k: 'bomb' })}>
+                <span><span className="sat-num">{units(potSize(loose))}</span> chips off the table</span><span className="sat-small" style={{ color: 'var(--sat-accent-text)', fontWeight: 600 }}>Pick pot winner</span>
+              </button>
             )}
             <HandList g={g} closed={closed} />
           </>
@@ -200,6 +213,7 @@ export default function GameLive({ gameId, initialTab = 'players' }: { gameId: s
         </AmountSheet>;
       })()}
       {sheet?.k === 'move' && <MoveSheet g={g} name={name} onClose={() => setSheet(null)} />}
+      {sheet?.k === 'bomb' && <BombPotSheet g={g} onClose={() => setSheet(null)} />}
       {sheet?.k === 'buyins' && <BuyInsSheet g={g} pid={sheet.pid} name={name(sheet.pid)} onClose={() => setSheet(null)} />}
       {sheet?.k === 'seats' && <SeatDrawSheet g={g} onClose={() => setSheet(null)} />}
       {sheet?.k === 'edit' && <EditGameSheet g={g} onClose={() => setSheet(null)} />}
@@ -352,10 +366,11 @@ function AddPlayerCard({ g }: { g: Game }) {
 function HandList({ g, closed }: { g: Game; closed: boolean }) {
   const st = useStore();
   const hands = [...g.hands].reverse();
-  const moves = [...(g.moves ?? [])].sort((a, b) => b.afterN - a.afterN || b.at - a.at);
+  // a bomb pot is many chip moves and one row
+  const moves: (ChipMove | BombPot)[] = [...(g.moves ?? []).filter((m) => !(m.kind === 'bomb' && m.pot)), ...bombPots(g)].sort((a, b) => b.afterN - a.afterN || b.at - a.at);
   if (!hands.length && !moves.length) return <Empty title="No hands yet">Log hand adds the first one. The newest stays on top.</Empty>;
   // newest first: each hand is followed (below it) by nothing newer, so moves logged after hand n sit above it
-  const rows: ({ k: 'hand'; h: Hand } | { k: 'move'; m: ChipMove })[] = [];
+  const rows: ({ k: 'hand'; h: Hand } | { k: 'move'; m: ChipMove | BombPot })[] = [];
   let mi = 0;
   for (const h of hands) {
     while (mi < moves.length && moves[mi].afterN >= h.n) rows.push({ k: 'move', m: moves[mi++] });
@@ -364,9 +379,11 @@ function HandList({ g, closed }: { g: Game; closed: boolean }) {
   while (mi < moves.length) rows.push({ k: 'move', m: moves[mi++] });
   return (
     <div className="sat-glass-2 felt-list">
-      {rows.map((row) => row.k === 'move' ? (
-        <MoveRow key={row.m.id} m={row.m} onRemove={closed ? undefined : (e) => shrinkAway(e.currentTarget.closest('.felt-move'), () => { withUndo('Chip move deleted.', () => st.updateGame(g.id, (x) => { x.moves = (x.moves ?? []).filter((y) => y.id !== row.m.id); })); })} />
-      ) : (() => { const h = row.h; return h.missed ? (
+      {rows.map((row) => row.k === 'move' && 'in' in row.m ? ((b: BombPot) => (
+        <BombPotRow key={b.pot} b={b} onRemove={closed ? undefined : (e) => shrinkAway(e.currentTarget.closest('.felt-move'), () => { withUndo('Bomb pot deleted.', () => st.updateGame(g.id, (x) => removeBombPot(x, b.pot))); })} />
+      ))(row.m) : row.k === 'move' ? ((m: ChipMove) => (
+        <MoveRow key={m.id} m={m} onRemove={closed ? undefined : (e) => shrinkAway(e.currentTarget.closest('.felt-move'), () => { withUndo('Chip move deleted.', () => st.updateGame(g.id, (x) => { x.moves = (x.moves ?? []).filter((y) => y.id !== m.id); })); })} />
+      ))(row.m as ChipMove) : (() => { const h = row.h; return h.missed ? (
         <div key={h.id} className="felt-hand felt-hand--missed">
           <div className="sat-split" style={{ flexWrap: 'nowrap' }}>
             <span className="sat-cluster" style={{ ['--sat-gap' as string]: 'var(--sat-space-2)' }}><span className="sat-mono sat-small sat-muted">{h.n}</span><span className="sat-muted">Missed hand</span></span>
@@ -401,6 +418,7 @@ function HandList({ g, closed }: { g: Game; closed: boolean }) {
   );
 }
 
+/** The kinds the Chip move sheet offers. A bomb pot has its own sheet. */
 const MOVE_KIND: { k: ChipMove['kind']; label: string }[] = [
   { k: 'side', label: 'Side game' },
   { k: 'tip', label: 'Tip' },

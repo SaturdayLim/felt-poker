@@ -40,6 +40,7 @@ Lines that are by design, or that another rule already answers. Do not open them
 - [ ] Export: the rows are shut on open, and the share sheet takes more than 10 hand images.
 - [ ] Sheet swipes with a field focused. The card back in Safari.
 - [ ] 1.35.0: a slow drag between two tabs, with the neighbour page beside the finger.
+- [ ] 1.38.0: Bomb Pot sheet with the phone keyboard open (Hands tab and End Game).
 - [ ] 1.37.0: the screen stays on in the recorder and on the Table, also from the Home Screen app.
 - [ ] A game to Home: the WebKit test browser on Windows crashes there (PROGRESS.md, 1.31.0).
 

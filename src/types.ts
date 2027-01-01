@@ -195,7 +195,10 @@ export interface ChipMove {
   /** Player who got them. None: the chips left the table (for example a tip to a dealer who is not playing). */
   to?: ID;
   amount: number;
-  kind: 'side' | 'tip' | 'other';
+  /** bomb: one player's chips in a closing bomb pot (lib/bombPot.ts). A winner's own chips go from and to that winner. */
+  kind: 'side' | 'tip' | 'other' | 'bomb';
+  /** The bomb pot this move belongs to: all its moves share this id. */
+  pot?: ID;
   note?: string;
   at: number;
   /** Logged after this hand number: the hand list shows it after that hand. */

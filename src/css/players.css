@@ -77,3 +77,14 @@ html[data-calm] .felt-fig-chev { transition: none; }
 /* A text box inside a field is never highlighted: only the outer field border reacts (CLAUDE.md, Design). */
 .felt-search-input, .felt-search-input:focus, .felt-search-input:focus-visible { outline: none; box-shadow: none; -webkit-appearance: none; appearance: none; -webkit-tap-highlight-color: transparent; background: transparent; }
 .felt-search-input::selection { background: color-mix(in oklab, var(--sat-accent) 25%, transparent); }
+
+/* Home: the backup card. A closed one takes its gap in the page back, so nothing jumps when it has gone */
+.felt-backup-slot { transition: margin-bottom 300ms var(--sat-ease); }
+.felt-backup-slot[data-open="false"] { margin-bottom: calc(var(--sat-gap, var(--sat-space-4)) * -1); }
+html[data-calm] .felt-backup-slot { transition: none; }
+.felt-backup { display: grid; gap: var(--sat-space-2); }
+
+/* New Game: the players of the latest game in one press */
+.felt-lasttable { width: 100%; justify-content: flex-start; min-height: 48px; }
+.felt-lasttable > .felt-ellipsis { flex: 1; text-align: left; }
+.felt-lasttable[aria-pressed="true"] { border-color: var(--sat-accent); color: var(--sat-accent-text); }

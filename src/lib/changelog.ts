@@ -1,5 +1,11 @@
 /** Version history shown in Settings. Newest first. Add an entry and bump package.json "version" for each release. */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
+  { version: '1.37.0', date: '1 Jan 2027', notes: [
+    'Hand recorder and Table: the screen stays on during a live game. Settings, General, Keep screen on turns it off.',
+    'Home: a card says when closed games are not in a backup. Settings, Data shows the date of the last backup.',
+    'New Game: one press picks the players of the last game, in the same seat order.',
+    'Player stats: Head to head shows the chips won from each player and lost to each player.',
+    ] },
   { version: '1.36.0', date: '1 Jan 2027', notes: [
     'School, Advanced strategy: eight lessons about tournaments, from rising blinds and antes to the last two players.',
     'Gameplay critique: with about 5 BB it accepts an all-in with more hands, and with about 15 BB a small raise or an all-in.',

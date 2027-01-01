@@ -1,5 +1,5 @@
 import { tone } from '../lib/format';
-import { useId, useLayoutEffect, useRef, useState } from 'react';
+import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 
 /** Series colours: the accent first, then neutrals and the status colours (all kit tokens). */
 export const SERIES_COLORS = ['var(--sat-accent)', 'var(--sat-mark)', 'var(--sat-pos)', 'var(--sat-neg)', 'var(--sat-warn)', 'var(--sat-muted)', 'var(--sat-text)', 'var(--sat-line-strong)'];
@@ -130,12 +130,12 @@ export function LineChart({ series, height = 200, xTitle = 'Games', yTitle }: {
 }
 
 /** Horizontal diverging bars for net results. */
-export function NetBars({ rows, format }: { rows: { label: string; value: number }[]; format: (v: number) => string }) {
-  const max = Math.max(1e-9, ...rows.map((r) => Math.abs(r.value)));
+export function NetBars({ rows, format, max: scale }: { /** The longest bar, when two lists share one scale. */ max?: number; rows: { key: string; label: ReactNode; value: number }[]; format: (v: number) => string }) {
+  const max = scale ?? Math.max(1e-9, ...rows.map((r) => Math.abs(r.value)));
   return (
     <div className="sat-stack" style={{ ['--sat-gap' as string]: 'var(--sat-space-3)' }}>
       {rows.map((r) => (
-        <div key={r.label}>
+        <div key={r.key}>
           <div className="sat-split sat-small"><span>{r.label}</span><span className={`sat-num felt-${tone(r.value) || 'flat'}`} style={{ fontWeight: 700 }}>{format(r.value)}</span></div>
           <div style={{ display: 'flex', height: 8, marginTop: 5 }}>
             <div style={{ flex: 1, display: 'flex', justifyContent: 'flex-end' }}>

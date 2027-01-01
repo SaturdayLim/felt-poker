@@ -9,6 +9,7 @@ import { createPortal } from 'react-dom';
 import { CardBack, Icon, PlayingCard } from './ui';
 import { calm, motionOff } from '../lib/motion';
 import { haptic } from '../lib/haptics';
+import { useKeepAwake } from '../lib/keepAwake';
 import { useBigPips } from './viewerLook';
 import { openLearn } from '../router';
 import { FELT_HUES, chipCols, chipSvg, feltAt, feltFig, runBoards, seatSpots, type FeltHand, type FeltSeg, type Pt } from '../lib/felt';
@@ -229,6 +230,8 @@ const Arrow = ({ flip }: { flip?: boolean }) => <svg viewBox="0 0 24 24" aria-hi
     changes the record. `corner` is the one button at the bottom right (log on, add own hand). */
 export function TablePage({ hands, live, idle, canLive, onBack, corner, me }: { hands: FeltHand[]; live: FeltHand | null; idle: FeltHand; canLive: boolean; onBack?: () => void; corner?: ReactNode | ((hand: FeltHand) => ReactNode); me?: FeltMe }) {
   const big = !!useBigPips();
+  // a TV or a tablet at the table gets no touch for hours: the screen stays on for as long as the game runs
+  useKeepAwake(canLive);
   // Leave cards open: the viewer's own cards stay face up. `turned` marks that the viewer pressed the eye, so the cards also turn back with a flip
   const [leave, setLeave] = useState(readLeave);
   const [turned, setTurned] = useState(false);

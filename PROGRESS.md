@@ -2,11 +2,19 @@
 
 ## Four tools for a home game (1.37.0, 1 Jan 2027)
 
-Branch `claude/home-game-tools`, on main (1.35.1). 1.36.0 is pull request 24.
+Branch `claude/home-game-tools`, with main (1.36.0, pull request 24) merged in.
 - Built: Keep screen on, the backup card on Home, Same players as the last game, Head to head. The rules are in `CLAUDE.md`.
 - A phone that made a backup before 1.37.0 has no date for it, so the card shows once. A restore or a new backup sets the date.
 - Checked in Chrome at 390 px, light and dark. The screen lock was checked with a stand-in for the browser call: on in the recorder and the Table, off elsewhere and with the switch off.
 - Not checked: the screen lock on a real iPhone (iOS 16.4 or later; older Home Screen apps may ignore it).
+
+## School, tournaments (8 lessons, 1.36.0, 1 Jan 2027)
+
+- Part Tournaments in `src/learn/deep/plan.ts`: levels, antes, shovechart, callshove, icm, bubble, finaltable, winheadsup. One file and one test each in `src/learn/deep`.
+- `icm(stacks, prizes)` in `src/learn/deep/check.ts` gives what a stack is worth. New words: Ante, Bubble.
+- The critique also grades all-ins at 5 and 15 BB. It counts chips only and does not know the prizes.
+- Sources and limits: `docs/SCHOOL-SOURCES.md`. Every card was walked at 375 x 667, dark.
+- Tournament games stay parked (`FEATURES.tournaments`). The lessons show in School all the same.
 
 ## Crash on a page change in WebKit (1.35.1, 31 Dec 2026)
 

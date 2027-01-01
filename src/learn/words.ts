@@ -104,6 +104,8 @@ export const WORDS: { group: string; words: Word[] }[] = [
     { w: 'MDF', t: 'How often you must call or raise so that a bluff with nothing does not pay, short for minimum defence frequency.', m: 'MDF|minimum defen[cs]e frequency', in: 'defend' },
     { w: 'VPIP', t: 'The share of hands where a player puts chips in by choice before the flop.', m: 'VPIP', in: 'stats' },
     { w: 'PFR', t: 'The share of hands where a player raises before the flop.', m: 'PFR', in: 'stats' },
+    { w: 'Ante', t: 'A small bet that goes into the pot before the cards come, on top of the blinds.', m: 'antes?', in: 'antes' },
+    { w: 'Bubble', t: 'The time in a tournament when one more player has to go out before the rest win a prize.', m: 'bubble', in: 'bubble' },
     { w: 'Heads-up', t: 'Two players only.', m: 'heads-up' },
     { w: 'Bad beat', t: 'A hand that was far ahead loses to a lucky card.', m: 'bad beats?', in: 'slang' },
     { w: 'Cooler', t: 'Two very strong hands meet, and the loser made no mistake.', m: 'coolers?', in: 'slang' },

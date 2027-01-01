@@ -6,6 +6,10 @@ export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
     'New Game: one press picks the players of the last game, in the same seat order.',
     'Player stats: Head to head shows the chips won from each player and lost to each player.',
     ] },
+  { version: '1.36.0', date: '1 Jan 2027', notes: [
+    'School, Advanced strategy: eight lessons about tournaments, from rising blinds and antes to the last two players.',
+    'Gameplay critique: with about 5 BB it accepts an all-in with more hands, and with about 15 BB a small raise or an all-in.',
+    ] },
   { version: '1.35.1', date: '31 Dec 2026', notes: [
     'Safari and iPhone: opening a page during a live game could close the app. Pages now fade in there.',
     ] },

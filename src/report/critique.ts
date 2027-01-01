@@ -191,9 +191,11 @@ export const BTN_ONLY = ['K9o', 'Q9o', '98o', 'J8s', 'T7s', '96s', '64s', '54s']
 /** All-in or fold with about 10 BB, when nobody has entered (School, "All-in or fold with 20 chips"): the hands to go
     all-in with. `close` = a fold is fine too: the hands that are only good enough with 100 BB, and about half of all hands
     from the SB, where only the BB is left. */
-function shove(t: ReturnType<typeof tier>, pos: string, dealt: number): 'yes' | 'close' | 'no' {
+function shove(t: ReturnType<typeof tier>, pos: string, dealt: number, bbs: number): 'yes' | 'close' | 'no' {
   const { pair, suited, hi, lo } = t, gap = hi - lo;
   if ((pair && hi >= 5) || (hi === 14 && lo >= 10) || (suited && hi === 13 && lo === 12)) return 'yes';
+  // with about 5 BB the blinds are too near to wait: any pair, any ace and two high cards from every seat
+  if (bbs <= 6 && (pair || hi === 14 || lo >= 10)) return 'yes';
   if (early(pos, dealt)) return 'no';
   if (pair || (hi === 14 && (suited || lo >= 8)) || (hi === 13 && lo === 12) || (suited && lo >= 10 && (gap === 1 || hi === 13 && lo === 11))) return late(pos, dealt) || pos === 'SB' ? 'yes' : 'close';
   if ((pos === 'BTN' || pos === 'SB') && (hi === 14 || lo >= 10 || (suited && (hi === 13 || (gap === 1 && lo >= 5))))) return 'yes';
@@ -604,10 +606,12 @@ function decidePre(x: Spot): Rec {
     const edge = early(pos, dealt) && t.t === 2 && (t.pair ? t.hi >= 7 : t.suited && t.lo >= 10);
     const opens = early(pos, dealt) ? t.t <= 1 || edge : wide ? t.t <= 2 || t.t === 3 && (!t.suited || steal(t) === 'yes') : t.t <= 2;
     if (x.myMax <= 12 * L) {
-      const go = opens && shove(t, pos, dealt) === 'no' || pos === 'BTN' && BTN_ONLY.includes(t.cls) ? 'close' : shove(t, pos, dealt), left = Math.round(x.myMax), bbs = `${Math.round(x.myMax / L)} BB`;
+      const can = shove(t, pos, dealt, x.myMax / L), go = can === 'no' && (opens || pos === 'BTN' && BTN_ONLY.includes(t.cls)) ? 'close' : can, left = Math.round(x.myMax), bbs = `${Math.round(x.myMax / L)} BB`;
       if (go !== 'no') return { k: 'raise', to: left, lo: t.t <= 1 ? Math.round(2.2 * L) : left, hi: left, allin: true, ...(go === 'close' ? { ok: ['fold' as const] } : {}), why: `With ${bbs}, go all-in or fold. ${t.cls} is ${go === 'close' ? 'close' : 'good enough'} from ${pos}, and a smaller raise costs too much of your stack to fold later.` };
       return { k: 'fold', why: `With ${bbs}, go all-in or fold. ${t.cls} is too weak for an all-in from ${pos}.` };
     }
+    // 13 to 16 BB: a normal raise, and an all-in is fine too with the hands of the all-in list
+    if (x.myMax <= 16 * L && opens && shove(t, pos, dealt, 10) === 'yes') return { k: 'raise', to: Math.round(3 * L), lo: Math.round(2.2 * L), hi: Math.round(x.myMax), ...(edge ? { ok: ['fold' as const] } : {}), why: `${t.cls} is good enough to open from ${pos}. With ${Math.round(x.myMax / L)} BB a small raise and an all-in are both fine.` };
     if (pos === 'BTN' && BTN_ONLY.includes(t.cls)) return { k: 'raise', ok: ['fold'], ...sized(3 * L, 2.2 * L, 4.5 * L), why: `${t.cls} is one of the weakest hands to open, and only from the BTN: just the blinds are left, and you act last after the flop. A fold is fine too.` };
     if (!opens && wide && t.t === 3 && steal(t) === 'close') return { k: 'fold', ok: ['raise'], ...sized(3 * L, 2.2 * L, 4.5 * L), why: `${t.cls} is a close steal from ${pos}: it wins mostly when everyone folds.` };
     return opens ? { ...(edge ? { ok: ['fold' as const] } : {}), k: 'raise', ...sized(3 * L, 2.2 * L, 4.5 * L), why: `${t.cls} is good enough to open from ${pos}. Raise; do not limp.` } : { k: 'fold', why: `${t.cls} is too weak to open from ${pos}.${t.suited && t.t === 3 ? ' One suit alone adds little: two suited cards make a flush by the river in about 1 hand of 16.' : ''}` };
